@@ -21,6 +21,7 @@
 	import logo from '$lib/assets/logo.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
+	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { onMount } from 'svelte';
 	import '../app.css';
@@ -47,6 +48,9 @@
 	const navigationTabs = $derived(presenterTabs.length > 0 ? presenterTabs : fallbackTabs);
 	const hasSignedInAccount = $derived(
 		accountsPresenter.accounts.type === 'Success' && accountsPresenter.accounts.data.length > 0
+	);
+	const signedOut = $derived(
+		accountsPresenter.accounts.type === 'Success' && accountsPresenter.accounts.data.length === 0
 	);
 	const statusPopup = $derived(page.state.statusPopup ?? null);
 	const visiblePathname = $derived(
@@ -137,6 +141,15 @@
 		if (isProfilePath(pathname)) return 'Profile';
 		if (pathname === '/settings' || pathname.startsWith('/settings/')) return 'Settings';
 		return null;
+	}
+
+	function isSignedOutPath(pathname: string): boolean {
+		return (
+			pathname === '/login' ||
+			pathname.startsWith('/login/') ||
+			pathname === '/settings' ||
+			pathname.startsWith('/settings/')
+		);
 	}
 
 	function isProfilePath(pathname: string): boolean {
@@ -292,6 +305,19 @@
 <EnvironmentSettingsProvider>
 	<DeepLinkProvider>
 		<ThemeController />
+		{#if accountsPresenter.accounts.type === 'Loading'}
+			<main class="signed-out-shell bg-base-100"></main>
+		{:else if signedOut}
+			<main class="signed-out-shell bg-base-100 text-base-content">
+				{#if isSignedOutPath(visiblePathname)}
+					<div class="signed-out-stage">
+						{@render children()}
+					</div>
+				{:else}
+					<KagariLoginScreen />
+				{/if}
+			</main>
+		{:else}
 		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
 			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
 				<div class="sidebar-brand">
@@ -417,6 +443,7 @@
 				<ComposeDialog routeUrl={composeOverlayUrl} onClose={closeComposeOverlay} />
 			{/if}
 		</main>
+		{/if}
 	</DeepLinkProvider>
 </EnvironmentSettingsProvider>
 
@@ -445,6 +472,16 @@
 		justify-content: stretch;
 		height: 100vh;
 		overflow: hidden;
+	}
+
+	.signed-out-shell {
+		min-height: 100vh;
+	}
+
+	.signed-out-stage {
+		width: min(100%, var(--app-content-width, 640px));
+		min-height: 100vh;
+		margin-inline: auto;
 	}
 
 	.app-sidebar {
