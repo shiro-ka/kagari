@@ -7,7 +7,14 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			statusPopup?: {
+				accountKey: string;
+				statusKey: string;
+				basePath: string;
+				depth: number;
+			};
+		}
 		// interface Platform {}
 	}
 }

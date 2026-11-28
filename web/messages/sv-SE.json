@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Sträck ut",
   "settingsAppearanceShowNumbers": "Visa siffror",
   "settingsAppearanceShowNumbersDescription": "Visa antal under varje inlägg",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Absolut tidsstämpel",
   "settingsAppearanceAbsoluteTimestampDescription": "Visa exakta tidsstämplar på inlägg",
   "settingsAppearanceShowPlatformLogo": "Visa ikoner för källplattform",

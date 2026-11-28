@@ -11,11 +11,11 @@
 
 	function handleRoute(routeUrl: string): void {
 		if (routeUrl.startsWith('/')) {
-			const composeRouteEvent = new CustomEvent('flare:compose-route', {
+			const routeEvent = new CustomEvent('flare:route', {
 				detail: routeUrl,
 				cancelable: true,
 			});
-			if (!dispatchEvent(composeRouteEvent)) return;
+			if (!dispatchEvent(routeEvent)) return;
 
 			void goto(appHref(routeUrl));
 			return;

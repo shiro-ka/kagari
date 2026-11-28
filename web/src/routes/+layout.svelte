@@ -20,6 +20,8 @@
 	import { initializeFirebaseAnalytics } from '$lib/firebase/firebase';
 	import logo from '$lib/assets/logo.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
+	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { onMount } from 'svelte';
 	import '../app.css';
 
@@ -46,8 +48,14 @@
 	const hasSignedInAccount = $derived(
 		accountsPresenter.accounts.type === 'Success' && accountsPresenter.accounts.data.length > 0
 	);
-	const visiblePathname = $derived(shallowPath ?? appUrl(page.url).pathname);
+	const statusPopup = $derived(page.state.statusPopup ?? null);
+	const visiblePathname = $derived(
+		shallowPath ?? statusPopup?.basePath ?? appUrl(page.url).pathname
+	);
 	const activeTab = $derived(tabForPath(visiblePathname));
+	const deckHome = $derived(
+		activeTab === 'Home' && deckLayout.active && !selectedSecondaryTimeline
+	);
 	const pageTitle = $derived(
 		selectedSecondaryTimeline ? timelineTabTitle(selectedSecondaryTimeline) : activeTab ? tabTitle(activeTab) : 'Flare'
 	);
@@ -63,7 +71,7 @@
 	});
 
 	$effect(() => {
-		appUrl(page.url).pathname;
+		visiblePathname;
 		if (composeOverlayOpen) return;
 		selectedSecondaryTimeline = null;
 	});
@@ -86,25 +94,37 @@
 
 			const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
 			const href = anchor?.getAttribute('href');
-			if (!href || anchor?.target || !isComposeRouteUrl(href)) return;
-
+			if (!href || anchor?.target) return;
+			if (isComposeRouteUrl(href)) {
+				event.preventDefault();
+				openComposeUrl(href);
+				return;
+			}
+			const status = parseStatusRoute(href);
+			if (!status) return;
 			event.preventDefault();
-			openComposeUrl(href);
+			openStatusPopup(href.replace(/^#/, ''), status);
 		};
-		const handleComposeRoute = (event: Event) => {
+		const handleRoute = (event: Event) => {
 			const routeUrl = (event as CustomEvent<string>).detail;
-			if (!isComposeRouteUrl(routeUrl)) return;
+			if (isComposeRouteUrl(routeUrl)) {
+				event.preventDefault();
+				openComposeUrl(routeUrl);
+				return;
+			}
+			const status = parseStatusRoute(routeUrl);
+			if (!status) return;
 			event.preventDefault();
-			openComposeUrl(routeUrl);
+			openStatusPopup(routeUrl, status);
 		};
 
 		addEventListener('popstate', handlePopState);
 		document.addEventListener('click', handleDocumentClick, true);
-		addEventListener('flare:compose-route', handleComposeRoute);
+		addEventListener('flare:route', handleRoute);
 		return () => {
 			removeEventListener('popstate', handlePopState);
 			document.removeEventListener('click', handleDocumentClick, true);
-			removeEventListener('flare:compose-route', handleComposeRoute);
+			removeEventListener('flare:route', handleRoute);
 		};
 	});
 
@@ -225,6 +245,35 @@
 		backgroundSnapshotElement = stage?.cloneNode(true) as HTMLElement | null;
 	}
 
+	function parseStatusRoute(routeUrl: string): { accountKey: string; statusKey: string } | null {
+		try {
+			const url = new URL(routeUrl.replace(/^#/, ''), page.url.origin);
+			if (url.origin !== page.url.origin) return null;
+			const match = /^\/([^/]+)\/status\/([^/]+)$/.exec(url.pathname);
+			if (!match) return null;
+			return { accountKey: decodeURIComponent(match[1]), statusKey: decodeURIComponent(match[2]) };
+		} catch {
+			return null;
+		}
+	}
+
+	function openStatusPopup(routeUrl: string, status: { accountKey: string; statusKey: string }): void {
+		void goto(appHref(routeUrl), {
+			state: {
+				statusPopup: {
+					...status,
+					basePath: statusPopup?.basePath ?? appUrl(page.url).pathname,
+					depth: (statusPopup?.depth ?? 0) + 1,
+				},
+			},
+			shallow: true,
+		});
+	}
+
+	function closeStatusPopup(): void {
+		history.go(-(statusPopup?.depth ?? 1));
+	}
+
 	function isComposeRouteUrl(routeUrl: string): boolean {
 		try {
 			const url = new URL(routeUrl, page.url.origin);
@@ -243,7 +292,7 @@
 <EnvironmentSettingsProvider>
 	<DeepLinkProvider>
 		<ThemeController />
-		<main class="app-shell bg-base-300 text-base-content">
+		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
 			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
 				<div class="sidebar-brand">
 					<img class="brand-mark" src={logo} alt="Flare" />
@@ -304,12 +353,14 @@
 					{/if}
 				</section>
 
-			<SecondarySidebar
-				selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
-				onTimelineSelected={(tab) => {
-					selectedSecondaryTimeline = tab;
-				}}
-			/>
+			{#if !deckHome}
+				<SecondarySidebar
+					selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
+					onTimelineSelected={(tab) => {
+						selectedSecondaryTimeline = tab;
+					}}
+				/>
+			{/if}
 
 			<nav class="dock mobile-dock border-t border-base-300 bg-base-300" aria-label={m.navigationMainAriaLabel()}>
 				{#each navigationTabs as tab (tab)}
@@ -354,6 +405,14 @@
 				</div>
 			{/if}
 
+			{#if statusPopup}
+				<StatusPopup
+					accountKey={statusPopup.accountKey}
+					statusKey={statusPopup.statusKey}
+					onClose={closeStatusPopup}
+				/>
+			{/if}
+
 			{#if composeOverlayOpen}
 				<ComposeDialog routeUrl={composeOverlayUrl} onClose={closeComposeOverlay} />
 			{/if}
@@ -379,6 +438,13 @@
 		width: 100%;
 		min-height: 100vh;
 		background: var(--color-base-300);
+	}
+
+	.app-shell.deck-shell {
+		grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
+		justify-content: stretch;
+		height: 100vh;
+		overflow: hidden;
 	}
 
 	.app-sidebar {
@@ -488,6 +554,10 @@
 			min-height: 100vh;
 			margin-inline: 0;
 			padding-bottom: 4rem;
+		}
+
+		.app-shell.deck-shell {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.app-sidebar {

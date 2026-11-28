@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Rozciągnięte",
   "settingsAppearanceShowNumbers": "Pokaż liczby",
   "settingsAppearanceShowNumbersDescription": "Pokazuj liczniki pod każdym wpisem",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Bezwzględny znacznik czasu",
   "settingsAppearanceAbsoluteTimestampDescription": "Pokazuj dokładne daty i godziny przy wpisach",
   "settingsAppearanceShowPlatformLogo": "Pokaż ikony platformy źródłowej",

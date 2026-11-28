@@ -14,8 +14,18 @@
 		type MicroBlogKey,
 	} from '@flare/web-presenters/statusContext.svelte';
 
-	const routeAccountKey = $derived(page.params.accountKey ?? 'guest');
-	const routeStatusKey = $derived(page.params.statusKey ?? '');
+	let {
+		accountKey,
+		statusKey,
+		onClose,
+	}: {
+		accountKey?: string;
+		statusKey?: string;
+		onClose?: () => void;
+	} = $props();
+
+	const routeAccountKey = $derived(accountKey ?? page.params.accountKey ?? 'guest');
+	const routeStatusKey = $derived(statusKey ?? page.params.statusKey ?? '');
 	const accountType = $derived(parseAccountType(routeAccountKey));
 	const detailStatusKey = $derived(parseMicroBlogKey(routeStatusKey));
 	const presenterKey = $derived(`${routeAccountKey}:${routeStatusKey}`);
@@ -78,7 +88,7 @@
 	}
 </script>
 
-<section class="min-h-screen bg-base-100">
+<section class={onClose ? 'bg-base-100' : 'min-h-screen bg-base-100'}>
 	<AppTopBar title={m.statusDetailTitle()}>
 		{#snippet start()}
 			<AppBackButton />
@@ -94,6 +104,17 @@
 			>
 				<FaIcon name="Reset" size={15} />
 			</button>
+			{#if onClose}
+				<button
+					class="btn btn-ghost btn-square btn-sm rounded-box"
+					type="button"
+					aria-label={m.close()}
+					title={m.close()}
+					onclick={onClose}
+				>
+					<FaIcon name="Close" size={15} />
+				</button>
+			{/if}
 		{/snippet}
 
 		{#snippet bottom()}
@@ -103,7 +124,7 @@
 		{/snippet}
 	</AppTopBar>
 
-	<div class="min-h-[calc(100vh-3.5rem)] w-full bg-base-100">
+	<div class={onClose ? 'w-full bg-base-100' : 'min-h-[calc(100vh-3.5rem)] w-full bg-base-100'}>
 		{#each statusState.header as item}
 			<article class="border-b border-base-300 px-4">
 				<TimelineItem {item} {detailStatusKey} />

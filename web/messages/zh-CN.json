@@ -367,6 +367,8 @@
   "settingsAppearancePostActionStyleStretch": "拉伸",
   "settingsAppearanceShowNumbers": "显示计数",
   "settingsAppearanceShowNumbersDescription": "在每条动态下方显示计数",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "绝对时间戳",
   "settingsAppearanceAbsoluteTimestampDescription": "在动态上显示精确的时间戳",
   "settingsAppearanceShowPlatformLogo": "显示来源平台图标",

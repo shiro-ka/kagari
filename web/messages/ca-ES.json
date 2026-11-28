@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Estira",
   "settingsAppearanceShowNumbers": "Mostra els nombres",
   "settingsAppearanceShowNumbersDescription": "Mostra els recomptes a sota de cada publicació",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Marca de temps absoluta",
   "settingsAppearanceAbsoluteTimestampDescription": "Mostra marques de temps exactes a les publicacions",
   "settingsAppearanceShowPlatformLogo": "Mostra les icones de la plataforma d'origen",

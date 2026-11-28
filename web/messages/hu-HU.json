@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Nyújtott",
   "settingsAppearanceShowNumbers": "Számok megjelenítése",
   "settingsAppearanceShowNumbersDescription": "Számlálók megjelenítése minden bejegyzés alatt",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Abszolút időbélyeg",
   "settingsAppearanceAbsoluteTimestampDescription": "Pontos időbélyeg megjelenítése a bejegyzéseken",
   "settingsAppearanceShowPlatformLogo": "Platform ikonok megjelenítése",

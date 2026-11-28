@@ -367,6 +367,8 @@
   "settingsAppearancePostActionStyleStretch": "伸展",
   "settingsAppearanceShowNumbers": "顯示數字",
   "settingsAppearanceShowNumbersDescription": "在每篇貼文下方顯示計數",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "絕對時間戳記",
   "settingsAppearanceAbsoluteTimestampDescription": "在貼文上顯示確切的時間戳記",
   "settingsAppearanceShowPlatformLogo": "顯示來源平台圖示",

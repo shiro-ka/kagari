@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Gestreckt",
   "settingsAppearanceShowNumbers": "Zahlen anzeigen",
   "settingsAppearanceShowNumbersDescription": "Zähler unter jedem Beitrag anzeigen",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Absoluter Zeitstempel",
   "settingsAppearanceAbsoluteTimestampDescription": "Exakte Zeitstempel bei Beiträgen anzeigen",
   "settingsAppearanceShowPlatformLogo": "Icons der Quellplattform anzeigen",

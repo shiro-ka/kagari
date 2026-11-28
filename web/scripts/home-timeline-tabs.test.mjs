@@ -28,6 +28,9 @@ before(async () => {
 		'$lib/components/AppTopBar.svelte': './TopBar.mjs',
 		'$lib/components/FaIcon.svelte': './Empty.mjs',
 		'$lib/components/home/HomeTimelineTabPanel.svelte': './Empty.mjs',
+		'$lib/components/home/HomeDeck.svelte': './Empty.mjs',
+		'$lib/components/home/homeTabIcon': new URL('../src/lib/components/home/homeTabIcon.ts', import.meta.url).href,
+		'$lib/deck/deckLayout.svelte': './fixture.mjs',
 		'$lib/i18n/uiStrings': './fixture.mjs',
 		'$lib/paraglide/messages.js': './fixture.mjs',
 		'$lib/components/UiTimeline/TimelineLoadingPlaceholderList.svelte': './Empty.mjs',
@@ -56,6 +59,7 @@ before(async () => {
 		}
 		export function localizedUiString(value) { return value; }
 		export function localizedUiText(value) { return value.string; }
+		export const deckLayout = { active: false };
 		export const m = new Proxy({}, { get: (_, key) => () => key });
 	`);
 	({ default: HomePage } = await import(pathToFileURL(path.join(directory, 'HomePage.mjs'))));

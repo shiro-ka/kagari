@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Estirar",
   "settingsAppearanceShowNumbers": "Mostrar números",
   "settingsAppearanceShowNumbersDescription": "Mostrar contadores bajo cada post",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Marca de tiempo absoluta",
   "settingsAppearanceAbsoluteTimestampDescription": "Mostrar marcas de tiempo exactas en las publicaciones",
   "settingsAppearanceShowPlatformLogo": "Mostrar iconos de plataforma",

@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "Venytä",
   "settingsAppearanceShowNumbers": "Näytä luvut",
   "settingsAppearanceShowNumbersDescription": "Näytä määrät kunkin julkaisun alla",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "Absoluuttinen aikaleima",
   "settingsAppearanceAbsoluteTimestampDescription": "Näytä tarkat aikaleimat julkaisuissa",
   "settingsAppearanceShowPlatformLogo": "Näytä alustakuvakkeet",

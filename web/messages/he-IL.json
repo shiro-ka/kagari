@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "פריסה רחבה",
   "settingsAppearanceShowNumbers": "הצג מספרים",
   "settingsAppearanceShowNumbersDescription": "הצג מונים מתחת לכל פוסט",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "חותמת זמן מוחלטת",
   "settingsAppearanceAbsoluteTimestampDescription": "הצג חותמות זמן מדויקות בפוסטים",
   "settingsAppearanceShowPlatformLogo": "הצג אייקונים של פלטפורמת המקור",

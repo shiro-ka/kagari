@@ -4,6 +4,7 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import UiTimelinePost from '$lib/components/UiTimeline/Post.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import {
 		useEnvironmentSettings,
 		type AvatarShape,
@@ -189,6 +190,16 @@
 					{/if}
 				</div>
 			{:else if kind === 'display'}
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'TableList',
+						m.settingsDeckColumnsOnNarrow(),
+						m.settingsDeckColumnsOnNarrowDescription(),
+						deckLayout.columnsOnNarrow,
+						(event) => deckLayout.setColumnsOnNarrow(checked(event))
+					)}
+				</div>
+
 				{@render PreviewBlock()}
 
 				<div class="list rounded-box border border-base-300 bg-base-100">

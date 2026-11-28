@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "늘이기",
   "settingsAppearanceShowNumbers": "숫자 표시",
   "settingsAppearanceShowNumbersDescription": "각 게시물 아래에 카운트 표시",
+  "settingsDeckColumnsOnNarrow": "Columns on narrow screens",
+  "settingsDeckColumnsOnNarrowDescription": "Keep the home tabs side by side as columns and scroll sideways, even when the window is narrow",
   "settingsAppearanceAbsoluteTimestamp": "절대 타임스탬프",
   "settingsAppearanceAbsoluteTimestampDescription": "게시물에 정확한 타임스탬프 표시",
   "settingsAppearanceShowPlatformLogo": "소스 플랫폼 아이콘 표시",

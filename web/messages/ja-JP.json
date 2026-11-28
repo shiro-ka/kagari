@@ -371,6 +371,8 @@
   "settingsAppearancePostActionStyleStretch": "引き伸ばす",
   "settingsAppearanceShowNumbers": "件数を表示",
   "settingsAppearanceShowNumbersDescription": "各投稿の下にカウントを表示する",
+  "settingsDeckColumnsOnNarrow": "狭い画面でも列を並べる",
+  "settingsDeckColumnsOnNarrowDescription": "画面の幅が狭いときも、ホームのタブを列にして横に並べ、横にスクロールして見ます",
   "settingsAppearanceAbsoluteTimestamp": "絶対時刻表示",
   "settingsAppearanceAbsoluteTimestampDescription": "投稿に正確な日時を表示します",
   "settingsAppearanceShowPlatformLogo": "プラットフォームのアイコンを表示",
