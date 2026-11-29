@@ -51,7 +51,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsAccountsTitle()} | Flare</title>
+	<title>{m.settingsAccountsTitle()} | kagari</title>
 </svelte:head>
 
 <div class="accounts-page bg-base-200">

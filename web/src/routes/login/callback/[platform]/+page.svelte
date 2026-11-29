@@ -41,7 +41,7 @@
 </script>
 
 <svelte:head>
-    <title>{m.loginCallbackTitle()} | Flare</title>
+    <title>{m.loginCallbackTitle()} | kagari</title>
 </svelte:head>
 
 <div class="callback-page bg-base-200">

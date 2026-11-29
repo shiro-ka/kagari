@@ -528,7 +528,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.tabSettingsTitle()} | Flare</title>
+	<title>{m.tabSettingsTitle()} | kagari</title>
 </svelte:head>
 
 <div class="tab-settings-page bg-base-200">

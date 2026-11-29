@@ -102,7 +102,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsStorageTitle()} | Flare</title>
+	<title>{m.settingsStorageTitle()} | kagari</title>
 </svelte:head>
 
 <div class="storage-page bg-base-200">

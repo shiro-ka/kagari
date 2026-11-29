@@ -113,7 +113,7 @@
 </script>
 
 <svelte:head>
-    <title>{m.loginButton()} | Flare</title>
+    <title>{m.loginButton()} | kagari</title>
 </svelte:head>
 
 <div class="login-page bg-base-200">

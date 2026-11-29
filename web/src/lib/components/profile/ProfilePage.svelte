@@ -460,7 +460,7 @@
 <svelte:head>
     <title
         >{displayProfile ? profileNameText(displayProfile) : m.profileTitle()} |
-        Flare</title
+        kagari</title
     >
 </svelte:head>
 

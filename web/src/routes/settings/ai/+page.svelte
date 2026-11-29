@@ -52,7 +52,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsAiConfigTitle()} | Flare</title>
+	<title>{m.settingsAiConfigTitle()} | kagari</title>
 </svelte:head>
 
 <div class="settings-subpage bg-base-200">

@@ -16,9 +16,8 @@
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
-	import favicon from '$lib/assets/favicon.svg';
 	import { initializeFirebaseAnalytics } from '$lib/firebase/firebase';
-	import logo from '$lib/assets/logo.svg';
+	import kagariIcon from '$lib/assets/kagari.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
@@ -61,7 +60,7 @@
 		activeTab === 'Home' && deckLayout.active && !selectedSecondaryTimeline
 	);
 	const pageTitle = $derived(
-		selectedSecondaryTimeline ? timelineTabTitle(selectedSecondaryTimeline) : activeTab ? tabTitle(activeTab) : 'Flare'
+		selectedSecondaryTimeline ? timelineTabTitle(selectedSecondaryTimeline) : activeTab ? tabTitle(activeTab) : 'kagari'
 	);
 
 	$effect(() => {
@@ -298,8 +297,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<title>{pageTitle === 'Flare' ? 'Flare' : `${pageTitle} | Flare`}</title>
+	<link rel="icon" href={kagariIcon} />
+	<title>{pageTitle === 'kagari' ? 'kagari' : `${pageTitle} | kagari`}</title>
 </svelte:head>
 
 <EnvironmentSettingsProvider>
@@ -321,7 +320,7 @@
 		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
 			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
 				<div class="sidebar-brand">
-					<img class="brand-mark" src={logo} alt="Flare" />
+					<img class="brand-mark" src={kagariIcon} alt="kagari" />
 				</div>
 
 				<ul class="menu menu-lg w-full items-center gap-2 p-2">
