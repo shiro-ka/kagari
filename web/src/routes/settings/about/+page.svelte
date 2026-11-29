@@ -1,59 +1,51 @@
 <script lang="ts">
-	import logoUrl from '$lib/assets/logo.svg';
+	import kagariIcon from '$lib/assets/kagari.svg';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
-	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { appVersion } from '$lib/appVersion';
 
 	type AboutLink = {
 		title: string;
 		subtitle: string;
 		icon: string;
-		href: string;
+		href?: string;
 	};
 
-	const environmentSettings = useEnvironmentSettings();
-	const appSettingsState = $derived(environmentSettings.appSettings());
-	const appVersion = $derived(
-		appSettingsState.type === 'Success' ? appSettingsState.data.version : undefined
-	);
-	const links = $derived<AboutLink[]>([
-		{
-			title: m.settingsAboutSourceCode(),
-			subtitle: 'https://github.com/flaresocialapp/Flare',
-			icon: 'Github',
-			href: 'https://github.com/flaresocialapp/Flare',
-		},
-		{
-			title: m.settingsAboutTelegram(),
-			subtitle: m.settingsAboutTelegramDescription(),
-			icon: 'Telegram',
-			href: 'https://t.me/+VZ63fqNQXIA0MzVl',
-		},
-		{
-			title: m.settingsAboutDiscord(),
-			subtitle: m.settingsAboutDiscordDescription(),
-			icon: 'Discord',
-			href: 'https://discord.gg/De9NhXBryT',
-		},
-		{
-			title: m.settingsAboutLocalization(),
-			subtitle: m.settingsAboutLocalizationDescription(),
-			icon: 'Translate',
-			href: 'https://crowdin.com/project/flareapp',
-		},
-		{
-			title: m.settingsPrivacyPolicy(),
-			subtitle: 'https://legal.mask.io/maskbook',
-			icon: 'Lock',
-			href: 'https://legal.mask.io/maskbook/',
-		},
+	const linkGroups = $derived<AboutLink[][]>([
+		[
+			{
+				title: 'GitHub',
+				subtitle: 'https://github.com/shiro-ka/kagari',
+				icon: 'Github',
+				href: 'https://github.com/shiro-ka/kagari',
+			},
+			{
+				title: 'Firefox Add-ons',
+				subtitle: m.settingsAboutComingSoon(),
+				icon: 'Firefox',
+			},
+			{
+				title: 'Mado',
+				subtitle: m.settingsAboutFeedback(),
+				icon: 'Envelope',
+				href: 'https://mado.blue/@shiro-ka.bsky.social/lab49',
+			},
+		],
+		[
+			{
+				title: 'fork of Flare',
+				subtitle: 'https://github.com/flaresocialapp/Flare',
+				icon: 'CodeBranch',
+				href: 'https://github.com/flaresocialapp/Flare',
+			},
+		],
 	]);
 </script>
 
 <svelte:head>
-	<title>{m.settingsAboutTitle()} | Flare</title>
+	<title>{m.settingsAboutTitle()} | kagari</title>
 </svelte:head>
 
 <div class="about-page bg-base-200">
@@ -65,33 +57,43 @@
 
 	<div class="about-content">
 		<section class="about-header" aria-label={m.settingsAboutTitle()}>
-			<img class="app-logo" src={logoUrl} alt="Flare" />
+			<img class="app-logo" src={kagariIcon} alt="" />
 			<div class="about-copy">
-				<h1>Flare</h1>
-				<p>{m.settingsAboutDescription()}</p>
+				<h1>kagari</h1>
 				{#if appVersion}
 					<span class="version-badge">{appVersion}</span>
 				{/if}
 			</div>
 		</section>
 
-		<section class="settings-section" aria-labelledby="about-links-heading">
-			<h2 id="about-links-heading" class="section-title">{m.settingsAboutTitle()}</h2>
+		{#each linkGroups as group, index (index)}
 			<div class="list rounded-box border border-base-300 bg-base-100">
-				{#each links as link (link.href)}
-					<a class="list-row about-row" href={link.href} target="_blank" rel="noreferrer">
-						<span class="setting-icon bg-base-200">
-							<FaIcon name={link.icon} size={18} />
-						</span>
-						<span class="link-copy">
-							<span class="link-title">{link.title}</span>
-							<span class="link-subtitle">{link.subtitle}</span>
-						</span>
-						<FaIcon name="ChevronRight" size={13} />
-					</a>
+				{#each group as link (link.title)}
+					{#if link.href}
+						<a class="list-row about-row" href={link.href} target="_blank" rel="noreferrer">
+							<span class="setting-icon bg-base-200">
+								<FaIcon name={link.icon} size={18} />
+							</span>
+							<span class="link-copy">
+								<span class="link-title">{link.title}</span>
+								<span class="link-subtitle">{link.subtitle}</span>
+							</span>
+							<FaIcon name="ChevronRight" size={13} />
+						</a>
+					{:else}
+						<div class="list-row about-row about-row-disabled" aria-disabled="true">
+							<span class="setting-icon bg-base-200">
+								<FaIcon name={link.icon} size={18} />
+							</span>
+							<span class="link-copy">
+								<span class="link-title">{link.title}</span>
+								<span class="link-subtitle">{link.subtitle}</span>
+							</span>
+						</div>
+					{/if}
 				{/each}
 			</div>
-		</section>
+		{/each}
 	</div>
 </div>
 
@@ -117,8 +119,6 @@
 	.app-logo {
 		width: 6.5rem;
 		height: 6.5rem;
-		border-radius: 1.5rem;
-		box-shadow: 0 1rem 2.5rem color-mix(in oklab, var(--color-base-content) 18%, transparent);
 	}
 
 	.about-copy {
@@ -130,15 +130,10 @@
 
 	.about-copy h1 {
 		margin: 0;
+		color: #dc94af;
 		font-size: 2rem;
 		font-weight: 750;
 		line-height: 1.1;
-	}
-
-	.about-copy p {
-		margin: 0;
-		color: color-mix(in oklab, var(--color-base-content) 64%, transparent);
-		line-height: 1.45;
 	}
 
 	.version-badge {
@@ -147,20 +142,10 @@
 		font-size: 0.8rem;
 	}
 
-	.settings-section,
 	.link-copy {
 		display: grid;
 		gap: 0.45rem;
 		min-width: 0;
-	}
-
-	.section-title {
-		padding-inline: 0.25rem;
-		color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
-		font-size: 0.74rem;
-		font-weight: 700;
-		letter-spacing: 0;
-		text-transform: uppercase;
 	}
 
 	.about-row {
@@ -170,6 +155,10 @@
 		gap: 0.75rem;
 		min-height: 4.35rem;
 		padding: 0.8rem 1rem;
+	}
+
+	.about-row-disabled {
+		opacity: 0.6;
 	}
 
 	.setting-icon {

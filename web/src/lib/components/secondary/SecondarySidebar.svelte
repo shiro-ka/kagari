@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appVersion } from '$lib/appVersion';
 	import { appHref, appUrl } from '$lib/routing';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -22,54 +23,9 @@
 
 	let searchQuery = $state('');
 	const secondaryTabs = createSecondaryTabsPresenter();
-	const appVersion = __FLARE_APP_VERSION__;
 	const secondaryItems = $derived(
 		secondaryTabs.items.type === 'Success' ? secondaryTabs.items.data : []
 	);
-	const projectFooterLinks = $derived([
-		{
-			label: m.settingsAboutSourceCode(),
-			href: 'https://github.com/flaresocialapp/Flare',
-			icon: 'Github',
-		},
-		{
-			label: m.settingsAboutTelegram(),
-			href: 'https://t.me/+VZ63fqNQXIA0MzVl',
-			icon: 'Telegram',
-		},
-		{
-			label: m.settingsAboutDiscord(),
-			href: 'https://discord.gg/De9NhXBryT',
-			icon: 'Discord',
-		},
-		{
-			label: m.settingsPrivacyPolicy(),
-			href: 'https://legal.mask.io/maskbook/',
-			icon: 'Lock',
-		},
-	]);
-	const downloadFooterLinks = $derived([
-		{
-			label: 'App Store',
-			href: 'https://apps.apple.com/us/app/flare-social-network-client/id6476077738',
-			icon: 'Apple',
-		},
-		{
-			label: 'Google Play',
-			href: 'https://play.google.com/store/apps/details?id=dev.dimension.flare',
-			icon: 'GooglePlay',
-		},
-		{
-			label: 'F-Droid',
-			href: 'https://f-droid.org/packages/dev.dimension.flare',
-			icon: 'Android',
-		},
-		{
-			label: 'AppImage',
-			href: 'https://github.com/flaresocialapp/Flare/releases/latest',
-			icon: 'Github',
-		},
-	]);
 
 	function secondaryTabKey(tab: SecondaryTabsPresenterTab): string {
 		if (tab.timelineTabItem) return `timeline:${tab.timelineTabItem.key}`;
@@ -230,22 +186,6 @@
 		</div>
 
 		<footer class="secondary-footer">
-			<nav class="footer-links" aria-label={m.settingsAboutTitle()}>
-				{#each projectFooterLinks as link (link.href)}
-					<a href={link.href} target="_blank" rel="noreferrer">
-						<FaIcon name={link.icon} size={12} />
-						<span>{link.label}</span>
-					</a>
-				{/each}
-			</nav>
-			<nav class="footer-links" aria-label={m.secondaryFooterDownloadApp()}>
-				{#each downloadFooterLinks as link (link.href)}
-					<a href={link.href} target="_blank" rel="noreferrer">
-						<FaIcon name={link.icon} size={12} />
-						<span>{link.label}</span>
-					</a>
-				{/each}
-			</nav>
 			{#if appVersion}
 				<p>{m.secondaryFooterVersion({ version: appVersion })}</p>
 			{/if}
@@ -295,27 +235,6 @@
 		color: color-mix(in oklab, var(--color-base-content) 56%, transparent);
 		font-size: 0.74rem;
 		line-height: 1.25;
-	}
-
-	.footer-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 0.75rem;
-	}
-
-	.footer-links a {
-		display: inline-flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.3rem;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.footer-links a:hover {
-		color: var(--color-base-content);
-		text-decoration: underline;
-		text-underline-offset: 0.15rem;
 	}
 
 	.secondary-footer p {
