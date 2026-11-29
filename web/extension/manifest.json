@@ -2,6 +2,10 @@
   "manifest_version": 3,
   "name": "kagari",
   "version": "0.1",
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "kagari@lab49",
@@ -16,12 +20,14 @@
     }
   },
   "action": {
-    "default_title": "kagari"
+    "default_title": "kagari",
+    "default_icon": "icon.svg"
   },
   "sidebar_action": {
     "default_title": "kagari",
     "default_panel": "index.html",
-    "open_at_install": false
+    "open_at_install": false,
+    "default_icon": "icon.svg"
   },
   "background": {
     "scripts": [
