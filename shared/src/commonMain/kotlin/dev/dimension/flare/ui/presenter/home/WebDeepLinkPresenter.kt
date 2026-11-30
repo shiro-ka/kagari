@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import dev.dimension.flare.ui.model.ClickContext
 import dev.dimension.flare.ui.model.ClickEvent
+import dev.dimension.flare.ui.model.UiPoll
 import dev.dimension.flare.ui.model.UriLauncher
 import dev.dimension.flare.ui.model.onClicked
 import dev.dimension.flare.ui.presenter.PresenterBase
@@ -11,6 +12,7 @@ import dev.dimension.flare.ui.route.isWebSupported
 import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.route.toWebPath
 import dev.dimension.flare.web.shared.WebPresenter
+import kotlinx.collections.immutable.toImmutableList
 
 @WebPresenter("deepLink")
 public class WebDeepLinkPresenter(
@@ -23,6 +25,11 @@ public class WebDeepLinkPresenter(
         public fun performClickEvent(clickEvent: ClickEvent)
 
         public fun canHandle(clickEvent: ClickEvent): Boolean
+
+        public fun vote(
+            poll: UiPoll,
+            selectedOptions: List<Int>,
+        )
     }
 
     @Composable
@@ -47,6 +54,13 @@ public class WebDeepLinkPresenter(
             }
 
             override fun canHandle(clickEvent: ClickEvent): Boolean = clickEvent.isWebSupported()
+
+            override fun vote(
+                poll: UiPoll,
+                selectedOptions: List<Int>,
+            ) {
+                poll.onVote.invoke(clickContext(deepLinkState), selectedOptions.toImmutableList())
+            }
         }
     }
 

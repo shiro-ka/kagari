@@ -98,6 +98,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.profile.MuteUserPresenter",
             "dev.dimension.flare.ui.presenter.profile.UnmuteUserPresenter",
             "dev.dimension.flare.ui.presenter.status.action.DeleteStatusPresenter",
+            "dev.dimension.flare.ui.presenter.status.action.AddReactionPresenter",
             "dev.dimension.flare.ui.presenter.status.StatusContextPresenter",
         ).joinToString(","),
     )

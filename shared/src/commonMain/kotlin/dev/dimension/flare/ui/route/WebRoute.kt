@@ -11,6 +11,18 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${accountType.toWebAccountSegment()}/status/${statusKey.toWebPathSegment()}"
         }
 
+        is DeeplinkRoute.Gallery.Detail -> {
+            "/${accountType.toWebAccountSegment()}/status/${statusKey.toWebPathSegment()}"
+        }
+
+        is DeeplinkRoute.Status.AddReaction -> {
+            "/action/react?account=${accountType.toWebAccountSegment()}&status=${statusKey.toWebPathSegment()}"
+        }
+
+        is DeeplinkRoute.Media.Image -> {
+            "/action/image?url=${uri.toWebPathSegment()}"
+        }
+
         is DeeplinkRoute.Profile.User -> {
             "/${accountType.toWebAccountSegment()}/profile/${userKey.toWebPathSegment()}"
         }
