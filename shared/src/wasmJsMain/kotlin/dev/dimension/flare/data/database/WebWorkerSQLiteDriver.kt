@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+
 package dev.dimension.flare.data.database
 
 import androidx.sqlite.SQLITE_DATA_BLOB
@@ -33,7 +35,6 @@ import org.khronos.webgl.get
 import org.khronos.webgl.set
 import org.w3c.dom.ErrorEvent
 import org.w3c.dom.Worker
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.js
 
 internal class WebWorkerSQLiteDriver(
@@ -466,20 +467,14 @@ private fun newMessage(
         this.error = null
     }
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun <T : JsAny> newObject(): T = js("({})")
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun Long.toBigInt(): JsAny = longToBigInt(this)
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun longToBigInt(value: Long): JsAny = js("value")
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun bigIntToLong(value: JsAny): Long = js("BigInt.asIntN(64, value)")
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun isBigInt(value: JsAny): Boolean = js("typeof value === 'bigint'")
 
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun toNumber(value: JsAny): Double = js("Number(value)")
