@@ -604,5 +604,17 @@
   "settingsAiUseShared": "翻訳と要約のAI設定を使用する",
   "settingsAiUseSharedDescription": "オフにすると、AI エージェントのサーバー、モデル、推論レベルを個別に設定できます。",
   "settingsAiAgentEnabled": "AIエージェントを有効にする",
-  "settingsAiAgentDescription": "対応モデルが設定されている場合に、AI エージェントを開くボタンを表示します。"
+  "settingsAiAgentDescription": "対応モデルが設定されている場合に、AI エージェントを開くボタンを表示します。",
+  "actionDialogDeleteMessage": "この投稿を削除しますか？",
+  "actionDialogBlockTitle": "ユーザーをブロック",
+  "actionDialogBlockMessage": "本当にこのユーザーをブロックしますか？",
+  "actionDialogUnblockTitle": "ユーザーのブロックを解除",
+  "actionDialogUnblockMessage": "本当にこのユーザーのブロックを解除しますか？",
+  "actionDialogMuteTitle": "ユーザーをミュート",
+  "actionDialogMuteMessage": "本当にこのユーザーをミュートしますか？",
+  "actionDialogUnmuteTitle": "ユーザーのミュートを解除",
+  "actionDialogUnmuteMessage": "本当にこのユーザーのミュートを解除しますか？",
+  "actionFixvxShare": "Fixvxで共有",
+  "actionCopyLink": "リンクをコピー",
+  "actionLinkCopied": "コピーしました"
 }

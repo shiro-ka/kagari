@@ -109,7 +109,7 @@
             : null,
     );
     const profileActions = $derived(
-        hasResolvedProfileRoute && hasCurrentProfileState ? profileState.actions : [],
+        hasResolvedProfileRoute && hasCurrentProfileState ? deepLink.supportedMenu(profileState.actions) : [],
     );
     const profileTabs = $derived<ProfileStateTab[]>(
         hasResolvedProfileRoute && hasCurrentProfileState && profileState.tabs.type === "Success"

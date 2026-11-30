@@ -128,11 +128,6 @@
 														<FaIcon name={tab.icon} size={16} />
 														<span>{localizedUiString(tab.title)}</span>
 													</a>
-												{:else}
-													<button class="w-full justify-start" type="button" disabled>
-														<FaIcon name={tab.icon} size={16} />
-														<span>{localizedUiString(tab.title)}</span>
-													</button>
 												{/if}
 											</li>
 										{/each}

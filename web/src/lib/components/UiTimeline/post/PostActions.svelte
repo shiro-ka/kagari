@@ -21,7 +21,9 @@
 
 	const deepLink = useDeepLink();
 	const componentId = $props.id();
-	const visibleActions = $derived(actions.filter((action) => action.type !== 'Divider'));
+	const visibleActions = $derived(
+		deepLink.supportedMenu(actions).filter((action) => action.type !== 'Divider'),
+	);
 	const lastAction = $derived(visibleActions.at(-1));
 	const lastActionHasCount = $derived(
 		lastAction?.type === 'Item' ? lastAction.count != null : lastAction?.displayItem.count != null,

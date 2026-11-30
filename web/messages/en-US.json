@@ -604,5 +604,17 @@
   "composeVisibilityFriends": "Friends circle",
   "composeVisibilityFriendsDescription": "Only people who follow you and whom you follow can see this post",
   "composeVisibilitySelf": "Only me",
-  "composeVisibilitySelfDescription": "Only you can see this post"
+  "composeVisibilitySelfDescription": "Only you can see this post",
+  "actionDialogDeleteMessage": "Delete this post?",
+  "actionDialogBlockTitle": "Block user",
+  "actionDialogBlockMessage": "Are you sure you want to block this user?",
+  "actionDialogUnblockTitle": "Unblock user",
+  "actionDialogUnblockMessage": "Are you sure you want to unblock this user?",
+  "actionDialogMuteTitle": "Mute user",
+  "actionDialogMuteMessage": "Are you sure you want to mute this user?",
+  "actionDialogUnmuteTitle": "Unmute user",
+  "actionDialogUnmuteMessage": "Are you sure you want to unmute this user?",
+  "actionFixvxShare": "Share via Fixvx",
+  "actionCopyLink": "Copy link",
+  "actionLinkCopied": "Copied"
 }

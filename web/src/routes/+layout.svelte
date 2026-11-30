@@ -19,6 +19,7 @@
 	import { initializeFirebaseAnalytics } from '$lib/firebase/firebase';
 	import kagariIcon from '$lib/assets/kagari.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
+	import ActionHost from '$lib/components/action/ActionHost.svelte';
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
@@ -441,6 +442,8 @@
 			{#if composeOverlayOpen}
 				<ComposeDialog routeUrl={composeOverlayUrl} onClose={closeComposeOverlay} />
 			{/if}
+
+			<ActionHost />
 		</main>
 		{/if}
 	</DeepLinkProvider>

@@ -16,6 +16,7 @@
 	} = $props();
 
 	const deepLink = useDeepLink();
+	const buttons = $derived(user.button.filter((action) => deepLink.canHandle(action.clickEvent)));
 </script>
 
 <article class="timeline-user">
@@ -27,9 +28,9 @@
 
 	<UserDisplay user={user.value} />
 
-	{#if user.button.length > 0}
+	{#if buttons.length > 0}
 		<div class="user-actions" aria-label={m.userActionsAriaLabel()}>
-			{#each user.button as action (action.updateKey)}
+			{#each buttons as action (action.updateKey)}
 				<button
 					class:btn-error={action.color === 'Red'}
 					class:btn-outline={action.color !== 'PrimaryColor'}

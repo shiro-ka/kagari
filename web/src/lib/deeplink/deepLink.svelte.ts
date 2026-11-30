@@ -10,7 +10,11 @@ export type DeepLinkContext = {
 	handle: (url: string) => void;
 	performClickEvent: (clickEvent: ClickEvent) => void;
 	canPerformClickEvent: (clickEvent: unknown) => clickEvent is ClickEvent;
+	canHandle: (clickEvent: unknown) => boolean;
+	supportedMenu: <T extends MenuNode>(actions: T[]) => T[];
 };
+
+type MenuNode = { type: 'Divider' } | { type: 'Group'; actions: MenuNode[] } | { type: 'Item'; clickEvent: unknown };
 
 export const [useDeepLink, provideDeepLink] = createContext<DeepLinkContext>();
 
@@ -25,7 +29,30 @@ export function createDeepLinkContext(state: WebDeepLinkPresenterState): DeepLin
 			state.performClickEvent(clickEvent as unknown as DeepLinkClickEvent);
 		},
 		canPerformClickEvent,
+		canHandle,
+		supportedMenu: <T extends MenuNode>(actions: T[]) => supportedMenu(actions, canHandle),
 	};
+
+	function canHandle(clickEvent: unknown): boolean {
+		if (!canPerformClickEvent(clickEvent)) return true;
+		return state.canHandle(clickEvent as unknown as DeepLinkClickEvent);
+	}
+}
+
+function supportedMenu<T extends MenuNode>(actions: T[], canHandle: (clickEvent: unknown) => boolean): T[] {
+	const kept: T[] = [];
+	for (const action of actions) {
+		if (action.type === 'Item') {
+			if (canHandle(action.clickEvent)) kept.push(action);
+		} else if (action.type === 'Group') {
+			const children = supportedMenu(action.actions, canHandle);
+			if (children.some((child) => child.type !== 'Divider')) kept.push({ ...action, actions: children });
+		} else if (kept.length > 0 && kept.at(-1)?.type !== 'Divider') {
+			kept.push(action);
+		}
+	}
+	while (kept.at(-1)?.type === 'Divider') kept.pop();
+	return kept;
 }
 
 function canPerformClickEvent(clickEvent: unknown): clickEvent is ClickEvent {
