@@ -15,8 +15,7 @@
           "personalCommunications",
           "authenticationInfo"
         ]
-      },
-      "update_url": "https://github.com/shiro-ka/kagari/releases/download/firefox-kagari/updates.json"
+      }
     }
   },
   "action": {
