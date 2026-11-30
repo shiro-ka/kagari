@@ -7,6 +7,7 @@ import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UriLauncher
 import dev.dimension.flare.ui.model.onClicked
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.route.isWebSupported
 import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.route.toWebPath
 import dev.dimension.flare.web.shared.WebPresenter
@@ -20,6 +21,8 @@ public class WebDeepLinkPresenter(
         public fun handle(url: String)
 
         public fun performClickEvent(clickEvent: ClickEvent)
+
+        public fun canHandle(clickEvent: ClickEvent): Boolean
     }
 
     @Composable
@@ -42,6 +45,8 @@ public class WebDeepLinkPresenter(
             override fun performClickEvent(clickEvent: ClickEvent) {
                 clickEvent.onClicked.invoke(clickContext(deepLinkState))
             }
+
+            override fun canHandle(clickEvent: ClickEvent): Boolean = clickEvent.isWebSupported()
         }
     }
 

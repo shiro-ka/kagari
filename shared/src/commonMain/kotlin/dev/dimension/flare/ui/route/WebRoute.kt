@@ -2,6 +2,8 @@ package dev.dimension.flare.ui.route
 
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.model.ClickEvent
+import dev.dimension.flare.ui.model.DeeplinkEvent
 
 public fun DeeplinkRoute.toWebPath(): String? =
     when (this) {
@@ -37,10 +39,61 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/compose?account=${accountKey.toWebPathSegment()}&type=reply&status=${replyTo.toWebPathSegment()}&rootId=${rootId.toWebPathSegment()}"
         }
 
+        is DeeplinkRoute.Status.DeleteConfirm -> {
+            "/action/delete?account=${accountType.toWebAccountSegment()}&status=${statusKey.toWebPathSegment()}"
+        }
+
+        is DeeplinkRoute.Status.ShareSheet -> {
+            buildString {
+                append("/action/share?url=${shareUrl.toWebPathSegment()}")
+                fxShareUrl?.let { append("&fx=${it.toWebPathSegment()}") }
+                fixvxShareUrl?.let { append("&fixvx=${it.toWebPathSegment()}") }
+            }
+        }
+
+        is DeeplinkRoute.BlockUser -> {
+            accountKey?.let { userActionPath("block", it, userKey) }
+        }
+
+        is DeeplinkRoute.UnblockUser -> {
+            accountKey?.let { userActionPath("unblock", it, userKey) }
+        }
+
+        is DeeplinkRoute.MuteUser -> {
+            accountKey?.let { userActionPath("mute", it, userKey) }
+        }
+
+        is DeeplinkRoute.UnmuteUser -> {
+            accountKey?.let { userActionPath("unmute", it, userKey) }
+        }
+
         else -> {
             null
         }
     }
+
+public fun ClickEvent.isWebSupported(): Boolean =
+    when (this) {
+        ClickEvent.Noop -> {
+            true
+        }
+
+        is ClickEvent.Deeplink -> {
+            when {
+                DeeplinkEvent.isDeeplinkEvent(url) -> true
+                DeeplinkRoute.isDeeplink(url) -> DeeplinkRoute.parse(url)?.isWebSupported() ?: false
+                else -> true
+            }
+        }
+    }
+
+public fun DeeplinkRoute.isWebSupported(): Boolean = this is DeeplinkRoute.OpenLinkDirectly || toWebPath() != null
+
+private fun userActionPath(
+    action: String,
+    accountKey: MicroBlogKey,
+    userKey: MicroBlogKey,
+): String = "/action/$action?account=${accountKey.toWebPathSegment()}&user=${userKey.toWebPathSegment()}"
 
 private fun AccountType.toWebAccountSegment(): String =
     when (this) {
