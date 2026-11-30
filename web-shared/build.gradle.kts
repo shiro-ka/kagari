@@ -93,6 +93,11 @@ ksp {
             "dev.dimension.flare.ui.presenter.home.TimelinePresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfilePresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfileWithUserNameAndHostPresenter",
+            "dev.dimension.flare.ui.presenter.profile.BlockUserPresenter",
+            "dev.dimension.flare.ui.presenter.profile.UnblockUserPresenter",
+            "dev.dimension.flare.ui.presenter.profile.MuteUserPresenter",
+            "dev.dimension.flare.ui.presenter.profile.UnmuteUserPresenter",
+            "dev.dimension.flare.ui.presenter.status.action.DeleteStatusPresenter",
             "dev.dimension.flare.ui.presenter.status.StatusContextPresenter",
         ).joinToString(","),
     )
