@@ -93,7 +93,7 @@ private class DatabaseWorker(
             statementId = result.statementId,
             parameterCount = result.parameterCount,
             columnNames = Array(result.columnNames.length) { result.columnNames[it]!!.toString() },
-            transactionOperation = TransactionOperation.from(sql),
+            transactionOperation = WorkerTransaction.from(sql),
             inTransactionSetter = inTransactionSetter,
         )
     }
@@ -200,7 +200,7 @@ private class WebWorkerSQLiteStatement(
     private val statementId: Int,
     private val parameterCount: Int,
     private val columnNames: Array<String>,
-    private val transactionOperation: TransactionOperation?,
+    private val transactionOperation: WorkerTransaction?,
     private val inTransactionSetter: (Boolean) -> Unit,
 ) : SQLiteStatement {
     private var isClosed = false
@@ -268,7 +268,7 @@ private class WebWorkerSQLiteStatement(
             if (transactionOperation != null) {
                 withContext(NonCancellable) {
                     result = databaseWorker.step(statementId, bindings)
-                    inTransactionSetter(transactionOperation == TransactionOperation.Begin)
+                    inTransactionSetter(transactionOperation == WorkerTransaction.Begin)
                 }
             } else {
                 result = databaseWorker.step(statementId, bindings)
@@ -381,13 +381,13 @@ private class StatementResult(
     }
 }
 
-private enum class TransactionOperation {
+private enum class WorkerTransaction {
     Begin,
     End,
     ;
 
     companion object {
-        fun from(sql: String): TransactionOperation? {
+        fun from(sql: String): WorkerTransaction? {
             val normalized = sql.trim()
             return when {
                 normalized.startsWith("BEGIN", ignoreCase = true) -> Begin
