@@ -33,6 +33,7 @@ import kotlin.time.Instant
 internal object KagariMisskeyUrlPreviewClient {
     private const val MAX_PREVIEWS = 500
     private val previewTtl = 30.minutes
+    private val failureTtl = 1.minutes
     private val metaTtl = 6.hours
     private val youtubeMusicPath = Regex("^/(?:watch|channel)")
 
@@ -49,15 +50,17 @@ internal object KagariMisskeyUrlPreviewClient {
         val cacheKey = "$host\n$lang\n$url"
         val now = Clock.System.now()
         previews.value[cacheKey]
-            ?.takeIf { now - it.second < previewTtl }
+            ?.takeIf { now < it.second }
             ?.let { return it.first }
         val client = client(accountKey)
         if (!urlPreviewEnabled(client, host)) {
             return null
         }
-        val card = fetch(client, accountKey, host, url, lang)
+        val fetched = fetch(client, accountKey, host, url, lang)
+        val card = fetched.getOrNull()
+        val expiresAt = now + if (fetched.isSuccess) previewTtl else failureTtl
         previews.update { current ->
-            val next = current + (cacheKey to (card to now))
+            val next = current + (cacheKey to (card to expiresAt))
             if (next.size > MAX_PREVIEWS) {
                 next.entries
                     .sortedByDescending { it.value.second }
@@ -125,7 +128,7 @@ internal object KagariMisskeyUrlPreviewClient {
         host: String,
         url: String,
         lang: String,
-    ): UiCard? =
+    ): Result<UiCard?> =
         try {
             val target =
                 URLBuilder(url)
@@ -145,15 +148,17 @@ internal object KagariMisskeyUrlPreviewClient {
                     parameters.append("lang", lang)
                 }.build()
             val response = client.get(request)
-            if (response.status == HttpStatusCode.OK) {
-                (JSON.parseToJsonElement(response.bodyAsText()) as? JsonObject)?.toCard(accountKey, url)
-            } else {
-                null
+            when {
+                response.status == HttpStatusCode.OK ->
+                    Result.success((JSON.parseToJsonElement(response.bodyAsText()) as? JsonObject)?.toCard(accountKey, url))
+                response.status.value >= 500 || response.status == HttpStatusCode.TooManyRequests ->
+                    Result.failure(IllegalStateException("Misskey URL preview failed: ${response.status}"))
+                else -> Result.success(null)
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            null
+        } catch (error: Exception) {
+            Result.failure(error)
         }
 
     private fun JsonObject.toCard(
