@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import MediaViewer from '$lib/components/media/MediaViewer.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
@@ -16,6 +17,14 @@
 	} = $props();
 
 	const componentId = $props.id();
+
+	let viewerIndex = $state<number | null>(null);
+
+	function openViewer(event: MouseEvent, index: number) {
+		event.preventDefault();
+		event.stopPropagation();
+		viewerIndex = index;
+	}
 
 	function altPopoverToken(index: number): string {
 		return `post-media-alt-${componentId.replace(/[^a-zA-Z0-9_-]/g, '-')}-${index}`;
@@ -51,6 +60,13 @@
 			{:else}
 				<img src={mediaPreview(item)} alt={item.description ?? ''} loading="lazy" />
 			{/if}
+
+			<button
+				class="media-open"
+				type="button"
+				aria-label={altText ?? item.type}
+				onclick={(event) => openViewer(event, index)}
+			></button>
 
 			{#if item.type === 'Video'}
 				<span class="media-badge">
@@ -93,6 +109,10 @@
 		</figure>
 	{/each}
 </div>
+
+{#if viewerIndex !== null}
+	<MediaViewer media={media.slice(0, 9)} index={viewerIndex} onClose={() => (viewerIndex = null)} />
+{/if}
 
 <style>
 	.media-grid {
@@ -159,6 +179,12 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+
+	.media-open {
+		position: absolute;
+		inset: 0;
+		cursor: zoom-in;
 	}
 
 	.media-audio img {

@@ -616,5 +616,7 @@
   "actionDialogUnmuteMessage": "Are you sure you want to unmute this user?",
   "actionFixvxShare": "Share via Fixvx",
   "actionCopyLink": "Copy link",
-  "actionLinkCopied": "Copied"
+  "actionLinkCopied": "Copied",
+  "mediaPrevious": "Previous",
+  "mediaNext": "Next"
 }

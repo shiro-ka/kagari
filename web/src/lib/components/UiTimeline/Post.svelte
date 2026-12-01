@@ -140,6 +140,12 @@
     );
     const postClickable = $derived(!isDetail && deepLink.canPerformClickEvent(post.clickEvent));
 
+    function votePoll(): void {
+        if (!post.poll || selectedPollOptions.length === 0) return;
+        deepLink.vote(post.poll, selectedPollOptions);
+        selectedPollOptions = [];
+    }
+
     function togglePollOption(index: number, multiple: boolean): void {
         selectedPollOptions = multiple
             ? selectedPollOptions.includes(index)
@@ -267,6 +273,7 @@
                         poll={post.poll}
                         selectedOptions={selectedPollOptions}
                         onToggleOption={togglePollOption}
+                        onVote={votePoll}
                     />
                 {/if}
 

@@ -7,10 +7,12 @@
 		poll,
 		selectedOptions,
 		onToggleOption,
+		onVote,
 	}: {
 		poll: UiPoll;
 		selectedOptions: number[];
 		onToggleOption: (index: number, multiple: boolean) => void;
+		onVote: () => void;
 	} = $props();
 </script>
 
@@ -33,6 +35,10 @@
 			class="btn btn-soft btn-sm rounded-box vote-button"
 			type="button"
 			disabled={selectedOptions.length === 0}
+			onclick={(event) => {
+				event.stopPropagation();
+				onVote();
+			}}
 		>
 			{m.pollVote()}
 		</button>
@@ -45,7 +51,10 @@
 		class="poll-option"
 		type="button"
 		disabled={!poll.canVote}
-		onclick={() => onToggleOption(index, poll.multiple)}
+		onclick={(event) => {
+			event.stopPropagation();
+			onToggleOption(index, poll.multiple);
+		}}
 	>
 		<div class="poll-option-top">
 			<span>{option.title}</span>
