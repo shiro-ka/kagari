@@ -11,7 +11,12 @@ export function webPresenterSubscribe(
 	id: number,
 	listener: (snapshotJson: string, refs: WebPresenterRefs) => void
 ): number;
-export function webPresenterDispatch(id: number, actionJson: string, refs: WebPresenterRefs): void;
+export function webPresenterDispatch(
+	id: number,
+	actionJson: string,
+	refs: WebPresenterRefs,
+	callbacks: WebPresenterCallbacks
+): void;
 export function webPresenterCall(
 	id: number,
 	actionJson: string,
