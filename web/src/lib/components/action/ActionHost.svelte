@@ -4,8 +4,15 @@
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
 	import ActionDialog from './ActionDialog.svelte';
 	import ReactionDialog from './ReactionDialog.svelte';
+	import QuickAction from './QuickAction.svelte';
+	import KagariConfirmDialog from './KagariConfirmDialog.svelte';
+	import KagariGateDialog from './KagariGateDialog.svelte';
+	import KagariReportDialog from './KagariReportDialog.svelte';
+	import ReportDialog from './ReportDialog.svelte';
 
 	let routeUrl = $state<string | null>(null);
+	let notice = $state<string | null>(null);
+	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const kind = $derived(routeUrl ? new URL(routeUrl, 'https://kagari.invalid').pathname.slice('/action/'.length) : '');
 
@@ -38,6 +45,12 @@
 	function close() {
 		routeUrl = null;
 	}
+
+	function showNotice(message: string) {
+		notice = message;
+		clearTimeout(noticeTimer);
+		noticeTimer = setTimeout(() => (notice = null), 3000);
+	}
 </script>
 
 {#if routeUrl}
@@ -46,8 +59,24 @@
 			<ReactionDialog {routeUrl} onClose={close} />
 		{:else if kind === 'image'}
 			<MediaViewer media={imageMedia(routeUrl)} onClose={close} />
+		{:else if kind === 'pin' || kind === 'mute-thread' || kind === 'feed-feedback'}
+			<QuickAction {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'hide-reply' || kind === 'detach-quote'}
+			<KagariConfirmDialog {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'gate'}
+			<KagariGateDialog {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'report' || kind === 'report-user'}
+			<KagariReportDialog {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'mastodon-report' || kind === 'misskey-report'}
+			<ReportDialog {routeUrl} onClose={close} />
 		{:else}
 			<ActionDialog {routeUrl} onClose={close} />
 		{/if}
 	{/key}
+{/if}
+
+{#if notice}
+	<div class="toast toast-center toast-bottom z-50">
+		<div class="alert" role="status">{notice}</div>
+	</div>
 {/if}

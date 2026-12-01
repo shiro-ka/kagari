@@ -186,6 +186,10 @@ export function actionLabel(action: ActionDisplayItem): string {
 	if (action.text?.type === 'Raw') return action.text.text;
 	if (action.text?.type === 'Localized') {
 		const text = localizedActionText(action.text.type_);
+		if (action.text.type_ === 'KagariReplyGate') {
+			const summary = kagariGateSummary(action.text.parameters);
+			return summary ? `${text} ${summary}` : text;
+		}
 		const parameters = action.text.parameters.filter(Boolean).join(' ');
 		return parameters ? `${text} ${parameters}` : text;
 	}
@@ -256,7 +260,64 @@ function localizedActionText(type: ActionMenuItemTextLocalizedType): string {
 			return m.actionFavorite();
 		case 'UnFavorite':
 			return m.actionUnfavorite();
+		case 'KagariReplyGate':
+			return m.kagariMenuGateTitle();
+		case 'KagariHideReply':
+			return m.kagariMenuHideReply();
+		case 'KagariUnhideReply':
+			return m.kagariMenuUnhideReply();
+		case 'KagariPinPost':
+			return m.kagariMenuPinPost();
+		case 'KagariUnpinPost':
+			return m.kagariMenuUnpinPost();
+		case 'KagariMuteThread':
+			return m.kagariMenuMuteThread();
+		case 'KagariUnmuteThread':
+			return m.kagariMenuUnmuteThread();
+		case 'KagariDetachQuote':
+			return m.kagariMenuDetachQuote();
+		case 'KagariReattachQuote':
+			return m.kagariMenuReattachQuote();
+		case 'KagariSendViaChat':
+			return m.kagariMenuSendViaChat();
+		case 'KagariPixivBookmarkPublic':
+			return m.kagariMenuPixivBookmarkPublic();
+		case 'KagariPixivBookmarkPrivate':
+			return m.kagariMenuPixivBookmarkPrivate();
+		case 'KagariPixivRemoveBookmark':
+			return m.kagariMenuPixivRemoveBookmark();
+		case 'KagariSave':
+			return m.kagariMenuSave();
+		case 'KagariPixivFollow':
+			return m.kagariMenuPixivFollow();
+		case 'KagariPixivFollowPrivate':
+			return m.kagariMenuPixivFollowPrivate();
+		case 'KagariPixivUnfollow':
+			return m.kagariMenuPixivUnfollow();
+		case 'KagariOpenInBrowser':
+			return m.kagariMenuOpenInBrowser();
+		case 'KagariViewCount':
+			return m.kagariMenuViewCount();
+		case 'KagariShowMoreLikeThis':
+			return m.kagariMenuShowMoreLikeThis();
+		case 'KagariShowLessLikeThis':
+			return m.kagariMenuShowLessLikeThis();
 	}
+}
+
+function kagariGateSummary(parameters: string[]): string | null {
+	if (parameters.length === 0 || (parameters.length === 1 && parameters[0] === 'reply-post')) return null;
+	const summary = parameters
+		.map((token) => {
+			if (token === 'nobody') return m.kagariMenuGateNobody();
+			if (token === 'followers') return m.kagariMenuGateFollowers();
+			if (token === 'following') return m.kagariMenuGateFollowing();
+			if (token === 'mentioned') return m.kagariMenuGateMentioned();
+			if (token.startsWith('lists:')) return m.kagariMenuGateLists({ value: token.slice('lists:'.length) });
+			return m.kagariMenuGateAnyone();
+		})
+		.join(m.kagariMenuGateSeparator());
+	return m.kagariMenuGateReply({ value: summary });
 }
 
 function localizedMessageText(id: string, args: string[] = []): string {
