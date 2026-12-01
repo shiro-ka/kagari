@@ -34,6 +34,7 @@ internal interface WebPresenterBinding {
         model: Any,
         actionJson: String,
         refs: JsArray<JsReference<Any>>,
+        callbacks: JsArray<JsAny>,
     )
 
     fun call(
@@ -114,8 +115,9 @@ public fun webPresenterDispatch(
     id: Int,
     actionJson: String,
     refs: JsArray<JsReference<Any>>,
+    callbacks: JsArray<JsAny>,
 ) {
-    presenterHandle(id).dispatch(actionJson, refs)
+    presenterHandle(id).dispatch(actionJson, refs, callbacks)
 }
 
 @JsExport
@@ -193,9 +195,10 @@ private class WebPresenterHandle(
     fun dispatch(
         actionJson: String,
         refs: JsArray<JsReference<Any>>,
+        callbacks: JsArray<JsAny>,
     ) {
         check(!closed) { "Web presenter is closed." }
-        binding.dispatch(binding.models.value, actionJson, refs)
+        binding.dispatch(binding.models.value, actionJson, refs, callbacks)
     }
 
     fun call(

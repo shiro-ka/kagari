@@ -220,8 +220,8 @@ private class WebPresenterProcessor(
                     allowRef = true,
                 ) ?: return null
             }
-        if (args.any { it.callback != null }) {
-            logger.error("@WebPresenter action callback parameters are not supported yet.", function)
+        if (returnValue != null && args.any { it.callback != null }) {
+            logger.error("@WebPresenter action callback parameters are only supported on actions returning Unit.", function)
             return null
         }
         return ActionModel(
@@ -389,6 +389,18 @@ internal object WebPresenterRenderer {
                         appendLine("}")
                         appendLine()
                     }
+                presenter.actions.forEach { action ->
+                    action.args
+                        .filter { it.callback != null }
+                        .forEach { argument ->
+                            val callback = requireNotNull(argument.callback)
+                            appendLine("private external interface ${presenter.actionCallbackInterfaceName(action, argument)} : JsAny {")
+                            appendLine("    @nativeInvoke")
+                            appendLine("    operator fun invoke(${callback.kotlinParameterDeclarations()})")
+                            appendLine("}")
+                            appendLine()
+                        }
+                }
             }
 
             presenters.forEach { presenter ->
@@ -495,6 +507,7 @@ internal object WebPresenterRenderer {
                 appendLine("                model: Any,")
                 appendLine("                actionJson: String,")
                 appendLine("                refs: JsArray<JsReference<Any>>,")
+                appendLine("                callbacks: JsArray<JsAny>,")
                 appendLine("            ) {")
                 appendLine("                val state = model as ${presenter.stateType}")
                 if (presenter.actions.any { it.args.isNotEmpty() } || stateDispatchProperties.isNotEmpty()) {
@@ -506,9 +519,13 @@ internal object WebPresenterRenderer {
                     value.codec.appendDispatchCase(this, property, value)
                 }
                 presenter.actions.forEach { action ->
-                    appendLine("                    ${action.name.kotlinString()} -> state.${action.name}(")
-                    appendArguments(action.args, refsName = "refs", indent = "                        ")
-                    appendLine("                    )")
+                    if (action.args.none { it.callback != null }) {
+                        appendLine("                    ${action.name.kotlinString()} -> state.${action.name}(")
+                        appendArguments(action.args, refsName = "refs", indent = "                        ")
+                        appendLine("                    )")
+                    } else {
+                        appendActionCallbackDispatch(presenter, action)
+                    }
                 }
                 appendLine(
                     "                    else -> error(\"Unknown ${presenter.name} action: \${webPresenterActionPath(actionJson)}\")",
@@ -590,6 +607,51 @@ internal object WebPresenterRenderer {
             appendLine("        )")
             appendLine("}")
         }
+
+    private fun StringBuilder.appendActionCallbackDispatch(
+        presenter: PresenterModel,
+        action: ActionModel,
+    ) {
+        val indent = "                    "
+        appendLine("$indent${action.name.kotlinString()} -> {")
+        action.args
+            .filter { it.callback != null }
+            .forEachIndexed { callbackIndex, argument ->
+                val interfaceName = presenter.actionCallbackInterfaceName(action, argument)
+                if (argument.nullable) {
+                    appendLine("$indent    val ${argument.callbackVariableName()} = callbacks[$callbackIndex] as $interfaceName?")
+                } else {
+                    appendLine("$indent    val ${argument.callbackVariableName()} = requireNotNull(callbacks[$callbackIndex]) as $interfaceName")
+                }
+            }
+        appendLine("$indent    state.${action.name}(")
+        action.args.forEach { argument ->
+            val callback = argument.callback
+            if (callback == null) {
+                appendLine(
+                    "$indent        ${argument.name} = ${
+                        argument.valueModel().readJsonExpression(
+                            objectName = "requireNotNull(args)",
+                            argumentName = argument.name,
+                            refsName = "refs",
+                        )
+                    },",
+                )
+            } else if (argument.nullable) {
+                appendLine("$indent        ${argument.name} = ${argument.callbackVariableName()}?.let { callback ->")
+                appendLine("$indent            { ${callback.kotlinParameterList()} ->")
+                appendLine("$indent                callback(${callback.kotlinArgumentList()})")
+                appendLine("$indent            }")
+                appendLine("$indent        },")
+            } else {
+                appendLine("$indent        ${argument.name} = { ${callback.kotlinParameterList()} ->")
+                appendLine("$indent            ${argument.callbackVariableName()}(${callback.kotlinArgumentList()})")
+                appendLine("$indent        },")
+            }
+        }
+        appendLine("$indent    )")
+        appendLine("$indent}")
+    }
 
     private fun StringBuilder.appendArguments(
         args: List<ArgumentModel>,
@@ -846,7 +908,22 @@ internal object WebPresenterRenderer {
                     appendLine("          \"args\": [")
                     action.args.forEachIndexed { argumentIndex, argument ->
                         append("            { \"name\": ${argument.name.jsonString()}, ")
-                        appendValueManifest(argument.valueModel(), includeValueKind = true)
+                        val callback = argument.callback
+                        if (callback == null) {
+                            appendValueManifest(argument.valueModel(), includeValueKind = true)
+                        } else {
+                            append("\"kind\": \"callback\", \"args\": [")
+                            callback.args.forEachIndexed { callbackArgumentIndex, callbackArgument ->
+                                append("{ \"name\": ${callbackArgument.name.jsonString()}, ")
+                                appendValueManifest(callbackArgument.valueModel(), includeValueKind = false)
+                                append(" }")
+                                if (callbackArgumentIndex != callback.args.lastIndex) {
+                                    append(", ")
+                                }
+                            }
+                            append("]")
+                            appendNullable(argument.nullable)
+                        }
                         append(" }")
                         appendLine(if (argumentIndex == action.args.lastIndex) "" else ",")
                     }
@@ -1483,6 +1560,7 @@ private fun PresenterModel.referencedRefs(): List<RefModel> =
         properties.forEach { it.valueModel().collectRefs(this) }
         actions.forEach { action ->
             action.args.forEach { it.valueModel().collectRefs(this) }
+            action.args.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectRefs(this) }
             action.returnValue?.valueModel()?.collectRefs(this)
         }
     }
@@ -1494,6 +1572,7 @@ private fun PresenterModel.referencedCustomValues(): List<CustomValueModel> =
         properties.forEach { it.valueModel().collectCustomValues(this) }
         actions.forEach { action ->
             action.args.forEach { it.valueModel().collectCustomValues(this) }
+            action.args.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectCustomValues(this) }
             action.returnValue?.valueModel()?.collectCustomValues(this)
         }
     }
@@ -1505,6 +1584,7 @@ private fun PresenterModel.referencedSealeds(): List<SealedModel> =
         properties.forEach { it.valueModel().collectSealeds(this) }
         actions.forEach { action ->
             action.args.forEach { it.valueModel().collectSealeds(this) }
+            action.args.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectSealeds(this) }
             action.returnValue?.valueModel()?.collectSealeds(this)
         }
     }
@@ -1531,6 +1611,7 @@ private fun PresenterModel.referencedArrays(): List<ArrayModel> =
         properties.forEach { it.valueModel().collectArrays(this) }
         actions.forEach { action ->
             action.args.forEach { it.valueModel().collectArrays(this) }
+            action.args.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectArrays(this) }
             action.returnValue?.valueModel()?.collectArrays(this)
         }
     }
@@ -1542,6 +1623,7 @@ private fun PresenterModel.referencedStateCodecValues(): List<StateCodecValue> =
         properties.forEach { it.valueModel().collectStateCodecValues(this) }
         actions.forEach { action ->
             action.args.forEach { it.valueModel().collectStateCodecValues(this) }
+            action.args.mapNotNull { it.callback }.flatMap { it.args }.forEach { it.valueModel().collectStateCodecValues(this) }
             action.returnValue?.valueModel()?.collectStateCodecValues(this)
         }
     }
@@ -2474,6 +2556,14 @@ private fun PresenterModel.callbackInterfaceName(parameter: ArgumentModel): Stri
     "${specName.removeSuffix("WebSpec")}${parameter.name.replaceFirstChar(Char::uppercaseChar)}Callback"
 
 private fun ArgumentModel.callbackVariableName(): String = "${name}Callback"
+
+private fun PresenterModel.actionCallbackInterfaceName(
+    action: ActionModel,
+    argument: ArgumentModel,
+): String =
+    "${specName.removeSuffix("WebSpec")}${action.name.replaceFirstChar(Char::uppercaseChar)}${
+        argument.name.replaceFirstChar(Char::uppercaseChar)
+    }Callback"
 
 private fun CallbackModel.kotlinParameterDeclarations(): String =
     args.joinToString(", ") { argument ->
