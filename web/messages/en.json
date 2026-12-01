@@ -775,5 +775,16 @@
   "kagariMenuOpenInBrowser": "Open in browser",
   "kagariMenuViewCount": "Views",
   "kagariMenuShowMoreLikeThis": "Show more like this",
-  "kagariMenuShowLessLikeThis": "Show less like this"
+  "kagariMenuShowLessLikeThis": "Show less like this",
+  "kagariEmbedFeed": "Feed",
+  "kagariEmbedUserList": "List",
+  "kagariEmbedModerationList": "Moderation list",
+  "kagariEmbedStarterPack": "Starter pack",
+  "kagariEmbedLabeler": "Labeler",
+  "kagariEmbedLikes": "{value} likes",
+  "kagariEmbedSeparator": " · ",
+  "kagariEmbedDeleted": "Deleted",
+  "kagariEmbedBlocked": "Blocked",
+  "kagariEmbedRemovedByAuthor": "Removed by author",
+  "kagariEmbedRemovedByYou": "Removed by you"
 }

@@ -775,5 +775,16 @@
   "kagariMenuOpenInBrowser": "ブラウザで開く",
   "kagariMenuViewCount": "閲覧数",
   "kagariMenuShowMoreLikeThis": "このような投稿を増やす",
-  "kagariMenuShowLessLikeThis": "このような投稿を減らす"
+  "kagariMenuShowLessLikeThis": "このような投稿を減らす",
+  "kagariEmbedFeed": "フィード",
+  "kagariEmbedUserList": "リスト",
+  "kagariEmbedModerationList": "モデレーションリスト",
+  "kagariEmbedStarterPack": "スターターパック",
+  "kagariEmbedLabeler": "ラベラー",
+  "kagariEmbedLikes": "いいね {value}",
+  "kagariEmbedSeparator": "・",
+  "kagariEmbedDeleted": "削除されています",
+  "kagariEmbedBlocked": "ブロックされています",
+  "kagariEmbedRemovedByAuthor": "投稿者が削除しました",
+  "kagariEmbedRemovedByYou": "あなたが削除しました"
 }

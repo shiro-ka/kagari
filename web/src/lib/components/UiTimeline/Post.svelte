@@ -9,6 +9,7 @@
     import PostBody from "./post/PostBody.svelte";
     import PostCard from "./post/PostCard.svelte";
     import PostHeader from "./post/PostHeader.svelte";
+    import PostKagariEmbed from "./post/PostKagariEmbed.svelte";
     import PostMediaGrid from "./post/PostMediaGrid.svelte";
     import PostPoll from "./post/PostPoll.svelte";
     import PostQuote from "./post/PostQuote.svelte";
@@ -322,6 +323,10 @@
 
                 {#if visibleCard}
                     <PostCard card={visibleCard} {appearance} />
+                {/if}
+
+                {#if post.kagariEmbed && !isQuote}
+                    <PostKagariEmbed embed={post.kagariEmbed} />
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
