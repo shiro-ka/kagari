@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.presenter.profile
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,6 +51,8 @@ import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -99,6 +102,8 @@ public class ProfilePresenter(
             relation.relationHandler.relation(actualUserKey).toUi()
         }
     }
+
+    private val kagariSourceActive = MutableStateFlow(true)
 
     private val isMeFlow by lazy {
         serviceFlow.map { service ->
@@ -150,7 +155,7 @@ public class ProfilePresenter(
                                 val timelinePresenter =
                                     object : TimelinePresenter() {
                                         init {
-                                            sourceActive = kagariProfileSourceActive(relationStateFlow)
+                                            sourceActive = kagariSourceActive
                                         }
 
                                         override val loader: Flow<RemoteLoader<UiTimelineV2>>
@@ -178,7 +183,7 @@ public class ProfilePresenter(
                                     }
                                 }
                             }
-                    val kagariTabs =
+                    suspend fun kagariTabs(): List<ProfileState.Tab> =
                         (service as? KagariProfileListSource)
                             ?.takeIf { service.accountKeyOrNull != null }
                             ?.let { source ->
@@ -198,7 +203,7 @@ public class ProfilePresenter(
                                         )
                                     }
                             }.orEmpty()
-                    val kagariMadoTabs =
+                    suspend fun kagariMadoTabs(): List<ProfileState.Tab> =
                         (service as? KagariMadoSource)
                             ?.takeIf { source -> runCatching { source.kagariMadoHasBoxes(actualUserKey) }.getOrDefault(false) }
                             ?.let { source ->
@@ -210,7 +215,18 @@ public class ProfilePresenter(
                                     ),
                                 )
                             }.orEmpty()
-                    flowOf(UiState.Success((tabs + kagariTabs + kagariMadoTabs).toImmutableList()))
+                    flow<UiState<ImmutableList<ProfileState.Tab>>> {
+                        emit(UiState.Success(tabs.toImmutableList()))
+                        val extraTabs =
+                            coroutineScope {
+                                val lists = async { kagariTabs() }
+                                val mado = async { kagariMadoTabs() }
+                                lists.await() + mado.await()
+                            }
+                        if (extraTabs.isNotEmpty()) {
+                            emit(UiState.Success((tabs + extraTabs).toImmutableList()))
+                        }
+                    }
                 }
         }
     }
@@ -278,6 +294,9 @@ public class ProfilePresenter(
             }
         }
         val relationState by relationStateFlow.flattenUiState()
+        LaunchedEffect(relationState) {
+            kagariSourceActive.value = kagariProfileSourceActive(relationState)
+        }
         val isMe by isMeFlow.collectAsUiState()
         val myAccountKey by myAccountKeyFlow.flattenUiState()
         val profileMenus by profileMenusFlow.collectAsState(emptyList<ActionMenu>().toImmutableList())

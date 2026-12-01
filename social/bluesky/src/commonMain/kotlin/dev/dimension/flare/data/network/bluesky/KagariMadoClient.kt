@@ -16,6 +16,8 @@ import io.ktor.http.Url
 import io.ktor.http.appendPathSegments
 import io.ktor.http.encodeURLPathPart
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonArray
@@ -70,17 +72,23 @@ internal object KagariMadoClient {
         val createdAt: Instant,
     )
 
-    suspend fun hasBoxes(did: String): Boolean = boxes(did).isNotEmpty()
+    suspend fun hasBoxes(did: String): Boolean = listRecords(did, BOX) { it.toBox() != null }.any { it.toBox() != null }
 
     suspend fun profile(
         did: String,
         handle: String,
     ): KagariMadoProfile {
-        val boxes = boxes(did)
+        val (boxes, answers, koes) =
+            coroutineScope {
+                val boxes = async { boxes(did) }
+                val answers = async { answers(did) }
+                val koes = async { listRecords(did, KOE) }
+                Triple(boxes.await(), answers.await(), koes.await())
+            }
         val boxByUri = boxes.associateBy { it.uri }
-        val answersByKoe = answers(did).groupBy { it.koe }
+        val answersByKoe = answers.groupBy { it.koe }
         val voices =
-            listRecords(did, KOE)
+            koes
                 .mapNotNull { it.toKoe() }
                 .mapNotNull { koe ->
                     val box = boxByUri[koe.box] ?: return@mapNotNull null
@@ -233,6 +241,7 @@ internal object KagariMadoClient {
     private suspend fun listRecords(
         did: String,
         collection: String,
+        enough: (Record) -> Boolean = { false },
     ): List<Record> {
         val pds = pds(did) ?: return emptyList()
         val records = mutableListOf<Record>()
@@ -253,6 +262,9 @@ internal object KagariMadoClient {
                     ?.mapNotNull { (it as? JsonObject)?.toRecord(collection) }
                     .orEmpty()
             records += page
+            if (page.any(enough)) {
+                return records
+            }
             val next = response.kagariMadoString("cursor")
             if (next == null || next == cursor || (response["records"] as? JsonArray).isNullOrEmpty()) {
                 return records
