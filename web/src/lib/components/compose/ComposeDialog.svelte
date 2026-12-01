@@ -388,7 +388,8 @@
 				pollEnabled ? visiblePollOptions.map((item) => item.trim()).filter(Boolean).join('\n') : '',
 				pollExpiredAfter,
 				!pollSingleChoice,
-				mediaItemsJson
+				mediaItemsJson,
+				''
 			);
 		} catch (error) {
 			mediaError = error instanceof Error ? error.message : m.composeUnableToPrepareMedia();

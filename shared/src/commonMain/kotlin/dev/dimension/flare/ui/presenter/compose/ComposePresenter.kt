@@ -16,6 +16,8 @@ import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeReplyRestriction
 import dev.dimension.flare.data.datasource.microblog.ComposeType
+import dev.dimension.flare.data.datasource.microblog.InteractionGate
+import dev.dimension.flare.data.datasource.microblog.KagariLinkCardPreview
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.accountKeyOrNull
 import dev.dimension.flare.data.datasource.microblog.accountProfileFlow
@@ -443,6 +445,13 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
+        var kagariMentionCandidates by remember {
+            mutableStateOf<ImmutableList<UiProfile>>(persistentListOf())
+        }
+        var kagariLinkCardPreview by remember {
+            mutableStateOf<KagariLinkCardPreview?>(null)
+        }
+        val kagariComposeConfig = composeConfig.takeSuccess()
         if (draftGroupId != null) {
             LaunchedEffect(Unit) {
                 selectedAccountsKeyFlow.value = persistentListOf()
@@ -616,6 +625,13 @@ public class ComposePresenter(
             visibility = visibilityState.takeSuccess()?.visibility,
             allVisibilities = visibilityState.takeSuccess()?.allVisibilities ?: persistentListOf(),
             replyRestriction = replyRestriction.takeIf { composeConfig.takeSuccess()?.canRestrictReplies == true },
+            kagariInteractionGateEnabled = kagariComposeConfig?.interactionGate != null,
+            kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
+            kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
+            kagariMentionSearchEnabled = kagariComposeConfig?.kagariMentionSearch != null,
+            kagariLinkCardEnabled = kagariComposeConfig?.kagariComposeLinks != null,
+            kagariMentionCandidates = kagariMentionCandidates,
+            kagariLinkCardPreview = kagariLinkCardPreview,
         ) {
             override fun setVisibility(value: UiTimelineV2.Post.Visibility) {
                 selection.setVisibility(value)
@@ -658,6 +674,7 @@ public class ComposePresenter(
                 pollExpiredAfter: Long,
                 pollMultiple: Boolean,
                 mediaItemsJson: String,
+                kagariOptionsJson: String,
             ) {
                 if (directSendState.phase == ComposeDirectSendPhase.Sending) {
                     return
@@ -677,6 +694,7 @@ public class ComposePresenter(
                         return@launch
                     }
 
+                    val kagariOptions = decodeWebComposeKagariOptions(kagariOptionsJson)
                     val data =
                         ComposeData(
                             content = content,
@@ -703,6 +721,20 @@ public class ComposePresenter(
                                             multiple = pollMultiple,
                                         )
                                     },
+                            interactionGate = kagariOptions.interactionGate,
+                            selfLabels = kagariOptions.selfLabels,
+                            kagariNoLinkCard = kagariOptions.noLinkCard,
+                            kagariTokimekiPoll =
+                                kagariOptions.tokimekiPoll?.let {
+                                    ComposeData.KagariTokimekiPoll(
+                                        options =
+                                            it.options
+                                                .map { option -> option.trim() }
+                                                .filter { option -> option.isNotEmpty() },
+                                        durationMillis = it.durationMillis,
+                                        label = it.label,
+                                    )
+                                },
                         )
 
                     val max = selectedAccounts.size
@@ -742,6 +774,30 @@ public class ComposePresenter(
 
             override fun clearDirectSendState() {
                 directSendState = ComposeDirectSendState.idle()
+            }
+
+            override fun kagariSearchMention(query: String) {
+                val search = kagariComposeConfig?.kagariMentionSearch
+                if (search == null || query.isBlank()) {
+                    kagariMentionCandidates = persistentListOf()
+                    return
+                }
+                scope.launch {
+                    val result = runCatching { search.search(query) }.getOrNull().orEmpty()
+                    kagariMentionCandidates = result.toImmutableList()
+                }
+            }
+
+            override fun kagariLoadLinkCard(url: String) {
+                val links = kagariComposeConfig?.kagariComposeLinks
+                if (links == null || url.isBlank()) {
+                    kagariLinkCardPreview = null
+                    return
+                }
+                if (kagariLinkCardPreview?.uri == url) return
+                scope.launch {
+                    kagariLinkCardPreview = runCatching { links.linkCard(url) }.getOrNull()
+                }
             }
 
             override fun selectAccount(accountKey: MicroBlogKey) {
@@ -841,6 +897,13 @@ public class ComposePresenter(
     }
 
     @OptIn(ExperimentalEncodingApi::class)
+    private fun decodeWebComposeKagariOptions(value: String): WebComposeKagariOptions {
+        if (value.isBlank()) return WebComposeKagariOptions()
+        return runCatching {
+            webComposeKagariOptionsJson.decodeFromString<WebComposeKagariOptions>(value)
+        }.getOrDefault(WebComposeKagariOptions())
+    }
+
     private fun decodeWebComposeMedia(value: String): List<ComposeData.Media> {
         if (value.isBlank()) return emptyList()
         return Json
@@ -960,6 +1023,23 @@ internal fun observeAllComposeAccounts(
         .combineLatestFlowLists()
         .map { it.toMap() }
         .distinctUntilChanged()
+
+private val webComposeKagariOptionsJson = Json { ignoreUnknownKeys = true }
+
+@Serializable
+private data class WebComposeKagariOptions(
+    val interactionGate: InteractionGate? = null,
+    val selfLabels: List<String> = emptyList(),
+    val noLinkCard: Boolean = false,
+    val tokimekiPoll: WebComposeTokimekiPoll? = null,
+)
+
+@Serializable
+private data class WebComposeTokimekiPoll(
+    val options: List<String>,
+    val durationMillis: Long,
+    val label: String,
+)
 
 @Serializable
 private data class WebComposeMedia(
@@ -1089,6 +1169,13 @@ public abstract class ComposeState(
     public val allVisibilities: ImmutableList<UiTimelineV2.Post.Visibility>,
     @WebIgnore
     public val replyRestriction: ComposeReplyRestriction?,
+    public val kagariInteractionGateEnabled: Boolean,
+    public val kagariSelfLabelsEnabled: Boolean,
+    public val kagariTokimekiPollEnabled: Boolean,
+    public val kagariMentionSearchEnabled: Boolean,
+    public val kagariLinkCardEnabled: Boolean,
+    public val kagariMentionCandidates: ImmutableList<UiProfile>,
+    public val kagariLinkCardPreview: KagariLinkCardPreview?,
 ) {
     @WebIgnore
     public val pollConfig: ComposeConfig.Poll?
@@ -1117,9 +1204,14 @@ public abstract class ComposeState(
         pollExpiredAfter: Long,
         pollMultiple: Boolean,
         mediaItemsJson: String,
+        kagariOptionsJson: String,
     )
 
     public abstract fun clearDirectSendState()
+
+    public abstract fun kagariSearchMention(query: String)
+
+    public abstract fun kagariLoadLinkCard(url: String)
 
     public abstract fun selectAccount(accountKey: MicroBlogKey)
 
