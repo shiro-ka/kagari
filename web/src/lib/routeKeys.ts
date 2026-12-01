@@ -1,7 +1,7 @@
 import type { AccountType, MicroBlogKey } from '@flare/web-presenters/statusContext.svelte';
 
-export function parseAccountType(value: string): AccountType {
-	if (value === 'guest') return { type: 'Guest' };
+export function parseAccountType(value: string | null): AccountType {
+	if (!value || value === 'guest') return { type: 'Guest' };
 	if (value.startsWith('guest@')) {
 		return { type: 'GuestHost', host: value.slice('guest@'.length) };
 	}

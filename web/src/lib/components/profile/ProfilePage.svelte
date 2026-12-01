@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
     import { page } from "$app/state";
     import AppBackButton from "$lib/components/AppBackButton.svelte";
     import AppTopBar from "$lib/components/AppTopBar.svelte";
@@ -111,9 +112,13 @@
     const profileActions = $derived(
         hasResolvedProfileRoute && hasCurrentProfileState ? deepLink.supportedMenu(profileState.actions) : [],
     );
-    const profileTabs = $derived<ProfileStateTab[]>(
+    type TimelineProfileTab = Extract<ProfileStateTab, { type: "Timeline" | "Media" }>;
+
+    const profileTabs = $derived<TimelineProfileTab[]>(
         hasResolvedProfileRoute && hasCurrentProfileState && profileState.tabs.type === "Success"
-            ? profileState.tabs.data
+            ? profileState.tabs.data.filter(
+                  (tab): tab is TimelineProfileTab => tab.type === "Timeline" || tab.type === "Media",
+              )
             : [],
     );
     const selectedTab = $derived(
@@ -236,47 +241,6 @@
             close: controller.close,
         };
     }
-
-    function parseAccountType(value: string | null): AccountType {
-        if (!value || value === "guest") return { type: "Guest" };
-        if (value.startsWith("guest@")) {
-            return { type: "GuestHost", host: value.slice("guest@".length) };
-        }
-        return { type: "Specific", accountKey: parseMicroBlogKey(value) };
-    }
-
-    function parseMicroBlogKey(value: string): MicroBlogKey {
-        let escaping = false;
-        let idFinished = false;
-        let id = "";
-        let host = "";
-
-        for (const char of value) {
-            if (escaping) {
-                if (idFinished) host += char;
-                else id += char;
-                escaping = false;
-                continue;
-            }
-
-            if (char === "\\") {
-                escaping = true;
-                continue;
-            }
-
-            if (char === "@" && !idFinished) {
-                idFinished = true;
-                continue;
-            }
-
-            if (char === ",") break;
-
-            if (idFinished) host += char;
-            else id += char;
-        }
-
-        return { id, host };
-    }
     const followButtonOutlined = $derived(
         followButtonState?.type === "Following" ||
             followButtonState?.type === "Requested",
@@ -337,7 +301,7 @@
         return localizedUiText(tab.name);
     }
 
-    function timelinePresenterForTab(tab: ProfileStateTab): TimelinePresenter {
+    function timelinePresenterForTab(tab: TimelineProfileTab): TimelinePresenter {
         return tab.type === "Media"
             ? tab.presenter.getMediaTimelinePresenter()
             : tab.presenter;
@@ -430,12 +394,13 @@
         }
     }
 
-    function profileMarkIcon(mark: UiProfileMark): string {
+    function profileMarkIcon(mark: UiProfileMark, marks: UiProfileMark[]): string {
         switch (mark) {
             case "Cat":
                 return "Cat";
             case "Verified":
-                return "Verified";
+            case "KagariTrustedVerifier":
+                return marks.includes("KagariTrustedVerifier") ? "KagariTrustedVerifier" : "Verified";
             case "Locked":
                 return "Lock";
             case "Bot":
@@ -448,6 +413,7 @@
             case "Cat":
                 return m.profileMarkCat();
             case "Verified":
+            case "KagariTrustedVerifier":
                 return m.profileMarkVerified();
             case "Locked":
                 return m.profileMarkLocked();
@@ -609,13 +575,13 @@
                         </div>
                         <div class="profile-handle-row">
                             <span>{displayProfile.handle.display}</span>
-                            {#each displayProfile.mark as mark}
+                            {#each displayProfile.mark.filter((mark) => mark !== "KagariTrustedVerifier") as mark}
                                 <span
                                     class="profile-mark"
                                     title={profileMarkLabel(mark)}
                                 >
                                     <FaIcon
-                                        name={profileMarkIcon(mark)}
+                                        name={profileMarkIcon(mark, displayProfile.mark)}
                                         size={13}
                                     />
                                 </span>

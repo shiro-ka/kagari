@@ -230,6 +230,10 @@
 				return `Url:${icon.url}`;
 			case 'Avatar':
 				return `Avatar:${JSON.stringify(icon.accountKey)}`;
+			case 'Logo':
+				return `Logo:${icon.icon}`;
+			case 'Badged':
+				return `Badged:${iconKey(icon.badge)}:${iconKey(icon.icon)}`;
 		}
 	}
 
