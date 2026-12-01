@@ -37,20 +37,26 @@ import kotlin.time.Clock
 
 private val kagariGateDefaults = KagariAccountCache<InteractionGate>()
 
+internal fun kagariRememberDefaultGate(
+    accountKey: MicroBlogKey,
+    preferences: List<PreferencesUnion>,
+): InteractionGate =
+    (
+        preferences
+            .filterIsInstance<PreferencesUnion.PostInteractionSettingsPref>()
+            .firstOrNull()
+            ?.value
+            ?.toInteractionGate()
+            ?: InteractionGate()
+    ).also { kagariGateDefaults.put(accountKey, it) }
+
 internal fun blueskyInteractionGateConfig(
     accountKey: MicroBlogKey,
     getService: suspend () -> BlueskyService,
 ): InteractionGateConfig =
     InteractionGateConfig(
         loadDefault = {
-            (
-                getService()
-                    .kagariPreferences<PreferencesUnion.PostInteractionSettingsPref>()
-                    .firstOrNull()
-                    ?.value
-                    ?.toInteractionGate()
-                    ?: InteractionGate()
-            ).also { kagariGateDefaults.put(accountKey, it) }
+            kagariRememberDefaultGate(accountKey, getService().getPreferences().requireResponse().preferences)
         },
         cachedDefault = { kagariGateDefaults[accountKey] },
         saveDefault = { gate ->

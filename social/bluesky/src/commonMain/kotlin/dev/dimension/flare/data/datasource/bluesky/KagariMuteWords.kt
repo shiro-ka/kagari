@@ -30,9 +30,16 @@ private val kagariMuteWords = KagariAccountCache<List<KagariMuteWord>>()
 
 internal fun kagariMuteWordsFor(accountKey: MicroBlogKey): List<KagariMuteWord> = kagariMuteWords[accountKey].orEmpty()
 
-internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> {
+internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> =
+    kagariRememberMuteWords(accountKey, getPreferences().requireResponse().preferences)
+
+internal fun kagariRememberMuteWords(
+    accountKey: MicroBlogKey,
+    preferences: List<PreferencesUnion>,
+): List<KagariMuteWord> {
     val words =
-        kagariPreferences<PreferencesUnion.MutedWordsPref>()
+        preferences
+            .filterIsInstance<PreferencesUnion.MutedWordsPref>()
             .flatMap { it.value.items }
             .map { word ->
                 KagariMuteWord(

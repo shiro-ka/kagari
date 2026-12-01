@@ -1332,8 +1332,11 @@ internal class BlueskyDataSource(
 
     init {
         coroutineScope.launch {
-            runCatching { blueskyInteractionGateConfig(accountKey, this@BlueskyDataSource::pdsService).loadDefault() }
-            runCatching { pdsService().kagariLoadMuteWords(accountKey) }
+            runCatching {
+                val preferences = pdsService().getPreferences().requireResponse().preferences
+                kagariRememberDefaultGate(accountKey, preferences)
+                kagariRememberMuteWords(accountKey, preferences)
+            }
         }
     }
 }
