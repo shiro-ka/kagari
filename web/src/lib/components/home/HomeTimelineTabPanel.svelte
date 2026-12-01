@@ -43,6 +43,18 @@
 			: null
 	);
 	let handledRefreshRequestId = $state<number | null>(null);
+	let panel = $state<HTMLElement | null>(null);
+	let onScreen = $state(true);
+
+	$effect(() => {
+		const element = panel;
+		if (!element || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver((entries) => {
+			onScreen = entries.some((entry) => entry.isIntersecting);
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
+	});
 
 	$effect(() => {
 		onRefreshingChange(isRefreshing);
@@ -67,6 +79,7 @@
 		if (ms === null) return;
 		const timer = setInterval(() => {
 			if (document.visibilityState !== 'visible') return;
+			if (!onScreen) return;
 			if (isRefreshing) return;
 			timeline.refreshSync();
 		}, ms);
@@ -91,7 +104,7 @@
 	}
 </script>
 
-<div class="home-timeline-tab-panel">
+<div class="home-timeline-tab-panel" bind:this={panel}>
 	<TimelineAppearanceProvider {appearance}>
 		<TimelineList listState={timeline.listState} />
 	</TimelineAppearanceProvider>
