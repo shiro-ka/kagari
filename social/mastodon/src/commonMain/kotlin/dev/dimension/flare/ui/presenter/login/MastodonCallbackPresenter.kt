@@ -71,7 +71,7 @@ public class MastodonCallbackPresenter(
             MastodonOAuthService(
                 baseUrl = "https://$host/",
                 client_name = "kagari",
-                website = "https://github.com/flaresocialapp/Flare",
+                website = "https://github.com/shiro-ka/kagari",
                 redirect_uri = application.application.redirectURI,
             )
         val accessTokenResponse = service.getAccessToken(code, application.application)
@@ -128,7 +128,7 @@ public suspend fun mastodonLoginUseCase(
             MastodonOAuthService(
                 baseUrl = baseUrl.toString(),
                 client_name = "kagari",
-                website = "https://github.com/flaresocialapp/Flare",
+                website = "https://github.com/shiro-ka/kagari",
                 redirect_uri = DeeplinkRoute.Companion.Callback.MASTODON,
             )
 
