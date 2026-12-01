@@ -8,6 +8,8 @@ import urllib.error
 import urllib.request
 import zipfile
 
+import web_shared
+
 REPO = 'shiro-ka/kagari'
 TAG = 'firefox-kagari'
 TITLE = 'Firefox'
@@ -39,6 +41,7 @@ def stamp(base):
 
 
 def build(version):
+    web_shared.install_for(web_shared.require_clean_head())
     subprocess.run(['node', 'scripts/build-extension.mjs'], cwd=WEB, env=node_env(), check=True, stdout=sys.stderr)
     work = tempfile.mkdtemp()
     src = os.path.join(work, 'src')
@@ -83,7 +86,7 @@ def release():
 
 def upload(rel, name, data, content_type):
     url = rel['upload_url'].split('{')[0] + '?name=' + name
-    api('POST', url, data, content_type)
+    return api('POST', url, data, content_type)
 
 
 def main():
@@ -95,10 +98,19 @@ def main():
 
     rel = release()
     for asset in rel.get('assets', []):
-        api('DELETE', API + '/releases/assets/%d' % asset['id'])
+        if asset['name'] == 'updates.json.next':
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
+    old = [asset for asset in rel.get('assets', []) if asset['name'] not in (name, 'updates.json.next')]
     with open(xpi, 'rb') as f:
         upload(rel, name, f.read(), 'application/x-xpinstall')
-    upload(rel, 'updates.json', json.dumps(updates, indent=2).encode(), 'application/json')
+    staged = upload(rel, 'updates.json.next', json.dumps(updates, indent=2).encode(), 'application/json')
+    for asset in old:
+        if asset['name'] == 'updates.json':
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
+    api('PATCH', API + '/releases/assets/%d' % staged['id'], json.dumps({'name': 'updates.json'}).encode())
+    for asset in old:
+        if asset['name'] != 'updates.json':
+            api('DELETE', API + '/releases/assets/%d' % asset['id'])
     print(version, DOWNLOAD + name)
 
 
