@@ -46,6 +46,7 @@
   },
   "host_permissions": [
     "https://kagari.pages.dev/*",
+    "https://poll.tokimeki.tech/*",
     "https://x.com/*",
     "https://api.x.com/*",
     "https://upload.x.com/*",
