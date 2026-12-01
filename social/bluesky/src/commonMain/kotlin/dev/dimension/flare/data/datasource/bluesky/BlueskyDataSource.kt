@@ -609,7 +609,7 @@ internal class BlueskyDataSource(
                             .cid
                             ?.cid
                     }.getOrNull()
-                kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, postUri, postCid)
+                kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, postUri, postCid, withGates = true)
             }
             return
         }
@@ -623,7 +623,7 @@ internal class BlueskyDataSource(
                     ),
                 ).requireResponse()
         if (tokimekiPoll != null) {
-            kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, created.uri.atUri, created.cid.cid)
+            kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, created.uri.atUri, created.cid.cid, withGates = false)
         }
     }
 
@@ -633,6 +633,7 @@ internal class BlueskyDataSource(
         rkey: String,
         postUri: String,
         postCid: String?,
+        withGates: Boolean,
     ) {
         try {
             service.kagariTokimekiCreatePoll(
@@ -645,14 +646,22 @@ internal class BlueskyDataSource(
             )
         } catch (cause: Throwable) {
             withContext(NonCancellable) {
-                runCatching {
-                    service.deleteRecord(
-                        DeleteRecordRequest(
-                            repo = Did(did = accountKey.id),
-                            collection = Nsid("app.bsky.feed.post"),
-                            rkey = RKey(postUri.substringAfterLast('/')),
-                        ),
-                    )
+                val collections =
+                    if (withGates) {
+                        listOf("app.bsky.feed.post", "app.bsky.feed.threadgate", "app.bsky.feed.postgate")
+                    } else {
+                        listOf("app.bsky.feed.post")
+                    }
+                collections.forEach { collection ->
+                    runCatching {
+                        service.deleteRecord(
+                            DeleteRecordRequest(
+                                repo = Did(did = accountKey.id),
+                                collection = Nsid(collection),
+                                rkey = RKey(postUri.substringAfterLast('/')),
+                            ),
+                        )
+                    }
                 }
             }
             throw cause
