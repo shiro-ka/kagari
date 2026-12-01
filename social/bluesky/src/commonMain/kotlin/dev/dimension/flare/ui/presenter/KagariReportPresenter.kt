@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.kagariReportLabelers
 import dev.dimension.flare.data.datasource.bluesky.kagariSendReport
 import dev.dimension.flare.data.datasource.microblog.KagariReportLabeler
@@ -34,7 +35,8 @@ public class KagariReportPresenter(
 
     @Composable
     override fun body(): KagariReportState {
-        val bluesky = accountService.rememberKagariBluesky(accountType)
+        val service = accountService.rememberKagariService(accountType)
+        val bluesky = service as? BlueskyDataSource
         var labelers by remember { mutableStateOf<UiState<List<KagariReportLabeler>>>(UiState.Loading()) }
         var sending by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky) {
@@ -43,6 +45,7 @@ public class KagariReportPresenter(
         }
         val isAccount = statusKey == null
         return object : KagariReportState {
+            override val ready: Boolean = service != null
             override val supported: Boolean = bluesky != null
             override val isAccount: Boolean = isAccount
             override val sending: Boolean = sending
@@ -74,6 +77,7 @@ public class KagariReportPresenter(
 
 @Immutable
 public interface KagariReportState {
+    public val ready: Boolean
     public val supported: Boolean
     public val isAccount: Boolean
     public val sending: Boolean
