@@ -7,4 +7,4 @@ import kotlin.native.HiddenFromObjC
 @HiddenFromObjC
 public expect fun createDatabaseDriver(): SQLiteDriver
 
-internal expect fun RoomDatabase.refreshOnWritesFromOtherPages()
+internal expect fun RoomDatabase.refreshOnWritesFromOtherPages(fileName: String)

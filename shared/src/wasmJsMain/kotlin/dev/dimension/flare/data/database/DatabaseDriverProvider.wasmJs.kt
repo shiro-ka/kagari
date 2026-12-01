@@ -24,10 +24,12 @@ private fun createSQLiteWorker(): Worker =
             "})() : new Worker(new URL('@androidx/sqlite-web-worker/worker.js', import.meta.url), { type: 'module' })",
     )
 
-internal actual fun RoomDatabase.refreshOnWritesFromOtherPages() {
-    listenSQLiteWrites { invalidationTracker.refreshAsync() }
+internal actual fun RoomDatabase.refreshOnWritesFromOtherPages(fileName: String) {
+    listenSQLiteWrites(fileName) { invalidationTracker.refreshAsync() }
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun listenSQLiteWrites(onWrite: () -> Unit): Unit =
-    js("void (new BroadcastChannel('kagari-sqlite-writes').onmessage = () => onWrite())")
+private fun listenSQLiteWrites(
+    fileName: String,
+    onWrite: () -> Unit,
+): Unit = js("void (new BroadcastChannel('kagari-sqlite-writes').onmessage = (event) => { if (event.data === fileName) onWrite(); })")

@@ -8,4 +8,4 @@ import kotlin.native.HiddenFromObjC
 @HiddenFromObjC
 public actual fun createDatabaseDriver(): SQLiteDriver = BundledSQLiteDriver()
 
-internal actual fun RoomDatabase.refreshOnWritesFromOtherPages() {}
+internal actual fun RoomDatabase.refreshOnWritesFromOtherPages(fileName: String) {}
