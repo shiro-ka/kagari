@@ -694,7 +694,14 @@ public class ComposePresenter(
                         return@launch
                     }
 
-                    val kagariOptions = decodeWebComposeKagariOptions(kagariOptionsJson)
+                    val kagariOptions =
+                        runCatching { decodeWebComposeKagariOptions(kagariOptionsJson) }.getOrElse {
+                            directSendState =
+                                ComposeDirectSendState.error(
+                                    message = "Unable to read the post settings.",
+                                )
+                            return@launch
+                        }
                     val data =
                         ComposeData(
                             content = content,
@@ -899,9 +906,7 @@ public class ComposePresenter(
     @OptIn(ExperimentalEncodingApi::class)
     private fun decodeWebComposeKagariOptions(value: String): WebComposeKagariOptions {
         if (value.isBlank()) return WebComposeKagariOptions()
-        return runCatching {
-            webComposeKagariOptionsJson.decodeFromString<WebComposeKagariOptions>(value)
-        }.getOrDefault(WebComposeKagariOptions())
+        return webComposeKagariOptionsJson.decodeFromString<WebComposeKagariOptions>(value)
     }
 
     private fun decodeWebComposeMedia(value: String): List<ComposeData.Media> {
