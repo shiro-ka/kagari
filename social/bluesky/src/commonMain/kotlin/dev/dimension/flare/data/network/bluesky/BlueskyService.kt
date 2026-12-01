@@ -15,10 +15,12 @@ import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.http.Url
 import io.ktor.util.AttributeKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import sh.christian.ozone.BlueskyApi
 import sh.christian.ozone.XrpcBlueskyApi
 import sh.christian.ozone.api.Nsid
@@ -122,9 +124,20 @@ internal data class BlueskyService private constructor(
 
     fun newBaseUrlService(baseUrl: String): BlueskyService = copy(baseUrlFlow = flowOf(baseUrl))
 
-    fun kagariForLabeler(did: String): BlueskyService = copy(kagariLabelerProxy = "$did#atproto_labeler")
+    private val kagariProxyServices = MutableStateFlow<Map<String, BlueskyService>>(emptyMap())
 
-    fun kagariForFeedGenerator(did: String): BlueskyService = copy(kagariFeedGeneratorProxy = "$did#bsky_fg")
+    private fun kagariProxyService(
+        key: String,
+        create: () -> BlueskyService,
+    ): BlueskyService =
+        kagariProxyServices.value[key]
+            ?: create().also { service -> kagariProxyServices.update { it + (key to service) } }
+
+    fun kagariForLabeler(did: String): BlueskyService =
+        kagariProxyService("labeler:$did") { copy(kagariLabelerProxy = "$did#atproto_labeler") }
+
+    fun kagariForFeedGenerator(did: String): BlueskyService =
+        kagariProxyService("feed:$did") { copy(kagariFeedGeneratorProxy = "$did#bsky_fg") }
 }
 
 internal class AtprotoProxyPlugin {
