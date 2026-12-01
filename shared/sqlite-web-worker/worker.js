@@ -235,11 +235,11 @@ const commandMap = {
 
 function handleMessage(e) {
   const requestMsg = e.data;
-  if (!Object.hasOwn(requestMsg, "data") && requestMsg.data == null) {
-    postMessage({ id: requestMsg.id, error: "Invalid request, missing 'data'." });
+  if (requestMsg?.data == null) {
+    postMessage({ id: requestMsg?.id, error: "Invalid request, missing 'data'." });
     return;
   }
-  if (!Object.hasOwn(requestMsg.data, "cmd") && requestMsg.data.cmd == null) {
+  if (requestMsg.data.cmd == null) {
     postMessage({ id: requestMsg.id, error: "Invalid request, missing 'cmd'." });
     return;
   }
@@ -252,10 +252,29 @@ function handleMessage(e) {
   }
 }
 
-const ready = sqlite3InitModule().then((instance) => {
-  sqlite3 = instance;
-});
+let initError = null;
+const ready = sqlite3InitModule().then(
+  (instance) => {
+    sqlite3 = instance;
+  },
+  (error) => {
+    initError = `SQLite failed to start: ${error?.message ?? error}`;
+    console.error(error);
+  },
+);
 let queue = ready;
 onmessage = (e) => {
-  queue = queue.then(() => handleMessage(e)).catch((error) => console.error(error));
+  const id = e.data?.id;
+  queue = queue
+    .then(() => {
+      if (initError) {
+        postMessage({ id, error: initError });
+        return;
+      }
+      return handleMessage(e);
+    })
+    .catch((error) => {
+      console.error(error);
+      postMessage({ id, error: error?.message ?? String(error) });
+    });
 };

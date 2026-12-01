@@ -53,6 +53,7 @@ private class DatabaseWorker(
 ) {
     private var nextMessageId = 0
     private val pendingMessages = mutableMapOf<Int, CompletableDeferred<WorkerMessage>>()
+    private var broken: WebWorkerException? = null
 
     init {
         worker.onmessage = { event ->
@@ -65,7 +66,9 @@ private class DatabaseWorker(
                 WebWorkerException(
                     if (event is ErrorEvent) event.message else "An unknown error has occurred in the worker.",
                 )
-            pendingMessages.values.forEach { it.completeExceptionally(exception) }
+            broken = exception
+            pendingMessages.values.toList().forEach { it.completeExceptionally(exception) }
+            pendingMessages.clear()
         }
     }
 
@@ -102,6 +105,7 @@ private class DatabaseWorker(
     suspend fun step(
         statementId: Int,
         bindings: JsArray<JsAny?>,
+        inTransactionSetter: (Boolean) -> Unit,
     ): StatementResult {
         val result: StepResult =
             request(
@@ -109,7 +113,7 @@ private class DatabaseWorker(
                     this.statementId = statementId
                     this.bindings = bindings
                 },
-            )
+            ) { message -> message.autocommit?.let { inTransactionSetter(!it.toBoolean()) } }
         return StatementResult(
             rows = result.rows,
             columnTypes = IntArray(result.columnTypes.length) { result.columnTypes[it]!!.toInt() },
@@ -126,11 +130,16 @@ private class DatabaseWorker(
 
     private fun post(data: JsAny): Int {
         val id = nextMessageId++
+        if (broken != null) return id
         worker.postMessage(newMessage(id, data))
         return id
     }
 
-    private suspend fun <T : JsAny> request(data: JsAny): T {
+    private suspend fun <T : JsAny> request(
+        data: JsAny,
+        onReply: (WorkerMessage) -> Unit = {},
+    ): T {
+        broken?.let { throw it }
         val id = nextMessageId++
         val completable = CompletableDeferred<WorkerMessage>()
         pendingMessages[id] = completable
@@ -141,6 +150,7 @@ private class DatabaseWorker(
             } finally {
                 pendingMessages.remove(id)
             }
+        onReply(message)
         message.error?.let { throw resultError(it) }
         @Suppress("UNCHECKED_CAST")
         return message.data as T
@@ -268,11 +278,10 @@ private class WebWorkerSQLiteStatement(
         if (rowIndex == -1) {
             if (transactionOperation != null) {
                 withContext(NonCancellable) {
-                    result = databaseWorker.step(statementId, bindings)
-                    inTransactionSetter(transactionOperation == WorkerTransaction.Begin)
+                    result = databaseWorker.step(statementId, bindings, inTransactionSetter)
                 }
             } else {
-                result = databaseWorker.step(statementId, bindings)
+                result = databaseWorker.step(statementId, bindings, inTransactionSetter)
             }
         }
         rowIndex++
@@ -415,6 +424,7 @@ private external interface WorkerMessage : JsAny {
     var id: Int
     var data: JsAny?
     var error: String?
+    var autocommit: JsBoolean?
 }
 
 private external interface Request : JsAny {
