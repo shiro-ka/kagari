@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.component.status
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,9 @@ class TimelineGrowDownwardTest {
         reverseLayout: Boolean,
         initialOffset: Int,
         grow: Int,
+        firstIndex: Int = 0,
+        bottomPadding: Int = 0,
+        watch: Int = grow,
         check: (before: Placed, after: Placed) -> Unit,
     ) {
         val heights = mutableStateMapOf<Int, Int>()
@@ -46,6 +50,7 @@ class TimelineGrowDownwardTest {
                         StaggeredGridCells.Fixed(1),
                         Modifier.size(300.dp, 400.dp),
                         state = scroll,
+                        contentPadding = PaddingValues(bottom = bottomPadding.dp),
                         reverseLayout = reverseLayout,
                     ) {
                         items(20, key = { it }) { index ->
@@ -64,12 +69,12 @@ class TimelineGrowDownwardTest {
             }
         }
         composeRule.waitForIdle()
-        runBlocking { scroll.scrollToItem(0, initialOffset) }
+        runBlocking { scroll.scrollToItem(firstIndex, initialOffset) }
         composeRule.waitForIdle()
-        val before = placed.getValue(grow)
+        val before = placed.getValue(watch)
         composeRule.runOnIdle { heights[grow] = 200 }
         composeRule.waitForIdle()
-        check(before, placed.getValue(grow))
+        check(before, placed.getValue(watch))
     }
 
     @Test
@@ -91,6 +96,14 @@ class TimelineGrowDownwardTest {
     fun reversedPostCutOffAtTheTopKeepsItsBottom() =
         run(reverseLayout = true, initialOffset = 50, grow = 4) { before, after ->
             assertEquals(-50f, before.top)
+            assertEquals(before.bottom, after.bottom)
+        }
+
+    @Test
+    fun reversedPostInsideTheBottomPaddingLeavesThePostAboveInPlace() =
+        run(reverseLayout = true, initialOffset = 0, grow = 0, firstIndex = 1, bottomPadding = 150, watch = 1) { before, after ->
+            assertEquals(150f, before.top)
+            assertEquals(before.top, after.top)
             assertEquals(before.bottom, after.bottom)
         }
 

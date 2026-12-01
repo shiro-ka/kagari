@@ -29,7 +29,10 @@ internal fun Modifier.growDownwardInReversedTimeline(): Modifier {
         extent.height = height
         val delta = height - previousHeight
         if (previousHeight < 0 || delta == 0 || previousTop < 0f || state.isScrollInProgress) return@onGloballyPositioned
-        val consumed = state.dispatchRawDelta(delta.toFloat())
+        val moved = previousTop - top
+        val shift = if (delta > 0) moved.coerceIn(0f, delta.toFloat()) else moved.coerceIn(delta.toFloat(), 0f)
+        if (shift == 0f) return@onGloballyPositioned
+        val consumed = state.dispatchRawDelta(shift)
         extent.top = top + consumed
     }
 }
