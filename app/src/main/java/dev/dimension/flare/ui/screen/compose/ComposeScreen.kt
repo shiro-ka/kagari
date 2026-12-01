@@ -1350,6 +1350,7 @@ private fun composePresenter(
             selfLabels.labels = draft.data.selfLabels
             kagariLinkCard.restore(composeConfig?.kagariComposeLinks, draft.data)
             kagariTokimekiPoll.restore(draft.data.kagariTokimekiPoll)
+            interactionGate.restore(draft.data.interactionGate)
             pollState.setPoll(draft.data.poll)
             contentWarningState.takeSuccess()?.setText(draft.data.spoilerText)
             languageState.takeSuccess()?.setSelectedLanguages(draft.data.language)

@@ -72,6 +72,13 @@ internal class KagariInteractionGateState(
 
     fun composeValue(): InteractionGate? = if (enabled) gate else null
 
+    fun restore(value: InteractionGate?) {
+        if (value == null) return
+        userChanged = true
+        defaultLoading = false
+        gate = value
+    }
+
     fun toggleQuote() {
         userChanged = true
         gate = gate.copy(allowQuote = !gate.allowQuote)
@@ -115,8 +122,7 @@ internal fun rememberKagariInteractionGateState(config: InteractionGateConfig?):
     val currentConfig by rememberUpdatedState(config)
     val scope = rememberCoroutineScope()
     val state = remember { KagariInteractionGateState({ currentConfig }, scope) }
-    val hasConfig = config != null
-    LaunchedEffect(hasConfig) {
+    LaunchedEffect(config) {
         val value = currentConfig ?: return@LaunchedEffect
         state.defaultLoadFailed = false
         val cached = value.cachedDefault()
