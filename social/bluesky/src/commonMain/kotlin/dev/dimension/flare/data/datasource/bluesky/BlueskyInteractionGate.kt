@@ -18,7 +18,6 @@ import app.bsky.graph.GetListsQueryParams
 import com.atproto.repo.ApplyWritesCreate
 import com.atproto.repo.ApplyWritesRequest
 import com.atproto.repo.ApplyWritesRequestWriteUnion
-import com.atproto.repo.DeleteRecordRequest
 import com.atproto.repo.GetRecordQueryParams
 import dev.dimension.flare.data.datasource.microblog.InteractionGate
 import dev.dimension.flare.data.datasource.microblog.InteractionGateConfig
@@ -28,6 +27,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import sh.christian.ozone.api.AtUri
+import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
 import sh.christian.ozone.api.Nsid
 import sh.christian.ozone.api.RKey
@@ -127,6 +127,8 @@ internal data class BlueskyStoredGate(
     val isReply: Boolean,
     val hiddenReplies: List<AtUri>,
     val detached: List<AtUri>,
+    val threadgateCid: Cid?,
+    val postgateCid: Cid?,
 )
 
 internal suspend fun loadBlueskyInteractionGate(
@@ -146,8 +148,10 @@ internal suspend fun loadBlueskyInteractionGate(
             ).requireResponse()
             .value
     val isReply = post.kagariIsReply()
-    val threadgate = loadThreadgate(service, accountKey, postUri)
-    val postgate = loadPostgate(service, accountKey, postUri)
+    val threadgateRecord = loadThreadgate(service, accountKey, postUri)
+    val postgateRecord = loadPostgate(service, accountKey, postUri)
+    val threadgate = threadgateRecord?.value
+    val postgate = postgateRecord?.value
     val allow = threadgate?.allow
     val reply =
         when {
@@ -167,6 +171,8 @@ internal suspend fun loadBlueskyInteractionGate(
         isReply = isReply,
         hiddenReplies = threadgate?.hiddenReplies.orEmpty(),
         detached = postgate?.detachedEmbeddingUris.orEmpty(),
+        threadgateCid = threadgateRecord?.cid,
+        postgateCid = postgateRecord?.cid,
     )
 }
 
@@ -187,6 +193,7 @@ internal suspend fun saveBlueskyInteractionGate(
             repo = repo,
             collection = THREADGATE_COLLECTION,
             rkey = rkey,
+            swapRecord = stored.threadgateCid,
             record =
                 if (allow == null && stored.hiddenReplies.isEmpty()) {
                     null
@@ -204,6 +211,7 @@ internal suspend fun saveBlueskyInteractionGate(
         repo = repo,
         collection = POSTGATE_COLLECTION,
         rkey = rkey,
+        swapRecord = stored.postgateCid,
         record =
             if (gate.allowQuote && stored.detached.isEmpty()) {
                 null
@@ -232,7 +240,8 @@ internal suspend fun setBlueskyQuoteDetached(
 ) {
     val rkey = RKey(quotedPostUri.substringAfterLast('/'))
     val repo = Did(did = accountKey.id)
-    val existing = loadPostgate(service, accountKey, quotedPostUri)
+    val existingRecord = loadPostgate(service, accountKey, quotedPostUri)
+    val existing = existingRecord?.value
     val target = AtUri(quotingPostUri)
     val others = existing?.detachedEmbeddingUris.orEmpty().filterNot { it == target }
     val detached = if (detach) others + target else others
@@ -241,6 +250,7 @@ internal suspend fun setBlueskyQuoteDetached(
         repo = repo,
         collection = POSTGATE_COLLECTION,
         rkey = rkey,
+        swapRecord = existingRecord?.cid,
         record =
             if (detached.isEmpty() && rules.isNullOrEmpty()) {
                 null
@@ -274,7 +284,7 @@ internal suspend fun loadBlueskyReplyVisibility(
             .posts
             .first()
     val rootUri = reply.record.kagariReplyRootUri() ?: error("not a reply")
-    val threadgate = loadThreadgate(service, accountKey, rootUri)
+    val threadgate = loadThreadgate(service, accountKey, rootUri)?.value
     return BlueskyReplyVisibility(
         rootUri = rootUri,
         hidden = threadgate?.hiddenReplies.orEmpty().any { it.atUri == replyUri },
@@ -289,7 +299,8 @@ internal suspend fun setBlueskyReplyHidden(
 ) {
     val visibility = loadBlueskyReplyVisibility(service, accountKey, replyUri)
     val rootUri = visibility.rootUri
-    val current = loadThreadgate(service, accountKey, rootUri)
+    val currentRecord = loadThreadgate(service, accountKey, rootUri)
+    val current = currentRecord?.value
     val hidden = current?.hiddenReplies.orEmpty().filterNot { it.atUri == replyUri }
     val next = if (hide) hidden + AtUri(replyUri) else hidden
     if (next.size > MAX_HIDDEN_REPLIES) throw KagariTooManyHiddenRepliesException()
@@ -299,6 +310,7 @@ internal suspend fun setBlueskyReplyHidden(
         repo = repo,
         collection = THREADGATE_COLLECTION,
         rkey = rkey,
+        swapRecord = currentRecord?.cid,
         record =
             if (current?.allow == null && next.isEmpty()) {
                 null
@@ -322,30 +334,31 @@ private suspend fun loadThreadgate(
     service: BlueskyService,
     accountKey: MicroBlogKey,
     postUri: String,
-): Threadgate? =
+): KagariRecord<Threadgate>? =
     service
-        .kagariGetRecord(Did(did = accountKey.id), THREADGATE_COLLECTION, RKey(postUri.substringAfterLast('/')))
-        ?.let { runCatching { it.decodeAs<Threadgate>() }.getOrNull() }
+        .kagariGetRecordWithCid(Did(did = accountKey.id), THREADGATE_COLLECTION, RKey(postUri.substringAfterLast('/')))
+        ?.let { KagariRecord(it.value.decodeAs<Threadgate>(), it.cid) }
 
 private suspend fun loadPostgate(
     service: BlueskyService,
     accountKey: MicroBlogKey,
     postUri: String,
-): Postgate? =
+): KagariRecord<Postgate>? =
     service
-        .kagariGetRecord(Did(did = accountKey.id), POSTGATE_COLLECTION, RKey(postUri.substringAfterLast('/')))
-        ?.let { runCatching { it.decodeAs<Postgate>() }.getOrNull() }
+        .kagariGetRecordWithCid(Did(did = accountKey.id), POSTGATE_COLLECTION, RKey(postUri.substringAfterLast('/')))
+        ?.let { KagariRecord(it.value.decodeAs<Postgate>(), it.cid) }
 
 private suspend fun BlueskyService.writeGateRecord(
     repo: Did,
     collection: String,
     rkey: RKey,
+    swapRecord: Cid?,
     record: JsonContent?,
 ) {
     if (record == null) {
-        deleteRecord(DeleteRecordRequest(repo = repo, collection = Nsid(collection), rkey = rkey))
+        if (swapRecord != null) kagariDeleteRecord(repo, collection, rkey, swapRecord)
     } else {
-        kagariPutRecord(repo, collection, rkey, record)
+        kagariPutRecord(repo, collection, rkey, record, swapRecord)
     }
 }
 

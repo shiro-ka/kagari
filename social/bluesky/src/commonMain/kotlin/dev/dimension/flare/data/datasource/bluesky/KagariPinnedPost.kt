@@ -17,7 +17,8 @@ internal suspend fun setBlueskyPinnedPost(
     pin: Boolean,
 ) {
     val repo = Did(did = accountKey.id)
-    val current = service.kagariProfileRecord(repo)
+    val stored = service.kagariProfileRecordWithCid(repo)
+    val current = stored.value
     val updated =
         if (pin) {
             val post =
@@ -39,5 +40,5 @@ internal suspend fun setBlueskyPinnedPost(
         } else {
             JsonObject(current - "pinnedPost")
         }
-    service.kagariPutProfileRecord(repo, updated)
+    service.kagariPutProfileRecord(repo, updated, swapRecord = stored.cid)
 }

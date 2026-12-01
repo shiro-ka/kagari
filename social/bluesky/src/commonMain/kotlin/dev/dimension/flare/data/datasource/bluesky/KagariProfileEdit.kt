@@ -66,8 +66,8 @@ internal class KagariBlueskyProfileEditor(
     ) {
         val service = dataSource.kagariService()
         val repo = Did(did = dataSource.accountKey.id)
-        val current = service.kagariProfileRecord(repo)
-        val updated = current.toMutableMap()
+        val stored = service.kagariProfileRecordWithCid(repo)
+        val updated = stored.value.toMutableMap()
         updated["\$type"] = JsonPrimitive("app.bsky.actor.profile")
         updated.setOrRemove("displayName", after.displayName)
         updated.setOrRemove("description", after.description)
@@ -118,7 +118,7 @@ internal class KagariBlueskyProfileEditor(
                     },
                 )
         }
-        service.kagariPutProfileRecord(repo, JsonObject(updated))
+        service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
         val keptUris = refs.map { it.first }.toSet()
         before.links
             .mapNotNull { it.uri }
