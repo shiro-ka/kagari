@@ -160,7 +160,22 @@ public fun ClickEvent.isWebSupported(): Boolean =
         }
     }
 
-public fun DeeplinkRoute.isWebSupported(): Boolean = this is DeeplinkRoute.OpenLinkDirectly || toWebPath() != null
+public fun DeeplinkRoute.isWebSupported(): Boolean = toWebPath() != null || toWebLink() != null
+
+public fun DeeplinkRoute.toWebLink(): String? =
+    when (this) {
+        is DeeplinkRoute.OpenLinkDirectly -> url
+        is KagariFeedRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/feed/$rkey" }
+        is KagariListRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/lists/$rkey" }
+        is KagariStarterPackRoute -> uri.toBlueskyWebLink { did, rkey -> "starter-pack/$did/$rkey" }
+        else -> null
+    }
+
+private fun String.toBlueskyWebLink(path: (did: String, rkey: String) -> String): String? {
+    val parts = removePrefix("at://").split('/')
+    if (!startsWith("at://") || parts.size != 3 || parts.any { it.isEmpty() }) return null
+    return "https://bsky.app/" + path(parts[0], parts[2])
+}
 
 private fun statusActionPath(
     action: String,

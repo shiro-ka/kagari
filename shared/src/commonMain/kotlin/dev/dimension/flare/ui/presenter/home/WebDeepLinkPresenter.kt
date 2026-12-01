@@ -10,6 +10,7 @@ import dev.dimension.flare.ui.model.onClicked
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.route.isWebSupported
 import dev.dimension.flare.ui.route.toUri
+import dev.dimension.flare.ui.route.toWebLink
 import dev.dimension.flare.ui.route.toWebPath
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.toImmutableList
@@ -38,7 +39,13 @@ public class WebDeepLinkPresenter(
             remember {
                 DeepLinkPresenter(
                     onRoute = { route ->
-                        onRoute(route.toWebPath() ?: route.toUri())
+                        val path = route.toWebPath()
+                        val link = route.toWebLink()
+                        when {
+                            path != null -> onRoute(path)
+                            link != null -> onLink(link)
+                            else -> onRoute(route.toUri())
+                        }
                     },
                     onLink = onLink,
                 )
