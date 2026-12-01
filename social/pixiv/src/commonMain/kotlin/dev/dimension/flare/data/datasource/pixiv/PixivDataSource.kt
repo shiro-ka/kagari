@@ -571,9 +571,11 @@ internal class PixivDataSource(
         val userId = credentialFlow.first().userId
         val users = mutableSetOf<MicroBlogKey>()
         var response = service.userFollowing(userId = userId, restrict = PixivRestrict.Private)
+        val seenUrls = mutableSetOf<String>()
         while (true) {
             response.userPreviews.mapTo(users) { pixivUserKey(it.user.id) }
             val nextUrl = response.nextUrl ?: break
+            if (!seenUrls.add(nextUrl) || seenUrls.size > PIXIV_PRIVATE_FOLLOWS_MAX_PAGES) break
             response = service.nextUsers(nextUrl)
         }
         return users
@@ -675,6 +677,8 @@ internal class PixivDataSource(
             PixivRestrict.Private -> PixivBookmarkState.Private
         }
 }
+
+private const val PIXIV_PRIVATE_FOLLOWS_MAX_PAGES = 200
 
 private val pixivLogo: IconType = IconType.Logo(UiIcon.Pixiv)
 

@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.native.HiddenFromObjC
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @HiddenFromObjC
 public object PixivPrivateFollows {
@@ -16,6 +19,8 @@ public object PixivPrivateFollows {
     private val fetchers = MutableStateFlow<Map<MicroBlogKey, suspend () -> Set<MicroBlogKey>>>(emptyMap())
     private val requested = MutableStateFlow<Set<MicroBlogKey>>(emptySet())
     private val following = MutableStateFlow<Map<MicroBlogKey, Set<MicroBlogKey>>>(emptyMap())
+    private val failedAt = MutableStateFlow<Map<MicroBlogKey, Instant>>(emptyMap())
+    private val retryAfter = 1.minutes
 
     public val state: StateFlow<Map<MicroBlogKey, Set<MicroBlogKey>>> = following.asStateFlow()
 
@@ -28,6 +33,8 @@ public object PixivPrivateFollows {
 
     public fun request(accountKey: MicroBlogKey) {
         val fetch = fetchers.value[accountKey] ?: return
+        val now = Clock.System.now()
+        if (failedAt.value[accountKey]?.let { now - it < retryAfter } == true) return
         var started = false
         requested.update { current ->
             started = accountKey !in current
@@ -36,7 +43,13 @@ public object PixivPrivateFollows {
         if (!started) return
         scope.launch {
             runCatching { fetch() }
-                .onSuccess { users -> following.update { it + (accountKey to users) } }
+                .onSuccess { users ->
+                    following.update { it + (accountKey to users) }
+                    failedAt.update { it - accountKey }
+                }.onFailure {
+                    failedAt.update { it + (accountKey to Clock.System.now()) }
+                    requested.update { it - accountKey }
+                }
         }
     }
 
