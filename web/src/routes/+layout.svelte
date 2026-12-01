@@ -20,6 +20,7 @@
 	import kagariIcon from '$lib/assets/kagari.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
 	import ActionHost from '$lib/components/action/ActionHost.svelte';
+	import StorageWarning from '$lib/components/environment/StorageWarning.svelte';
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
@@ -446,6 +447,7 @@
 			<ActionHost />
 		</main>
 		{/if}
+		<StorageWarning />
 	</DeepLinkProvider>
 </EnvironmentSettingsProvider>
 

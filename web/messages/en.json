@@ -871,5 +871,6 @@
   "kagariPixivPublicFollowingTitle": "Public follows",
   "kagariPixivPrivateFollowingTitle": "Private follows",
   "kagariPixivPublicBookmarksTitle": "Public bookmarks",
-  "kagariPixivRecommendedTitle": "Recommended"
+  "kagariPixivRecommendedTitle": "Recommended",
+  "kagariStorageUnavailable": "Kagari can't save data in this browser right now. Anything you change will be lost when the page is reloaded."
 }

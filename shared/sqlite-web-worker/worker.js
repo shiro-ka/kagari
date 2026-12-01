@@ -45,6 +45,17 @@ async function installPool(fileName) {
   throw lastError;
 }
 
+const memoryFiles = new Set();
+const storageStatus = new BroadcastChannel("kagari-sqlite-storage");
+
+function announceMemoryFiles() {
+  if (memoryFiles.size > 0) storageStatus.postMessage({ memoryFiles: [...memoryFiles] });
+}
+
+storageStatus.onmessage = (event) => {
+  if (event.data === "ask") announceMemoryFiles();
+};
+
 async function createDatabase(fileName) {
   if (fileName) {
     try {
@@ -52,6 +63,8 @@ async function createDatabase(fileName) {
       return new pool.OpfsSAHPoolDb(`/${fileName}`);
     } catch (error) {
       console.error("OPFS SAH pool unavailable", fileName, error);
+      memoryFiles.add(fileName);
+      announceMemoryFiles();
     }
   }
   return new sqlite3.oo1.DB(fileName || ":memory:", "c");

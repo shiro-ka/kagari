@@ -871,5 +871,6 @@
   "kagariPixivPublicFollowingTitle": "公開フォロー",
   "kagariPixivPrivateFollowingTitle": "非公開フォロー",
   "kagariPixivPublicBookmarksTitle": "公開ブックマーク",
-  "kagariPixivRecommendedTitle": "おすすめ"
+  "kagariPixivRecommendedTitle": "おすすめ",
+  "kagariStorageUnavailable": "いまはこのブラウザにデータを保存できません。ページを読み込み直すと、変えた内容は消えます。"
 }
