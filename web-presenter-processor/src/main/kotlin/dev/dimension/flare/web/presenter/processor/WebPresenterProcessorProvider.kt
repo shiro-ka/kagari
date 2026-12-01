@@ -1886,10 +1886,10 @@ private fun WebValueModel.readJsonElementExpression(
         }
     }
     array?.let {
-        val expression = "$elementExpression?.takeUnless { it == JsonNull }?.jsonArray?.map { item -> ${it.item.readJsonElementExpression(
-            "item",
+        val expression = "$elementExpression?.takeUnless { it == JsonNull }?.jsonArray?.let { items -> List(items.size) { index -> ${it.item.readJsonElementExpression(
+            "items.getOrNull(index)",
             refsName,
-        )} }"
+        )} } }"
         return if (nullable) {
             expression
         } else {
