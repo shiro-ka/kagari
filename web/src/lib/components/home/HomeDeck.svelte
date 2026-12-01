@@ -53,6 +53,7 @@
 					{tab}
 					appearance={appearanceFor(tab)}
 					refreshRequestId={refreshRequests[tab.key] ?? 0}
+					autoRefresh
 					onRefreshingChange={(isRefreshing) => {
 						refreshing[tab.key] = isRefreshing;
 					}}

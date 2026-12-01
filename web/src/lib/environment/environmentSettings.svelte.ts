@@ -21,6 +21,7 @@ export type {
 	Theme,
 	TimelineAppearance,
 	TimelineAppearanceAiConfig,
+	TimelineAutoRefreshInterval,
 	TimelineDisplayMode,
 	UiState,
 	VideoAutoplay,

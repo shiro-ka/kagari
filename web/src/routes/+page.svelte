@@ -235,6 +235,7 @@
 					tab={selectedTab}
 					appearance={selectedTabAppearance}
 					{refreshRequestId}
+					autoRefresh
 					onRefreshingChange={(isRefreshing) => {
 						selectedTimelineRefreshing = isRefreshing;
 					}}

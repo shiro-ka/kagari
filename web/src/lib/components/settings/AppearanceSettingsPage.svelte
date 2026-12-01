@@ -10,6 +10,7 @@
 		type AvatarShape,
 		type PostActionStyle,
 		type Theme,
+		type TimelineAutoRefreshInterval,
 		type TimelineDisplayMode,
 		type VideoAutoplay,
 	} from '$lib/environment/environmentSettings.svelte';
@@ -35,6 +36,10 @@
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
 	const timelineAppearance = $derived(
 		timelineAppearanceState.type === 'Success' ? timelineAppearanceState.data : null
+	);
+	const appSettingsState = $derived(environmentSettings.appSettings());
+	const appSettings = $derived(
+		appSettingsState.type === 'Success' ? appSettingsState.data : null
 	);
 	const pageTitle = $derived(titleForKind(kind));
 	const sampleStatus = $derived(appearancePreview.sampleStatus);
@@ -63,6 +68,15 @@
 		{ label: m.settingsAppearanceVideoAutoplayNever(), value: 'NEVER' },
 		{ label: m.settingsAppearanceVideoAutoplayWifi(), value: 'WIFI' },
 		{ label: m.settingsAppearanceVideoAutoplayAlways(), value: 'ALWAYS' },
+	]);
+
+	const autoRefreshOptions = $derived<SelectOption<TimelineAutoRefreshInterval>[]>([
+		{ label: m.settingsAutoRefreshDisabled(), value: 'DISABLED' },
+		{ label: m.settingsAutoRefreshOneMinute(), value: 'ONE_MINUTE' },
+		{ label: m.settingsAutoRefreshFiveMinutes(), value: 'FIVE_MINUTES' },
+		{ label: m.settingsAutoRefreshFifteenMinutes(), value: 'FIFTEEN_MINUTES' },
+		{ label: m.settingsAutoRefreshThirtyMinutes(), value: 'THIRTY_MINUTES' },
+		{ label: m.settingsAutoRefreshOneHour(), value: 'ONE_HOUR' },
 	]);
 
 	function titleForKind(value: PageKind): string {
@@ -240,6 +254,19 @@
 						globalAppearance.inAppBrowser,
 						(event) => appearanceSettings.updateInAppBrowser(checked(event))
 					)}
+					{#if appSettings}
+						{@render SelectRow(
+							'Refresh',
+							m.settingsHomeTimelineAutoRefreshInterval(),
+							m.settingsHomeTimelineAutoRefreshIntervalDescription(),
+							appSettings.homeTimelineAutoRefreshInterval,
+							autoRefreshOptions,
+							(event) =>
+								appearanceSettings.updateHomeTimelineAutoRefreshInterval(
+									selectValue<TimelineAutoRefreshInterval>(event)
+								)
+						)}
+					{/if}
 				</div>
 			{:else if kind === 'media'}
 				{@render PreviewBlock()}
