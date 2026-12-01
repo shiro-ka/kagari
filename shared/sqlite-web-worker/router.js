@@ -26,7 +26,10 @@ export function createRouter(postToInner, { sharedFiles = new Set(), onShared = 
     while (!inFlight && !brokenReason) {
       const entry = nextEntry();
       if (!entry) return;
-      if (entry.client?.gone) continue;
+      if (entry.client?.gone) {
+        entry.onDrop?.();
+        continue;
+      }
       entry.innerId = nextInnerId++;
       inFlight = entry;
       postToInner({ id: entry.innerId, data: entry.data });
@@ -51,14 +54,20 @@ export function createRouter(postToInner, { sharedFiles = new Set(), onShared = 
       if (otherFile === fileName && client && client !== writer && !client.gone) targets.push([otherId, client]);
     }
     if (targets.length === 0) return;
-    targets.forEach(([otherId, client], index) => {
+    let remaining = targets.length;
+    const done = () => {
+      remaining -= 1;
+      if (remaining === 0) onShared(fileName);
+    };
+    for (const [otherId, client] of targets) {
       queue.push({
         client,
         internal: true,
         data: { cmd: "touch", databaseId: otherId, tables },
-        afterReply: index === targets.length - 1 ? () => onShared(fileName) : undefined,
+        afterReply: done,
+        onDrop: done,
       });
-    });
+    }
   }
 
   function closeDatabase(databaseId) {
@@ -126,7 +135,7 @@ export function createRouter(postToInner, { sharedFiles = new Set(), onShared = 
     if (client.gone) return;
     client.gone = true;
     for (let i = queue.length - 1; i >= 0; i--) {
-      if (queue[i].client === client) queue.splice(i, 1);
+      if (queue[i].client === client) queue.splice(i, 1)[0].onDrop?.();
     }
     for (const databaseId of client.databases) {
       openTransactions.delete(databaseId);

@@ -135,6 +135,33 @@ test('a write to a shared file touches the same tables on the other pages and th
 	assert.deepEqual(shared, ['app.db']);
 });
 
+test('a write is still announced when the last page to touch closes first', () => {
+	const sent = [];
+	const shared = [];
+	const router = createRouter((message) => sent.push(message), {
+		sharedFiles: new Set(['app.db']),
+		onShared: (fileName) => shared.push(fileName)
+	});
+	const answer = (extra = {}) => router.innerMessage({ id: sent.at(-1).id, data: null, ...extra });
+	const a = router.addClient(() => {});
+	const b = router.addClient(() => {});
+	const c = router.addClient(() => {});
+	router.receive(a, { id: 0, data: { cmd: 'open', fileName: 'app.db' } });
+	answer({ data: { databaseId: 0 } });
+	router.receive(b, { id: 0, data: { cmd: 'open', fileName: 'app.db' } });
+	answer({ data: { databaseId: 1 } });
+	router.receive(c, { id: 0, data: { cmd: 'open', fileName: 'app.db' } });
+	answer({ data: { databaseId: 2 } });
+
+	router.receive(a, { id: 1, data: { cmd: 'step', statementId: 0, bindings: [] } });
+	answer({ data: { rows: [] }, databaseId: 0, autocommit: true, writes: ['DbAccount'] });
+	assert.deepEqual(sent.at(-1).data, { cmd: 'touch', databaseId: 1, tables: ['DbAccount'] });
+	router.removeClient(c);
+	assert.deepEqual(shared, []);
+	answer();
+	assert.deepEqual(shared, ['app.db']);
+});
+
 test('writes to a file that is not shared are not passed on', () => {
 	const sent = [];
 	const router = createRouter((message) => sent.push(message), { sharedFiles: new Set(['app.db']) });
