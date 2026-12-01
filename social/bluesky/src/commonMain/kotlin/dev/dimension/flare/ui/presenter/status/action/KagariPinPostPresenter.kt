@@ -12,8 +12,10 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariService
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariPinPost")
 public class KagariPinPostPresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey,

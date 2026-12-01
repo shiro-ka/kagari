@@ -14,8 +14,10 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariDetachQuote")
 public class KagariDetachQuotePresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey,

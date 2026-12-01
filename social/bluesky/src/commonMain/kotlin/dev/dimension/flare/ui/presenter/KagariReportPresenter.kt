@@ -18,10 +18,12 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.map
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariReport")
 public class KagariReportPresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey? = null,
@@ -44,6 +46,7 @@ public class KagariReportPresenter(
             override val supported: Boolean = bluesky != null
             override val isAccount: Boolean = isAccount
             override val sending: Boolean = sending
+            override val loading: Boolean = labelers is UiState.Loading
 
             override fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>> =
                 labelers.map { it.kagariReportCandidates(reason, isAccount).toImmutableList() }
@@ -74,6 +77,7 @@ public interface KagariReportState {
     public val supported: Boolean
     public val isAccount: Boolean
     public val sending: Boolean
+    public val loading: Boolean
 
     public fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>>
 

@@ -21,8 +21,10 @@ import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.ui.presenter.rememberKagariService
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariHideReply")
 public class KagariHideReplyPresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey,

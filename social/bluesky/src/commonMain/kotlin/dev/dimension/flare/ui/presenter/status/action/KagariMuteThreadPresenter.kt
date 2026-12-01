@@ -12,9 +12,11 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariService
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import sh.christian.ozone.api.AtUri
 
+@WebPresenter("kagariMuteThread")
 public class KagariMuteThreadPresenter(
     private val accountType: AccountType,
     private val rootUri: String,

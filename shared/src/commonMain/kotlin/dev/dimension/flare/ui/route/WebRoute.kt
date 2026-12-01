@@ -79,6 +79,67 @@ public fun DeeplinkRoute.toWebPath(): String? =
             accountKey?.let { userActionPath("unmute", it, userKey) }
         }
 
+        is DeeplinkRoute.ReportUser -> {
+            accountKey?.let { userActionPath("report-user", it, userKey) }
+        }
+
+        is DeeplinkRoute.Status.BlueskyReport -> {
+            statusActionPath("report", accountType, statusKey)
+        }
+
+        is DeeplinkRoute.Status.MastodonReport -> {
+            statusActionPath("mastodon-report", accountType, statusKey, "user" to userKey.toWebPathSegment())
+        }
+
+        is DeeplinkRoute.Status.MisskeyReport -> {
+            statusActionPath("misskey-report", accountType, statusKey, "user" to userKey.toWebPathSegment())
+        }
+
+        is KagariInteractionGateRoute -> {
+            statusActionPath("gate", accountType, statusKey)
+        }
+
+        is KagariHideReplyRoute -> {
+            statusActionPath("hide-reply", accountType, statusKey, "hide" to hide?.toString())
+        }
+
+        is KagariPinPostRoute -> {
+            statusActionPath("pin", accountType, statusKey, "pin" to pin.toString())
+        }
+
+        is KagariMuteThreadRoute -> {
+            statusActionPath(
+                "mute-thread",
+                accountType,
+                statusKey,
+                "root" to rootUri.toWebPathSegment(),
+                "mute" to mute.toString(),
+            )
+        }
+
+        is KagariDetachQuoteRoute -> {
+            statusActionPath(
+                "detach-quote",
+                accountType,
+                statusKey,
+                "quoted" to quotedUri.toWebPathSegment(),
+                "detach" to detach.toString(),
+            )
+        }
+
+        is KagariFeedFeedbackRoute -> {
+            statusActionPath(
+                "feed-feedback",
+                accountType,
+                statusKey,
+                "feed" to feedUri.toWebPathSegment(),
+                "service" to feedServiceDid.toWebPathSegment(),
+                "context" to feedContext?.toWebPathSegment(),
+                "req" to reqId?.toWebPathSegment(),
+                "more" to more.toString(),
+            )
+        }
+
         else -> {
             null
         }
@@ -100,6 +161,20 @@ public fun ClickEvent.isWebSupported(): Boolean =
     }
 
 public fun DeeplinkRoute.isWebSupported(): Boolean = this is DeeplinkRoute.OpenLinkDirectly || toWebPath() != null
+
+private fun statusActionPath(
+    action: String,
+    accountType: AccountType,
+    statusKey: MicroBlogKey?,
+    vararg extras: Pair<String, String?>,
+): String =
+    buildString {
+        append("/action/$action?account=${accountType.toWebAccountSegment()}")
+        statusKey?.let { append("&status=${it.toWebPathSegment()}") }
+        extras.forEach { (name, value) ->
+            value?.let { append("&$name=$it") }
+        }
+    }
 
 private fun userActionPath(
     action: String,

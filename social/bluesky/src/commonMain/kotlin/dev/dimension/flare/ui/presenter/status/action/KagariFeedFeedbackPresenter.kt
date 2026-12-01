@@ -9,8 +9,10 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariFeedFeedback")
 public class KagariFeedFeedbackPresenter(
     private val accountType: AccountType,
     private val feedUri: String,
