@@ -161,7 +161,59 @@ export function localizedUiString(value: UiStrings): string {
 		case 'PixivPrivateBookmarks':
 		case 'PixivPrivateFavourites':
 			return m.pixivPrivateFavoritesTitle();
-		default:
-			return m.loginCredentialImport();
+		case 'NostrLoginAccount':
+			return m.nostrLoginAccountHint();
+		case 'Following':
+			return m.homeTabFollowingTitle();
+		case 'BlueskyFixDelegationScopes':
+			return m.blueskyLoginFixDelegationScopesButton();
+		case 'ForYou':
+			return m.homeTabForYouTitle();
+		case 'Popular':
+			return m.homeTabPopularTitle();
+		case 'QrLoginNewCode':
+			return m.pluginLoginQrNewCode();
+		case 'QrLoginRetrySave':
+			return m.pluginLoginQrRetrySave();
+		case 'KagariVideos':
+			return m.kagariProfileTabVideos();
+		case 'KagariStarterPacks':
+			return m.kagariProfileTabStarterPacks();
+		case 'KagariBlueskyDiscover':
+			return m.kagariTabBlueskyDiscover();
+		case 'KagariPixivRankingDay':
+			return m.kagariPixivRankingDayTitle();
+		case 'KagariPixivRankingWeekR18G':
+			return m.kagariPixivRankingWeekR18gTitle();
+		case 'KagariPixivTabSectionUser':
+			return m.kagariPixivTabSectionUser();
+		case 'KagariPixivTabSectionRanking':
+			return m.kagariPixivTabSectionRanking();
+		case 'KagariPixivTabSectionRankingR18':
+			return m.kagariPixivTabSectionRankingR18();
+		case 'KagariPixivFollowingSwitchable':
+			return m.kagariPixivFollowingSwitchableTitle();
+		case 'KagariPixivBookmarkSwitchable':
+			return m.kagariPixivBookmarkSwitchableTitle();
+		case 'KagariTimelineSwitchAll':
+			return m.kagariTimelineSwitchAll();
+		case 'KagariTimelineSwitchPublic':
+			return m.kagariTimelineSwitchPublic();
+		case 'KagariTimelineSwitchPrivate':
+			return m.kagariTimelineSwitchPrivate();
+		case 'KagariMisskeyWithRenotes':
+			return m.kagariMisskeyWithRenotes();
+		case 'KagariMisskeyWithReplies':
+			return m.kagariMisskeyWithReplies();
+		case 'KagariMisskeyWithFiles':
+			return m.kagariMisskeyWithFiles();
+		case 'KagariPixivPublicFollowing':
+			return m.kagariPixivPublicFollowingTitle();
+		case 'KagariPixivPrivateFollowing':
+			return m.kagariPixivPrivateFollowingTitle();
+		case 'KagariPixivPublicBookmarks':
+			return m.kagariPixivPublicBookmarksTitle();
+		case 'KagariPixivRecommended':
+			return m.kagariPixivRecommendedTitle();
 	}
 }
