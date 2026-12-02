@@ -27,7 +27,7 @@ export const defaultTimelineAppearance = {
 	showMedia: true,
 	showNumbers: true,
 	showPlatformLogo: true,
-	showSensitiveContent: false,
+	showSensitiveContent: true,
 	showTranslateButton: true,
 	timelineDisplayMode: 'Card',
 	videoAutoplay: 'NEVER',

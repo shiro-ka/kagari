@@ -69,7 +69,7 @@
 	const defaultTimelineAppearance = {
 		avatarShape: 'CIRCLE',
 		showMedia: true,
-		showSensitiveContent: false,
+		showSensitiveContent: true,
 		expandContentWarning: false,
 		expandMediaSize: true,
 		videoAutoplay: 'WIFI',

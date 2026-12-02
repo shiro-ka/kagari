@@ -23,7 +23,7 @@ internal data class AppearanceSettings(
     val showNumbers: Boolean = true,
     val showLinkPreview: Boolean = true,
     val showMedia: Boolean = true,
-    val showSensitiveContent: Boolean = false,
+    val showSensitiveContent: Boolean = true,
     val videoAutoplay: VideoAutoplay = VideoAutoplay.WIFI,
     val expandMediaSize: Boolean = true,
     val compatLinkPreview: Boolean = false,

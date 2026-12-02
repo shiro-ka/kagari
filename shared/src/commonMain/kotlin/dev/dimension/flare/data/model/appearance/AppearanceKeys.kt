@@ -98,7 +98,7 @@ public object AppearanceKeys {
         AppearanceKagariPlatformPostActionLayouts.serializer(),
     )
 
-    public object ShowSensitiveContent : PerTimeline<Boolean>("timeline.show_sensitive_content", false, Boolean.serializer())
+    public object ShowSensitiveContent : PerTimeline<Boolean>("timeline.show_sensitive_content", true, Boolean.serializer())
 
     public object ExpandContentWarning : PerTimeline<Boolean>("timeline.expand_content_warning", false, Boolean.serializer())
 
