@@ -19,7 +19,7 @@
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
 	const contentPadding = 16;
-	const cardItemGap = 8;
+	const cardItemGap = 16;
 	const displayMode = $derived<TimelineDisplayMode>(
 		timelineAppearanceState.type === 'Success'
 			? timelineAppearanceState.data.timelineDisplayMode
@@ -214,6 +214,10 @@
 		min-width: 0;
 		width: 100%;
 		overflow: hidden;
+	}
+
+	.card-row .timeline-row-content {
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 	}
 
 	.timeline-row-divider {
