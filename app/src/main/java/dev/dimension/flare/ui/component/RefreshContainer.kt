@@ -1,11 +1,18 @@
 package dev.dimension.flare.ui.component
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicatorDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
@@ -19,7 +26,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -89,12 +98,11 @@ fun RefreshContainer(
             contentAlignment = contentAlignment,
         ) {
             content()
-            PullToRefreshDefaults.LoadingIndicator(
+            BottomLoadingIndicator(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(indicatorPadding)
-                        .graphicsLayer { scaleY = -1f },
+                        .padding(indicatorPadding),
                 isRefreshing = isRefreshing,
                 state = refreshState,
             )
@@ -119,6 +127,67 @@ fun RefreshContainer(
             )
         },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BottomLoadingIndicator(
+    state: PullToRefreshState,
+    isRefreshing: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val width = LoadingIndicatorDefaults.ContainerWidth
+    val height = LoadingIndicatorDefaults.ContainerHeight
+    val liftPx = with(LocalDensity.current) { (PullToRefreshDefaults.IndicatorMaxDistance - height).toPx() }
+    val containerColor = PullToRefreshDefaults.loadingIndicatorContainerColor
+    val indicatorColor = PullToRefreshDefaults.loadingIndicatorColor
+    Box(
+        modifier =
+            modifier
+                .graphicsLayer {
+                    val scale = state.distanceFraction.coerceIn(0f, 1f)
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = scale
+                    translationY = -liftPx
+                    shape = PullToRefreshDefaults.indicatorShape
+                    clip = true
+                }.size(width = width, height = height)
+                .background(color = containerColor, shape = PullToRefreshDefaults.indicatorShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Crossfade(
+            targetState = isRefreshing,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        ) { refreshing ->
+            if (refreshing) {
+                ContainedLoadingIndicator(
+                    modifier = Modifier.requiredSize(width = width, height = height),
+                    containerColor = containerColor,
+                    indicatorColor = indicatorColor,
+                )
+            } else {
+                ContainedLoadingIndicator(
+                    progress = { state.distanceFraction },
+                    modifier =
+                        Modifier
+                            .requiredSize(width = width, height = height)
+                            .drawWithContent {
+                                val progress = state.distanceFraction
+                                if (progress > 1f) {
+                                    rotate(-(progress - 1f) * 180f) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                } else if (progress > 0f) {
+                                    drawContent()
+                                }
+                            },
+                    containerColor = containerColor,
+                    indicatorColor = indicatorColor,
+                )
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
