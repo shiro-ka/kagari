@@ -149,7 +149,7 @@ private fun BottomLoadingIndicator(
                     scaleX = scale
                     scaleY = scale
                     alpha = scale
-                    translationY = -liftPx
+                    translationY = -liftPx * scale
                     shape = PullToRefreshDefaults.indicatorShape
                     clip = true
                 }.size(width = width, height = height)
