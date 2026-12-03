@@ -1,41 +1,30 @@
 <script lang="ts">
 	import { appVersion } from '$lib/appVersion';
-	import { appHref, appUrl } from '$lib/routing';
-	import { page } from '$app/state';
+	import { appHref } from '$lib/routing';
 	import { goto } from '$app/navigation';
-	import { createSecondaryTabsPresenter } from '@flare/web-presenters/secondaryTabs.svelte';
 	import type {
-		SecondaryTabsPresenterTab,
+		SecondaryTabsPresenterState,
 		UiTimelineTabItem,
 	} from '@flare/web-presenters/secondaryTabs.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
-	import { localizedUiString } from '$lib/i18n/uiStrings';
 	import { m } from '$lib/paraglide/messages.js';
 	import UserDisplay from '$lib/components/user/UserDisplay.svelte';
+	import AccountShortcutMenu from './AccountShortcutMenu.svelte';
 
 	let {
+		secondaryTabs,
 		selectedTimelineKey = null,
 		onTimelineSelected,
 	}: {
+		secondaryTabs: SecondaryTabsPresenterState;
 		selectedTimelineKey?: string | null;
 		onTimelineSelected: (tab: UiTimelineTabItem) => void;
 	} = $props();
 
 	let searchQuery = $state('');
-	const secondaryTabs = createSecondaryTabsPresenter();
 	const secondaryItems = $derived(
 		secondaryTabs.items.type === 'Success' ? secondaryTabs.items.data : []
 	);
-
-	function secondaryTabKey(tab: SecondaryTabsPresenterTab): string {
-		if (tab.timelineTabItem) return `timeline:${tab.timelineTabItem.key}`;
-		return tab.href ? `route:${tab.href}` : `route:${tab.title}:${tab.icon}`;
-	}
-
-	function isHrefActive(href: string): boolean {
-		const pathname = appUrl(page.url).pathname;
-		return pathname === href || pathname.startsWith(`${href}/`);
-	}
 
 	function submitSearch(): void {
 		const next = searchQuery.trim();
@@ -101,82 +90,16 @@
 								</div>
 
 								<div class="collapse-content secondary-account-content">
-									<ul class="menu menu-sm w-full gap-1 p-0">
-										{#each item.tabs as tab (secondaryTabKey(tab))}
-											<li class="w-full">
-												{#if tab.timelineTabItem}
-													<button
-														class="w-full justify-start"
-														type="button"
-														class:menu-active={selectedTimelineKey === tab.timelineTabItem.key}
-														onclick={() => {
-															if (tab.timelineTabItem) {
-																onTimelineSelected(tab.timelineTabItem);
-															}
-														}}
-													>
-														<FaIcon name={tab.icon} size={16} />
-														<span>{localizedUiString(tab.title)}</span>
-													</button>
-												{:else if tab.href}
-													<a
-														class="w-full justify-start"
-														class:menu-active={isHrefActive(tab.href)}
-														href={appHref(tab.href)}
-														aria-current={isHrefActive(tab.href) ? 'page' : undefined}
-													>
-														<FaIcon name={tab.icon} size={16} />
-														<span>{localizedUiString(tab.title)}</span>
-													</a>
-												{/if}
-											</li>
-										{/each}
-									</ul>
+									<AccountShortcutMenu
+										tabs={item.tabs}
+										{selectedTimelineKey}
+										{onTimelineSelected}
+									/>
 								</div>
 							</div>
 						{/each}
 					{/if}
 				{/if}
-			</div>
-		</div>
-
-		<div class="card bg-base-100 shadow-sm">
-			<div class="card-body p-2">
-				<ul class="menu menu-sm w-full gap-1 p-0">
-					<li class="w-full">
-						<a
-							class="w-full justify-start"
-							class:menu-active={isHrefActive('/subscriptions')}
-							href={appHref('/subscriptions')}
-							aria-current={isHrefActive('/subscriptions') ? 'page' : undefined}
-						>
-							<FaIcon name="Rss" size={16} />
-							<span>{m.settingsRssManagementTitle()}</span>
-						</a>
-					</li>
-					<li class="w-full">
-						<a
-							class="w-full justify-start"
-							class:menu-active={isHrefActive('/history')}
-							href={appHref('/history')}
-							aria-current={isHrefActive('/history') ? 'page' : undefined}
-						>
-							<FaIcon name="ClockRotateLeft" size={16} />
-							<span>{m.settingsLocalHistoryTitle()}</span>
-						</a>
-					</li>
-					<li class="w-full">
-						<a
-							class="w-full justify-start"
-							class:menu-active={isHrefActive('/settings')}
-							href={appHref('/settings')}
-							aria-current={isHrefActive('/settings') ? 'page' : undefined}
-						>
-							<FaIcon name="Settings" size={16} />
-							<span>{m.settingsTitle()}</span>
-						</a>
-					</li>
-				</ul>
 			</div>
 		</div>
 
@@ -260,15 +183,6 @@
 	.secondary-account-content {
 		padding-inline: 0.75rem;
 		padding-bottom: 0.75rem;
-	}
-
-	.secondary-sidebar :global(.menu),
-	.secondary-sidebar :global(.menu li),
-	.secondary-sidebar :global(.menu li > a),
-	.secondary-sidebar :global(.menu li > button) {
-		box-sizing: border-box;
-		width: 100%;
-		max-width: none;
 	}
 
 	.secondary-user {

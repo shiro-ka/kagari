@@ -13,6 +13,8 @@
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import SecondarySidebar from '$lib/components/secondary/SecondarySidebar.svelte';
+	import SidebarFooter from '$lib/components/secondary/SidebarFooter.svelte';
+	import { createSecondaryTabsPresenter } from '@flare/web-presenters/secondaryTabs.svelte';
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
@@ -35,6 +37,7 @@
 	const accountsPresenter = createAccountsPresenter();
 	const homeTabs = createHomeTabsPresenter();
 	const notificationBadge = createNotificationBadgePresenter();
+	const secondaryTabs = createSecondaryTabsPresenter();
 	let selectedSecondaryTimeline = $state<SecondaryUiTimelineTabItem | null>(null);
 	let composeOverlayOpen = $state(false);
 	let composeOverlayUrl = $state('/compose');
@@ -325,7 +328,7 @@
 					<img class="brand-mark" src={kagariIcon} alt="kagari" />
 				</div>
 
-				<ul class="menu menu-lg w-full items-center gap-2 p-2">
+				<ul class="menu menu-lg rail-menu w-full items-center gap-2 p-2">
 					{#each navigationTabs as tab (tab)}
 						<li>
 							<a
@@ -362,6 +365,14 @@
 						<FaIcon name="Edit" size={17} />
 					</a>
 				{/if}
+
+				<SidebarFooter
+					{secondaryTabs}
+					selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
+					onTimelineSelected={(tab) => {
+						selectedSecondaryTimeline = tab;
+					}}
+				/>
 			</nav>
 
 				<section class="app-content min-w-0 bg-base-100" aria-label={pageTitle}>
@@ -382,6 +393,7 @@
 
 			{#if !deckHome}
 				<SecondarySidebar
+					{secondaryTabs}
 					selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
 					onTimelineSelected={(tab) => {
 						selectedSecondaryTimeline = tab;
@@ -517,12 +529,12 @@
 		object-fit: contain;
 	}
 
-	.app-sidebar :global(.menu li) {
+	.app-sidebar :global(.rail-menu li) {
 		display: grid;
 		place-items: center;
 	}
 
-	.app-sidebar :global(.menu a) {
+	.app-sidebar :global(.rail-menu a) {
 		display: grid;
 		width: 2.75rem;
 		height: 2.75rem;
@@ -534,7 +546,7 @@
 		overflow: visible;
 	}
 
-	.app-sidebar :global(.menu a.active-primary) {
+	.app-sidebar :global(.rail-menu a.active-primary) {
 		background: color-mix(in oklab, var(--color-primary) 12%, transparent);
 		color: var(--color-primary);
 	}
