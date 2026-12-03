@@ -1040,5 +1040,11 @@
   "settingsAiAgentApi": "API protocol",
   "settingsAiAgentApiAuto": "Auto",
   "settingsAiContextWindow": "Context window (tokens)",
-  "settingsAiContextWindowHint": "Leave blank to use the known model limit. Unknown models use an estimated budget of 8192 tokens. Enter at least 1024 tokens to override."
+  "settingsAiContextWindowHint": "Leave blank to use the known model limit. Unknown models use an estimated budget of 8192 tokens. Enter at least 1024 tokens to override.",
+  "kagariModerationMutedTitle": "Muted accounts",
+  "kagariModerationBlockedTitle": "Blocked accounts",
+  "kagariModerationMutedEmpty": "You have not muted any accounts",
+  "kagariModerationBlockedEmpty": "You have not blocked any accounts",
+  "kagariModerationRelease": "Undo",
+  "kagariModerationReleased": "Undone"
 }

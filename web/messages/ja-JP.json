@@ -1040,5 +1040,11 @@
   "settingsAiAgentApi": "APIプロトコル",
   "settingsAiAgentApiAuto": "自動",
   "settingsAiContextWindow": "コンテキストウィンドウ（トークン）",
-  "settingsAiContextWindowHint": "モデルの既知の制限を使用するには空白のままにします。不明なモデルは8192トークンの推定予算を使用します。上書きするには少なくとも1024トークンを入力してください。"
+  "settingsAiContextWindowHint": "モデルの既知の制限を使用するには空白のままにします。不明なモデルは8192トークンの推定予算を使用します。上書きするには少なくとも1024トークンを入力してください。",
+  "kagariModerationMutedTitle": "ミュートしたアカウント",
+  "kagariModerationBlockedTitle": "ブロックしたアカウント",
+  "kagariModerationMutedEmpty": "ミュートしたアカウントはありません",
+  "kagariModerationBlockedEmpty": "ブロックしたアカウントはありません",
+  "kagariModerationRelease": "解除",
+  "kagariModerationReleased": "解除しました"
 }

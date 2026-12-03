@@ -72,7 +72,7 @@
 			{#if accountsState.type === 'Success'}
 				{#if accountsState.data.length > 0}
 					<div class="list rounded-box border border-base-300 bg-base-100">
-						{#each accountsState.data as item (accountKeyText(item.account.accountKey))}
+						{#each accountsState.data as item, index (accountKeyText(item.account.accountKey))}
 							<div class="list-row account-row">
 								{#if item.profile.type === 'Success'}
 									<div class="account-user">
@@ -90,14 +90,39 @@
 
 								<div class="account-actions">
 									{#if item.account.platformId === 'Bluesky'}
-										<a
+										{@const accountPath = `/${encodeURIComponent(formatMicroBlogKey(item.account.accountKey))}`}
+										{@const menuId = `account-menu-${index}`}
+										<button
 											class="btn btn-ghost btn-square btn-sm"
-											href={appHref(`/${encodeURIComponent(formatMicroBlogKey(item.account.accountKey))}/mute-words`)}
-											aria-label={m.kagariMuteWordsTitle()}
-											title={m.kagariMuteWordsTitle()}
+											type="button"
+											aria-label={m.actionMore()}
+											popovertarget={menuId}
+											style="anchor-name: --{menuId};"
 										>
-											<FaIcon name="Mute" size={14} />
-										</a>
+											<FaIcon name="More" size={14} />
+										</button>
+										<ul
+											class="dropdown dropdown-end menu bg-base-100 rounded-box w-56 shadow-sm"
+											popover="auto"
+											id={menuId}
+											style="position-anchor: --{menuId};"
+										>
+											<li>
+												<a href={appHref(`${accountPath}/mute-words`)}>
+													<FaIcon name="Mute" size={14} />{m.kagariMuteWordsTitle()}
+												</a>
+											</li>
+											<li>
+												<a href={appHref(`${accountPath}/muted`)}>
+													<FaIcon name="Mute" size={14} />{m.kagariModerationMutedTitle()}
+												</a>
+											</li>
+											<li>
+												<a href={appHref(`${accountPath}/blocked`)}>
+													<FaIcon name="Block" size={14} />{m.kagariModerationBlockedTitle()}
+												</a>
+											</li>
+										</ul>
 									{/if}
 									<button
 										class="btn btn-ghost btn-square btn-sm text-error"

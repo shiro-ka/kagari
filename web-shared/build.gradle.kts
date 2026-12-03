@@ -103,6 +103,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.profile.KagariTwitterWebProfileEditPresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariWebStarterPackPresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariWebMuteWordsPresenter",
+            "dev.dimension.flare.ui.presenter.profile.KagariWebModerationListPresenter",
             "dev.dimension.flare.ui.presenter.settings.KagariWebLinkPickerPresenter",
             "dev.dimension.flare.ui.presenter.settings.KagariWebLinkOpenDefaultsPresenter",
             "dev.dimension.flare.ui.presenter.home.bluesky.KagariWebFeedsPresenter",
