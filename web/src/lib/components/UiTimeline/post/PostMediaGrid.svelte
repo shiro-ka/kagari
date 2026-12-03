@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import MediaViewer from '$lib/components/media/MediaViewer.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
@@ -10,10 +11,12 @@
 		media,
 		appearance,
 		quoteMedia = false,
+		aside = null,
 	}: {
 		media: UiMedia[];
 		appearance: TimelineAppearance;
 		quoteMedia?: boolean;
+		aside?: Snippet | null;
 	} = $props();
 
 	const componentId = $props.id();
@@ -86,7 +89,7 @@
 {/if}
 
 {#if viewerIndex !== null}
-	<MediaViewer {media} index={viewerIndex} onClose={() => (viewerIndex = null)} />
+	<MediaViewer {media} index={viewerIndex} {aside} onClose={() => (viewerIndex = null)} />
 {/if}
 
 {#snippet MediaItem(item: UiMedia, index: number, style: string | undefined)}

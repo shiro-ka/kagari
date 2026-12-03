@@ -56,6 +56,12 @@
         environmentSettings.timelineAppearance(),
     );
     const appSettingsState = $derived(environmentSettings.appSettings());
+    const globalAppearanceState = $derived(environmentSettings.globalAppearance());
+    const showPostInMediaViewer = $derived(
+        globalAppearanceState.type === "Success"
+            ? globalAppearanceState.data.showPostInMediaViewer
+            : true,
+    );
     const showOriginalWithTranslation = $derived(
         appSettingsState.type === "Success"
             ? appSettingsState.data.translateConfig.showOriginalWithTranslation
@@ -174,6 +180,10 @@
     }
 </script>
 
+{#snippet viewerPost()}
+    <UiTimelinePost {post} {quotes} showMedia={false} isDetail={true} showParents={false} />
+{/snippet}
+
 <div
     class:quote={isQuote}
     class:parent={isParent}
@@ -285,6 +295,7 @@
                                 media={post.images}
                                 {appearance}
                                 quoteMedia={isQuote}
+                                aside={showPostInMediaViewer ? viewerPost : null}
                             />
                             {#if hideSensitiveMedia}
                                 <button

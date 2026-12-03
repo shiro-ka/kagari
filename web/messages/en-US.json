@@ -1016,5 +1016,7 @@
   "kagariMuteWordsDaysLeft": "{count} days left",
   "kagariMuteWordsHoursLeft": "{count} hours left",
   "settingsAppearancePureColor": "High contrast mode",
-  "settingsAppearancePureColorDescription": "Increase contrast between background and text"
+  "settingsAppearancePureColorDescription": "Increase contrast between background and text",
+  "settingsAppearanceShowPostInMediaViewer": "Show post in media viewer",
+  "settingsAppearanceShowPostInMediaViewerDescription": "Show the post beside the media"
 }

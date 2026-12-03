@@ -4,16 +4,18 @@
 	import { downloadWithExtension, fetchableFromPage } from '$lib/extension/downloads';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 
 	let {
 		media,
 		index = 0,
 		onClose,
+		aside = null,
 	}: {
 		media: UiMedia[];
 		index?: number;
 		onClose: () => void;
+		aside?: Snippet | null;
 	} = $props();
 
 	let dialog: HTMLDialogElement | undefined = $state();
@@ -237,6 +239,7 @@
 	onclick={onDialogClick}
 	onkeydown={onKeydown}
 >
+	<div class="viewer-main">
 	{#if item}
 		<div class="viewer-stage">
 			{#key current}
@@ -347,6 +350,12 @@
 			<span class="viewer-count">{current + 1} / {media.length}</span>
 		{/if}
 	{/if}
+	</div>
+	{#if aside}
+		<aside class="viewer-aside bg-base-100 text-base-content">
+			{@render aside()}
+		</aside>
+	{/if}
 </dialog>
 
 <style>
@@ -360,6 +369,35 @@
 		border: 0;
 		background: hsl(0 0% 0% / 0.9);
 		color: white;
+	}
+
+	.media-viewer[open] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.viewer-main {
+		position: relative;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.viewer-aside {
+		width: 320px;
+		overflow-y: auto;
+		cursor: auto;
+	}
+
+	@media (max-width: 720px) {
+		.media-viewer[open] {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+		}
+
+		.viewer-aside {
+			width: auto;
+			max-height: 40vh;
+		}
 	}
 
 	.media-viewer::backdrop {

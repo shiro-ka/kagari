@@ -412,6 +412,13 @@
 					)}
 					{#if timelineAppearance.showMedia}
 						{@render ToggleRow(
+							'Comment',
+							m.settingsAppearanceShowPostInMediaViewer(),
+							m.settingsAppearanceShowPostInMediaViewerDescription(),
+							globalAppearance.showPostInMediaViewer,
+							(event) => appearanceSettings.updateShowPostInMediaViewer(checked(event))
+						)}
+						{@render ToggleRow(
 							'PhotoFilm',
 							m.settingsAppearanceExpandMedia(),
 							m.settingsAppearanceExpandMediaDescription(),

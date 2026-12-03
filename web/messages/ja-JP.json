@@ -1016,5 +1016,7 @@
   "kagariMuteWordsDaysLeft": "あと {count} 日",
   "kagariMuteWordsHoursLeft": "あと {count} 時間",
   "settingsAppearancePureColor": "高コントラストモード",
-  "settingsAppearancePureColorDescription": "背景とテキストのコントラストを上げる"
+  "settingsAppearancePureColorDescription": "背景とテキストのコントラストを上げる",
+  "settingsAppearanceShowPostInMediaViewer": "メディアビューアーで投稿を表示",
+  "settingsAppearanceShowPostInMediaViewerDescription": "メディアの横に投稿を表示する"
 }
