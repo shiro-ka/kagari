@@ -941,5 +941,7 @@
   "kagariFeedBy": "作成: {name}",
   "kagariFeedLikes": "{count} いいね",
   "kagariDmRequests": "チャットの要求",
-  "kagariDmRequestsEmpty": "チャットの要求はありません"
+  "kagariDmRequestsEmpty": "チャットの要求はありません",
+  "kagariProfileEditLocation": "場所",
+  "kagariProfileEditWebsite": "ウェブサイト"
 }

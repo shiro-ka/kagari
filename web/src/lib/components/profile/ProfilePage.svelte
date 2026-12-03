@@ -136,17 +136,25 @@
             profileState.isMe.type === "Success" &&
             !profileState.isMe.data,
     );
+    const profileEditPlatform = $derived(
+        displayProfile?.platformIcon.type !== "Material"
+            ? null
+            : displayProfile.platformIcon.icon === "Bluesky"
+              ? "bluesky"
+              : displayProfile.platformIcon.icon === "X"
+                ? "twitter"
+                : null,
+    );
     const canEditProfile = $derived(
         hasProfileRoute &&
             hasResolvedProfileRoute &&
             hasCurrentProfileState &&
             profileState.isMe.type === "Success" &&
             profileState.isMe.data &&
-            displayProfile?.platformIcon.type === "Material" &&
-            displayProfile.platformIcon.icon === "Bluesky",
+            profileEditPlatform !== null,
     );
     const profileEditHref = $derived(
-        appHref(`/${encodeURIComponent(routeAccountKey ?? "guest")}/profile-edit`),
+        appHref(`/${encodeURIComponent(routeAccountKey ?? "guest")}/profile-edit/${profileEditPlatform}`),
     );
     const profileError = $derived(
         hasProfileRoute &&

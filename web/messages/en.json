@@ -941,5 +941,7 @@
   "kagariFeedBy": "by {name}",
   "kagariFeedLikes": "Liked by {count}",
   "kagariDmRequests": "Chat requests",
-  "kagariDmRequestsEmpty": "No chat requests"
+  "kagariDmRequestsEmpty": "No chat requests",
+  "kagariProfileEditLocation": "Location",
+  "kagariProfileEditWebsite": "Website"
 }
