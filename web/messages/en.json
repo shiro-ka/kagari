@@ -883,5 +883,9 @@
   "kagariStorageUnavailable": "Kagari can't save data in this browser right now. Anything you change will be lost when the page is reloaded.",
   "kagariTimelineShowMore": "Show more",
   "kagariTimelineGapLoading": "Loading…",
-  "kagariTimelineGapRetry": "Couldn't load. Click to retry"
+  "kagariTimelineGapRetry": "Couldn't load. Click to retry",
+  "kagariSettingsRefreshHomeTimelineOnLaunch": "Refresh home timeline on launch",
+  "kagariSettingsRefreshHomeTimelineOnLaunchDescription": "Fetch new posts when Kagari opens",
+  "kagariSettingsRememberHomeTimelinePosition": "Remember Home reading position",
+  "kagariSettingsRememberHomeTimelinePositionDescription": "Keep your place when refreshing and restore your position when Kagari opens again. Scroll to the top to see the newest posts."
 }

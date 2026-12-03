@@ -211,6 +211,20 @@
 									selectValue<TimelineAutoRefreshInterval>(event)
 								)
 						)}
+						{@render ToggleRow(
+							'Refresh',
+							m.kagariSettingsRefreshHomeTimelineOnLaunch(),
+							m.kagariSettingsRefreshHomeTimelineOnLaunchDescription(),
+							appSettings.refreshHomeTimelineOnLaunch,
+							(event) => appearanceSettings.updateRefreshHomeTimelineOnLaunch(checked(event))
+						)}
+						{@render ToggleRow(
+							'Bookmark',
+							m.kagariSettingsRememberHomeTimelinePosition(),
+							m.kagariSettingsRememberHomeTimelinePositionDescription(),
+							appSettings.rememberHomeTimelinePosition,
+							(event) => appearanceSettings.updateRememberHomeTimelinePosition(checked(event))
+						)}
 					</div>
 				{/if}
 			{:else if kind === 'post'}

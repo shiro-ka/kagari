@@ -3,6 +3,8 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
 	import type { MicroBlogKey, PagingState, UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
+	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
+	import { trackReadingPosition } from '$lib/timeline/readingPosition';
 	import PostLoadingPlaceholder from './post/PostLoadingPlaceholder.svelte';
 	import { defaultTimelineAppearance } from './post/postUtils';
 	import TimelineItem from './TimelineItem.svelte';
@@ -12,10 +14,12 @@
 		listState,
 		detailStatusKey = null,
 		loadGap = null,
+		reading = null,
 	}: {
 		listState: PagingState<UiTimelineV2>;
 		detailStatusKey?: MicroBlogKey | null;
 		loadGap?: ((index: number) => void) | null;
+		reading?: TimelineReadingState | null;
 	} = $props();
 
 	const environmentSettings = useEnvironmentSettings();
@@ -97,6 +101,7 @@
 	class:card-mode={cardStyleItems}
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
+	use:trackReadingPosition={{ reading, listState }}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
 	{#if listState.type === 'Loading'}
@@ -121,6 +126,7 @@
 					class:card-row={cardStyleItems}
 					class:plain-row={!cardStyleItems}
 					class="timeline-row"
+					data-timeline-index={index}
 					use:loadWhenVisible={index}
 				>
 					<div class:rounded-box={cardStyleItems} class="timeline-row-content bg-base-100">
