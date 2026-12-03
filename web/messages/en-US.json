@@ -997,5 +997,22 @@
   "kagariCropAvatar": "Crop avatar",
   "kagariCropBanner": "Crop banner",
   "kagariCropDone": "Done",
-  "kagariCropZoom": "Zoom"
+  "kagariCropZoom": "Zoom",
+  "kagariMuteWordsTitle": "Muted words",
+  "kagariMuteWordsInput": "Word or #tag",
+  "kagariMuteWordsTarget": "Mute in",
+  "kagariMuteWordsContentAndTags": "Text and tags",
+  "kagariMuteWordsTagsOnly": "Tags only",
+  "kagariMuteWordsDuration": "Duration",
+  "kagariMuteWordsForever": "Forever",
+  "kagariMuteWords24h": "24 hours",
+  "kagariMuteWords7d": "7 days",
+  "kagariMuteWords30d": "30 days",
+  "kagariMuteWordsExcludeFollowing": "Don't hide posts from people you follow",
+  "kagariMuteWordsAdd": "Add",
+  "kagariMuteWordsEmpty": "No muted words",
+  "kagariMuteWordsFailed": "Failed to update your muted words, please try again",
+  "kagariMuteWordsExpired": "Expired",
+  "kagariMuteWordsDaysLeft": "{count} days left",
+  "kagariMuteWordsHoursLeft": "{count} hours left"
 }

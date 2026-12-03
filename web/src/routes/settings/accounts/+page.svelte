@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { appHref } from '$lib/routing';
+	import { formatMicroBlogKey } from '$lib/routeKeys';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -88,6 +89,16 @@
 								{/if}
 
 								<div class="account-actions">
+									{#if item.account.platformId === 'Bluesky'}
+										<a
+											class="btn btn-ghost btn-square btn-sm"
+											href={appHref(`/${encodeURIComponent(formatMicroBlogKey(item.account.accountKey))}/mute-words`)}
+											aria-label={m.kagariMuteWordsTitle()}
+											title={m.kagariMuteWordsTitle()}
+										>
+											<FaIcon name="Mute" size={14} />
+										</a>
+									{/if}
 									<button
 										class="btn btn-ghost btn-square btn-sm text-error"
 										type="button"

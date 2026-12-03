@@ -997,5 +997,22 @@
   "kagariCropAvatar": "アイコンを切り抜く",
   "kagariCropBanner": "ヘッダー画像を切り抜く",
   "kagariCropDone": "決定",
-  "kagariCropZoom": "拡大"
+  "kagariCropZoom": "拡大",
+  "kagariMuteWordsTitle": "ミュートワード",
+  "kagariMuteWordsInput": "言葉か #タグ",
+  "kagariMuteWordsTarget": "どこを見るか",
+  "kagariMuteWordsContentAndTags": "本文とタグ",
+  "kagariMuteWordsTagsOnly": "タグだけ",
+  "kagariMuteWordsDuration": "期間",
+  "kagariMuteWordsForever": "ずっと",
+  "kagariMuteWords24h": "24時間",
+  "kagariMuteWords7d": "7日",
+  "kagariMuteWords30d": "30日",
+  "kagariMuteWordsExcludeFollowing": "フォローしている人の投稿は隠さない",
+  "kagariMuteWordsAdd": "追加",
+  "kagariMuteWordsEmpty": "ミュートワードはありません",
+  "kagariMuteWordsFailed": "ミュートワードを変えられませんでした。もう一度お試しください",
+  "kagariMuteWordsExpired": "期限切れ",
+  "kagariMuteWordsDaysLeft": "あと {count} 日",
+  "kagariMuteWordsHoursLeft": "あと {count} 時間"
 }
