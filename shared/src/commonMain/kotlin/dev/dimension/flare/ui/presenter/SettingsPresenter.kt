@@ -216,6 +216,10 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
 
         public fun updateRefreshHomeTimelineOnLaunch(value: Boolean)
 
+        public fun updateTimelineNewestAtBottom(value: Boolean) {
+            updateAppSettings { copy(timelineNewestAtBottom = value) }
+        }
+
         public fun updateHomeTimelineAutoRefreshInterval(value: TimelineAutoRefreshInterval)
 
         @WebIgnore

@@ -4,6 +4,7 @@ import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.sv
 type ReadingParams = {
 	reading: TimelineReadingState | null;
 	listState: PagingState<UiTimelineV2>;
+	newestAtBottom: boolean;
 };
 
 function scrollParent(node: HTMLElement): HTMLElement | null {
@@ -22,20 +23,30 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	let frame = 0;
 	let settle: ReturnType<typeof setTimeout> | undefined;
 	let restoreFrame = 0;
+	let startedAtNewest = false;
 
 	const viewTop = () => (scroller ? scroller.getBoundingClientRect().top : 0);
+	const viewBottom = () =>
+		scroller ? scroller.getBoundingClientRect().top + scroller.clientHeight : window.innerHeight;
+
+	function rowOffset(rect: DOMRect): number {
+		return params.newestAtBottom ? viewBottom() - rect.bottom : rect.top - viewTop();
+	}
+
+	function isVisible(rect: DOMRect): boolean {
+		return params.newestAtBottom ? rect.top < viewBottom() : rect.bottom > viewTop();
+	}
 
 	function firstVisible(): [number, number] | null {
 		const state = params.listState;
 		if (state.type !== 'Success') return null;
-		const top = viewTop();
 		for (const row of node.querySelectorAll<HTMLElement>('[data-timeline-index]')) {
 			const rect = row.getBoundingClientRect();
-			if (rect.bottom <= top) continue;
+			if (!isVisible(rect)) continue;
 			const index = Number(row.dataset.timelineIndex);
 			const item = state.peek(index);
 			if (!item || item.type === 'Gap') continue;
-			return [index, rect.top - top];
+			return [index, rowOffset(rect)];
 		}
 		return null;
 	}
@@ -58,19 +69,33 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 		}, 250);
 	}
 
+	function scrollQuietly(scroll: () => void) {
+		restoring = true;
+		scroll();
+		setTimeout(() => {
+			restoring = false;
+		}, 100);
+	}
+
+	function startAtNewest() {
+		const state = params.listState;
+		if (startedAtNewest || !params.newestAtBottom || state.type !== 'Success') return;
+		startedAtNewest = true;
+		if (params.reading?.restorePosition) return;
+		scrollQuietly(() => scrollTarget.scrollBy(0, node.getBoundingClientRect().bottom - viewBottom()));
+	}
+
 	function restore() {
+		startAtNewest();
 		const reading = params.reading;
 		const target = reading?.restorePosition;
 		const state = params.listState;
 		if (!reading || !target || state.type !== 'Success' || !state.peek(target.index)) return;
 		const row = node.querySelector<HTMLElement>(`[data-timeline-index="${target.index}"]`);
 		if (!row) return;
-		restoring = true;
-		scrollTarget.scrollBy(0, row.getBoundingClientRect().top - viewTop() - target.offset);
+		const delta = rowOffset(row.getBoundingClientRect()) - target.offset;
+		scrollQuietly(() => scrollTarget.scrollBy(0, params.newestAtBottom ? -delta : delta));
 		reading.restorationFinished();
-		setTimeout(() => {
-			restoring = false;
-		}, 100);
 	}
 
 	function scheduleRestore() {

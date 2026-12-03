@@ -212,6 +212,13 @@
 								)
 						)}
 						{@render ToggleRow(
+							'ChevronDown',
+							m.kagariSettingsTimelineNewestAtBottom(),
+							m.kagariSettingsTimelineNewestAtBottomDescription(),
+							appSettings.timelineNewestAtBottom,
+							(event) => appearanceSettings.updateTimelineNewestAtBottom(checked(event))
+						)}
+						{@render ToggleRow(
 							'Refresh',
 							m.kagariSettingsRefreshHomeTimelineOnLaunch(),
 							m.kagariSettingsRefreshHomeTimelineOnLaunchDescription(),

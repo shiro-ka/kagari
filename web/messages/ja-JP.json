@@ -887,5 +887,7 @@
   "kagariSettingsRefreshHomeTimelineOnLaunch": "起動時にホームタイムラインを更新",
   "kagariSettingsRefreshHomeTimelineOnLaunchDescription": "kagari を開いたときに新しい投稿を取得します",
   "kagariSettingsRememberHomeTimelinePosition": "ホームの読んでいた位置を覚える",
-  "kagariSettingsRememberHomeTimelinePositionDescription": "更新したときや、kagari を開き直したときに、読んでいた位置に戻ります。一番上までスクロールすると最新の投稿を読めます。"
+  "kagariSettingsRememberHomeTimelinePositionDescription": "更新したときや、kagari を開き直したときに、読んでいた位置に戻ります。一番上までスクロールすると最新の投稿を読めます。",
+  "kagariSettingsTimelineNewestAtBottom": "新しい投稿を下に並べる",
+  "kagariSettingsTimelineNewestAtBottomDescription": "古い投稿が上、新しい投稿が下になります。"
 }

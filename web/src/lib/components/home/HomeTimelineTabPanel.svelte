@@ -106,7 +106,9 @@
 
 <div class="home-timeline-tab-panel" bind:this={panel}>
 	<TimelineAppearanceProvider {appearance}>
-		<TimelineList listState={timeline.listState} loadGap={(index) => timeline.kagariLoadGap(index)} reading={timeline.reading} />
+		<TimelineList listState={timeline.listState} loadGap={(index) => timeline.kagariLoadGap(index)} reading={timeline.reading}
+			newestAtBottom={appSettingsState.type === 'Success' && appSettingsState.data.timelineNewestAtBottom}
+		/>
 	</TimelineAppearanceProvider>
 </div>
 

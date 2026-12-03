@@ -15,11 +15,13 @@
 		detailStatusKey = null,
 		loadGap = null,
 		reading = null,
+		newestAtBottom = false,
 	}: {
 		listState: PagingState<UiTimelineV2>;
 		detailStatusKey?: MicroBlogKey | null;
 		loadGap?: ((index: number) => void) | null;
 		reading?: TimelineReadingState | null;
+		newestAtBottom?: boolean;
 	} = $props();
 
 	const environmentSettings = useEnvironmentSettings();
@@ -101,7 +103,7 @@
 	class:card-mode={cardStyleItems}
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
-	use:trackReadingPosition={{ reading, listState }}
+	use:trackReadingPosition={{ reading, listState, newestAtBottom }}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
 	{#if listState.type === 'Loading'}
@@ -119,7 +121,7 @@
 	{:else if galleryMode}
 		<div class="timeline-gallery-slot"></div>
 	{:else}
-		<div class="timeline-list-body">
+		<div class="timeline-list-body" class:newest-at-bottom={newestAtBottom}>
 			{#each itemIndexes as index (index)}
 				{@const item = listState.peek(index)}
 				<article
@@ -212,6 +214,11 @@
 
 	.plain-mode .timeline-list-body {
 		background: var(--color-base-100);
+	}
+
+	.timeline-list-body.newest-at-bottom {
+		display: flex;
+		flex-direction: column-reverse;
 	}
 
 	.timeline-row {
