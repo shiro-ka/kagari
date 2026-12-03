@@ -891,5 +891,7 @@
   "kagariSettingsTimelineNewestAtBottom": "新しい投稿を下に並べる",
   "kagariSettingsTimelineNewestAtBottomDescription": "古い投稿が上、新しい投稿が下になります。",
   "kagariMediaSave": "保存",
-  "kagariMediaSaveFailed": "保存できませんでした"
+  "kagariMediaSaveFailed": "保存できませんでした",
+  "kagariListsTitle": "リスト",
+  "kagariListsEmpty": "リストはまだありません"
 }

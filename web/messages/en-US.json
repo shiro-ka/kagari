@@ -891,5 +891,7 @@
   "kagariSettingsTimelineNewestAtBottom": "Show newest posts at the bottom",
   "kagariSettingsTimelineNewestAtBottomDescription": "Older posts are at the top and newer posts at the bottom.",
   "kagariMediaSave": "Save",
-  "kagariMediaSaveFailed": "Couldn't save"
+  "kagariMediaSaveFailed": "Couldn't save",
+  "kagariListsTitle": "Lists",
+  "kagariListsEmpty": "No lists yet"
 }
