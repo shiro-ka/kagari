@@ -106,6 +106,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.list.KagariListTimelinePresenter",
             "dev.dimension.flare.ui.presenter.list.ListInfoPresenter",
             "dev.dimension.flare.ui.presenter.dm.DMListPresenter",
+            "dev.dimension.flare.ui.presenter.dm.KagariWebDMRequestsPresenter",
             "dev.dimension.flare.ui.presenter.dm.DMConversationPresenter",
             "dev.dimension.flare.ui.presenter.dm.UserDMConversationPresenter",
             "dev.dimension.flare.ui.presenter.status.action.DeleteStatusPresenter",
