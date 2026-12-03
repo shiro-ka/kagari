@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -199,12 +200,24 @@ internal fun ComposeScreen(
         )
     }
     var showCloseConfirmDialog by remember { mutableStateOf(false) }
-    val photoPickerLauncher =
+    val mediaPickerLimit = state.mediaState.takeSuccess()?.remaining ?: 0
+    val multipleMediaPickerLauncher =
         rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.OpenMultipleDocuments(),
+            contract = ActivityResultContracts.PickMultipleVisualMedia(mediaPickerLimit.coerceAtLeast(2)),
             onResult = { uris ->
                 state.mediaState.onSuccess {
                     it.addMedia(uris)
+                }
+            },
+        )
+    val singleMediaPickerLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.PickVisualMedia(),
+            onResult = { uri ->
+                if (uri != null) {
+                    state.mediaState.onSuccess {
+                        it.addMedia(listOf(uri))
+                    }
                 }
             },
         )
@@ -834,12 +847,12 @@ internal fun ComposeScreen(
                     if (it.enabled) {
                         IconButton(
                             onClick = {
-                                photoPickerLauncher.launch(
-                                    arrayOf(
-                                        "image/*",
-                                        "video/*",
-                                    ),
-                                )
+                                val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                                if (it.remaining > 1) {
+                                    multipleMediaPickerLauncher.launch(request)
+                                } else {
+                                    singleMediaPickerLauncher.launch(request)
+                                }
                             },
                             enabled = state.canMedia,
                         ) {

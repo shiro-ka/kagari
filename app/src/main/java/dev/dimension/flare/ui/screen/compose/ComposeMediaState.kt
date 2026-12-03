@@ -55,7 +55,7 @@ internal class ComposeMediaState(
     val enabled get() = (config()?.maxCount ?: 0) > 0
     val enableAltText get() = altTextMaxLength > 0
     val altTextMaxLength get() = config()?.altTextMaxLength ?: 0
-    private val remaining get() = ((config()?.maxCount ?: 0) - entries.size).coerceAtLeast(0)
+    val remaining get() = ((config()?.maxCount ?: 0) - entries.size).coerceAtLeast(0)
 
     fun addMedia(uris: List<Uri>) {
         if (closed || !imagesAllowed()) return
