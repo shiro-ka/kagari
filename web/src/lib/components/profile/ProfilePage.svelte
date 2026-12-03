@@ -136,6 +136,17 @@
             profileState.isMe.type === "Success" &&
             !profileState.isMe.data,
     );
+    const canEditProfile = $derived(
+        hasProfileRoute &&
+            hasResolvedProfileRoute &&
+            hasCurrentProfileState &&
+            profileState.isMe.type === "Success" &&
+            profileState.isMe.data &&
+            !!displayProfile?.key.id.startsWith("did:"),
+    );
+    const profileEditHref = $derived(
+        appHref(`/${encodeURIComponent(routeAccountKey ?? "guest")}/profile-edit`),
+    );
     const profileError = $derived(
         hasProfileRoute &&
         lookupState.lookupRouteKey === lookupRouteKey &&
@@ -562,6 +573,8 @@
                                 {/if}
                             </div>
                         {/if}
+                    {:else if canEditProfile}
+                        <a class="btn btn-sm btn-outline rounded-box" href={profileEditHref}>{m.kagariProfileEditTitle()}</a>
                     {/if}
                 </div>
             </div>
