@@ -10,6 +10,9 @@
 	const themeSetting = $derived<Theme>(
 		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.theme : 'SYSTEM'
 	);
+	const pureColorMode = $derived(
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.pureColorMode : true
+	);
 	const resolvedTheme = $derived(themeSetting === 'SYSTEM' ? (systemDark ? 'dark' : 'light') : themeSetting.toLowerCase());
 
 	onMount(() => {
@@ -31,5 +34,6 @@
 		if (!mounted) return;
 		document.documentElement.dataset.theme = resolvedTheme;
 		document.documentElement.style.colorScheme = resolvedTheme;
+		document.documentElement.classList.toggle('pure-color', pureColorMode);
 	});
 </script>

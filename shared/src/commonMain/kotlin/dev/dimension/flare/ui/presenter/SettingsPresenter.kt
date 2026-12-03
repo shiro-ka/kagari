@@ -253,6 +253,10 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
             update(AppearanceKeys.KagariSearchTop, value)
         }
 
+        public fun updatePureColorMode(value: Boolean) {
+            update(AppearanceKeys.PureColorMode, value)
+        }
+
         @WebIgnore
         public fun updateAppSettings(block: AppSettings.() -> AppSettings)
     }

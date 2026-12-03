@@ -1014,5 +1014,7 @@
   "kagariMuteWordsFailed": "Failed to update your muted words, please try again",
   "kagariMuteWordsExpired": "Expired",
   "kagariMuteWordsDaysLeft": "{count} days left",
-  "kagariMuteWordsHoursLeft": "{count} hours left"
+  "kagariMuteWordsHoursLeft": "{count} hours left",
+  "settingsAppearancePureColor": "High contrast mode",
+  "settingsAppearancePureColorDescription": "Increase contrast between background and text"
 }

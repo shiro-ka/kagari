@@ -1014,5 +1014,7 @@
   "kagariMuteWordsFailed": "ミュートワードを変えられませんでした。もう一度お試しください",
   "kagariMuteWordsExpired": "期限切れ",
   "kagariMuteWordsDaysLeft": "あと {count} 日",
-  "kagariMuteWordsHoursLeft": "あと {count} 時間"
+  "kagariMuteWordsHoursLeft": "あと {count} 時間",
+  "settingsAppearancePureColor": "高コントラストモード",
+  "settingsAppearancePureColorDescription": "背景とテキストのコントラストを上げる"
 }

@@ -155,6 +155,13 @@
 						themeOptions,
 						(event) => appearanceSettings.updateTheme(selectValue<Theme>(event))
 					)}
+					{@render ToggleRow(
+						'Palette',
+						m.settingsAppearancePureColor(),
+						m.settingsAppearancePureColorDescription(),
+						globalAppearance.pureColorMode,
+						(event) => appearanceSettings.updatePureColorMode(checked(event))
+					)}
 					{@render SelectRow(
 						'Profile',
 						m.settingsAppearanceAvatarShape(),
