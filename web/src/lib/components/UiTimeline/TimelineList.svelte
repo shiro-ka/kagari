@@ -4,7 +4,9 @@
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
 	import type { MicroBlogKey, PagingState, UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
 	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
-	import { trackReadingPosition } from '$lib/timeline/readingPosition';
+	import { scrollParent, trackReadingPosition } from '$lib/timeline/readingPosition';
+	import { tick, untrack } from 'svelte';
+	import FaIcon from '$lib/components/FaIcon.svelte';
 	import PostLoadingPlaceholder from './post/PostLoadingPlaceholder.svelte';
 	import { defaultTimelineAppearance } from './post/postUtils';
 	import TimelineItem from './TimelineItem.svelte';
@@ -40,6 +42,97 @@
 			? Array.from({ length: listState.itemCount }, (_, index) => index)
 			: []
 	);
+
+	const NEWEST_EDGE_SLOP = 24;
+	let listElement = $state<HTMLDivElement | null>(null);
+	let atNewestEdge = $state(true);
+	let newPostCount = $state(0);
+	let previousKeys = new Set<string>();
+	const showNewPosts = $derived(
+		listState.type === 'Success' &&
+			!atNewestEdge &&
+			(reading ? reading.hasNewContent : newPostCount > 0)
+	);
+
+	function viewEdges(scroller: HTMLElement | null): [number, number] {
+		if (!scroller) return [0, window.innerHeight];
+		const top = scroller.getBoundingClientRect().top;
+		return [top, top + scroller.clientHeight];
+	}
+
+	function distanceFromNewest(list: HTMLElement, scroller: HTMLElement | null): number {
+		const [top, bottom] = viewEdges(scroller);
+		const rect = list.getBoundingClientRect();
+		return newestAtBottom ? rect.bottom - bottom : top - rect.top;
+	}
+
+	function firstVisibleIndex(list: HTMLElement, scroller: HTMLElement | null): number {
+		const [top, bottom] = viewEdges(scroller);
+		for (const row of list.querySelectorAll<HTMLElement>('[data-timeline-index]')) {
+			const rect = row.getBoundingClientRect();
+			if (newestAtBottom ? rect.top < bottom : rect.bottom > top) return Number(row.dataset.timelineIndex);
+		}
+		return 0;
+	}
+
+	function scrollToNewest() {
+		const list = listElement;
+		if (!list) return;
+		const scroller = scrollParent(list);
+		(scroller ?? window).scrollBy(0, newestAtBottom ? distanceFromNewest(list, scroller) : -distanceFromNewest(list, scroller));
+	}
+
+	function showNewest() {
+		newPostCount = 0;
+		reading?.showLatest();
+		scrollToNewest();
+	}
+
+	$effect(() => {
+		const list = listElement;
+		if (!list) return;
+		const scroller = scrollParent(list);
+		const target: HTMLElement | Window = scroller ?? window;
+		let frame = 0;
+		const measure = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				atNewestEdge = distanceFromNewest(list, scroller) <= NEWEST_EDGE_SLOP;
+				if (atNewestEdge) newPostCount = 0;
+				else newPostCount = Math.min(newPostCount, firstVisibleIndex(list, scroller));
+			});
+		};
+		target.addEventListener('scroll', measure, { passive: true });
+		return () => {
+			target.removeEventListener('scroll', measure);
+			cancelAnimationFrame(frame);
+		};
+	});
+
+	$effect(() => {
+		if (listState.type === 'Empty') {
+			previousKeys = new Set();
+			return;
+		}
+		if (listState.type !== 'Success') return;
+		const keys: string[] = [];
+		for (let index = 0; index < listState.itemCount; index++) {
+			const key = listState.peek(index)?.itemKey;
+			if (key) keys.push(key);
+		}
+		if (keys.length === 0) return;
+		untrack(() => {
+			if (previousKeys.size > 0) {
+				let prepended = 0;
+				while (prepended < keys.length && !previousKeys.has(keys[prepended])) prepended++;
+				if (prepended > 0 && prepended < keys.length && !reading) {
+					if (atNewestEdge) tick().then(scrollToNewest);
+					else newPostCount += prepended;
+				}
+			}
+			previousKeys = new Set(keys);
+		});
+	});
 
 	let requestedListKey = '';
 	let requestedVisibleIndexes = new Set<number>();
@@ -104,8 +197,20 @@
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
 	use:trackReadingPosition={{ reading, listState, newestAtBottom }}
+	bind:this={listElement}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
+	{#snippet newPostsButton()}
+		<div class="new-posts" class:new-posts-bottom={newestAtBottom}>
+			<button class="btn btn-sm btn-primary rounded-full new-posts-button" type="button" onclick={showNewest}>
+				<FaIcon name={newestAtBottom ? 'AnglesDown' : 'AnglesUp'} size={13} />
+				<span>{reading ? m.timelineViewLatest() : m.timelineNewPosts({ count: newPostCount })}</span>
+			</button>
+		</div>
+	{/snippet}
+	{#if showNewPosts && !newestAtBottom}
+		{@render newPostsButton()}
+	{/if}
 	{#if listState.type === 'Loading'}
 		<TimelineLoadingPlaceholderList />
 	{:else if listState.type === 'Error'}
@@ -161,9 +266,33 @@
 			{/if}
 		</div>
 	{/if}
+	{#if showNewPosts && newestAtBottom}
+		{@render newPostsButton()}
+	{/if}
 </div>
 
 <style>
+	.new-posts {
+		position: sticky;
+		top: 0.75rem;
+		z-index: 5;
+		display: flex;
+		height: 0;
+		justify-content: center;
+		overflow: visible;
+	}
+
+	.new-posts-bottom {
+		top: auto;
+		bottom: calc(0.75rem + 2rem);
+	}
+
+	.new-posts-button {
+		gap: 0.5rem;
+		padding-inline: 1rem;
+		box-shadow: 0 2px 8px color-mix(in oklab, var(--color-base-content) 22%, transparent);
+	}
+
 	.timeline-list {
 		min-height: 100%;
 		min-width: 0;

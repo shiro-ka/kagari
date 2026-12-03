@@ -991,5 +991,7 @@
   "kagariSettingsShortenLinks": "投稿するときにリンクを短くする",
   "kagariSettingsShortenLinksDescription": "Bluesky の投稿の本文の長いリンクを、ドメインとパスの先頭だけに縮めます。押したときの行き先は元のリンクのままです",
   "kagariSettingsSearchTop": "検索をトップで開く",
-  "kagariSettingsSearchTopDescription": "Bluesky の投稿の検索を、最新ではなくトップの並びで開きます"
+  "kagariSettingsSearchTopDescription": "Bluesky の投稿の検索を、最新ではなくトップの並びで開きます",
+  "timelineViewLatest": "最新の投稿を表示",
+  "timelineNewPosts": "{count} 件の新しい投稿"
 }

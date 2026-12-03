@@ -7,7 +7,7 @@ type ReadingParams = {
 	newestAtBottom: boolean;
 };
 
-function scrollParent(node: HTMLElement): HTMLElement | null {
+export function scrollParent(node: HTMLElement): HTMLElement | null {
 	for (let element = node.parentElement; element; element = element.parentElement) {
 		const overflow = getComputedStyle(element).overflowY;
 		if (overflow === 'auto' || overflow === 'scroll') return element;
