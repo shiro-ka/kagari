@@ -927,5 +927,17 @@
   "kagariProfileEditChangeBanner": "ヘッダー画像を変える",
   "kagariProfileEditRemoveBanner": "ヘッダー画像を外す",
   "kagariProfileEditDiscardTitle": "変えたものを捨てますか？",
-  "kagariProfileEditDiscard": "捨てる"
+  "kagariProfileEditDiscard": "捨てる",
+  "kagariFeedsTitle": "フィード",
+  "kagariFeedsMine": "保存したフィード",
+  "kagariFeedsMineEmpty": "保存したフィードはまだありません",
+  "kagariFeedsDiscover": "フィードを探す",
+  "kagariFeedsSearch": "フィードを検索",
+  "kagariFeedsDiscoverEmpty": "フィードが見つかりません",
+  "kagariFeedSubscribe": "保存",
+  "kagariFeedUnsubscribe": "外す",
+  "kagariFeedLike": "いいね",
+  "kagariFeedUnlike": "いいねを取り消す",
+  "kagariFeedBy": "作成: {name}",
+  "kagariFeedLikes": "{count} いいね"
 }

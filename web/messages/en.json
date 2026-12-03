@@ -927,5 +927,17 @@
   "kagariProfileEditChangeBanner": "Change banner",
   "kagariProfileEditRemoveBanner": "Remove banner",
   "kagariProfileEditDiscardTitle": "Discard your changes?",
-  "kagariProfileEditDiscard": "Discard"
+  "kagariProfileEditDiscard": "Discard",
+  "kagariFeedsTitle": "Feeds",
+  "kagariFeedsMine": "My feeds",
+  "kagariFeedsMineEmpty": "No saved feeds yet",
+  "kagariFeedsDiscover": "Discover feeds",
+  "kagariFeedsSearch": "Search feeds",
+  "kagariFeedsDiscoverEmpty": "No feeds found",
+  "kagariFeedSubscribe": "Save",
+  "kagariFeedUnsubscribe": "Remove",
+  "kagariFeedLike": "Like",
+  "kagariFeedUnlike": "Unlike",
+  "kagariFeedBy": "by {name}",
+  "kagariFeedLikes": "Liked by {count}"
 }
