@@ -1028,5 +1028,13 @@
   "settingsAppearancePureColor": "High contrast mode",
   "settingsAppearancePureColorDescription": "Increase contrast between background and text",
   "settingsAppearanceShowPostInMediaViewer": "Show post in media viewer",
-  "settingsAppearanceShowPostInMediaViewerDescription": "Show the post beside the media"
+  "settingsAppearanceShowPostInMediaViewerDescription": "Show the post beside the media",
+  "kagariLinkPickerTitle": "Select account",
+  "kagariLinkPickerMessage": "Select an account to open this link",
+  "kagariLinkPickerBrowser": "Open in browser",
+  "kagariLinkPickerSaveDefault": "Always open this way",
+  "kagariLinkOpenDefaultsTitle": "Link opening",
+  "kagariLinkOpenDefaultsDescription": "Choose defaults for supported links by host",
+  "kagariLinkOpenDefaultsAsk": "Ask every time",
+  "kagariLinkOpenDefaultsEmpty": "No links available to configure"
 }

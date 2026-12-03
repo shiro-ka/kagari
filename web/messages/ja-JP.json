@@ -1028,5 +1028,13 @@
   "settingsAppearancePureColor": "高コントラストモード",
   "settingsAppearancePureColorDescription": "背景とテキストのコントラストを上げる",
   "settingsAppearanceShowPostInMediaViewer": "メディアビューアーで投稿を表示",
-  "settingsAppearanceShowPostInMediaViewerDescription": "メディアの横に投稿を表示する"
+  "settingsAppearanceShowPostInMediaViewerDescription": "メディアの横に投稿を表示する",
+  "kagariLinkPickerTitle": "アカウントを選択",
+  "kagariLinkPickerMessage": "このリンクを開くアカウントを選択してください",
+  "kagariLinkPickerBrowser": "ブラウザで開く",
+  "kagariLinkPickerSaveDefault": "常にこの方法で開く",
+  "kagariLinkOpenDefaultsTitle": "リンクの開き方",
+  "kagariLinkOpenDefaultsDescription": "対応リンクの既定動作をホストごとに選択",
+  "kagariLinkOpenDefaultsAsk": "毎回確認",
+  "kagariLinkOpenDefaultsEmpty": "設定できるリンクがありません"
 }

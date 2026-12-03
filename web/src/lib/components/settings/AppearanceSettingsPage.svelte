@@ -2,6 +2,7 @@
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { appHref } from '$lib/routing';
 	import UiTimelinePost from '$lib/components/UiTimeline/Post.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
@@ -433,6 +434,11 @@
 						globalAppearance.inAppBrowser,
 						(event) => appearanceSettings.updateInAppBrowser(checked(event))
 					)}
+					<a class="list-row setting-row" href={appHref('/settings/link-defaults')}>
+						{@render Icon('Share')}
+						{@render Copy(m.kagariLinkOpenDefaultsTitle(), m.kagariLinkOpenDefaultsDescription())}
+						<FaIcon name="ChevronRight" size={12} />
+					</a>
 				</div>
 			{:else if kind === 'media'}
 				{@render PreviewBlock()}

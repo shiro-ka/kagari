@@ -8,6 +8,8 @@ import type { ClickEvent, UiPoll } from '@flare/web-presenters/timeline.svelte';
 export type DeepLinkContext = {
 	state: WebDeepLinkPresenterState;
 	handle: (url: string) => void;
+	openRoute: (route: string) => void;
+	openLink: (url: string) => void;
 	performClickEvent: (clickEvent: ClickEvent) => void;
 	canPerformClickEvent: (clickEvent: unknown) => clickEvent is ClickEvent;
 	canHandle: (clickEvent: unknown) => boolean;
@@ -19,12 +21,18 @@ type MenuNode = { type: 'Divider' } | { type: 'Group'; actions: MenuNode[] } | {
 
 export const [useDeepLink, provideDeepLink] = createContext<DeepLinkContext>();
 
-export function createDeepLinkContext(state: WebDeepLinkPresenterState): DeepLinkContext {
+export function createDeepLinkContext(
+	state: WebDeepLinkPresenterState,
+	openRoute: (route: string) => void,
+	openLink: (url: string) => void
+): DeepLinkContext {
 	return {
 		state,
 		handle: (url: string) => {
 			state.handle(url);
 		},
+		openRoute,
+		openLink,
 		performClickEvent: (clickEvent: ClickEvent) => {
 			if (!canPerform(clickEvent)) return;
 			state.performClickEvent(clickEvent as unknown as DeepLinkClickEvent);

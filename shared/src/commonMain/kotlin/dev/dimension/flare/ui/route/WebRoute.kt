@@ -23,6 +23,10 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/action/image?url=${uri.toWebPathSegment()}"
         }
 
+        is DeeplinkRoute.DeepLinkAccountPicker -> {
+            "/action/link-picker?url=${originalUrl.toWebPathSegment()}"
+        }
+
         is DeeplinkRoute.AllLists -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists"
         }

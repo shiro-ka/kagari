@@ -8,6 +8,7 @@
 	import KagariConfirmDialog from './KagariConfirmDialog.svelte';
 	import KagariGateDialog from './KagariGateDialog.svelte';
 	import KagariReportDialog from './KagariReportDialog.svelte';
+	import LinkPickerDialog from './LinkPickerDialog.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 
 	let routeUrl = $state<string | null>(null);
@@ -67,6 +68,8 @@
 			<KagariGateDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else if kind === 'report' || kind === 'report-user'}
 			<KagariReportDialog {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'link-picker'}
+			<LinkPickerDialog {routeUrl} onClose={close} />
 		{:else if kind === 'mastodon-report' || kind === 'misskey-report'}
 			<ReportDialog {routeUrl} onClose={close} />
 		{:else}
