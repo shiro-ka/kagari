@@ -20,6 +20,35 @@
 
 	const item = $derived(media[current]);
 	const hasMany = $derived(media.length > 1);
+	const saveUrl = $derived(item ? downloadSource(item) : null);
+
+	let image: HTMLImageElement | undefined = $state();
+	let scale = $state(1);
+	let offsetX = $state(0);
+	let offsetY = $state(0);
+	let drag: { pointerId: number; x: number; y: number; offsetX: number; offsetY: number } | null = null;
+	let saving = $state(false);
+	let saveFailed = $state(false);
+
+	$effect(() => {
+		current;
+		untrack(() => {
+			resetZoom();
+			saveFailed = false;
+		});
+	});
+
+	$effect(() => {
+		const element = image;
+		if (!element) return;
+		const onWheel = (event: WheelEvent) => {
+			event.preventDefault();
+			const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+			zoomAt(scale * Math.exp(-delta * 0.002), event.clientX, event.clientY);
+		};
+		element.addEventListener('wheel', onWheel, { passive: false });
+		return () => element.removeEventListener('wheel', onWheel);
+	});
 
 	onMount(() => {
 		dialog?.showModal();
@@ -35,6 +64,100 @@
 		if (value.type === 'Ugoira') return value.originalFrameUrl ?? value.previewUrl;
 		if (value.type === 'Image') return value.url;
 		return '';
+	}
+
+	function downloadSource(value: UiMedia): string | null {
+		if (value.type === 'Image' || value.type === 'Gif' || value.type === 'Audio') return value.url;
+		if (value.type === 'Video') {
+			const source = value.downloadUrl ?? value.url;
+			return isHls(source) ? null : source;
+		}
+		return null;
+	}
+
+	function fileName(url: string, type: string): string {
+		let name = 'media';
+		try {
+			name = decodeURIComponent(new URL(url).pathname.split('/').pop() || name).replace('@', '.');
+		} catch {
+			name = 'media';
+		}
+		if (!/\.[a-z0-9]{2,5}$/i.test(name)) {
+			const extension = type.split('/')[1]?.split('+')[0]?.replace('jpeg', 'jpg');
+			if (extension) name = `${name}.${extension}`;
+		}
+		return name;
+	}
+
+	async function save() {
+		const url = saveUrl;
+		if (!url || saving) return;
+		saving = true;
+		saveFailed = false;
+		try {
+			const response = await fetch(url);
+			if (!response.ok) throw new Error(`${response.status}`);
+			const blob = await response.blob();
+			const href = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = href;
+			link.download = fileName(url, blob.type);
+			document.body.append(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(href), 60_000);
+		} catch {
+			saveFailed = true;
+		} finally {
+			saving = false;
+		}
+	}
+
+	function resetZoom() {
+		scale = 1;
+		offsetX = 0;
+		offsetY = 0;
+		drag = null;
+	}
+
+	function zoomAt(next: number, clientX: number, clientY: number) {
+		const element = image;
+		if (!element) return;
+		const target = Math.min(8, Math.max(1, next));
+		if (target === 1) {
+			resetZoom();
+			return;
+		}
+		const rect = element.getBoundingClientRect();
+		const ratio = target / scale;
+		offsetX += (clientX - (rect.left + rect.width / 2)) * (1 - ratio);
+		offsetY += (clientY - (rect.top + rect.height / 2)) * (1 - ratio);
+		scale = target;
+	}
+
+	function onImageDoubleClick(event: MouseEvent) {
+		if (scale > 1) {
+			resetZoom();
+		} else {
+			zoomAt(2.5, event.clientX, event.clientY);
+		}
+	}
+
+	function onImagePointerDown(event: PointerEvent) {
+		if (scale <= 1 || event.button !== 0) return;
+		event.preventDefault();
+		image?.setPointerCapture(event.pointerId);
+		drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, offsetX, offsetY };
+	}
+
+	function onImagePointerMove(event: PointerEvent) {
+		if (!drag || drag.pointerId !== event.pointerId) return;
+		offsetX = drag.offsetX + event.clientX - drag.x;
+		offsetY = drag.offsetY + event.clientY - drag.y;
+	}
+
+	function onImagePointerUp(event: PointerEvent) {
+		if (drag?.pointerId === event.pointerId) drag = null;
 	}
 
 	function isHls(url: string): boolean {
@@ -119,13 +242,46 @@
 				{:else if item.type === 'Audio'}
 					<audio class="viewer-audio" controls autoplay src={item.url}></audio>
 				{:else}
-					<img class="viewer-media" src={imageSource(item)} alt={item.description ?? ''} />
+					<img
+						bind:this={image}
+						class="viewer-media viewer-image"
+						class:zoomed={scale > 1}
+						src={imageSource(item)}
+						alt={item.description ?? ''}
+						draggable="false"
+						style={`transform: translate(${offsetX}px, ${offsetY}px) scale(${scale});`}
+						ondblclick={onImageDoubleClick}
+						onpointerdown={onImagePointerDown}
+						onpointermove={onImagePointerMove}
+						onpointerup={onImagePointerUp}
+						onpointercancel={onImagePointerUp}
+					/>
 				{/if}
 			{/key}
 		</div>
 
 		{#if item.description}
 			<p class="viewer-alt">{item.description}</p>
+		{/if}
+
+		{#if saveUrl}
+			<button
+				class="btn btn-circle btn-ghost viewer-save"
+				type="button"
+				aria-label={m.kagariMediaSave()}
+				title={m.kagariMediaSave()}
+				disabled={saving}
+				onclick={save}
+			>
+				{#if saving}
+					<span class="loading loading-spinner loading-sm"></span>
+				{:else}
+					<FaIcon name="Download" size={20} />
+				{/if}
+			</button>
+			{#if saveFailed}
+				<span class="viewer-save-error">{m.kagariMediaSaveFailed()}</span>
+			{/if}
 		{/if}
 
 		<button
@@ -185,12 +341,23 @@
 		display: grid;
 		place-items: center;
 		padding: 3.5rem 4rem;
+		overflow: hidden;
 	}
 
 	.viewer-media {
 		max-width: 100%;
 		max-height: 100%;
 		object-fit: contain;
+	}
+
+	.viewer-image {
+		cursor: zoom-in;
+		touch-action: none;
+		user-select: none;
+	}
+
+	.viewer-image.zoomed {
+		cursor: grab;
 	}
 
 	.viewer-audio {
@@ -212,6 +379,7 @@
 		line-height: 1.5;
 	}
 
+	.viewer-save,
 	.viewer-close,
 	.viewer-prev,
 	.viewer-next {
@@ -222,6 +390,21 @@
 	.viewer-close {
 		top: 0.75rem;
 		right: 0.75rem;
+	}
+
+	.viewer-save {
+		top: 0.75rem;
+		right: 4rem;
+	}
+
+	.viewer-save-error {
+		position: absolute;
+		top: 4.25rem;
+		right: 0.75rem;
+		border-radius: var(--radius-box, 0.5rem);
+		background: hsl(0 0% 0% / 0.7);
+		padding: 0.25rem 0.75rem;
+		font-size: 0.85rem;
 	}
 
 	.viewer-prev,

@@ -889,5 +889,7 @@
   "kagariSettingsRememberHomeTimelinePosition": "Remember Home reading position",
   "kagariSettingsRememberHomeTimelinePositionDescription": "Keep your place when refreshing and restore your position when Kagari opens again. Scroll to the top to see the newest posts.",
   "kagariSettingsTimelineNewestAtBottom": "Show newest posts at the bottom",
-  "kagariSettingsTimelineNewestAtBottomDescription": "Older posts are at the top and newer posts at the bottom."
+  "kagariSettingsTimelineNewestAtBottomDescription": "Older posts are at the top and newer posts at the bottom.",
+  "kagariMediaSave": "Save",
+  "kagariMediaSaveFailed": "Couldn't save"
 }
