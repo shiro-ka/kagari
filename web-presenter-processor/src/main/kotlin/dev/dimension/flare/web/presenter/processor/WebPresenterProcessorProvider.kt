@@ -1314,6 +1314,7 @@ private object PagingStateCodec : StateCodec {
         builder.appendLine("            put($SEALED_DISCRIMINATOR_JSON, \"Success\")")
         builder.appendLine("            put(\"itemCount\", value.itemCount)")
         builder.appendLine("            put(\"isRefreshing\", value.isRefreshing)")
+        builder.appendLine("            put(\"revision\", dev.dimension.flare.web.shared.WebPresenterIdentity.of(value.webContentIdentity))")
         builder.appendLine("            put(\"appendState\", $loadStateEncoderName(value.appendState))")
         builder.appendLine("        }")
         builder.appendLine("    }")

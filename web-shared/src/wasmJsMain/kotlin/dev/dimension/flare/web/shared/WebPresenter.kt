@@ -222,3 +222,19 @@ private class WebPresenterHandle(
         scope.cancel()
     }
 }
+
+internal object WebPresenterIdentity {
+    private const val CAPACITY = 32
+    private val recent = ArrayDeque<Pair<Any, Int>>()
+    private var nextId = 0
+
+    fun of(value: Any): Int {
+        recent.firstOrNull { it.first === value }?.let { return it.second }
+        val id = ++nextId
+        recent.addFirst(value to id)
+        if (recent.size > CAPACITY) {
+            recent.removeLast()
+        }
+        return id
+    }
+}

@@ -49,6 +49,9 @@ public sealed class PagingState<T> {
         public abstract val appendState: LoadState
         internal open val sourceAppendState: LoadState get() = appendState
 
+        @HiddenFromObjC
+        public open val webContentIdentity: Any get() = this
+
         public abstract operator fun get(index: Int): T?
 
         public abstract fun peek(index: Int): T?
@@ -69,6 +72,7 @@ public sealed class PagingState<T> {
             override val isRefreshing: Boolean get() = source.isRefreshing
             override val appendState: LoadState get() = source.appendState
             override val sourceAppendState: LoadState get() = source.sourceAppendState
+            override val webContentIdentity: Any get() = source.webContentIdentity
 
             override fun get(index: Int): T? = if (index in 0 until itemCount) source[index + start] else null
 
@@ -94,6 +98,8 @@ public sealed class PagingState<T> {
             private val onRetry: () -> Unit = {},
             override val sourceAppendState: LoadState = appendState,
         ) : Success<T>() {
+            override val webContentIdentity: Any get() = data
+
             override fun get(index: Int): T? = data.getOrNull(index)
 
             override fun peek(index: Int): T? = data.getOrNull(index)
@@ -124,6 +130,8 @@ public sealed class PagingState<T> {
         ) : Success<T>() {
             override val itemCount: Int
                 get() = items.size
+
+            override val webContentIdentity: Any get() = items
 
             override operator fun get(index: Int): T? {
                 if (index !in items.indices) {
