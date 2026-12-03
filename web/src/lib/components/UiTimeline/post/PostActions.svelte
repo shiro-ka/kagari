@@ -29,6 +29,15 @@
 		lastAction?.type === 'Item' ? lastAction.count != null : lastAction?.displayItem.count != null,
 	);
 
+	function reservesCountSlot(count: unknown, index: number): boolean {
+		return (
+			appearance.postActionFixedWidth &&
+			appearance.postActionStyle !== 'Stretch' &&
+			count != null &&
+			index !== visibleActions.length - 1
+		);
+	}
+
 	function performAction(action: ActionMenuActionItem): void {
 		deepLink.performClickEvent(action.clickEvent);
 	}
@@ -88,7 +97,11 @@
 		>
 			<FaIcon name={action.icon} size={15} />
 			{#if appearance.showNumbers && action.count}
-				<span class="action-count">{action.count.humanized}</span>
+				<span class="action-count" class:fixed-count={reservesCountSlot(action.count, index)}
+					>{action.count.humanized}</span
+				>
+			{:else if reservesCountSlot(action.count, index)}
+				<span class="action-count fixed-count" aria-hidden="true"></span>
 			{/if}
 		</button>
 	{:else if action.type === 'Group'}
@@ -107,7 +120,11 @@
 		>
 			<FaIcon name={action.displayItem.icon} size={15} />
 			{#if appearance.showNumbers && action.displayItem.count}
-				<span class="action-count">{action.displayItem.count.humanized}</span>
+				<span class="action-count" class:fixed-count={reservesCountSlot(action.displayItem.count, index)}
+					>{action.displayItem.count.humanized}</span
+				>
+			{:else if reservesCountSlot(action.displayItem.count, index)}
+				<span class="action-count fixed-count" aria-hidden="true"></span>
 			{/if}
 		</button>
 		<ul
@@ -218,6 +235,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.action-count.fixed-count {
+		min-width: 4ch;
+		text-align: start;
 	}
 
 	.actions-leftaligned > button:last-of-type {

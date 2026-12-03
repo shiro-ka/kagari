@@ -349,8 +349,8 @@
                     </div>
                 {/if}
 
-                {#if post.emojiReactions.length > 0 && !isQuote}
-                    <PostReactions reactions={post.emojiReactions} />
+                {#if appearance.showEmojiReactions && post.emojiReactions.length > 0 && !isQuote}
+                    <PostReactions reactions={post.emojiReactions} {isDetail} />
                 {/if}
 
                 {#if isDetail}

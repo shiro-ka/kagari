@@ -970,5 +970,14 @@
   "settingsAppearanceShowReactions": "リアクションを表示",
   "settingsAppearanceShowReactionsDescription": "投稿の下に絵文字のリアクションを表示する",
   "settingsPostActionFixedWidth": "固定ボタンの幅",
-  "settingsPostActionFixedWidthDescription": "アクションボタンの幅を一定に保ちます"
+  "settingsPostActionFixedWidthDescription": "アクションボタンの幅を一定に保ちます",
+  "kagariReactionOthers": "ほか{count}個",
+  "kagariSettingsGroupReactions": "リアクション",
+  "kagariSettingsReactionLayout": "リアクションの並べ方",
+  "kagariSettingsReactionLayoutDescription": "タイムラインで、投稿の下のリアクションをどう並べるかを選びます",
+  "kagariSettingsReactionLayoutFirstSixteen": "16個で切る",
+  "kagariSettingsReactionLayoutTwoLines": "2行で切る",
+  "kagariSettingsReactionLayoutOneLineScroll": "1行で横スクロール",
+  "kagariSettingsAvailableReactionsFirst": "使えるリアクションを先に並べる",
+  "kagariSettingsAvailableReactionsFirstDescription": "Misskey で、自分も付けられるリアクション(Unicode の絵文字と自分のサーバーの絵文字)を、ほかのサーバーの絵文字より前に並べます"
 }

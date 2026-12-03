@@ -970,5 +970,14 @@
   "settingsAppearanceShowReactions": "Show reactions",
   "settingsAppearanceShowReactionsDescription": "Show emoji reactions below posts",
   "settingsPostActionFixedWidth": "Fixed button width",
-  "settingsPostActionFixedWidthDescription": "Keep action buttons with counts at a consistent width"
+  "settingsPostActionFixedWidthDescription": "Keep action buttons with counts at a consistent width",
+  "kagariReactionOthers": "{count} more",
+  "kagariSettingsGroupReactions": "Reactions",
+  "kagariSettingsReactionLayout": "Reaction layout",
+  "kagariSettingsReactionLayoutDescription": "Choose how reactions under posts are laid out in timelines",
+  "kagariSettingsReactionLayoutFirstSixteen": "First 16",
+  "kagariSettingsReactionLayoutTwoLines": "Two lines",
+  "kagariSettingsReactionLayoutOneLineScroll": "One scrolling line",
+  "kagariSettingsAvailableReactionsFirst": "Show usable reactions first",
+  "kagariSettingsAvailableReactionsFirstDescription": "On Misskey, put reactions you can also add (Unicode emoji and your server's emoji) before emoji from other servers"
 }
