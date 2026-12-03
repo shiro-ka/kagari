@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.presenter.profile
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.paging.PagingData
@@ -16,20 +17,33 @@ import dev.dimension.flare.ui.route.KagariFeedRoute
 import dev.dimension.flare.ui.route.KagariListRoute
 import dev.dimension.flare.ui.route.KagariStarterPackRoute
 import dev.dimension.flare.ui.route.toUri
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.flow.Flow
 
+@WebPresenter(name = "kagariProfileList", creatable = false)
 public class KagariProfileListPresenter(
     public val kind: KagariProfileListKind,
     public val accountKey: MicroBlogKey,
     private val source: Flow<PagingData<UiList>>,
-) : PresenterBase<PagingState<UiList>>() {
+) : PresenterBase<KagariProfileListState>() {
     @Composable
-    override fun body(): PagingState<UiList> {
+    override fun body(): KagariProfileListState {
         val scope = rememberCoroutineScope()
-        return remember(source) { source.cachedIn(scope) }
-            .collectAsLazyPagingItems()
-            .toPagingState()
+        val items =
+            remember(source) { source.cachedIn(scope) }
+                .collectAsLazyPagingItems()
+                .toPagingState()
+        return object : KagariProfileListState {
+            override val kind: KagariProfileListKind = this@KagariProfileListPresenter.kind
+            override val items: PagingState<UiList> = items
+        }
     }
+}
+
+@Immutable
+public interface KagariProfileListState {
+    public val kind: KagariProfileListKind
+    public val items: PagingState<UiList>
 }
 
 public fun KagariProfileListPresenter.kagariItemUrl(item: UiList): String =

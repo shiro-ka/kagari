@@ -31,7 +31,7 @@ internal fun KagariProfileListTab(
 ) {
     val uriHandler = LocalUriHandler.current
     val items by producePresenter(key = "KagariProfileList_$id") {
-        presenter.invoke()
+        presenter.invoke().items
     }
     LazyColumn(
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomPadding),

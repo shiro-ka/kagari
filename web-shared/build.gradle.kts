@@ -92,6 +92,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.home.SecondaryTabsPresenter",
             "dev.dimension.flare.ui.presenter.home.TimelinePresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfilePresenter",
+            "dev.dimension.flare.ui.presenter.profile.KagariProfileListPresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfileWithUserNameAndHostPresenter",
             "dev.dimension.flare.ui.presenter.profile.BlockUserPresenter",
             "dev.dimension.flare.ui.presenter.profile.UnblockUserPresenter",
