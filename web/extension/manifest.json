@@ -39,9 +39,7 @@
     "cookies",
     "tabs",
     "webRequest",
-    "webRequestBlocking"
-  ],
-  "optional_permissions": [
+    "webRequestBlocking",
     "downloads"
   ],
   "content_security_policy": {

@@ -1,6 +1,5 @@
 type ExtensionApi = {
 	runtime: { getManifest(): { host_permissions?: string[] } };
-	permissions: { request(permissions: { permissions: string[] }): Promise<boolean> };
 	downloads?: { download(options: { url: string; filename?: string }): Promise<number> };
 };
 
@@ -31,8 +30,7 @@ export function fetchableFromPage(url: string): boolean {
 export function downloadWithExtension(url: string, filename?: string): Promise<void> | null {
 	const api = extensionApi();
 	if (!api) return null;
-	return api.permissions.request({ permissions: ['downloads'] }).then(async (granted) => {
-		if (!granted || !api.downloads) throw new Error('downloads permission was not granted');
-		await api.downloads.download(filename ? { url, filename } : { url });
-	});
+	const downloads = api.downloads;
+	if (!downloads) return Promise.reject(new Error('downloads is unavailable'));
+	return downloads.download(filename ? { url, filename } : { url }).then(() => undefined);
 }

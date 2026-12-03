@@ -87,10 +87,18 @@
 			name = 'media';
 		}
 		if (!/\.[a-z0-9]{2,5}$/i.test(name)) {
-			const extension = type.split('/')[1]?.split('+')[0]?.replace('jpeg', 'jpg');
+			const extension =
+				type.split('/')[1]?.split('+')[0]?.replace('jpeg', 'jpg') || (item ? fallbackExtension(item) : '');
 			if (extension) name = `${name}.${extension}`;
 		}
 		return name;
+	}
+
+	function fallbackExtension(value: UiMedia): string {
+		if (value.type === 'Audio') return 'mp3';
+		if (value.type === 'Gif') return 'gif';
+		if (value.type === 'Image') return 'jpg';
+		return 'mp4';
 	}
 
 	async function save() {
@@ -99,7 +107,7 @@
 		const name = fileName(url, '');
 		const download = fetchableFromPage(url)
 			? null
-			: downloadWithExtension(url, /\.[a-z0-9]{2,5}$/i.test(name) ? name : undefined);
+			: downloadWithExtension(url, name);
 		saving = true;
 		saveFailed = false;
 		try {
