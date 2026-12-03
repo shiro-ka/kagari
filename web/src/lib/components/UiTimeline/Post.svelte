@@ -184,6 +184,10 @@
     <UiTimelinePost {post} {quotes} showMedia={false} isDetail={true} showParents={false} />
 {/snippet}
 
+{#snippet quoteViewerPost(quote: UiTimelineV2Post)}
+    <UiTimelinePost post={quote} showMedia={false} isDetail={true} showParents={false} />
+{/snippet}
+
 <div
     class:quote={isQuote}
     class:parent={isParent}
@@ -344,7 +348,7 @@
                     <div class="quote-box rounded-box border border-base-300">
                         {#each quotes as quote, index (postKey(quote))}
                             <div class="quote-item">
-                                <PostQuote {quote} {appearance} {showOriginalWithTranslation} />
+                                <PostQuote {quote} {appearance} {showOriginalWithTranslation} viewerPost={showPostInMediaViewer ? quoteViewerPost : null} />
                             </div>
                             {#if index < quotes.length - 1}
                                 <div class="divider quote-divider" aria-hidden="true"></div>
