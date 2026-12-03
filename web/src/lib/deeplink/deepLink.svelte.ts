@@ -26,16 +26,20 @@ export function createDeepLinkContext(state: WebDeepLinkPresenterState): DeepLin
 			state.handle(url);
 		},
 		performClickEvent: (clickEvent: ClickEvent) => {
-			if (!canPerformClickEvent(clickEvent)) return;
+			if (!canPerform(clickEvent)) return;
 			state.performClickEvent(clickEvent as unknown as DeepLinkClickEvent);
 		},
-		canPerformClickEvent,
+		canPerformClickEvent: canPerform,
 		canHandle,
 		supportedMenu: <T extends MenuNode>(actions: T[]) => supportedMenu(actions, canHandle),
 		vote: (poll: UiPoll, selectedOptions: number[]) => {
 			state.vote(poll as unknown as Parameters<WebDeepLinkPresenterState['vote']>[0], selectedOptions);
 		},
 	};
+
+	function canPerform(clickEvent: unknown): clickEvent is ClickEvent {
+		return canPerformClickEvent(clickEvent) && state.canHandle(clickEvent as unknown as DeepLinkClickEvent);
+	}
 
 	function canHandle(clickEvent: unknown): boolean {
 		if (!canPerformClickEvent(clickEvent)) return true;

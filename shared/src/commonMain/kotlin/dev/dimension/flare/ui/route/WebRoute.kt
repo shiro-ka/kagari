@@ -165,6 +165,7 @@ public fun DeeplinkRoute.isWebSupported(): Boolean = toWebPath() != null || toWe
 public fun DeeplinkRoute.toWebLink(): String? =
     when (this) {
         is DeeplinkRoute.OpenLinkDirectly -> url
+        is DeeplinkRoute.Rss.Detail -> url
         is KagariFeedRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/feed/$rkey" }
         is KagariListRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/lists/$rkey" }
         is KagariStarterPackRoute -> uri.toBlueskyWebLink { did, rkey -> "starter-pack/$did/$rkey" }
