@@ -142,7 +142,8 @@
             hasCurrentProfileState &&
             profileState.isMe.type === "Success" &&
             profileState.isMe.data &&
-            !!displayProfile?.key.id.startsWith("did:"),
+            displayProfile?.platformIcon.type === "Material" &&
+            displayProfile.platformIcon.icon === "Bluesky",
     );
     const profileEditHref = $derived(
         appHref(`/${encodeURIComponent(routeAccountKey ?? "guest")}/profile-edit`),
