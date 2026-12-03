@@ -114,7 +114,7 @@
 	let pollOptions = $state(['', '']);
 	let pollSingleChoice = $state(true);
 	let pollExpiredAfter = $state(5 * 60 * 1000);
-	let selectedLanguage = $state('en');
+	let selectedLanguage = $state(browserLanguageCode());
 	let successHandled = $state(false);
 	let showCloseConfirmDialog = $state(false);
 	let mediaPreparing = $state(false);
@@ -133,6 +133,7 @@
 	let emojiPopoverTop = $state(0);
 	let emojiPopoverWidth = $state(384);
 	let emojiPopoverMaxHeight = $state(320);
+	let textBackdropElement = $state<HTMLDivElement | null>(null);
 	let languageButtonElement = $state<HTMLButtonElement | null>(null);
 	let languagePopoverElement = $state<HTMLDivElement | null>(null);
 	let languagePopoverLeft = $state(0);
@@ -162,7 +163,8 @@
 	const kagariTokimekiMediaConflict = $derived(kagariTokimekiActive && selectedMedia.length > 0);
 	const canSubmit = $derived(compose.canSend && !composeBusy && !kagariTokimekiMediaConflict);
 	const kagariIsQuote = $derived(composeStatus?.type === 'Quote');
-	const kagariFirstUrl = $derived(kagariFindFirstUrl(text));
+	const kagariFirstUrl = $derived(compose.kagariFirstLink ?? null);
+	const kagariTextSegments = $derived(kagariSplitHighlights(text, compose.kagariLinkHighlights));
 	const kagariLinkCardAttaches = $derived(
 		selectedMedia.length === 0 &&
 			!kagariIsQuote &&
@@ -574,11 +576,27 @@
 		kagariTokimekiDialogOpen = false;
 	}
 
-	function kagariFindFirstUrl(value: string): string | null {
-		const match = /https?:\/\/[^\s<>"'「」『』（）、。]+/i.exec(value);
-		if (!match) return null;
-		const url = match[0].replace(/[.,;:!?)\]}]+$/, '');
-		return url.length > 0 ? url : null;
+	function kagariSplitHighlights(
+		value: string,
+		bounds: readonly number[]
+	): { text: string; highlighted: boolean }[] {
+		const segments: { text: string; highlighted: boolean }[] = [];
+		let index = 0;
+		for (let i = 0; i + 1 < bounds.length; i += 2) {
+			const start = bounds[i];
+			const end = bounds[i + 1];
+			if (start < index || end <= start || end > value.length) continue;
+			if (start > index) segments.push({ text: value.slice(index, start), highlighted: false });
+			segments.push({ text: value.slice(start, end), highlighted: true });
+			index = end;
+		}
+		segments.push({ text: value.slice(index) + ' ', highlighted: false });
+		return segments;
+	}
+
+	function syncKagariBackdrop(): void {
+		if (!textAreaElement || !textBackdropElement) return;
+		textBackdropElement.scrollTop = textAreaElement.scrollTop;
 	}
 
 	function dismissKagariLinkCard(): void {
@@ -904,6 +922,11 @@
 		}
 	}
 
+	function browserLanguageCode(): string {
+		const language = typeof navigator === 'undefined' ? '' : navigator.language;
+		return (language || 'en').split('-')[0].toLowerCase();
+	}
+
 	function languageName(code: string): string {
 		return new Intl.DisplayNames([navigator.language || 'en'], { type: 'language' }).of(code) ?? code;
 	}
@@ -1003,19 +1026,23 @@
 			<div class="compose-divider"></div>
 		{/if}
 
-		<textarea
-			bind:this={textAreaElement}
-			class="textarea compose-textarea"
-			bind:value={text}
-			disabled={composeBusy}
-			autocapitalize="sentences"
-			inputmode="text"
-			placeholder={m.composeHint()}
-			oninput={updateKagariCursor}
-			onkeyup={updateKagariCursor}
-			onclick={updateKagariCursor}
-			onselect={updateKagariCursor}
-		></textarea>
+		<div class="compose-text-field">
+			<div bind:this={textBackdropElement} class="textarea compose-textarea compose-text-backdrop" aria-hidden="true">{#each kagariTextSegments as segment, index (index)}{#if segment.highlighted}<span class="compose-text-link">{segment.text}</span>{:else}{segment.text}{/if}{/each}</div>
+			<textarea
+				bind:this={textAreaElement}
+				class="textarea compose-textarea compose-text-input"
+				bind:value={text}
+				disabled={composeBusy}
+				autocapitalize="sentences"
+				inputmode="text"
+				placeholder={m.composeHint()}
+				oninput={updateKagariCursor}
+				onkeyup={updateKagariCursor}
+				onclick={updateKagariCursor}
+				onselect={updateKagariCursor}
+				onscroll={syncKagariBackdrop}
+			></textarea>
+		</div>
 
 		{#if kagariMentionCandidates.length > 0}
 			<ul class="kagari-mention-list">
@@ -2144,6 +2171,40 @@
 		resize: vertical;
 		font-size: 1rem;
 		line-height: 1.45;
+	}
+
+	.compose-text-field {
+		position: relative;
+		display: grid;
+	}
+
+	.compose-text-field .compose-textarea {
+		scrollbar-gutter: stable;
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+	}
+
+	.compose-text-backdrop {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		resize: none;
+		color: var(--color-base-content);
+	}
+
+	.compose-text-link {
+		color: var(--color-primary);
+	}
+
+	.compose-text-input {
+		position: relative;
+		color: transparent;
+		caret-color: var(--color-base-content);
+	}
+
+	.compose-text-input::placeholder {
+		color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
 	}
 
 	.compose-textarea:focus,

@@ -452,6 +452,20 @@ public class ComposePresenter(
             mutableStateOf<KagariLinkCardPreview?>(null)
         }
         val kagariComposeConfig = composeConfig.takeSuccess()
+        val kagariText by textFlow.collectAsState()
+        val kagariComposeLinks = kagariComposeConfig?.kagariComposeLinks
+        val kagariLinkHighlights =
+            remember(kagariText, kagariComposeLinks) {
+                kagariComposeLinks
+                    ?.highlights(kagariText)
+                    ?.flatMap { listOf(it.first, it.last + 1) }
+                    .orEmpty()
+                    .toImmutableList()
+            }
+        val kagariFirstLink =
+            remember(kagariText, kagariComposeLinks) {
+                kagariComposeLinks?.firstLink(kagariText)
+            }
         if (draftGroupId != null) {
             LaunchedEffect(Unit) {
                 selectedAccountsKeyFlow.value = persistentListOf()
@@ -632,6 +646,8 @@ public class ComposePresenter(
             kagariLinkCardEnabled = kagariComposeConfig?.kagariComposeLinks != null,
             kagariMentionCandidates = kagariMentionCandidates,
             kagariLinkCardPreview = kagariLinkCardPreview,
+            kagariLinkHighlights = kagariLinkHighlights,
+            kagariFirstLink = kagariFirstLink,
         ) {
             override fun setVisibility(value: UiTimelineV2.Post.Visibility) {
                 selection.setVisibility(value)
@@ -1181,6 +1197,8 @@ public abstract class ComposeState(
     public val kagariLinkCardEnabled: Boolean,
     public val kagariMentionCandidates: ImmutableList<UiProfile>,
     public val kagariLinkCardPreview: KagariLinkCardPreview?,
+    public val kagariLinkHighlights: ImmutableList<Int>,
+    public val kagariFirstLink: String?,
 ) {
     @WebIgnore
     public val pollConfig: ComposeConfig.Poll?
