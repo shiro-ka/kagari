@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
+	import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -10,11 +10,11 @@
 	import TimelineList from '$lib/components/UiTimeline/TimelineList.svelte';
 	import UserDisplay from '$lib/components/user/UserDisplay.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
 	import {
 		createSearchPresenterController,
 		type AccountType,
-		type MicroBlogKey,
 		type PagingState,
 		type UiProfile as SearchUiProfile,
 	} from '@flare/web-presenters/search.svelte';
@@ -51,7 +51,7 @@
 	$effect(() => {
 		if (requestedAccount !== null || search.defaultAccountType.type !== 'Success') return;
 		const account = search.defaultAccountType.data;
-		const segment = account.type === 'Specific' ? accountSegmentFromKey(account.accountKey) : 'guest';
+		const segment = account.type === 'Specific' ? formatMicroBlogKey(account.accountKey) : 'guest';
 		void goto(appHref(searchUrl(searchQuerySegment, segment)), {
 			reset: false,
 			replace: true,
@@ -73,7 +73,7 @@
 
 	function selectAccount(profile: SearchUiProfile): void {
 		showAccountMenu = false;
-		void goto(appHref(searchUrl(searchQuerySegment, accountSegmentFromKey(profile.key))), {
+		void goto(appHref(searchUrl(searchQuerySegment, formatMicroBlogKey(profile.key))), {
 			reset: false,
 			replace: true,
 		});
@@ -91,53 +91,9 @@
 		return queryString ? `/search?${queryString}` : '/search';
 	}
 
-	function accountSegmentFromKey(key: MicroBlogKey): string {
-		return key.host ? `${escapeMicroBlogKeyPart(key.id)}@${escapeMicroBlogKeyPart(key.host)}` : key.id;
-	}
-
-	function escapeMicroBlogKeyPart(value: string): string {
-		return value.replace(/[\\@,]/g, (char) => `\\${char}`);
-	}
-
 	function indexes<T>(state: PagingState<T>, limit: number): number[] {
 		if (state.type !== 'Success') return [];
 		return Array.from({ length: Math.min(state.itemCount, limit) }, (_, index) => index);
-	}
-
-	function requestItem<T>(state: PagingState<T>, index: number): void {
-		if (state.type !== 'Success') return;
-		state.get(index);
-	}
-
-	function loadWhenVisible<T>(node: HTMLElement, params: { state: PagingState<T>; index: number }) {
-		let current = params;
-		let observer: IntersectionObserver | null = null;
-
-		const request = () => requestItem(current.state, current.index);
-
-		if (typeof IntersectionObserver === 'undefined') {
-			queueMicrotask(request);
-			return {
-				update(next: { state: PagingState<T>; index: number }) {
-					current = next;
-					queueMicrotask(request);
-				},
-			};
-		}
-
-		observer = new IntersectionObserver((entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) request();
-		});
-		observer.observe(node);
-
-		return {
-			update(next: { state: PagingState<T>; index: number }) {
-				current = next;
-			},
-			destroy() {
-				observer?.disconnect();
-			},
-		};
 	}
 </script>
 

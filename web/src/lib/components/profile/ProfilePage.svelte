@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
+    import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
+    import { appHref } from "$lib/routing";
     import { page } from "$app/state";
     import AppBackButton from "$lib/components/AppBackButton.svelte";
     import AppTopBar from "$lib/components/AppTopBar.svelte";
@@ -282,14 +283,20 @@
         return user.name.innerText || user.handle.display;
     }
 
-    function profileStats(user: UiProfile) {
+    function profileStats(user: UiProfile): { label: string; value: string; href?: string }[] {
+        const userPath = `/${encodeURIComponent(routeAccountKey ?? "guest")}/profile/${encodeURIComponent(formatMicroBlogKey(user.key))}`;
         return [
             { label: m.profileStatPosts(), value: user.matrices.statusesCountHumanized },
             {
                 label: m.profileStatFollowing(),
                 value: user.matrices.followsCountHumanized,
+                href: appHref(`${userPath}/following`),
             },
-            { label: m.profileStatFollowers(), value: user.matrices.fansCountHumanized },
+            {
+                label: m.profileStatFollowers(),
+                value: user.matrices.fansCountHumanized,
+                href: appHref(`${userPath}/fans`),
+            },
         ];
     }
 
@@ -601,10 +608,17 @@
 
                 <div class="profile-stats">
                     {#each profileStats(displayProfile) as stat (stat.label)}
-                        <button class="stat-button" type="button">
-                            <strong>{stat.value}</strong>
-                            <span>{stat.label}</span>
-                        </button>
+                        {#if stat.href}
+                            <a class="stat-button" href={stat.href}>
+                                <strong>{stat.value}</strong>
+                                <span>{stat.label}</span>
+                            </a>
+                        {:else}
+                            <div class="stat-button">
+                                <strong>{stat.value}</strong>
+                                <span>{stat.label}</span>
+                            </div>
+                        {/if}
                     {/each}
                 </div>
             </div>
@@ -905,9 +919,12 @@
         border: 0;
         background: transparent;
         color: inherit;
-        cursor: pointer;
         padding: 0.25rem 0;
         text-align: left;
+    }
+
+    a.stat-button {
+        cursor: pointer;
     }
 
     .stat-button strong {

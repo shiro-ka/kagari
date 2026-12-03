@@ -40,3 +40,11 @@ export function parseMicroBlogKey(value: string): MicroBlogKey {
 
 	return { id, host };
 }
+
+export function formatMicroBlogKey(key: MicroBlogKey): string {
+	return key.host ? `${escapeMicroBlogKeyPart(key.id)}@${escapeMicroBlogKeyPart(key.host)}` : key.id;
+}
+
+function escapeMicroBlogKeyPart(value: string): string {
+	return value.replace(/[\\@,]/g, (char) => `\\${char}`);
+}
