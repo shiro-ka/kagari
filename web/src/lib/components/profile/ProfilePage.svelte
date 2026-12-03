@@ -1,4 +1,5 @@
 <script lang="ts">
+    import VerifiedCheck from "./VerifiedCheck.svelte";
     import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
     import { appHref } from "$lib/routing";
     import { page } from "$app/state";
@@ -607,7 +608,8 @@
                         </div>
                         <div class="profile-handle-row">
                             <span>{displayProfile.handle.display}</span>
-                            {#each displayProfile.mark.filter((mark) => mark !== "KagariTrustedVerifier") as mark}
+                            <VerifiedCheck marks={displayProfile.mark} size={13} />
+                            {#each displayProfile.mark.filter((mark) => mark !== "KagariTrustedVerifier" && mark !== "Verified") as mark}
                                 <span
                                     class="profile-mark"
                                     title={profileMarkLabel(mark)}
@@ -920,10 +922,6 @@
         place-items: center;
         color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
         line-height: 1;
-    }
-
-    .profile-mark[title="Verified"] {
-        color: var(--color-primary);
     }
 
     .profile-description {
