@@ -958,5 +958,17 @@
   "kagariProfileListEmptyStarterPacks": "No starter packs yet",
   "kagariProfileListEmptyLists": "No lists yet",
   "kagariRssHostAccess": "To read RSS from this site, allow kagari to access it.",
-  "kagariRssHostAccessAllow": "Allow"
+  "kagariRssHostAccessAllow": "Allow",
+  "settingsAppearanceMediaLayout": "Media layout",
+  "settingsAppearanceMediaLayoutDescription": "Choose how multiple media items are arranged in timeline posts",
+  "settingsAppearanceMediaLayoutGrid": "Grid",
+  "settingsAppearanceMediaLayoutCarousel": "Carousel",
+  "settingsAppearanceLimitMediaGridToNine": "Limit media grids to 9 items",
+  "settingsAppearanceLimitMediaGridToNineDescription": "Show at most 9 media items in each timeline post",
+  "settingsAppearanceLimitSingleMediaHeight": "Limit single attachment height",
+  "settingsAppearanceLimitSingleMediaHeightDescription": "Scale down tall single attachments when expanded to reduce screen space.",
+  "settingsAppearanceShowReactions": "Show reactions",
+  "settingsAppearanceShowReactionsDescription": "Show emoji reactions below posts",
+  "settingsPostActionFixedWidth": "Fixed button width",
+  "settingsPostActionFixedWidthDescription": "Keep action buttons with counts at a consistent width"
 }

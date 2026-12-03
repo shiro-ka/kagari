@@ -958,5 +958,17 @@
   "kagariProfileListEmptyStarterPacks": "まだスターターパックはありません",
   "kagariProfileListEmptyLists": "リストはまだありません",
   "kagariRssHostAccess": "このサイトの RSS を読むには、このサイトへのアクセスを許可してください。",
-  "kagariRssHostAccessAllow": "許可する"
+  "kagariRssHostAccessAllow": "許可する",
+  "settingsAppearanceMediaLayout": "メディアレイアウト",
+  "settingsAppearanceMediaLayoutDescription": "タイムライン投稿に複数のメディア項目を配置する方法を選択します",
+  "settingsAppearanceMediaLayoutGrid": "グリッド",
+  "settingsAppearanceMediaLayoutCarousel": "カルーセル",
+  "settingsAppearanceLimitMediaGridToNine": "メディアグリッドを9つのアイテムに制限する",
+  "settingsAppearanceLimitMediaGridToNineDescription": "各タイムライン投稿に最大9つのメディア項目を表示する",
+  "settingsAppearanceLimitSingleMediaHeight": "単一メディアの高さを制限",
+  "settingsAppearanceLimitSingleMediaHeightDescription": "画面スペースを減らすため、縦長の単一添付ファイルは展開時に縮小します。",
+  "settingsAppearanceShowReactions": "リアクションを表示",
+  "settingsAppearanceShowReactionsDescription": "投稿の下に絵文字のリアクションを表示する",
+  "settingsPostActionFixedWidth": "固定ボタンの幅",
+  "settingsPostActionFixedWidthDescription": "アクションボタンの幅を一定に保ちます"
 }

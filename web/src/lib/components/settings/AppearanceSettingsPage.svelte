@@ -14,6 +14,7 @@
 		type TimelineDisplayMode,
 		type VideoAutoplay,
 	} from '$lib/environment/environmentSettings.svelte';
+	import type { TimelineMediaLayout } from '@flare/web-presenters/settings.svelte';
 	import { createAppearancePresenter } from '@flare/web-presenters/appearance.svelte';
 	import { createSettingsPresenter } from '@flare/web-presenters/settings.svelte';
 	import type { UiTimelineV2Post as TimelinePost } from '@flare/web-presenters/timeline.svelte';
@@ -68,6 +69,11 @@
 		{ label: m.settingsAppearanceVideoAutoplayNever(), value: 'NEVER' },
 		{ label: m.settingsAppearanceVideoAutoplayWifi(), value: 'WIFI' },
 		{ label: m.settingsAppearanceVideoAutoplayAlways(), value: 'ALWAYS' },
+	]);
+
+	const mediaLayoutOptions = $derived<SelectOption<TimelineMediaLayout>[]>([
+		{ label: m.settingsAppearanceMediaLayoutGrid(), value: 'Grid' },
+		{ label: m.settingsAppearanceMediaLayoutCarousel(), value: 'Carousel' },
 	]);
 
 	const autoRefreshOptions = $derived<SelectOption<TimelineAutoRefreshInterval>[]>([
@@ -289,7 +295,23 @@
 							timelineAppearance.showNumbers,
 							(event) => appearanceSettings.updateShowNumbers(checked(event))
 						)}
+						{@render ToggleRow(
+							'Sliders',
+							m.settingsPostActionFixedWidth(),
+							m.settingsPostActionFixedWidthDescription(),
+							timelineAppearance.postActionFixedWidth,
+							(event) => appearanceSettings.updatePostActionFixedWidth(checked(event))
+						)}
 					{/if}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'FaceSmile',
+						m.settingsAppearanceShowReactions(),
+						m.settingsAppearanceShowReactionsDescription(),
+						timelineAppearance.showEmojiReactions,
+						(event) => appearanceSettings.updateShowEmojiReactions(checked(event))
+					)}
 				</div>
 			{:else if kind === 'behavior'}
 				<div class="list rounded-box border border-base-300 bg-base-100">
@@ -345,6 +367,35 @@
 						)}
 					{/if}
 				</div>
+				{#if timelineAppearance.showMedia}
+					<div class="list rounded-box border border-base-300 bg-base-100">
+						{@render SelectRow(
+							'TableList',
+							m.settingsAppearanceMediaLayout(),
+							m.settingsAppearanceMediaLayoutDescription(),
+							timelineAppearance.mediaLayout,
+							mediaLayoutOptions,
+							(event) =>
+								appearanceSettings.updateMediaLayout(selectValue<TimelineMediaLayout>(event))
+						)}
+						{@render ToggleRow(
+							'Image',
+							m.settingsAppearanceLimitMediaGridToNine(),
+							m.settingsAppearanceLimitMediaGridToNineDescription(),
+							timelineAppearance.limitMediaGridToNine,
+							(event) => appearanceSettings.updateLimitMediaGridToNine(checked(event))
+						)}
+						{#if timelineAppearance.expandMediaSize}
+							{@render ToggleRow(
+								'PhotoFilm',
+								m.settingsAppearanceLimitSingleMediaHeight(),
+								m.settingsAppearanceLimitSingleMediaHeightDescription(),
+								timelineAppearance.limitSingleMediaHeight,
+								(event) => appearanceSettings.updateLimitSingleMediaHeight(checked(event))
+							)}
+						{/if}
+					</div>
+				{/if}
 			{/if}
 		{:else if globalAppearanceState.type === 'Error' || timelineAppearanceState.type === 'Error'}
 			<div class="alert alert-error">

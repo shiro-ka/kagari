@@ -20,6 +20,28 @@
 
 	let viewerIndex = $state<number | null>(null);
 
+	const visibleMedia = $derived(appearance.limitMediaGridToNine ? media.slice(0, 9) : media);
+	const overflowCount = $derived(media.length - visibleMedia.length);
+	const carousel = $derived(
+		!quoteMedia && appearance.mediaLayout === 'Carousel' && media.length > 1
+	);
+	const singleLimited = $derived(
+		media.length === 1 &&
+			appearance.expandMediaSize &&
+			appearance.limitSingleMediaHeight &&
+			media[0].type !== 'Audio'
+	);
+
+	function ratioOf(item: UiMedia): number {
+		if (item.type === 'Audio') return 1;
+		return Math.max(item.width, 1) / Math.max(item.height, 1);
+	}
+
+	function singleRatio(item: UiMedia): number {
+		const ratio = ratioOf(item);
+		return item.type === 'Video' ? ratio : Math.max(ratio, 9 / 21);
+	}
+
 	function openViewer(event: MouseEvent, index: number) {
 		event.preventDefault();
 		event.stopPropagation();
@@ -39,80 +61,100 @@
 	}
 </script>
 
-<div
-	class={`media-grid media-count-${Math.min(media.length, 9)}`}
-	class:quote-media={quoteMedia}
-	class:single-actual-ratio={media.length === 1 && appearance.expandMediaSize}
-	style={media.length === 1 ? `--single-media-ratio: ${mediaAspect(media[0])};` : undefined}
->
-	{#each media.slice(0, 9) as item, index}
-		{@const altText = mediaAlt(item)}
-		<figure class={`media-item media-${item.type.toLowerCase()}`}>
-			{#if item.type === 'Audio'}
-				{#if item.previewUrl}
-					<img src={item.previewUrl} alt="" loading="lazy" />
-				{/if}
-				<figcaption class="audio-caption">
-					<FaIcon name="Messages" size={18} />
-					<span>{m.mediaAudio()}</span>
-					<small>{item.url}</small>
-				</figcaption>
-			{:else}
-				<img src={mediaPreview(item)} alt={item.description ?? ''} loading="lazy" />
-			{/if}
-
-			<button
-				class="media-open"
-				type="button"
-				aria-label={altText ?? item.type}
-				onclick={(event) => openViewer(event, index)}
-			></button>
-
-			{#if item.type === 'Video'}
-				<span class="media-badge">
-					<FaIcon name="Video" size={12} />
-				</span>
-			{:else if item.type === 'Gif'}
-				<span class="media-badge">{m.mediaGif()}</span>
-			{/if}
-
-			{#if altText}
-				{@const popoverId = altPopoverId(index)}
-				{@const anchorName = altAnchorName(index)}
-				<button
-					class="btn btn-neutral btn-xs rounded-box border-0 alt-badge"
-					type="button"
-					title={altText}
-					aria-label={altText}
-					aria-describedby={popoverId}
-					aria-haspopup="dialog"
-					popovertarget={popoverId}
-					style={`anchor-name: ${anchorName};`}
-					onclick={(event) => event.stopPropagation()}
-				>
-					{m.mediaAlt()}
-				</button>
-				<div
-					class="dropdown-content alt-popover rounded-box border border-base-300 bg-base-100 p-3 text-sm leading-relaxed text-base-content shadow-sm"
-					popover="auto"
-					role="dialog"
-					id={popoverId}
-					tabindex="-1"
-					aria-label={m.mediaAlt()}
-					style={`position-anchor: ${anchorName};`}
-					onclick={(event) => event.stopPropagation()}
-					onkeydown={(event) => event.stopPropagation()}
-				>
-					{altText}
-				</div>
-			{/if}
-		</figure>
-	{/each}
-</div>
+{#if carousel}
+	<div class="media-carousel-wrap">
+		<div class="media-carousel">
+			{#each visibleMedia as item, index}
+				{@render MediaItem(item, index, `--item-ratio: ${ratioOf(item)};`)}
+			{/each}
+		</div>
+	</div>
+{:else}
+	<div
+		class={`media-grid media-count-${Math.min(visibleMedia.length, 9)}`}
+		class:quote-media={quoteMedia}
+		class:single-actual-ratio={media.length === 1 && appearance.expandMediaSize}
+		class:single-limited={singleLimited}
+		style={media.length === 1
+			? `--single-media-ratio: ${singleLimited ? singleRatio(media[0]) : mediaAspect(media[0])};`
+			: undefined}
+	>
+		{#each visibleMedia as item, index}
+			{@render MediaItem(item, index, undefined)}
+		{/each}
+	</div>
+{/if}
 
 {#if viewerIndex !== null}
-	<MediaViewer media={media.slice(0, 9)} index={viewerIndex} onClose={() => (viewerIndex = null)} />
+	<MediaViewer {media} index={viewerIndex} onClose={() => (viewerIndex = null)} />
 {/if}
+
+{#snippet MediaItem(item: UiMedia, index: number, style: string | undefined)}
+	{@const altText = mediaAlt(item)}
+	<figure class={`media-item media-${item.type.toLowerCase()}`} {style}>
+		{#if item.type === 'Audio'}
+			{#if item.previewUrl}
+				<img src={item.previewUrl} alt="" loading="lazy" />
+			{/if}
+			<figcaption class="audio-caption">
+				<FaIcon name="Messages" size={18} />
+				<span>{m.mediaAudio()}</span>
+				<small>{item.url}</small>
+			</figcaption>
+		{:else}
+			<img src={mediaPreview(item)} alt={item.description ?? ''} loading="lazy" />
+		{/if}
+
+		<button
+			class="media-open"
+			type="button"
+			aria-label={altText ?? item.type}
+			onclick={(event) => openViewer(event, index)}
+		></button>
+
+		{#if item.type === 'Video'}
+			<span class="media-badge">
+				<FaIcon name="Video" size={12} />
+			</span>
+		{:else if item.type === 'Gif'}
+			<span class="media-badge">{m.mediaGif()}</span>
+		{/if}
+
+		{#if altText}
+			{@const popoverId = altPopoverId(index)}
+			{@const anchorName = altAnchorName(index)}
+			<button
+				class="btn btn-neutral btn-xs rounded-box border-0 alt-badge"
+				type="button"
+				title={altText}
+				aria-label={altText}
+				aria-describedby={popoverId}
+				aria-haspopup="dialog"
+				popovertarget={popoverId}
+				style={`anchor-name: ${anchorName};`}
+				onclick={(event) => event.stopPropagation()}
+			>
+				{m.mediaAlt()}
+			</button>
+			<div
+				class="dropdown-content alt-popover rounded-box border border-base-300 bg-base-100 p-3 text-sm leading-relaxed text-base-content shadow-sm"
+				popover="auto"
+				role="dialog"
+				id={popoverId}
+				tabindex="-1"
+				aria-label={m.mediaAlt()}
+				style={`position-anchor: ${anchorName};`}
+				onclick={(event) => event.stopPropagation()}
+				onkeydown={(event) => event.stopPropagation()}
+			>
+				{altText}
+			</div>
+		{/if}
+		{#if index === visibleMedia.length - 1 && overflowCount > 0}
+			<span class="media-overflow">+{overflowCount}</span>
+		{/if}
+	</figure>
+{/snippet}
 
 <style>
 	.media-grid {
@@ -165,6 +207,46 @@
 	.media-count-8 .media-item,
 	.media-count-9 .media-item {
 		aspect-ratio: 1;
+	}
+
+	.media-grid.single-limited {
+		width: min(100%, calc(min(50vh, 420px) * var(--single-media-ratio)));
+		max-height: min(50vh, 420px);
+		aspect-ratio: var(--single-media-ratio);
+	}
+
+	.media-carousel-wrap {
+		container-type: inline-size;
+	}
+
+	.media-carousel {
+		display: flex;
+		height: calc(100cqw * 10 / 16);
+		gap: 4px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.media-carousel .media-item {
+		flex: none;
+		width: min(80cqw, calc(100cqw * 10 / 16 * var(--item-ratio)));
+		height: 100%;
+		border-radius: var(--post-small-corner-radius);
+		scroll-snap-align: start;
+	}
+
+	.media-overflow {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: hsl(0 0% 0% / 0.5);
+		color: white;
+		font-size: 1.5rem;
+		font-weight: 800;
+		pointer-events: none;
 	}
 
 	.media-item {
