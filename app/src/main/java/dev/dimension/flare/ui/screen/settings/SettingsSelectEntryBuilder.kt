@@ -5,8 +5,12 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
+import dev.dimension.flare.ui.route.KagariFrameSettingsRoute
 import dev.dimension.flare.ui.route.KagariModerationListRoute
 import dev.dimension.flare.ui.route.KagariMuteWordsRoute
+import dev.dimension.flare.ui.route.KagariPostSettingsRoute
+import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
+import dev.dimension.flare.ui.route.KagariTimelineSettingsRoute
 import dev.dimension.flare.ui.route.Route
 import dev.dimension.flare.ui.screen.agent.AgentChatHistoryScreen
 import kotlin.time.Clock
@@ -36,11 +40,17 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             toAppearanceTheme = {
                 navigate(Route.Settings.AppearanceTheme)
             },
-            toAppearanceLayout = {
-                navigate(Route.Settings.AppearanceLayout)
+            toFrameSettings = {
+                navigate(KagariFrameSettingsRoute)
             },
-            toAppearanceDisplay = {
-                navigate(Route.Settings.AppearanceDisplay)
+            toTimelineSettings = {
+                navigate(KagariTimelineSettingsRoute)
+            },
+            toPostSettings = {
+                navigate(KagariPostSettingsRoute)
+            },
+            toReactionSettings = {
+                navigate(KagariReactionSettingsRoute)
             },
             toAppearanceMedia = {
                 navigate(Route.Settings.AppearanceMedia)

@@ -330,4 +330,12 @@
     <string name="kagari_search_mixed_tab_setting_description">Mixes the results of the search tabs set to show in All, ordered by time</string>
     <string name="kagari_search_mixed_show">Show in All</string>
     <string name="kagari_search_mixed_show_description">Include the results of this tab in the All tab</string>
+    <string name="kagari_settings_group_frame">Screen layout</string>
+    <string name="kagari_settings_group_frame_subtitle">Bottom bar, deck</string>
+    <string name="kagari_settings_group_timeline">Timeline</string>
+    <string name="kagari_settings_group_timeline_subtitle">Display mode, newest position, refresh</string>
+    <string name="kagari_settings_group_post">Posts</string>
+    <string name="kagari_settings_group_post_subtitle">Time, badges, links, actions</string>
+    <string name="kagari_settings_group_reactions">Reactions</string>
+    <string name="kagari_settings_group_reactions_subtitle">Misskey emoji reactions</string>
 </resources>

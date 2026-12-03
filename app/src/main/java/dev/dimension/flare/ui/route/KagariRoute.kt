@@ -77,6 +77,18 @@ internal data class KagariMuteWordsRoute(
 ) : Route.Settings
 
 @Serializable
+internal data object KagariFrameSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariTimelineSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariPostSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariReactionSettingsRoute : Route.Settings
+
+@Serializable
 internal data class KagariStarterPackScreenRoute(
     val accountKey: MicroBlogKey,
     val uri: String,

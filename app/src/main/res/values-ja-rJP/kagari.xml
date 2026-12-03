@@ -329,4 +329,12 @@
     <string name="kagari_search_mixed_tab_setting_description">「まとめてに表示」がオンの検索のタブの結果を、時刻順に1つにまとめます</string>
     <string name="kagari_search_mixed_show">まとめてに表示</string>
     <string name="kagari_search_mixed_show_description">まとめてのタブに、このタブの結果を含めます</string>
+    <string name="kagari_settings_group_frame">画面の作り</string>
+    <string name="kagari_settings_group_frame_subtitle">下部バー、デッキ</string>
+    <string name="kagari_settings_group_timeline">タイムライン</string>
+    <string name="kagari_settings_group_timeline_subtitle">表示の形、新しい投稿の位置、更新</string>
+    <string name="kagari_settings_group_post">投稿</string>
+    <string name="kagari_settings_group_post_subtitle">時刻、バッジ、リンク、アクション</string>
+    <string name="kagari_settings_group_reactions">リアクション</string>
+    <string name="kagari_settings_group_reactions_subtitle">Misskey の絵文字リアクション</string>
 </resources>
