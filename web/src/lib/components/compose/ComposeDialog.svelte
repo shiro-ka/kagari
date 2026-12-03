@@ -657,7 +657,7 @@
 		mediaInputElement?.click();
 	}
 
-	function addMedia(files: FileList | null): void {
+	function addMedia(files: FileList | File[] | null): void {
 		if (!files || !canAddMedia || composeBusy) return;
 		mediaError = null;
 		const remainingSlots = Math.max(0, maxMediaCount - selectedMedia.length);
@@ -673,6 +673,30 @@
 		if (mediaInputElement) {
 			mediaInputElement.value = '';
 		}
+	}
+
+	function imageFiles(transfer: DataTransfer | null): File[] {
+		return Array.from(transfer?.files ?? []).filter((file) => file.type.startsWith('image/'));
+	}
+
+	function pasteMedia(event: ClipboardEvent): void {
+		const files = imageFiles(event.clipboardData);
+		if (files.length === 0) return;
+		event.preventDefault();
+		addMedia(files);
+	}
+
+	function allowMediaDrop(event: DragEvent): void {
+		if (!event.dataTransfer?.types.includes('Files') || !canAddMedia || composeBusy) return;
+		event.preventDefault();
+		event.dataTransfer.dropEffect = 'copy';
+	}
+
+	function dropMedia(event: DragEvent): void {
+		const files = imageFiles(event.dataTransfer);
+		if (files.length === 0) return;
+		event.preventDefault();
+		addMedia(files);
 	}
 
 	function removeMedia(index: number): void {
@@ -962,7 +986,7 @@
 </script>
 
 <div class="modal modal-open compose-modal" role="presentation">
-	<div class="modal-box compose-dialog">
+	<div class="modal-box compose-dialog" role="presentation" ondragover={allowMediaDrop} ondrop={dropMedia}>
 		<div class="compose-app-bar">
 			<button class="btn btn-ghost btn-square btn-sm" type="button" disabled={composeBusy} aria-label={m.close()} onclick={closeDialog}>
 				<FaIcon name="Close" size={16} />
@@ -1041,6 +1065,7 @@
 				onclick={updateKagariCursor}
 				onselect={updateKagariCursor}
 				onscroll={syncKagariBackdrop}
+				onpaste={pasteMedia}
 			></textarea>
 		</div>
 
