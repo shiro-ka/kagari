@@ -7,6 +7,8 @@ import dev.dimension.flare.data.datasource.microblog.PostActionLayoutConfig
 import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.AvatarShape
+import dev.dimension.flare.data.model.BottomBarBehavior
+import dev.dimension.flare.data.model.BottomBarStyle
 import dev.dimension.flare.data.model.KagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge
@@ -255,6 +257,14 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
 
         public fun updatePureColorMode(value: Boolean) {
             update(AppearanceKeys.PureColorMode, value)
+        }
+
+        public fun updateBottomBarStyle(value: BottomBarStyle) {
+            update(AppearanceKeys.BottomBarStyle, value)
+        }
+
+        public fun updateBottomBarBehavior(value: BottomBarBehavior) {
+            update(AppearanceKeys.BottomBarBehavior, value)
         }
 
         @WebIgnore

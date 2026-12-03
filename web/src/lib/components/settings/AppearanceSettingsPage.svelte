@@ -6,8 +6,12 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import {
+		bottomBarBehaviors,
+		resolveBottomBarBehavior,
 		useEnvironmentSettings,
 		type AvatarShape,
+		type BottomBarBehavior,
+		type BottomBarStyle,
 		type PostActionStyle,
 		type Theme,
 		type TimelineAutoRefreshInterval,
@@ -74,6 +78,18 @@
 		{ label: m.settingsAppearanceVideoAutoplayWifi(), value: 'WIFI' },
 		{ label: m.settingsAppearanceVideoAutoplayAlways(), value: 'ALWAYS' },
 	]);
+
+	const bottomBarStyleOptions = $derived<SelectOption<BottomBarStyle>[]>([
+		{ label: m.settingsAppearanceBottomBarStyleClassic(), value: 'Classic' },
+		{ label: m.settingsAppearanceBottomBarStyleFloating(), value: 'Floating' },
+		{ label: m.settingsAppearanceBottomBarStyleFloatingCompact(), value: 'FloatingCompact' },
+	]);
+
+	const bottomBarBehaviorLabels: Record<BottomBarBehavior, () => string> = {
+		AlwaysShow: () => m.settingsAppearanceBottomBarBehaviorFixed(),
+		MinimizeOnScroll: () => m.settingsAppearanceBottomBarBehaviorMinimize(),
+		HideOnScroll: () => m.settingsAppearanceBottomBarBehaviorHide(),
+	};
 
 	const mediaLayoutOptions = $derived<SelectOption<TimelineMediaLayout>[]>([
 		{ label: m.settingsAppearanceMediaLayoutGrid(), value: 'Grid' },
@@ -183,6 +199,25 @@
 				</div>
 			{:else if kind === 'frame'}
 				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render SelectRow(
+						'Palette',
+						m.settingsAppearanceBottomBarStyle(),
+						m.settingsAppearanceBottomBarStyleDescription(),
+						globalAppearance.bottomBarStyle,
+						bottomBarStyleOptions,
+						(event) => appearanceSettings.updateBottomBarStyle(selectValue<BottomBarStyle>(event))
+					)}
+					{@render SelectRow(
+						'Sliders',
+						m.settingsAppearanceBottomBarBehavior(),
+						m.settingsAppearanceBottomBarBehaviorDescription(),
+						resolveBottomBarBehavior(globalAppearance.bottomBarStyle, globalAppearance.bottomBarBehavior),
+						bottomBarBehaviors(globalAppearance.bottomBarStyle).map((value) => ({
+							label: bottomBarBehaviorLabels[value](),
+							value,
+						})),
+						(event) => appearanceSettings.updateBottomBarBehavior(selectValue<BottomBarBehavior>(event))
+					)}
 					{@render ToggleRow(
 						'List',
 						m.settingsAppearanceShowBottomBarLabels(),

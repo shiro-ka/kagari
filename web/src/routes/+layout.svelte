@@ -40,6 +40,7 @@
 	const secondaryTabs = createSecondaryTabsPresenter();
 	let selectedSecondaryTimeline = $state<SecondaryUiTimelineTabItem | null>(null);
 	let composeOverlayOpen = $state(false);
+	let bottomBarCollapsed = $state(false);
 	let composeOverlayUrl = $state('/compose');
 	let backgroundSnapshotElement = $state<HTMLElement | null>(null);
 	let backgroundSnapshotHost = $state<HTMLDivElement | null>(null);
@@ -82,6 +83,27 @@
 		visiblePathname;
 		if (composeOverlayOpen) return;
 		selectedSecondaryTimeline = null;
+	});
+
+	$effect(() => {
+		visiblePathname;
+		bottomBarCollapsed = false;
+	});
+
+	$effect(() => {
+		const lastTops = new WeakMap<EventTarget, number>();
+		const handleScroll = (event: Event) => {
+			const target = event.target === document ? document.scrollingElement : event.target;
+			if (!(target instanceof Element)) return;
+			const top = target.scrollTop;
+			const last = lastTops.get(target) ?? top;
+			lastTops.set(target, top);
+			if (top <= 0) bottomBarCollapsed = false;
+			else if (top - last > 4) bottomBarCollapsed = true;
+			else if (last - top > 4) bottomBarCollapsed = false;
+		};
+		document.addEventListener('scroll', handleScroll, { capture: true, passive: true });
+		return () => document.removeEventListener('scroll', handleScroll, { capture: true });
 	});
 
 	onMount(() => {
@@ -401,7 +423,11 @@
 				/>
 			{/if}
 
-			<nav class="dock mobile-dock border-t border-base-300 bg-base-300" aria-label={m.navigationMainAriaLabel()}>
+			<nav
+				class="dock mobile-dock border-t border-base-300 bg-base-300"
+				class:collapsed={bottomBarCollapsed}
+				aria-label={m.navigationMainAriaLabel()}
+			>
 				{#each navigationTabs as tab (tab)}
 					<a
 						class:dock-active={isTabActive(tab)}
@@ -417,6 +443,7 @@
 							{/if}
 							<FaIcon name={tabIcon(tab)} size={18} />
 						</span>
+						<span class="dock-label">{tabTitle(tab)}</span>
 					</a>
 				{/each}
 				<a
@@ -426,11 +453,12 @@
 					aria-current={isTabActive('Settings') ? 'page' : undefined}
 				>
 					<FaIcon name="Settings" size={18} />
+					<span class="dock-label">{m.settingsTitle()}</span>
 				</a>
 			</nav>
 
 			{#if hasSignedInAccount}
-				<div class="fab fab-end mobile-compose-fab">
+				<div class="fab fab-end mobile-compose-fab" class:collapsed={bottomBarCollapsed}>
 					<a
 						class:btn-active={activeTab === 'Compose'}
 						class="btn btn-primary btn-circle btn-lg shadow-lg"
@@ -634,6 +662,89 @@
 			inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 			inset-inline-end: calc(1rem + env(safe-area-inset-right, 0px));
 			z-index: 30;
+		}
+
+		.mobile-dock,
+		.mobile-compose-fab {
+			transition: transform 200ms ease;
+		}
+
+		.mobile-dock .dock-label {
+			display: none;
+		}
+
+		:global(html.bottom-bar-labels) .mobile-dock .dock-label {
+			display: block;
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock {
+			inset-inline: calc(1rem + env(safe-area-inset-left, 0px)) auto;
+			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+			width: auto;
+			height: auto;
+			min-height: 4rem;
+			gap: 0.25rem;
+			padding: 0.25rem 0.75rem;
+			border: 0;
+			border-radius: 9999px;
+			box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a {
+			flex: none;
+			width: 4rem;
+			min-height: 3.5rem;
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-compose-fab {
+			inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed {
+			min-height: 0;
+			padding: 0.25rem 0.5rem;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a {
+			width: 3.5rem;
+			min-height: 0;
+			height: 2rem;
+			border-radius: 9999px;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a.dock-active,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a.dock-active {
+			background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a::after,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a::after,
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock .dock-label,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed .dock-label {
+			display: none;
+		}
+
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active) {
+			display: none;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-compose-fab,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-compose-fab.collapsed {
+			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-compose-fab > a,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-compose-fab.collapsed > a {
+			width: 2.5rem;
+			height: 2.5rem;
+			min-height: 2.5rem;
+		}
+
+		:global(html[data-bottom-bar-behavior='HideOnScroll']) .mobile-dock.collapsed,
+		:global(html[data-bottom-bar-behavior='HideOnScroll']) .mobile-compose-fab.collapsed {
+			transform: translateY(calc(100% + 6rem + env(safe-area-inset-bottom, 0px)));
 		}
 	}
 </style>

@@ -1,6 +1,8 @@
 import { createContext } from 'svelte';
 import type {
 	AppSettings,
+	BottomBarBehavior,
+	BottomBarStyle,
 	EnvironmentSettingsPresenterState,
 	GlobalAppearance,
 	TimelineAppearance,
@@ -26,6 +28,16 @@ export type {
 	UiState,
 	VideoAutoplay,
 } from '@flare/web-presenters/environmentSettings.svelte';
+
+export function bottomBarBehaviors(style: BottomBarStyle): BottomBarBehavior[] {
+	return style === 'Classic'
+		? ['AlwaysShow', 'HideOnScroll']
+		: ['AlwaysShow', 'MinimizeOnScroll', 'HideOnScroll'];
+}
+
+export function resolveBottomBarBehavior(style: BottomBarStyle, behavior: BottomBarBehavior): BottomBarBehavior {
+	return bottomBarBehaviors(style).includes(behavior) ? behavior : 'HideOnScroll';
+}
 
 export type EnvironmentSettingsContext = {
 	state: EnvironmentSettingsPresenterState;

@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { useEnvironmentSettings, type Theme } from '$lib/environment/environmentSettings.svelte';
+	import {
+		resolveBottomBarBehavior,
+		useEnvironmentSettings,
+		type Theme,
+	} from '$lib/environment/environmentSettings.svelte';
 
 	const environmentSettings = useEnvironmentSettings();
 	let mounted = $state(false);
@@ -12,6 +16,15 @@
 	);
 	const pureColorMode = $derived(
 		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.pureColorMode : true
+	);
+	const bottomBarStyle = $derived(
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.bottomBarStyle : 'Floating'
+	);
+	const bottomBarBehavior = $derived(
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.bottomBarBehavior : 'MinimizeOnScroll'
+	);
+	const showBottomBarLabels = $derived(
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.showBottomBarLabels : true
 	);
 	const resolvedTheme = $derived(themeSetting === 'SYSTEM' ? (systemDark ? 'dark' : 'light') : themeSetting.toLowerCase());
 
@@ -35,5 +48,8 @@
 		document.documentElement.dataset.theme = resolvedTheme;
 		document.documentElement.style.colorScheme = resolvedTheme;
 		document.documentElement.classList.toggle('pure-color', pureColorMode);
+		document.documentElement.dataset.bottomBarStyle = bottomBarStyle;
+		document.documentElement.dataset.bottomBarBehavior = resolveBottomBarBehavior(bottomBarStyle, bottomBarBehavior);
+		document.documentElement.classList.toggle('bottom-bar-labels', showBottomBarLabels);
 	});
 </script>
