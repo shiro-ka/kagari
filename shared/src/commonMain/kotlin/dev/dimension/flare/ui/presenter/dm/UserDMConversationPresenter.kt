@@ -13,8 +13,10 @@ import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.flatMapLatestUiState
 import dev.dimension.flare.ui.model.flattenUiState
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
+@WebPresenter("userDmConversation")
 public class UserDMConversationPresenter(
     private val accountType: AccountType,
     private val userKey: MicroBlogKey,

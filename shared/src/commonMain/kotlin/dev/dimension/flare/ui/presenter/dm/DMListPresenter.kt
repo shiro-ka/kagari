@@ -17,7 +17,9 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.web.shared.WebPresenter
 
+@WebPresenter("dmList")
 public class DMListPresenter(
     private val accountType: AccountType,
 ) : PresenterBase<DMListState>() {

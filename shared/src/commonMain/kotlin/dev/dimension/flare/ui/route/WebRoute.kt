@@ -27,6 +27,14 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists"
         }
 
+        is DeeplinkRoute.AllDirectMessages -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/dm"
+        }
+
+        is DeeplinkRoute.DirectMessage -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/dm/to/${userKey.toWebPathSegment()}"
+        }
+
         is DeeplinkRoute.Profile.User -> {
             "/${accountType.toWebAccountSegment()}/profile/${userKey.toWebPathSegment()}"
         }
