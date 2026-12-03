@@ -3,7 +3,8 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
-	import { encodeProfileImage, type EncodedProfileImage } from './profileImage';
+	import { encodeProfileImage, type CropRect, type EncodedProfileImage, type ProfileImageKind } from './profileImage';
+	import ProfileImageCropper from './ProfileImageCropper.svelte';
 
 	type DraftImages = { avatarUrl: string | null; bannerUrl: string | null };
 
@@ -37,12 +38,28 @@
 	const bannerPreview = $derived(banner?.previewUrl ?? (bannerRemoved ? null : (draft?.bannerUrl ?? null)));
 	const changed = $derived(fieldsChanged || avatar !== null || banner !== null || bannerRemoved);
 
-	async function pickImage(event: Event, kind: 'avatar' | 'banner') {
+	let cropping = $state<{ bitmap: ImageBitmap; kind: ProfileImageKind } | null>(null);
+
+	async function pickImage(event: Event, kind: ProfileImageKind) {
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
-		const encoded = await encodeProfileImage(file, kind);
+		cropping?.bitmap.close();
+		cropping = { bitmap: await createImageBitmap(file), kind };
+	}
+
+	function cancelCrop() {
+		cropping?.bitmap.close();
+		cropping = null;
+	}
+
+	async function applyCrop(crop: CropRect) {
+		if (!cropping) return;
+		const { bitmap, kind } = cropping;
+		cropping = null;
+		const encoded = await encodeProfileImage(bitmap, kind, crop);
+		bitmap.close();
 		if (kind === 'avatar') {
 			avatar = encoded;
 		} else {
@@ -162,6 +179,10 @@
 		</div>
 	{/if}
 </div>
+
+{#if cropping}
+	<ProfileImageCropper bitmap={cropping.bitmap} kind={cropping.kind} oncancel={cancelCrop} oncropped={applyCrop} />
+{/if}
 
 <dialog class="modal" bind:this={discardDialog}>
 	<div class="modal-box">

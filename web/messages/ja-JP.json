@@ -993,5 +993,9 @@
   "kagariSettingsSearchTop": "検索をトップで開く",
   "kagariSettingsSearchTopDescription": "Bluesky の投稿の検索を、最新ではなくトップの並びで開きます",
   "timelineViewLatest": "最新の投稿を表示",
-  "timelineNewPosts": "{count} 件の新しい投稿"
+  "timelineNewPosts": "{count} 件の新しい投稿",
+  "kagariCropAvatar": "アイコンを切り抜く",
+  "kagariCropBanner": "ヘッダー画像を切り抜く",
+  "kagariCropDone": "決定",
+  "kagariCropZoom": "拡大"
 }

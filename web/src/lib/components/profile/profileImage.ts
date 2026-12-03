@@ -11,24 +11,33 @@ const SIZES = {
 	banner: { width: 1500, height: 500 },
 } as const;
 
+export type ProfileImageKind = keyof typeof SIZES;
+
+export type CropRect = { x: number; y: number; width: number; height: number };
+
+export function profileImageAspect(kind: ProfileImageKind): number {
+	return SIZES[kind].width / SIZES[kind].height;
+}
+
+export function centerCrop(bitmap: ImageBitmap, kind: ProfileImageKind): CropRect {
+	const ratio = profileImageAspect(kind);
+	const width = bitmap.width / bitmap.height > ratio ? bitmap.height * ratio : bitmap.width;
+	const height = width / ratio;
+	return { x: (bitmap.width - width) / 2, y: (bitmap.height - height) / 2, width, height };
+}
+
 export async function encodeProfileImage(
-	file: File,
-	kind: keyof typeof SIZES
+	bitmap: ImageBitmap,
+	kind: ProfileImageKind,
+	crop: CropRect = centerCrop(bitmap, kind)
 ): Promise<EncodedProfileImage> {
-	const bitmap = await createImageBitmap(file);
-	const target = SIZES[kind];
-	const ratio = target.width / target.height;
-	const sw = bitmap.width / bitmap.height > ratio ? bitmap.height * ratio : bitmap.width;
-	const sh = sw / ratio;
-	const sx = (bitmap.width - sw) / 2;
-	const sy = (bitmap.height - sh) / 2;
+	const ratio = profileImageAspect(kind);
 	const canvas = document.createElement('canvas');
-	canvas.width = Math.round(Math.min(target.width, sw));
-	canvas.height = Math.round(canvas.width / ratio);
+	canvas.width = Math.max(1, Math.round(Math.min(SIZES[kind].width, crop.width)));
+	canvas.height = Math.max(1, Math.round(canvas.width / ratio));
 	const context = canvas.getContext('2d');
 	if (!context) throw new Error('canvas');
-	context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-	bitmap.close();
+	context.drawImage(bitmap, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
 
 	let quality = 0.92;
 	let blob = await toBlob(canvas, quality);

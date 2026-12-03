@@ -993,5 +993,9 @@
   "kagariSettingsSearchTop": "Open search in Top",
   "kagariSettingsSearchTopDescription": "Bluesky post search starts with Top instead of Latest",
   "timelineViewLatest": "View latest posts",
-  "timelineNewPosts": "{count} new posts"
+  "timelineNewPosts": "{count} new posts",
+  "kagariCropAvatar": "Crop avatar",
+  "kagariCropBanner": "Crop banner",
+  "kagariCropDone": "Done",
+  "kagariCropZoom": "Zoom"
 }
