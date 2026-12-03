@@ -20,11 +20,8 @@
 		items.type === 'Success' ? Array.from({ length: items.itemCount }, (_, index) => index) : []
 	);
 
-	function listHref(id: string, title: string): string {
-		const query = new URLSearchParams({ title });
-		return appHref(
-			`/${encodeURIComponent(routeAccountKey)}/lists/${encodeURIComponent(id)}?${query.toString()}`
-		);
+	function listHref(id: string): string {
+		return appHref(`/${encodeURIComponent(routeAccountKey)}/lists/${encodeURIComponent(id)}`);
 	}
 </script>
 
@@ -57,7 +54,7 @@
 					{@const list = items.peek(index)}
 					<li class="list-row lists-row" use:loadWhenVisible={{ state: items, index }}>
 						{#if list}
-							<a class="lists-link" href={listHref(list.id, list.title)}>
+							<a class="lists-link" href={listHref(list.id)}>
 								{#if list.avatar}
 									<img class="lists-avatar rounded-box" src={list.avatar} alt="" loading="lazy" />
 								{:else}

@@ -17,14 +17,13 @@ import dev.dimension.flare.web.shared.WebPresenter
 public class KagariListTimelinePresenter(
     private val accountKey: MicroBlogKey,
     private val listId: String,
-    private val title: String,
 ) : PresenterBase<TimelineItemPresenter.State>() {
     private val delegate by lazy {
         TimelineItemPresenter(
             CommonTimelineSpecs.list
                 .candidate(
                     data = TimelineSpec.AccountResourceData(accountKey = accountKey, resourceId = listId),
-                    title = UiText.Raw(title),
+                    title = UiText.Raw(""),
                     icon = IconType.Material(UiIcon.List),
                 ).toUiTimelineTabItem(),
         )

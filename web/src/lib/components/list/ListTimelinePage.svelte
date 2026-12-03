@@ -5,16 +5,21 @@
 	import TimelineList from '$lib/components/UiTimeline/TimelineList.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
-	import { parseMicroBlogKey } from '$lib/routeKeys';
+	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { createKagariListTimelinePresenterController } from '@flare/web-presenters/kagariListTimeline.svelte';
+	import { createListInfoPresenterController } from '@flare/web-presenters/listInfo.svelte';
 
 	const routeAccountKey = $derived(page.params.accountKey ?? '');
 	const listId = $derived(page.params.listId ?? '');
-	const title = $derived(page.url.searchParams.get('title') ?? '');
 	const timeline = useReactiveRetainedPresenter(
 		() => `list-timeline:${JSON.stringify([routeAccountKey, listId])}`,
-		() => createKagariListTimelinePresenterController(parseMicroBlogKey(routeAccountKey), listId, title)
+		() => createKagariListTimelinePresenterController(parseMicroBlogKey(routeAccountKey), listId)
 	);
+	const info = useReactiveRetainedPresenter(
+		() => `list-info:${JSON.stringify([routeAccountKey, listId])}`,
+		() => createListInfoPresenterController(parseAccountType(routeAccountKey), listId)
+	);
+	const title = $derived(info.listInfo.type === 'Success' ? info.listInfo.data.title : '');
 </script>
 
 <div class="list-timeline-page bg-base-200">

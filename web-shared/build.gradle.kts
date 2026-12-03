@@ -101,6 +101,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.media.KagariUgoiraPresenter",
             "dev.dimension.flare.ui.presenter.list.AllListPresenter",
             "dev.dimension.flare.ui.presenter.list.KagariListTimelinePresenter",
+            "dev.dimension.flare.ui.presenter.list.ListInfoPresenter",
             "dev.dimension.flare.ui.presenter.status.action.DeleteStatusPresenter",
             "dev.dimension.flare.ui.presenter.status.action.AddReactionPresenter",
             "dev.dimension.flare.ui.presenter.status.action.KagariHideReplyPresenter",
