@@ -22,6 +22,7 @@
 	import type { TimelineMediaLayout } from '@flare/web-presenters/settings.svelte';
 	import type {
 		KagariReactionLayout,
+		KagariRemoteReactionMode,
 		KagariVerifiedBadge,
 	} from '@flare/web-presenters/environmentSettings.svelte';
 	import { createAppearancePresenter } from '@flare/web-presenters/appearance.svelte';
@@ -106,6 +107,12 @@
 		{ label: m.kagariSettingsReactionLayoutFirstSixteen(), value: 'FirstSixteen' },
 		{ label: m.kagariSettingsReactionLayoutTwoLines(), value: 'TwoLines' },
 		{ label: m.kagariSettingsReactionLayoutOneLineScroll(), value: 'OneLineScroll' },
+	]);
+
+	const remoteReactionOptions = $derived<SelectOption<KagariRemoteReactionMode>[]>([
+		{ label: m.kagariSettingsRemoteReactionsAsIs(), value: 'AsIs' },
+		{ label: m.kagariSettingsRemoteReactionsMergeIntoHeart(), value: 'MergeIntoHeart' },
+		{ label: m.kagariSettingsRemoteReactionsHidden(), value: 'Hidden' },
 	]);
 
 	const autoRefreshOptions = $derived<SelectOption<TimelineAutoRefreshInterval>[]>([
@@ -398,6 +405,17 @@
 						(event) => appearanceSettings.updateShowEmojiReactions(checked(event))
 					)}
 					{#if timelineAppearance.showEmojiReactions}
+						{@render SelectRow(
+							'Misskey',
+							m.kagariSettingsRemoteReactions(),
+							m.kagariSettingsRemoteReactionsDescription(),
+							globalAppearance.kagariRemoteReactionMode,
+							remoteReactionOptions,
+							(event) =>
+								appearanceSettings.updateKagariRemoteReactionMode(
+									selectValue<KagariRemoteReactionMode>(event)
+								)
+						)}
 						{@render SelectRow(
 							'TableList',
 							m.kagariSettingsReactionLayout(),

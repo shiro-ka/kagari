@@ -1049,5 +1049,10 @@
   "kagariModerationReleased": "Undone",
   "settingsLanguageTitle": "Language",
   "settingsLanguageDescription": "Change kagari's language",
-  "settingsLanguageBrowser": "Follow the browser"
+  "settingsLanguageBrowser": "Follow the browser",
+  "kagariSettingsRemoteReactions": "Reactions with emoji from other servers",
+  "kagariSettingsRemoteReactionsDescription": "Choose how Misskey reactions with custom emoji from other servers are shown",
+  "kagariSettingsRemoteReactionsAsIs": "As is",
+  "kagariSettingsRemoteReactionsMergeIntoHeart": "Merge into ♡",
+  "kagariSettingsRemoteReactionsHidden": "Hide"
 }

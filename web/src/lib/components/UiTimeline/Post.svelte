@@ -365,7 +365,7 @@
                 {/if}
 
                 {#if appearance.showEmojiReactions && post.emojiReactions.length > 0 && !isQuote}
-                    <PostReactions reactions={post.emojiReactions} {isDetail} />
+                    <PostReactions reactions={post.emojiReactions} accountType={post.accountType} statusKey={post.statusKey} {isDetail} />
                 {/if}
 
                 {#if isDetail}

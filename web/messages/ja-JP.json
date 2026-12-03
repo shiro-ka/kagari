@@ -1049,5 +1049,10 @@
   "kagariModerationReleased": "解除しました",
   "settingsLanguageTitle": "言語",
   "settingsLanguageDescription": "kagari の言語を変更",
-  "settingsLanguageBrowser": "ブラウザに合わせる"
+  "settingsLanguageBrowser": "ブラウザに合わせる",
+  "kagariSettingsRemoteReactions": "ほかのサーバーの絵文字のリアクション",
+  "kagariSettingsRemoteReactionsDescription": "Misskey で、ほかのサーバーのカスタム絵文字のリアクションをどう出すかを選びます",
+  "kagariSettingsRemoteReactionsAsIs": "そのまま",
+  "kagariSettingsRemoteReactionsMergeIntoHeart": "♡にまとめる",
+  "kagariSettingsRemoteReactionsHidden": "表示しない"
 }

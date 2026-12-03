@@ -60,7 +60,7 @@
 			<ReactionDialog {routeUrl} onClose={close} />
 		{:else if kind === 'image'}
 			<MediaViewer media={imageMedia(routeUrl)} onClose={close} />
-		{:else if kind === 'pin' || kind === 'mute-thread' || kind === 'feed-feedback'}
+		{:else if kind === 'pin' || kind === 'mute-thread' || kind === 'feed-feedback' || kind === 'heart-react'}
 			<QuickAction {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else if kind === 'hide-reply' || kind === 'detach-quote'}
 			<KagariConfirmDialog {routeUrl} onClose={close} onNotice={showNotice} />

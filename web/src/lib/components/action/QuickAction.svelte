@@ -5,6 +5,7 @@
 	import { createKagariPinPostPresenter } from '@flare/web-presenters/kagariPinPost.svelte';
 	import { createKagariMuteThreadPresenter } from '@flare/web-presenters/kagariMuteThread.svelte';
 	import { createKagariFeedFeedbackPresenter } from '@flare/web-presenters/kagariFeedFeedback.svelte';
+	import { createKagariHeartReactionPresenter } from '@flare/web-presenters/kagariHeartReaction.svelte';
 
 	let {
 		routeUrl,
@@ -34,7 +35,7 @@
 		if (started || !runner || !runner.ready()) return;
 		started = true;
 		runner.run((message) => {
-			onNotice(message);
+			if (message) onNotice(message);
 			onClose();
 		});
 	});
@@ -79,6 +80,16 @@
 					ready: () => presenter.ready,
 					run: (done) =>
 						presenter.send(more, (ok) => done(ok ? m.kagariFeedFeedbackSent() : m.kagariFeedFeedbackFailed())),
+				};
+			}
+			case 'heart-react': {
+				const presenter = createKagariHeartReactionPresenter(accountType, parseMicroBlogKey(param('status')));
+				return {
+					ready: () => presenter.ready,
+					run: (done) => {
+						presenter.react(Number(param('count')) || 0);
+						done('');
+					},
 				};
 			}
 			default:

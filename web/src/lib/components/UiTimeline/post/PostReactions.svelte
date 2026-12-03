@@ -2,15 +2,34 @@
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { formatMicroBlogKey } from '$lib/routeKeys';
+	import type { AccountType, MicroBlogKey } from '@flare/web-presenters/statusContext.svelte';
 	import type { UiTimelineV2PostEmojiReaction } from '@flare/web-presenters/timeline.svelte';
 
 	const REACTION_LIMIT = 16;
+	const HEART_REACTION = '❤';
+	const HEART_REACTIONS = new Set(['❤', '❤️', '♥', '♥️']);
+
+	type ReactionItem = {
+		name: string;
+		url: string;
+		isUnicode: boolean;
+		me: boolean;
+		value: number;
+		text: string;
+		remote: boolean;
+		click: () => void;
+	};
 
 	let {
 		reactions,
+		accountType,
+		statusKey,
 		isDetail = false,
 	}: {
 		reactions: UiTimelineV2PostEmojiReaction[];
+		accountType: AccountType;
+		statusKey: MicroBlogKey;
 		isDetail?: boolean;
 	} = $props();
 
@@ -28,14 +47,19 @@
 			: false
 	);
 
+	const remoteMode = $derived(
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.kagariRemoteReactionMode : 'AsIs'
+	);
+
 	let expanded = $state(false);
 	let flowElement = $state<HTMLDivElement | null>(null);
 	let flowOverflows = $state(false);
 
+	const items = $derived(withRemoteMode(reactions.map(toItem)));
 	const ordered = $derived.by(() => {
-		const sorted = [...reactions].sort((a, b) => b.count.value - a.count.value);
+		const sorted = [...items].sort((a, b) => b.value - a.value);
 		if (!availableFirst) return sorted;
-		return [...sorted.filter((it) => !isRemoteCustomEmoji(it)), ...sorted.filter(isRemoteCustomEmoji)];
+		return [...sorted.filter((it) => !it.remote), ...sorted.filter((it) => it.remote)];
 	});
 	const scrolls = $derived(!isDetail && layout === 'OneLineScroll');
 	const collapsed = $derived(!isDetail && !expanded);
@@ -48,6 +72,54 @@
 	});
 	const visible = $derived(firstSixteen ?? ordered);
 	const clampsTwoLines = $derived(!scrolls && collapsed && layout === 'TwoLines');
+
+	function toItem(reaction: UiTimelineV2PostEmojiReaction): ReactionItem {
+		return {
+			name: reaction.name,
+			url: reaction.url,
+			isUnicode: reaction.isUnicode,
+			me: reaction.me,
+			value: reaction.count.value,
+			text: reaction.count.humanized,
+			remote: isRemoteCustomEmoji(reaction),
+			click: () => deepLink.performClickEvent(reaction.clickEvent),
+		};
+	}
+
+	function withRemoteMode(list: ReactionItem[]): ReactionItem[] {
+		if (remoteMode === 'AsIs' || !list.some((it) => it.remote)) return list;
+		const rest = list.filter((it) => !it.remote);
+		if (remoteMode === 'Hidden') return rest;
+		const remote = list.filter((it) => it.remote);
+		const heart = rest.find((it) => it.isUnicode && HEART_REACTIONS.has(it.name));
+		const members = heart ? [heart, ...remote] : remote;
+		const mine = members.find((it) => it.me);
+		const value = members.reduce((sum, it) => sum + it.value, 0);
+		const merged: ReactionItem = {
+			name: heart?.name ?? HEART_REACTION,
+			url: heart?.url ?? '',
+			isUnicode: true,
+			me: mine !== undefined,
+			value,
+			text: compactNumber.format(value),
+			remote: false,
+			click: mine?.click ?? heart?.click ?? reactWithHeart,
+		};
+		return [...rest.filter((it) => it !== heart), merged];
+	}
+
+	const compactNumber = new Intl.NumberFormat(undefined, { notation: 'compact' });
+
+	function reactWithHeart(): void {
+		if (accountType.type !== 'Specific') return;
+		const total = reactions.reduce((sum, it) => sum + it.count.value, 0);
+		const params = new URLSearchParams({
+			account: formatMicroBlogKey(accountType.accountKey),
+			status: formatMicroBlogKey(statusKey),
+			count: String(total),
+		});
+		deepLink.openRoute(`/action/heart-react?${params}`);
+	}
 
 	function isRemoteCustomEmoji(reaction: UiTimelineV2PostEmojiReaction): boolean {
 		const name = reaction.name;
@@ -90,14 +162,14 @@
 			class:btn-soft={!reaction.me}
 			class="btn btn-sm rounded-box reaction-chip"
 			type="button"
-			onclick={() => deepLink.performClickEvent(reaction.clickEvent)}
+			onclick={reaction.click}
 		>
 			{#if reaction.isUnicode}
 				<span>{reaction.name}</span>
 			{:else if reaction.url}
 				<img src={reaction.url} alt={reaction.name} loading="lazy" />
 			{/if}
-			<strong>{reaction.count.humanized}</strong>
+			<strong>{reaction.text}</strong>
 		</button>
 	{/each}
 	{#if firstSixteen}

@@ -123,6 +123,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.status.action.KagariMuteThreadPresenter",
             "dev.dimension.flare.ui.presenter.status.action.KagariDetachQuotePresenter",
             "dev.dimension.flare.ui.presenter.status.action.KagariFeedFeedbackPresenter",
+            "dev.dimension.flare.ui.presenter.status.action.KagariWebHeartReactionPresenter",
             "dev.dimension.flare.ui.presenter.status.action.KagariInteractionGatePresenter",
             "dev.dimension.flare.ui.presenter.KagariReportPresenter",
             "dev.dimension.flare.ui.presenter.status.action.MastodonReportPresenter",
