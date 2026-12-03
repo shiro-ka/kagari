@@ -18,7 +18,7 @@
 	import { createSettingsPresenter } from '@flare/web-presenters/settings.svelte';
 	import type { UiTimelineV2Post as TimelinePost } from '@flare/web-presenters/timeline.svelte';
 
-	type PageKind = 'theme' | 'layout' | 'display' | 'media';
+	type PageKind = 'theme' | 'frame' | 'timeline' | 'post' | 'behavior' | 'media';
 	type SelectOption<T extends string> = {
 		label: string;
 		value: T;
@@ -83,10 +83,14 @@
 		switch (value) {
 			case 'theme':
 				return m.settingsAppearanceThemeGroupTitle();
-			case 'layout':
-				return m.settingsAppearanceLayoutGroupTitle();
-			case 'display':
-				return m.settingsAppearanceDisplayGroupTitle();
+			case 'frame':
+				return m.kagariSettingsGroupFrame();
+			case 'timeline':
+				return m.kagariSettingsGroupTimeline();
+			case 'post':
+				return m.kagariSettingsGroupPost();
+			case 'behavior':
+				return m.kagariSettingsGroupBehavior();
 			case 'media':
 				return m.settingsAppearanceMediaGroupTitle();
 		}
@@ -147,7 +151,35 @@
 						(event) => appearanceSettings.updateFontScale(numberValue(event))
 					)}
 				</div>
-			{:else if kind === 'layout'}
+			{:else if kind === 'frame'}
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'List',
+						m.settingsAppearanceShowBottomBarLabels(),
+						m.settingsAppearanceShowBottomBarLabelsDescription(),
+						globalAppearance.showBottomBarLabels,
+						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
+					)}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'TableList',
+						m.settingsAppearanceDeckMode(),
+						m.settingsAppearanceDeckModeDescription(),
+						globalAppearance.deckMode,
+						(event) => appearanceSettings.updateDeckMode(checked(event))
+					)}
+					{@render ToggleRow(
+						'TableList',
+						m.settingsDeckColumnsOnNarrow(),
+						m.settingsDeckColumnsOnNarrowDescription(),
+						deckLayout.columnsOnNarrow,
+						(event) => deckLayout.setColumnsOnNarrow(checked(event))
+					)}
+				</div>
+			{:else if kind === 'timeline'}
+				{@render PreviewBlock()}
+
 				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render SelectRow(
 						'TableList',
@@ -159,31 +191,66 @@
 							appearanceSettings.updateTimelineDisplayMode(selectValue<TimelineDisplayMode>(event))
 					)}
 					{@render ToggleRow(
-						'List',
-						m.settingsAppearanceShowBottomBarLabels(),
-						m.settingsAppearanceShowBottomBarLabelsDescription(),
-						globalAppearance.showBottomBarLabels,
-						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
-					)}
-					{@render ToggleRow(
-						'TableList',
-						m.settingsAppearanceDeckMode(),
-						m.settingsAppearanceDeckModeDescription(),
-						globalAppearance.deckMode,
-						(event) => appearanceSettings.updateDeckMode(checked(event))
-					)}
-				</div>
-
-				{@render PreviewBlock()}
-
-				<div class="list rounded-box border border-base-300 bg-base-100">
-					{@render ToggleRow(
 						'News',
 						m.settingsAppearanceFullWidthPost(),
 						m.settingsAppearanceFullWidthPostDescription(),
 						timelineAppearance.fullWidthPost,
 						(event) => appearanceSettings.updateFullWidthPost(checked(event))
 					)}
+				</div>
+				{#if appSettings}
+					<div class="list rounded-box border border-base-300 bg-base-100">
+						{@render SelectRow(
+							'Refresh',
+							m.settingsHomeTimelineAutoRefreshInterval(),
+							m.settingsHomeTimelineAutoRefreshIntervalDescription(),
+							appSettings.homeTimelineAutoRefreshInterval,
+							autoRefreshOptions,
+							(event) =>
+								appearanceSettings.updateHomeTimelineAutoRefreshInterval(
+									selectValue<TimelineAutoRefreshInterval>(event)
+								)
+						)}
+					</div>
+				{/if}
+			{:else if kind === 'post'}
+				{@render PreviewBlock()}
+
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'News',
+						m.settingsAppearanceAbsoluteTimestamp(),
+						m.settingsAppearanceAbsoluteTimestampDescription(),
+						timelineAppearance.absoluteTimestamp,
+						(event) => appearanceSettings.updateAbsoluteTimestamp(checked(event))
+					)}
+					{@render ToggleRow(
+						'World',
+						m.settingsAppearanceShowPlatformLogo(),
+						m.settingsAppearanceShowPlatformLogoDescription(),
+						timelineAppearance.showPlatformLogo,
+						(event) => appearanceSettings.updateShowPlatformLogo(checked(event))
+					)}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'World',
+						m.settingsAppearanceShowLinkPreviews(),
+						m.settingsAppearanceShowLinkPreviewsDescription(),
+						timelineAppearance.showLinkPreview,
+						(event) => appearanceSettings.updateShowLinkPreview(checked(event))
+					)}
+					{#if timelineAppearance.showLinkPreview}
+						{@render ToggleRow(
+							'List',
+							m.settingsAppearanceCompatLinkPreviews(),
+							m.settingsAppearanceCompatLinkPreviewsDescription(),
+							timelineAppearance.compatLinkPreview,
+							(event) => appearanceSettings.updateCompatLinkPreview(checked(event))
+						)}
+					{/if}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render SelectRow(
 						'Reply',
 						m.settingsAppearancePostActionStyle(),
@@ -203,50 +270,8 @@
 						)}
 					{/if}
 				</div>
-			{:else if kind === 'display'}
+			{:else if kind === 'behavior'}
 				<div class="list rounded-box border border-base-300 bg-base-100">
-					{@render ToggleRow(
-						'TableList',
-						m.settingsDeckColumnsOnNarrow(),
-						m.settingsDeckColumnsOnNarrowDescription(),
-						deckLayout.columnsOnNarrow,
-						(event) => deckLayout.setColumnsOnNarrow(checked(event))
-					)}
-				</div>
-
-				{@render PreviewBlock()}
-
-				<div class="list rounded-box border border-base-300 bg-base-100">
-					{@render ToggleRow(
-						'News',
-						m.settingsAppearanceAbsoluteTimestamp(),
-						m.settingsAppearanceAbsoluteTimestampDescription(),
-						timelineAppearance.absoluteTimestamp,
-						(event) => appearanceSettings.updateAbsoluteTimestamp(checked(event))
-					)}
-					{@render ToggleRow(
-						'World',
-						m.settingsAppearanceShowPlatformLogo(),
-						m.settingsAppearanceShowPlatformLogoDescription(),
-						timelineAppearance.showPlatformLogo,
-						(event) => appearanceSettings.updateShowPlatformLogo(checked(event))
-					)}
-					{@render ToggleRow(
-						'World',
-						m.settingsAppearanceShowLinkPreviews(),
-						m.settingsAppearanceShowLinkPreviewsDescription(),
-						timelineAppearance.showLinkPreview,
-						(event) => appearanceSettings.updateShowLinkPreview(checked(event))
-					)}
-					{#if timelineAppearance.showLinkPreview}
-						{@render ToggleRow(
-							'List',
-							m.settingsAppearanceCompatLinkPreviews(),
-							m.settingsAppearanceCompatLinkPreviewsDescription(),
-							timelineAppearance.compatLinkPreview,
-							(event) => appearanceSettings.updateCompatLinkPreview(checked(event))
-						)}
-					{/if}
 					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceInAppBrowser(),
@@ -254,19 +279,6 @@
 						globalAppearance.inAppBrowser,
 						(event) => appearanceSettings.updateInAppBrowser(checked(event))
 					)}
-					{#if appSettings}
-						{@render SelectRow(
-							'Refresh',
-							m.settingsHomeTimelineAutoRefreshInterval(),
-							m.settingsHomeTimelineAutoRefreshIntervalDescription(),
-							appSettings.homeTimelineAutoRefreshInterval,
-							autoRefreshOptions,
-							(event) =>
-								appearanceSettings.updateHomeTimelineAutoRefreshInterval(
-									selectValue<TimelineAutoRefreshInterval>(event)
-								)
-						)}
-					{/if}
 				</div>
 			{:else if kind === 'media'}
 				{@render PreviewBlock()}

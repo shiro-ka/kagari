@@ -50,22 +50,34 @@
 			href: '/settings/appearance/theme',
 		},
 		{
-			title: m.settingsAppearanceLayoutGroupTitle(),
-			description: m.settingsAppearanceLayoutGroupSubtitle(),
+			title: m.kagariSettingsGroupFrame(),
+			description: m.kagariSettingsGroupFrameSubtitle(),
 			icon: 'TableList',
-			href: '/settings/appearance/layout',
+			href: '/settings/appearance/frame',
 		},
 		{
-			title: m.settingsAppearanceDisplayGroupTitle(),
-			description: m.settingsAppearanceDisplayGroupSubtitle(),
+			title: m.kagariSettingsGroupTimeline(),
+			description: m.kagariSettingsGroupTimelineSubtitle(),
+			icon: 'List',
+			href: '/settings/appearance/timeline',
+		},
+		{
+			title: m.kagariSettingsGroupPost(),
+			description: m.kagariSettingsGroupPostSubtitle(),
 			icon: 'News',
-			href: '/settings/appearance/display',
+			href: '/settings/appearance/post',
 		},
 		{
 			title: m.settingsAppearanceMediaGroupTitle(),
 			description: m.settingsAppearanceMediaGroupSubtitle(),
 			icon: 'PhotoFilm',
 			href: '/settings/appearance/media',
+		},
+		{
+			title: m.kagariSettingsGroupBehavior(),
+			description: m.kagariSettingsGroupBehaviorSubtitle(),
+			icon: 'Sliders',
+			href: '/settings/appearance/behavior',
 		},
 	]);
 
