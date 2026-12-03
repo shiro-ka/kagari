@@ -51,6 +51,7 @@
 			<div class="deck-column-body">
 				<HomeTimelineTabPanel
 					{tab}
+					home
 					appearance={appearanceFor(tab)}
 					refreshRequestId={refreshRequests[tab.key] ?? 0}
 					autoRefresh

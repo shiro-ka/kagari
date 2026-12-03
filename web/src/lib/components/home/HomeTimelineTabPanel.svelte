@@ -12,12 +12,14 @@
 
 	let {
 		tab,
+		home = false,
 		appearance = null,
 		refreshRequestId = 0,
 		autoRefresh = false,
 		onRefreshingChange = () => {},
 	}: {
 		tab: UiTimelineTabItem;
+		home?: boolean;
 		appearance?: TimelineAppearance | null;
 		refreshRequestId?: number;
 		autoRefresh?: boolean;
@@ -25,11 +27,11 @@
 	} = $props();
 
 	// svelte-ignore state_referenced_locally -- parent keys this component by tab id.
-	const timelinePresenterKey = `home:timeline:${tab.key}`;
+	const timelinePresenterKey = `${home ? 'home' : 'secondary'}:timeline:${tab.key}`;
 	// svelte-ignore state_referenced_locally -- parent keys this component by tab id.
 	const timeline = useRetainedPresenter(
 		timelinePresenterKey,
-		() => createTimelineItemPresenterController(tab.loaderKey),
+		() => createTimelineItemPresenterController(tab.loaderKey, home),
 		{ ttlMs: Infinity }
 	);
 	const isRefreshing = $derived(

@@ -233,6 +233,7 @@
 			{#key selectedTab.id}
 				<HomeTimelineTabPanel
 					tab={selectedTab}
+					home
 					appearance={selectedTabAppearance}
 					{refreshRequestId}
 					autoRefresh
