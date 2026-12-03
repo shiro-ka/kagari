@@ -1036,5 +1036,9 @@
   "kagariLinkOpenDefaultsTitle": "Link opening",
   "kagariLinkOpenDefaultsDescription": "Choose defaults for supported links by host",
   "kagariLinkOpenDefaultsAsk": "Ask every time",
-  "kagariLinkOpenDefaultsEmpty": "No links available to configure"
+  "kagariLinkOpenDefaultsEmpty": "No links available to configure",
+  "settingsAiAgentApi": "API protocol",
+  "settingsAiAgentApiAuto": "Auto",
+  "settingsAiContextWindow": "Context window (tokens)",
+  "settingsAiContextWindowHint": "Leave blank to use the known model limit. Unknown models use an estimated budget of 8192 tokens. Enter at least 1024 tokens to override."
 }

@@ -1036,5 +1036,9 @@
   "kagariLinkOpenDefaultsTitle": "リンクの開き方",
   "kagariLinkOpenDefaultsDescription": "対応リンクの既定動作をホストごとに選択",
   "kagariLinkOpenDefaultsAsk": "毎回確認",
-  "kagariLinkOpenDefaultsEmpty": "設定できるリンクがありません"
+  "kagariLinkOpenDefaultsEmpty": "設定できるリンクがありません",
+  "settingsAiAgentApi": "APIプロトコル",
+  "settingsAiAgentApiAuto": "自動",
+  "settingsAiContextWindow": "コンテキストウィンドウ（トークン）",
+  "settingsAiContextWindowHint": "モデルの既知の制限を使用するには空白のままにします。不明なモデルは8192トークンの推定予算を使用します。上書きするには少なくとも1024トークンを入力してください。"
 }

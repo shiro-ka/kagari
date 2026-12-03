@@ -6,6 +6,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import {
 		createAiConfigPresenter,
+		type AgentOpenAIApi,
 		type AiReasoningEffortOption,
 		type AiTypeOption,
 	} from '@flare/web-presenters/aiConfig.svelte';
@@ -27,6 +28,17 @@
 
 	function aiTypeLabel(value: AiTypeOption): string {
 		return value === 'OnDevice' ? m.settingsAiTypeOnDevice() : m.settingsAiTypeOpenAI();
+	}
+
+	function agentApiLabel(value: AgentOpenAIApi): string {
+		switch (value) {
+			case 'Responses':
+				return 'Responses';
+			case 'ChatCompletions':
+				return 'Chat Completions';
+			default:
+				return m.settingsAiAgentApiAuto();
+		}
 	}
 
 	function reasoningLabel(value: AiReasoningEffortOption): string {
@@ -89,6 +101,18 @@
 									onchange={(event) => ai.setUseSharedConfig(checked(event))}
 								/>
 							</label>
+							<div class="list-row setting-row title-only-row compact-row">
+								<span class="setting-title">{m.settingsAiAgentApi()}</span>
+								<select
+									class="select select-sm w-48 max-w-full"
+									value={ai.agentOpenAIApi}
+									onchange={(event) => ai.setAgentOpenAIApi(selectValue<AgentOpenAIApi>(event))}
+								>
+									{#each ai.supportedAgentOpenAIApis as api}
+										<option value={api}>{agentApiLabel(api)}</option>
+									{/each}
+								</select>
+							</div>
 						</div>
 					</section>
 				{/if}
@@ -176,6 +200,23 @@
 										{/each}
 									</select>
 								</div>
+
+								<label class="form-control">
+									<span class="label-text">{m.settingsAiContextWindow()}</span>
+									<input
+										class="input input-bordered w-full"
+										class:input-error={!ai.isValidOpenAIContextWindow(ai.openAIContextWindow)}
+										type="text"
+										inputmode="numeric"
+										placeholder="8192"
+										value={ai.openAIContextWindow}
+										onchange={(event) => {
+											const value = textValue(event);
+											if (ai.isValidOpenAIContextWindow(value)) ai.setOpenAIContextWindow(value);
+										}}
+									/>
+									<span class="label-text-alt context-window-hint">{m.settingsAiContextWindowHint()}</span>
+								</label>
 
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiExtraBody()}</span>
