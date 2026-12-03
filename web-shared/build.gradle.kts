@@ -99,6 +99,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.profile.UnmuteUserPresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariFollowListPresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariBlueskyWebProfileEditPresenter",
+            "dev.dimension.flare.ui.presenter.profile.KagariTwitterWebProfileEditPresenter",
             "dev.dimension.flare.ui.presenter.home.bluesky.KagariWebFeedsPresenter",
             "dev.dimension.flare.ui.presenter.home.bluesky.KagariWebFeedPresenter",
             "dev.dimension.flare.ui.presenter.media.KagariUgoiraPresenter",
