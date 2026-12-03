@@ -893,5 +893,19 @@
   "kagariMediaSave": "保存",
   "kagariMediaSaveFailed": "保存できませんでした",
   "kagariListsTitle": "リスト",
-  "kagariListsEmpty": "リストはまだありません"
+  "kagariListsEmpty": "リストはまだありません",
+  "kagariDmEmpty": "メッセージはまだありません",
+  "kagariDmRequest": "リクエスト",
+  "kagariDmMuted": "ミュート中",
+  "kagariDmPlaceholder": "メッセージを入力",
+  "kagariDmSend": "送信",
+  "kagariDmSending": "送信中…",
+  "kagariDmSendFailed": "送れませんでした。クリックでもう一度",
+  "kagariDmAccept": "承認する",
+  "kagariDmMute": "会話をミュート",
+  "kagariDmUnmute": "会話のミュートを解除",
+  "kagariDmLeave": "会話から抜ける",
+  "kagariDmDeleteForMe": "自分の画面から消す",
+  "kagariDmMenu": "会話のメニュー",
+  "kagariDmMessageMenu": "メッセージのメニュー"
 }

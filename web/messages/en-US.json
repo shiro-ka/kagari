@@ -893,5 +893,19 @@
   "kagariMediaSave": "Save",
   "kagariMediaSaveFailed": "Couldn't save",
   "kagariListsTitle": "Lists",
-  "kagariListsEmpty": "No lists yet"
+  "kagariListsEmpty": "No lists yet",
+  "kagariDmEmpty": "No messages yet",
+  "kagariDmRequest": "Request",
+  "kagariDmMuted": "Muted",
+  "kagariDmPlaceholder": "Write a message",
+  "kagariDmSend": "Send",
+  "kagariDmSending": "Sending…",
+  "kagariDmSendFailed": "Not sent. Click to retry",
+  "kagariDmAccept": "Accept",
+  "kagariDmMute": "Mute conversation",
+  "kagariDmUnmute": "Unmute conversation",
+  "kagariDmLeave": "Leave conversation",
+  "kagariDmDeleteForMe": "Delete for me",
+  "kagariDmMenu": "Conversation menu",
+  "kagariDmMessageMenu": "Message menu"
 }
