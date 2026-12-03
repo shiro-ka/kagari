@@ -6,6 +6,7 @@
     import AppTopBar from "$lib/components/AppTopBar.svelte";
     import FaIcon from "$lib/components/FaIcon.svelte";
     import RichText from "$lib/components/RichText.svelte";
+    import ProfileListTabPanel from "$lib/components/profile/ProfileListTabPanel.svelte";
     import ProfileTimelineTabPanel from "$lib/components/profile/ProfileTimelineTabPanel.svelte";
     import TimelineLoadingPlaceholderList from "$lib/components/UiTimeline/TimelineLoadingPlaceholderList.svelte";
     import { useDeepLink } from "$lib/deeplink/deepLink.svelte";
@@ -114,11 +115,13 @@
         hasResolvedProfileRoute && hasCurrentProfileState ? deepLink.supportedMenu(profileState.actions) : [],
     );
     type TimelineProfileTab = Extract<ProfileStateTab, { type: "Timeline" | "Media" }>;
+    type ShownProfileTab = Extract<ProfileStateTab, { type: "Timeline" | "Media" | "KagariList" }>;
 
-    const profileTabs = $derived<TimelineProfileTab[]>(
+    const profileTabs = $derived<ShownProfileTab[]>(
         hasResolvedProfileRoute && hasCurrentProfileState && profileState.tabs.type === "Success"
             ? profileState.tabs.data.filter(
-                  (tab): tab is TimelineProfileTab => tab.type === "Timeline" || tab.type === "Media",
+                  (tab): tab is ShownProfileTab =>
+                      tab.type === "Timeline" || tab.type === "Media" || tab.type === "KagariList",
               )
             : [],
     );
@@ -709,12 +712,21 @@
             {@const selectedTabIndex = profileTabs.indexOf(selectedTab)}
             {@const selectedTabKey = profileTabId(selectedTab, selectedTabIndex)}
             {#key `${profilePresenterKey}:${selectedTabKey}`}
-                {@const tabPresenter = timelinePresenterForTab(selectedTab)}
-                <ProfileTimelineTabPanel
-                    presenter={tabPresenter}
-                    profileKey={profilePresenterKey}
-                    tabKey={selectedTabKey}
-                />
+                {#if selectedTab.type === "KagariList"}
+                    <ProfileListTabPanel
+                        presenter={selectedTab.presenter}
+                        profileKey={profilePresenterKey}
+                        tabKey={selectedTabKey}
+                        routeAccountKey={routeAccountKey ?? "guest"}
+                    />
+                {:else}
+                    {@const tabPresenter = timelinePresenterForTab(selectedTab)}
+                    <ProfileTimelineTabPanel
+                        presenter={tabPresenter}
+                        profileKey={profilePresenterKey}
+                        tabKey={selectedTabKey}
+                    />
+                {/if}
             {/key}
         {:else}
             <TimelineLoadingPlaceholderList />

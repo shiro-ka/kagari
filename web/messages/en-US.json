@@ -953,5 +953,8 @@
   "kagariStarterPackFollowing": "Following",
   "kagariStarterPackFollowFailed": "Some follows failed",
   "kagariStarterPackMembers": "People {count}",
-  "kagariStarterPackFeeds": "Feeds {count}"
+  "kagariStarterPackFeeds": "Feeds {count}",
+  "kagariProfileListEmptyFeeds": "No feeds yet",
+  "kagariProfileListEmptyStarterPacks": "No starter packs yet",
+  "kagariProfileListEmptyLists": "No lists yet"
 }
