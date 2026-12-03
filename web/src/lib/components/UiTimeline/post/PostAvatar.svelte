@@ -84,6 +84,10 @@
 		font-weight: 800;
 	}
 
+	.avatar-side {
+		align-self: start;
+	}
+
 	.avatar-inline {
 		--avatar-size: 2.75rem;
 	}
