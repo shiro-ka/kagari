@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess';
 	import { m } from '$lib/paraglide/messages.js';
 	import { untrack } from 'svelte';
 	import {
@@ -60,10 +61,37 @@
 		{ label: m.rssSourcesDescriptionOnly(), value: 'DESCRIPTION_ONLY' },
 	]);
 
+	let missingAccess = $state<string | null>(null);
+	let missingHubAccess = $state<string | null>(null);
+
 	$effect(() => {
 		const value = url.trim();
-		editor.checkUrl(value);
+		let cancelled = false;
+		needsHostAccess(value).then((needed) => {
+			if (cancelled) return;
+			missingAccess = needed ? value : null;
+			if (!needed) editor.checkUrl(value);
+		});
+		return () => {
+			cancelled = true;
+		};
 	});
+
+	function allowAccess(): void {
+		const target = missingAccess ?? missingHubAccess;
+		if (!target) return;
+		requestHostAccess(target).then((granted) => {
+			if (!granted) return;
+			if (url.trim() === target) {
+				missingAccess = null;
+				editor.checkUrl(target);
+			}
+			if (rssHubServer.trim() === target) {
+				missingHubAccess = null;
+				editor.checkRssHubServer(target);
+			}
+		});
+	}
 
 	$effect(() => {
 		if (title || !titleFeed) return;
@@ -72,7 +100,15 @@
 
 	$effect(() => {
 		const value = rssHubServer.trim();
-		editor.checkRssHubServer(value);
+		let cancelled = false;
+		needsHostAccess(value).then((needed) => {
+			if (cancelled) return;
+			missingHubAccess = needed ? value : null;
+			if (!needed) editor.checkRssHubServer(value);
+		});
+		return () => {
+			cancelled = true;
+		};
 	});
 
 	$effect(() => {
@@ -182,7 +218,7 @@
 					<input class="grow" type="url" bind:value={url} />
 					{#if checkState.type === 'Loading' && url.trim()}
 						<span class="loading loading-spinner loading-sm"></span>
-					{:else if checkState.type === 'Error'}
+					{:else if checkState.type === 'Error' && !missingAccess}
 						<FaIcon name="CircleExclamation" size={18} />
 					{:else if checkState.type === 'Success'}
 						{@const icon = stateIcon(checkState.data)}
@@ -193,6 +229,13 @@
 				</div>
 				<span class="label-text-alt">{m.subscriptionUrlHint()}</span>
 			</label>
+
+			{#if missingAccess || missingHubAccess}
+				<div class="alert">
+					<span>{m.kagariRssHostAccess()}</span>
+					<button class="btn btn-sm btn-primary" type="button" onclick={allowAccess}>{m.kagariRssHostAccessAllow()}</button>
+				</div>
+			{/if}
 
 			{#if rssState?.type === 'RssHub'}
 				<label class="form-control">

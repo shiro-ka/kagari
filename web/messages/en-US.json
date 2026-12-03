@@ -956,5 +956,7 @@
   "kagariStarterPackFeeds": "Feeds {count}",
   "kagariProfileListEmptyFeeds": "No feeds yet",
   "kagariProfileListEmptyStarterPacks": "No starter packs yet",
-  "kagariProfileListEmptyLists": "No lists yet"
+  "kagariProfileListEmptyLists": "No lists yet",
+  "kagariRssHostAccess": "To read RSS from this site, allow kagari to access it.",
+  "kagariRssHostAccessAllow": "Allow"
 }
