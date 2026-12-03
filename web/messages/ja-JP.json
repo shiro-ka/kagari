@@ -939,5 +939,7 @@
   "kagariFeedLike": "いいね",
   "kagariFeedUnlike": "いいねを取り消す",
   "kagariFeedBy": "作成: {name}",
-  "kagariFeedLikes": "{count} いいね"
+  "kagariFeedLikes": "{count} いいね",
+  "kagariDmRequests": "チャットの要求",
+  "kagariDmRequestsEmpty": "チャットの要求はありません"
 }

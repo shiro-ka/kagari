@@ -939,5 +939,7 @@
   "kagariFeedLike": "Like",
   "kagariFeedUnlike": "Unlike",
   "kagariFeedBy": "by {name}",
-  "kagariFeedLikes": "Liked by {count}"
+  "kagariFeedLikes": "Liked by {count}",
+  "kagariDmRequests": "Chat requests",
+  "kagariDmRequestsEmpty": "No chat requests"
 }
