@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import UgoiraFrames from '$lib/components/media/UgoiraFrames.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
 	import { onMount, untrack } from 'svelte';
@@ -28,6 +29,8 @@
 	let offsetY = $state(0);
 	let drag: { pointerId: number; x: number; y: number; offsetX: number; offsetY: number } | null = null;
 	let saving = $state(false);
+	let ugoiraSrc = $state<string | null>(null);
+	let ugoiraLoading = $state(false);
 	let saveFailed = $state(false);
 
 	$effect(() => {
@@ -242,11 +245,22 @@
 				{:else if item.type === 'Audio'}
 					<audio class="viewer-audio" controls autoplay src={item.url}></audio>
 				{:else}
+					{#if item.type === 'Ugoira'}
+						<UgoiraFrames
+							accountKey={item.accountKey}
+							statusKey={item.statusKey}
+							bind:src={ugoiraSrc}
+							bind:loading={ugoiraLoading}
+						/>
+						{#if ugoiraLoading}
+							<span class="loading loading-spinner loading-lg viewer-ugoira-loading"></span>
+						{/if}
+					{/if}
 					<img
 						bind:this={image}
 						class="viewer-media viewer-image"
 						class:zoomed={scale > 1}
-						src={imageSource(item)}
+						src={(item.type === 'Ugoira' ? ugoiraSrc : null) ?? imageSource(item)}
 						alt={item.description ?? ''}
 						draggable="false"
 						style={`transform: translate(${offsetX}px, ${offsetY}px) scale(${scale});`}
@@ -348,6 +362,12 @@
 		max-width: 100%;
 		max-height: 100%;
 		object-fit: contain;
+	}
+
+	.viewer-ugoira-loading {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
 	}
 
 	.viewer-image {
