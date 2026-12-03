@@ -11,9 +11,11 @@
 	let {
 		listState,
 		detailStatusKey = null,
+		loadGap = null,
 	}: {
 		listState: PagingState<UiTimelineV2>;
 		detailStatusKey?: MicroBlogKey | null;
+		loadGap?: ((index: number) => void) | null;
 	} = $props();
 
 	const environmentSettings = useEnvironmentSettings();
@@ -123,7 +125,7 @@
 				>
 					<div class:rounded-box={cardStyleItems} class="timeline-row-content bg-base-100">
 						{#if item}
-							<TimelineItem {item} {detailStatusKey} />
+							<TimelineItem {item} {detailStatusKey} onLoadGap={loadGap ? () => loadGap(index) : null} />
 						{:else}
 							<PostLoadingPlaceholder />
 						{/if}

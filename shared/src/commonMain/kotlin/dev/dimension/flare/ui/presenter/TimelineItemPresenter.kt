@@ -29,6 +29,13 @@ public class TimelineItemPresenter(
         public suspend fun refreshSuspend()
 
         public val isRefreshing: Boolean
+
+        public fun kagariLoadGap(index: Int) {
+            val gap = (listState as? PagingState.Success)?.peek(index) as? UiTimelineV2.Gap ?: return
+            if (!gap.loading) {
+                gap.onActivate?.invoke {}
+            }
+        }
     }
 
     private val timelinePresenter by lazy {

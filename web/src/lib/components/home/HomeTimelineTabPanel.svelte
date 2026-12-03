@@ -106,7 +106,7 @@
 
 <div class="home-timeline-tab-panel" bind:this={panel}>
 	<TimelineAppearanceProvider {appearance}>
-		<TimelineList listState={timeline.listState} />
+		<TimelineList listState={timeline.listState} loadGap={(index) => timeline.kagariLoadGap(index)} />
 	</TimelineAppearanceProvider>
 </div>
 

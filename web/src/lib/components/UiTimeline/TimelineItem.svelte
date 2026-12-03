@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { m } from '$lib/paraglide/messages.js';
 	import type { MicroBlogKey, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import UiTimelineFeed from './Feed.svelte';
 	import UiTimelineMessage from './Message.svelte';
@@ -9,9 +10,11 @@
 	let {
 		item,
 		detailStatusKey = null,
+		onLoadGap = null,
 	}: {
 		item: UiTimelineV2;
 		detailStatusKey?: MicroBlogKey | null;
+		onLoadGap?: (() => void) | null;
 	} = $props();
 
 	type UiTimelineV2TimelinePostItem = Extract<UiTimelineV2, { type: 'TimelinePostItem' }>;
@@ -57,4 +60,22 @@
 	<UiTimelineUser user={item} />
 {:else if item.type === 'UserList'}
 	<UiTimelineUserList userList={item} />
+{:else if item.type === 'Gap' && onLoadGap}
+	<div class="timeline-gap">
+		<button class="btn btn-block" type="button" disabled={item.loading} onclick={onLoadGap}>
+			{#if item.loading}
+				{m.kagariTimelineGapLoading()}
+			{:else if item.failed}
+				{m.kagariTimelineGapRetry()}
+			{:else}
+				{m.kagariTimelineShowMore()}
+			{/if}
+		</button>
+	</div>
 {/if}
+
+<style>
+	.timeline-gap {
+		padding: 0.5rem 1rem;
+	}
+</style>

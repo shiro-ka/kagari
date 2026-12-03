@@ -880,5 +880,8 @@
   "kagariPixivPrivateFollowingTitle": "Private follows",
   "kagariPixivPublicBookmarksTitle": "Public bookmarks",
   "kagariPixivRecommendedTitle": "Recommended",
-  "kagariStorageUnavailable": "Kagari can't save data in this browser right now. Anything you change will be lost when the page is reloaded."
+  "kagariStorageUnavailable": "Kagari can't save data in this browser right now. Anything you change will be lost when the page is reloaded.",
+  "kagariTimelineShowMore": "Show more",
+  "kagariTimelineGapLoading": "Loading…",
+  "kagariTimelineGapRetry": "Couldn't load. Click to retry"
 }
