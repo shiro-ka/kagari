@@ -80,6 +80,12 @@
 			href: '/settings/appearance/media',
 		},
 		{
+			title: m.settingsLanguageTitle(),
+			description: m.settingsLanguageDescription(),
+			icon: 'Translate',
+			href: '/settings/language',
+		},
+		{
 			title: m.kagariSettingsGroupBehavior(),
 			description: m.kagariSettingsGroupBehaviorSubtitle(),
 			icon: 'Sliders',

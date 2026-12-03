@@ -1046,5 +1046,8 @@
   "kagariModerationMutedEmpty": "ミュートしたアカウントはありません",
   "kagariModerationBlockedEmpty": "ブロックしたアカウントはありません",
   "kagariModerationRelease": "解除",
-  "kagariModerationReleased": "解除しました"
+  "kagariModerationReleased": "解除しました",
+  "settingsLanguageTitle": "言語",
+  "settingsLanguageDescription": "kagari の言語を変更",
+  "settingsLanguageBrowser": "ブラウザに合わせる"
 }

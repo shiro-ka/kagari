@@ -1046,5 +1046,8 @@
   "kagariModerationMutedEmpty": "You have not muted any accounts",
   "kagariModerationBlockedEmpty": "You have not blocked any accounts",
   "kagariModerationRelease": "Undo",
-  "kagariModerationReleased": "Undone"
+  "kagariModerationReleased": "Undone",
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageDescription": "Change kagari's language",
+  "settingsLanguageBrowser": "Follow the browser"
 }

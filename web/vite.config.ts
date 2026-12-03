@@ -73,7 +73,7 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
-			strategy: ['custom-browserLanguage', 'baseLocale']
+			strategy: ['localStorage', 'custom-browserLanguage', 'baseLocale']
 		}),
 		sveltekit({
 			compilerOptions: {
