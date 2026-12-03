@@ -943,5 +943,15 @@
   "kagariDmRequests": "Chat requests",
   "kagariDmRequestsEmpty": "No chat requests",
   "kagariProfileEditLocation": "Location",
-  "kagariProfileEditWebsite": "Website"
+  "kagariProfileEditWebsite": "Website",
+  "kagariStarterPackTitle": "Starter pack",
+  "kagariStarterPackFailed": "Could not load the starter pack",
+  "kagariStarterPackBy": "Starter pack by {name}",
+  "kagariStarterPackFollowAll": "Follow all",
+  "kagariStarterPackFollowAllConfirm": "Follow {count} people?",
+  "kagariStarterPackFollow": "Follow",
+  "kagariStarterPackFollowing": "Following",
+  "kagariStarterPackFollowFailed": "Some follows failed",
+  "kagariStarterPackMembers": "People {count}",
+  "kagariStarterPackFeeds": "Feeds {count}"
 }

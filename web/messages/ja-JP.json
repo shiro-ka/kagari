@@ -943,5 +943,15 @@
   "kagariDmRequests": "チャットの要求",
   "kagariDmRequestsEmpty": "チャットの要求はありません",
   "kagariProfileEditLocation": "場所",
-  "kagariProfileEditWebsite": "ウェブサイト"
+  "kagariProfileEditWebsite": "ウェブサイト",
+  "kagariStarterPackTitle": "スターターパック",
+  "kagariStarterPackFailed": "スターターパックを読み込めませんでした",
+  "kagariStarterPackBy": "{name} によるスターターパック",
+  "kagariStarterPackFollowAll": "すべてフォロー",
+  "kagariStarterPackFollowAllConfirm": "{count}人をフォローします",
+  "kagariStarterPackFollow": "フォロー",
+  "kagariStarterPackFollowing": "フォロー中",
+  "kagariStarterPackFollowFailed": "フォローできなかった人がいます",
+  "kagariStarterPackMembers": "入っている人 {count}",
+  "kagariStarterPackFeeds": "フィード {count}"
 }
