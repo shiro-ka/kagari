@@ -88,6 +88,33 @@ public sealed class PagingState<T> {
                 source.itemContentType(contentType).let { { index -> it(index + start) } }
         }
 
+        internal data class Mapped<S : Any, T : Any>(
+            private val source: Success<S>,
+            private val transform: (S) -> T,
+        ) : Success<T>() {
+            override val itemCount: Int get() = source.itemCount
+            override val isRefreshing: Boolean get() = source.isRefreshing
+            override val appendState: LoadState get() = source.appendState
+            override val sourceAppendState: LoadState get() = source.sourceAppendState
+            override val webContentIdentity: Any get() = source.webContentIdentity
+
+            override fun get(index: Int): T? = source[index]?.let(transform)
+
+            override fun peek(index: Int): T? = source.peek(index)?.let(transform)
+
+            override suspend fun refreshSuspend() = source.refreshSuspend()
+
+            override fun retry() = source.retry()
+
+            override fun itemKey(key: ((item: T) -> Any)?): (index: Int) -> Any {
+                val sourceKey = source.itemKey(null)
+                return { index -> key?.let { peek(index)?.let(it) } ?: sourceKey(index) }
+            }
+
+            override fun itemContentType(contentType: ((item: T) -> Any?)?): (index: Int) -> Any? =
+                { index -> contentType?.let { peek(index)?.let(it) } }
+        }
+
         @Immutable
         internal data class ImmutableSuccess<T : Any>(
             private val data: ImmutableList<T>,
@@ -265,6 +292,15 @@ public inline val LoadState.isError: Boolean
 @HiddenFromObjC
 public inline val LoadState.isEndOfList: Boolean
     get() = this is LoadState.NotLoading && endOfPaginationReached
+
+@HiddenFromObjC
+public fun <S : Any, T : Any> PagingState<S>.mapItems(transform: (S) -> T): PagingState<T> =
+    when (this) {
+        is PagingState.Loading -> PagingState.Loading()
+        is PagingState.Error -> PagingState.Error(error, onRetry)
+        is PagingState.Empty -> PagingState.Empty(onRefresh = this::refresh)
+        is PagingState.Success -> PagingState.Success.Mapped(this, transform)
+    }
 
 @HiddenFromObjC
 public fun <T : Any> UiState<LazyPagingItems<T>>.toPagingState(): PagingState<T> =

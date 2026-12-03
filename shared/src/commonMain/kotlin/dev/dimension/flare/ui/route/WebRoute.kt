@@ -27,6 +27,18 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists"
         }
 
+        is DeeplinkRoute.Bluesky.AllFeeds -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/feeds"
+        }
+
+        is KagariFeedRoute -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/feeds/${uri.toWebPathSegment()}"
+        }
+
+        is KagariListRoute -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists/${uri.toWebPathSegment()}"
+        }
+
         is DeeplinkRoute.AllDirectMessages -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/dm"
         }
@@ -178,8 +190,6 @@ public fun DeeplinkRoute.toWebLink(): String? =
     when (this) {
         is DeeplinkRoute.OpenLinkDirectly -> url
         is DeeplinkRoute.Rss.Detail -> url
-        is KagariFeedRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/feed/$rkey" }
-        is KagariListRoute -> uri.toBlueskyWebLink { did, rkey -> "profile/$did/lists/$rkey" }
         is KagariStarterPackRoute -> uri.toBlueskyWebLink { did, rkey -> "starter-pack/$did/$rkey" }
         else -> null
     }
