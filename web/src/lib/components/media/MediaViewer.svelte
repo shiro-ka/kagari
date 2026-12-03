@@ -1,6 +1,7 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import UgoiraFrames from '$lib/components/media/UgoiraFrames.svelte';
+	import { downloadWithExtension, fetchableFromPage } from '$lib/extension/downloads';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
 	import { onMount, untrack } from 'svelte';
@@ -95,9 +96,17 @@
 	async function save() {
 		const url = saveUrl;
 		if (!url || saving) return;
+		const name = fileName(url, '');
+		const download = fetchableFromPage(url)
+			? null
+			: downloadWithExtension(url, /\.[a-z0-9]{2,5}$/i.test(name) ? name : undefined);
 		saving = true;
 		saveFailed = false;
 		try {
+			if (download) {
+				await download;
+				return;
+			}
 			const response = await fetch(url);
 			if (!response.ok) throw new Error(`${response.status}`);
 			const blob = await response.blob();
