@@ -21,11 +21,21 @@ import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.flow.Flow
 
 @WebPresenter(name = "kagariProfileList", creatable = false)
-public class KagariProfileListPresenter(
-    public val kind: KagariProfileListKind,
-    public val accountKey: MicroBlogKey,
-    private val source: Flow<PagingData<UiList>>,
-) : PresenterBase<KagariProfileListState>() {
+public class KagariProfileListPresenter : PresenterBase<KagariProfileListState> {
+    public val kind: KagariProfileListKind
+    public val accountKey: MicroBlogKey
+    private val source: Flow<PagingData<UiList>>
+
+    public constructor(
+        kind: KagariProfileListKind,
+        accountKey: MicroBlogKey,
+        source: Flow<PagingData<UiList>>,
+    ) : super() {
+        this.kind = kind
+        this.accountKey = accountKey
+        this.source = source
+    }
+
     @Composable
     override fun body(): KagariProfileListState {
         val scope = rememberCoroutineScope()
