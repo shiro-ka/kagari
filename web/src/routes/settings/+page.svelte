@@ -68,6 +68,12 @@
 			href: '/settings/appearance/post',
 		},
 		{
+			title: m.kagariSettingsGroupReactions(),
+			description: m.kagariSettingsGroupReactionsSubtitle(),
+			icon: 'FaceSmile',
+			href: '/settings/appearance/reactions',
+		},
+		{
 			title: m.settingsAppearanceMediaGroupTitle(),
 			description: m.settingsAppearanceMediaGroupSubtitle(),
 			icon: 'PhotoFilm',

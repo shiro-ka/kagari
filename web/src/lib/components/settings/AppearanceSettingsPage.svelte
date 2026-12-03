@@ -15,11 +15,15 @@
 		type VideoAutoplay,
 	} from '$lib/environment/environmentSettings.svelte';
 	import type { TimelineMediaLayout } from '@flare/web-presenters/settings.svelte';
+	import type {
+		KagariReactionLayout,
+		KagariVerifiedBadge,
+	} from '@flare/web-presenters/environmentSettings.svelte';
 	import { createAppearancePresenter } from '@flare/web-presenters/appearance.svelte';
 	import { createSettingsPresenter } from '@flare/web-presenters/settings.svelte';
 	import type { UiTimelineV2Post as TimelinePost } from '@flare/web-presenters/timeline.svelte';
 
-	type PageKind = 'theme' | 'frame' | 'timeline' | 'post' | 'behavior' | 'media';
+	type PageKind = 'theme' | 'frame' | 'timeline' | 'post' | 'reactions' | 'behavior' | 'media';
 	type SelectOption<T extends string> = {
 		label: string;
 		value: T;
@@ -76,6 +80,17 @@
 		{ label: m.settingsAppearanceMediaLayoutCarousel(), value: 'Carousel' },
 	]);
 
+	const verifiedBadgeOptions = $derived<SelectOption<KagariVerifiedBadge>[]>([
+		{ label: m.kagariSettingsVerifiedBadgeOff(), value: 'Off' },
+		{ label: m.kagariSettingsVerifiedBadgeSimple(), value: 'Simple' },
+		{ label: m.kagariSettingsVerifiedBadgeOn(), value: 'On' },
+	]);
+	const reactionLayoutOptions = $derived<SelectOption<KagariReactionLayout>[]>([
+		{ label: m.kagariSettingsReactionLayoutFirstSixteen(), value: 'FirstSixteen' },
+		{ label: m.kagariSettingsReactionLayoutTwoLines(), value: 'TwoLines' },
+		{ label: m.kagariSettingsReactionLayoutOneLineScroll(), value: 'OneLineScroll' },
+	]);
+
 	const autoRefreshOptions = $derived<SelectOption<TimelineAutoRefreshInterval>[]>([
 		{ label: m.settingsAutoRefreshDisabled(), value: 'DISABLED' },
 		{ label: m.settingsAutoRefreshOneMinute(), value: 'ONE_MINUTE' },
@@ -95,6 +110,8 @@
 				return m.kagariSettingsGroupTimeline();
 			case 'post':
 				return m.kagariSettingsGroupPost();
+			case 'reactions':
+				return m.kagariSettingsGroupReactions();
 			case 'behavior':
 				return m.kagariSettingsGroupBehavior();
 			case 'media':
@@ -258,6 +275,29 @@
 						timelineAppearance.showPlatformLogo,
 						(event) => appearanceSettings.updateShowPlatformLogo(checked(event))
 					)}
+					{@render SelectRow(
+						'Verified',
+						m.kagariSettingsVerifiedBadge(),
+						m.kagariSettingsVerifiedBadgeDescription(),
+						globalAppearance.kagariVerifiedBadge,
+						verifiedBadgeOptions,
+						(event) =>
+							appearanceSettings.updateKagariVerifiedBadge(selectValue<KagariVerifiedBadge>(event))
+					)}
+					{@render ToggleRow(
+						'Eye',
+						m.kagariSettingsShowHiddenReplies(),
+						m.kagariSettingsShowHiddenRepliesDescription(),
+						globalAppearance.kagariShowHiddenReplies,
+						(event) => appearanceSettings.updateKagariShowHiddenReplies(checked(event))
+					)}
+					{@render ToggleRow(
+						'World',
+						m.kagariSettingsShortenLinks(),
+						m.kagariSettingsShortenLinksDescription(),
+						globalAppearance.kagariShortenLinks,
+						(event) => appearanceSettings.updateKagariShortenLinks(checked(event))
+					)}
 				</div>
 				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render ToggleRow(
@@ -304,6 +344,8 @@
 						)}
 					{/if}
 				</div>
+
+			{:else if kind === 'reactions'}
 				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render ToggleRow(
 						'FaceSmile',
@@ -312,9 +354,36 @@
 						timelineAppearance.showEmojiReactions,
 						(event) => appearanceSettings.updateShowEmojiReactions(checked(event))
 					)}
+					{#if timelineAppearance.showEmojiReactions}
+						{@render SelectRow(
+							'TableList',
+							m.kagariSettingsReactionLayout(),
+							m.kagariSettingsReactionLayoutDescription(),
+							globalAppearance.kagariReactionLayout,
+							reactionLayoutOptions,
+							(event) =>
+								appearanceSettings.updateKagariReactionLayout(
+									selectValue<KagariReactionLayout>(event)
+								)
+						)}
+						{@render ToggleRow(
+							'Misskey',
+							m.kagariSettingsAvailableReactionsFirst(),
+							m.kagariSettingsAvailableReactionsFirstDescription(),
+							globalAppearance.kagariAvailableReactionsFirst,
+							(event) => appearanceSettings.updateKagariAvailableReactionsFirst(checked(event))
+						)}
+					{/if}
 				</div>
 			{:else if kind === 'behavior'}
 				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'Search',
+						m.kagariSettingsSearchTop(),
+						m.kagariSettingsSearchTopDescription(),
+						globalAppearance.kagariSearchTop,
+						(event) => appearanceSettings.updateKagariSearchTop(checked(event))
+					)}
 					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceInAppBrowser(),

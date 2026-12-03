@@ -979,5 +979,17 @@
   "kagariSettingsReactionLayoutTwoLines": "Two lines",
   "kagariSettingsReactionLayoutOneLineScroll": "One scrolling line",
   "kagariSettingsAvailableReactionsFirst": "Show usable reactions first",
-  "kagariSettingsAvailableReactionsFirstDescription": "On Misskey, put reactions you can also add (Unicode emoji and your server's emoji) before emoji from other servers"
+  "kagariSettingsAvailableReactionsFirstDescription": "On Misskey, put reactions you can also add (Unicode emoji and your server's emoji) before emoji from other servers",
+  "kagariSettingsVerifiedBadge": "Verification checks",
+  "kagariSettingsVerifiedBadgeDescription": "Show a check next to the names of accounts verified by their service",
+  "kagariSettingsVerifiedBadgeOff": "Off",
+  "kagariSettingsVerifiedBadgeSimple": "Simple",
+  "kagariSettingsVerifiedBadgeOn": "On",
+  "kagariSettingsGroupReactionsSubtitle": "Misskey emoji reactions",
+  "kagariSettingsShowHiddenReplies": "Show hidden replies",
+  "kagariSettingsShowHiddenRepliesDescription": "Show replies hidden by the author at the bottom of Bluesky threads",
+  "kagariSettingsShortenLinks": "Shorten links when posting",
+  "kagariSettingsShortenLinksDescription": "Long links in the text of a Bluesky post are shortened to the domain and the start of the path. Tapping one still opens the original link",
+  "kagariSettingsSearchTop": "Open search in Top",
+  "kagariSettingsSearchTopDescription": "Bluesky post search starts with Top instead of Latest"
 }
