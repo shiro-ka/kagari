@@ -984,8 +984,8 @@
     <string name="plugin_extension_foreground_notice">タスクは Flare を使用している間のみ実行されます。</string>
     <string name="plugin_extension_user_action_required">ご注意が必要です。自動実行はオフになっています</string>
     <string name="plugin_extension_skipped">スキップ</string>
-    <string name="settings_appearance_limit_single_media_height">コンテンツ警告の背後にあるコンテンツを表示</string>
-    <string name="settings_appearance_show_post_in_media_viewer">単一メディアの高さを制限</string>
+    <string name="settings_appearance_limit_single_media_height">単一メディアの高さを制限</string>
+    <string name="settings_appearance_show_post_in_media_viewer">メディアビューアーで投稿を表示</string>
     <string name="unable_to_open_link">このリンクを開けません</string>
     <string name="ugoira_resolution_unsupported">元の解像度はサポートされていません。最大1920ピクセルでエクスポートしますか？</string>
     <string name="ugoira_export_smaller">MP4 を小さくエクスポート</string>
