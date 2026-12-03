@@ -35,6 +35,10 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/feeds/${uri.toWebPathSegment()}"
         }
 
+        is KagariStarterPackRoute -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/starter-pack/${uri.toWebPathSegment()}"
+        }
+
         is KagariListRoute -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists/${uri.toWebPathSegment()}"
         }
@@ -190,15 +194,8 @@ public fun DeeplinkRoute.toWebLink(): String? =
     when (this) {
         is DeeplinkRoute.OpenLinkDirectly -> url
         is DeeplinkRoute.Rss.Detail -> url
-        is KagariStarterPackRoute -> uri.toBlueskyWebLink { did, rkey -> "starter-pack/$did/$rkey" }
         else -> null
     }
-
-private fun String.toBlueskyWebLink(path: (did: String, rkey: String) -> String): String? {
-    val parts = removePrefix("at://").split('/')
-    if (!startsWith("at://") || parts.size != 3 || parts.any { it.isEmpty() }) return null
-    return "https://bsky.app/" + path(parts[0], parts[2])
-}
 
 private fun statusActionPath(
     action: String,
