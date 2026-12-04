@@ -10,13 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: kagari-extension-${{ github.ref }}-${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[extension]') || contains(github.event.head_commit.message, '[prerelease]')) && 'build' || github.run_id }}
+  group: kagari-extension-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   web-shared:
     name: Web shared library
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[extension]') || contains(github.event.head_commit.message, '[prerelease]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
