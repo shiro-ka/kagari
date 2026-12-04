@@ -7,9 +7,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import dev.dimension.flare.common.isWebPlatform
 import dev.dimension.flare.common.FileType
 import dev.dimension.flare.common.combineLatestFlowLists
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
@@ -445,6 +447,19 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
+        var webDraftSavePhase by remember {
+            mutableStateOf(ComposeDraftSavePhase.Idle)
+        }
+        val webLoadedDraftJson by produceState<String?>(null, loadedDraftState) {
+            value =
+                if (isWebPlatform) {
+                    (loadedDraftState as? UiState.Success)?.data?.let { draft ->
+                        runCatching { encodeWebLoadedDraft(draft.data) }.getOrNull()
+                    }
+                } else {
+                    null
+                }
+        }
         var kagariMentionCandidates by remember {
             mutableStateOf<ImmutableList<UiProfile>>(persistentListOf())
         }
@@ -710,55 +725,28 @@ public class ComposePresenter(
                         return@launch
                     }
 
-                    val kagariOptions =
-                        runCatching { decodeWebComposeKagariOptions(kagariOptionsJson) }.getOrElse {
+                    val data =
+                        runCatching {
+                            webComposeData(
+                                content = content,
+                                visibility = visibility,
+                                language = language,
+                                sensitive = sensitive,
+                                spoilerText = spoilerText,
+                                localOnly = localOnly,
+                                pollOptionsText = pollOptionsText,
+                                pollExpiredAfter = pollExpiredAfter,
+                                pollMultiple = pollMultiple,
+                                mediaItemsJson = mediaItemsJson,
+                                kagariOptionsJson = kagariOptionsJson,
+                            )
+                        }.getOrElse {
                             directSendState =
                                 ComposeDirectSendState.error(
                                     message = "Unable to read the post settings.",
                                 )
                             return@launch
                         }
-                    val data =
-                        ComposeData(
-                            content = content,
-                            visibility = visibility,
-                            language = language.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: listOf("en"),
-                            medias = decodeWebComposeMedia(mediaItemsJson),
-                            sensitive = sensitive,
-                            spoilerText = spoilerText,
-                            localOnly = localOnly,
-                            referenceStatus =
-                                activeStatusFlow.value?.let {
-                                    ComposeData.ReferenceStatus(it)
-                                },
-                            poll =
-                                pollOptionsText
-                                    .lines()
-                                    .map { it.trim() }
-                                    .filter { it.isNotEmpty() }
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.let {
-                                        ComposeData.Poll(
-                                            options = it,
-                                            expiredAfter = pollExpiredAfter,
-                                            multiple = pollMultiple,
-                                        )
-                                    },
-                            interactionGate = kagariOptions.interactionGate,
-                            selfLabels = kagariOptions.selfLabels,
-                            kagariNoLinkCard = kagariOptions.noLinkCard,
-                            kagariTokimekiPoll =
-                                kagariOptions.tokimekiPoll?.let {
-                                    ComposeData.KagariTokimekiPoll(
-                                        options =
-                                            it.options
-                                                .map { option -> option.trim() }
-                                                .filter { option -> option.isNotEmpty() },
-                                        durationMillis = it.durationMillis,
-                                        label = it.label,
-                                    )
-                                },
-                        )
 
                     val max = selectedAccounts.size
                     var current = 0
@@ -783,6 +771,10 @@ public class ComposePresenter(
                             directSendState = ComposeDirectSendState.sending(current = current, max = max)
                         }
                     }.onSuccess {
+                        editingDraftGroupIdFlow.value?.let { groupId ->
+                            runCatching { draftRepository.deleteGroup(groupId) }
+                            editingDraftGroupIdFlow.value = null
+                        }
                         directSendState = ComposeDirectSendState.success(max = max)
                     }.onFailure { throwable ->
                         directSendState =
@@ -793,6 +785,76 @@ public class ComposePresenter(
                             )
                     }
                 }
+            }
+
+            override val kagariDraftSavePhase = webDraftSavePhase
+            override val kagariLoadedDraftJson = webLoadedDraftJson
+
+            override fun kagariSaveDraftDirect(
+                content: String,
+                accountKeys: List<MicroBlogKey>,
+                visibility: UiTimelineV2.Post.Visibility?,
+                language: String,
+                sensitive: Boolean,
+                spoilerText: String?,
+                localOnly: Boolean,
+                pollOptionsText: String,
+                pollExpiredAfter: Long,
+                pollMultiple: Boolean,
+                mediaItemsJson: String,
+                kagariOptionsJson: String,
+            ) {
+                if (webDraftSavePhase == ComposeDraftSavePhase.Saving) return
+                webDraftSavePhase = ComposeDraftSavePhase.Saving
+                scope.launch {
+                    val selectedAccounts =
+                        if (accountKeys.isNotEmpty()) {
+                            accountKeys.mapNotNull { accountRepository.find(it) }
+                        } else {
+                            selectedAccountsFlow.firstOrNull().orEmpty()
+                        }
+                    val data =
+                        runCatching {
+                            webComposeData(
+                                content = content,
+                                visibility = visibility,
+                                language = language,
+                                sensitive = sensitive,
+                                spoilerText = spoilerText,
+                                localOnly = localOnly,
+                                pollOptionsText = pollOptionsText,
+                                pollExpiredAfter = pollExpiredAfter,
+                                pollMultiple = pollMultiple,
+                                mediaItemsJson = mediaItemsJson,
+                                kagariOptionsJson = kagariOptionsJson,
+                            )
+                        }.getOrNull()
+                    if (selectedAccounts.isEmpty() || data == null) {
+                        webDraftSavePhase = ComposeDraftSavePhase.Failed
+                        return@launch
+                    }
+                    val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
+                    composeUseCase.saveDraft(
+                        accounts = selectedAccounts,
+                        data = data,
+                        groupId = groupId,
+                        onSaved = {
+                            withContext(Dispatchers.Main) {
+                                editingDraftGroupIdFlow.value = groupId
+                                webDraftSavePhase = ComposeDraftSavePhase.Saved
+                            }
+                        },
+                        onFailure = {
+                            withContext(Dispatchers.Main) {
+                                webDraftSavePhase = ComposeDraftSavePhase.Failed
+                            }
+                        },
+                    )
+                }
+            }
+
+            override fun kagariClearDraftSavePhase() {
+                webDraftSavePhase = ComposeDraftSavePhase.Idle
             }
 
             override fun clearDirectSendState() {
@@ -896,6 +958,101 @@ public class ComposePresenter(
             }
         }
     }
+
+    private fun webComposeData(
+        content: String,
+        visibility: UiTimelineV2.Post.Visibility?,
+        language: String,
+        sensitive: Boolean,
+        spoilerText: String?,
+        localOnly: Boolean,
+        pollOptionsText: String,
+        pollExpiredAfter: Long,
+        pollMultiple: Boolean,
+        mediaItemsJson: String,
+        kagariOptionsJson: String,
+    ): ComposeData {
+        val options = decodeWebComposeKagariOptions(kagariOptionsJson)
+        return ComposeData(
+            content = content,
+            visibility = visibility,
+            language = language.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: listOf("en"),
+            medias = decodeWebComposeMedia(mediaItemsJson),
+            sensitive = sensitive,
+            spoilerText = spoilerText,
+            localOnly = localOnly,
+            referenceStatus =
+                activeStatusFlow.value?.let {
+                    ComposeData.ReferenceStatus(it)
+                },
+            poll =
+                pollOptionsText
+                    .lines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let {
+                        ComposeData.Poll(
+                            options = it,
+                            expiredAfter = pollExpiredAfter,
+                            multiple = pollMultiple,
+                        )
+                    },
+            interactionGate = options.interactionGate,
+            selfLabels = options.selfLabels,
+            kagariNoLinkCard = options.noLinkCard,
+            kagariTokimekiPoll =
+                options.tokimekiPoll?.let {
+                    ComposeData.KagariTokimekiPoll(
+                        options =
+                            it.options
+                                .map { option -> option.trim() }
+                                .filter { option -> option.isNotEmpty() },
+                        durationMillis = it.durationMillis,
+                        label = it.label,
+                    )
+                },
+        )
+    }
+
+    private suspend fun encodeWebLoadedDraft(data: ComposeData): String =
+        webComposeKagariOptionsJson.encodeToString(
+            WebComposeLoadedDraft(
+                content = data.content,
+                visibility = data.visibility?.name,
+                language = data.language.firstOrNull(),
+                sensitive = data.sensitive,
+                spoilerText = data.spoilerText,
+                localOnly = data.localOnly,
+                pollOptions = data.poll?.options.orEmpty(),
+                pollExpiredAfter = data.poll?.expiredAfter,
+                pollMultiple = data.poll?.multiple == true,
+                medias =
+                    data.medias.map { media ->
+                        WebComposeMedia(
+                            name = media.file.name,
+                            mimeType = media.file.mimeType,
+                            type = media.file.type.name,
+                            bytesBase64 = Base64.encode(media.file.readBytes()),
+                            altText = media.altText,
+                        )
+                    },
+                kagariOptions =
+                    WebComposeKagariOptions(
+                        interactionGate = data.interactionGate,
+                        selfLabels = data.selfLabels,
+                        noLinkCard = data.kagariNoLinkCard,
+                        tokimekiPoll =
+                            data.kagariTokimekiPoll?.let {
+                                WebComposeTokimekiPoll(
+                                    options = it.options,
+                                    durationMillis = it.durationMillis,
+                                    label = it.label,
+                                )
+                            },
+                    ),
+            ),
+        )
 
     private suspend fun loadDraftInternal(groupId: String) {
         loadedDraftStateFlow.value = UiState.Loading()
@@ -1060,6 +1217,21 @@ private data class WebComposeTokimekiPoll(
     val options: List<String>,
     val durationMillis: Long,
     val label: String,
+)
+
+@Serializable
+private data class WebComposeLoadedDraft(
+    val content: String,
+    val visibility: String?,
+    val language: String?,
+    val sensitive: Boolean,
+    val spoilerText: String?,
+    val localOnly: Boolean,
+    val pollOptions: List<String>,
+    val pollExpiredAfter: Long?,
+    val pollMultiple: Boolean,
+    val medias: List<WebComposeMedia>,
+    val kagariOptions: WebComposeKagariOptions,
 )
 
 @Serializable
@@ -1232,6 +1404,27 @@ public abstract class ComposeState(
 
     public abstract fun clearDirectSendState()
 
+    public abstract val kagariDraftSavePhase: ComposeDraftSavePhase
+
+    public abstract val kagariLoadedDraftJson: String?
+
+    public abstract fun kagariSaveDraftDirect(
+        content: String,
+        accountKeys: List<MicroBlogKey>,
+        visibility: UiTimelineV2.Post.Visibility?,
+        language: String,
+        sensitive: Boolean,
+        spoilerText: String?,
+        localOnly: Boolean,
+        pollOptionsText: String,
+        pollExpiredAfter: Long,
+        pollMultiple: Boolean,
+        mediaItemsJson: String,
+        kagariOptionsJson: String,
+    )
+
+    public abstract fun kagariClearDraftSavePhase()
+
     public abstract fun kagariSearchMention(query: String)
 
     public abstract fun kagariLoadLinkCard(url: String)
@@ -1307,6 +1500,13 @@ public data class ComposeDirectSendState(
                 errorMessage = message,
             )
     }
+}
+
+public enum class ComposeDraftSavePhase {
+    Idle,
+    Saving,
+    Saved,
+    Failed,
 }
 
 public enum class ComposeDirectSendPhase {

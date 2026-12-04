@@ -1,6 +1,150 @@
 package dev.dimension.flare.data.io
 
+import dev.dimension.flare.common.UploadMedia
+import kotlinx.coroutines.CompletableDeferred
+import okio.Buffer
+import okio.Path
+import okio.Path.Companion.toPath
+import org.khronos.webgl.Uint8Array
+import org.khronos.webgl.get
+import org.khronos.webgl.set
 import org.koin.core.annotation.Single
+import kotlin.js.js
 
 @Single(binds = [FileStorage::class])
-internal class WebFileStorage : FileStorage by InMemoryFileStorage()
+internal class WebFileStorage : FileStorage {
+    private val root: Path = "/flare".toPath()
+    private val files = mutableMapOf<Path, ByteArray>()
+    private val knownFiles: MutableSet<Path> = loadIndex(FILES_KEY)
+    private val directories: MutableSet<Path> = loadIndex(DIRECTORIES_KEY)
+
+    override fun dataStoreFile(fileName: String): Path = root.resolve(fileName)
+
+    override fun draftMediaFile(
+        groupId: String,
+        fileName: String,
+    ): Path =
+        root
+            .resolve("draft_media")
+            .resolve(groupId)
+            .resolve(fileName)
+
+    override fun exists(path: Path): Boolean = path in knownFiles || path in directories
+
+    override fun createDirectories(path: Path) {
+        val added = generateSequence(path) { it.parent }.filter { directories.add(it) }.count()
+        if (added > 0) saveIndex(DIRECTORIES_KEY, directories)
+    }
+
+    override fun write(
+        path: Path,
+        bytes: ByteArray,
+    ) {
+        remember(path, bytes.copyOf())
+        idbPut(path.toString(), bytes.toUint8Array()) {}
+    }
+
+    override fun read(path: Path): ByteArray =
+        checkNotNull(files[path]) { "File not found: $path" }
+            .copyOf()
+
+    override suspend fun readAsync(path: Path): ByteArray {
+        files[path]?.let { return it.copyOf() }
+        val done = CompletableDeferred<Uint8Array?>()
+        idbGet(path.toString()) { done.complete(it) }
+        val bytes = checkNotNull(done.await()) { "File not found: $path" }.toByteArray()
+        files[path] = bytes
+        return bytes.copyOf()
+    }
+
+    override suspend fun write(
+        path: Path,
+        media: UploadMedia,
+    ) {
+        val buffer = Buffer()
+        media.forEachChunk { bytes, count -> buffer.write(bytes, 0, count) }
+        val bytes = buffer.readByteArray()
+        remember(path, bytes)
+        val done = CompletableDeferred<Boolean>()
+        idbPut(path.toString(), bytes.toUint8Array()) { done.complete(it) }
+        check(done.await()) { "Unable to save: $path" }
+    }
+
+    override fun delete(path: Path) {
+        files -= path
+        if (knownFiles.remove(path)) {
+            saveIndex(FILES_KEY, knownFiles)
+            idbDelete(path.toString())
+        }
+        if (directories.remove(path)) saveIndex(DIRECTORIES_KEY, directories)
+    }
+
+    override fun list(path: Path): List<Path> =
+        (knownFiles.asSequence() + directories.asSequence())
+            .filter { it.parent == path }
+            .distinct()
+            .toList()
+            .sorted()
+
+    private fun remember(
+        path: Path,
+        bytes: ByteArray,
+    ) {
+        path.parent?.let(::createDirectories)
+        files[path] = bytes
+        if (knownFiles.add(path)) saveIndex(FILES_KEY, knownFiles)
+    }
+
+    private companion object {
+        const val FILES_KEY = "kagari_web_file_storage_files"
+        const val DIRECTORIES_KEY = "kagari_web_file_storage_directories"
+
+        fun loadIndex(key: String): MutableSet<Path> =
+            localStorageGet(key)
+                ?.split('\n')
+                ?.filter { it.isNotEmpty() }
+                ?.map { it.toPath() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+
+        fun saveIndex(
+            key: String,
+            paths: Set<Path>,
+        ) {
+            localStorageSet(key, paths.joinToString("\n"))
+        }
+    }
+}
+
+private fun ByteArray.toUint8Array(): Uint8Array = Uint8Array(size).also { array -> forEachIndexed { i, byte -> array[i] = byte } }
+
+private fun Uint8Array.toByteArray(): ByteArray = ByteArray(length) { this[it] }
+
+private fun localStorageGet(key: String): String? = js("(() => { try { return globalThis.localStorage?.getItem(key) ?? null; } catch (e) { return null; } })()")
+
+private fun localStorageSet(
+    key: String,
+    value: String,
+): Unit = js("(() => { try { globalThis.localStorage?.setItem(key, value); } catch (e) {} })()")
+
+private fun idbPut(
+    key: String,
+    value: Uint8Array,
+    done: (Boolean) -> Unit,
+): Unit =
+    js(
+        "(() => { const open = indexedDB.open('kagari-files', 1); open.onupgradeneeded = () => open.result.createObjectStore('files'); open.onerror = () => done(false); open.onsuccess = () => { const db = open.result; const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(value, key); tx.oncomplete = () => { db.close(); done(true); }; tx.onerror = () => { db.close(); done(false); }; }; })()",
+    )
+
+private fun idbGet(
+    key: String,
+    done: (Uint8Array?) -> Unit,
+): Unit =
+    js(
+        "(() => { const open = indexedDB.open('kagari-files', 1); open.onupgradeneeded = () => open.result.createObjectStore('files'); open.onerror = () => done(null); open.onsuccess = () => { const db = open.result; const request = db.transaction('files', 'readonly').objectStore('files').get(key); request.onsuccess = () => { db.close(); done(request.result ?? null); }; request.onerror = () => { db.close(); done(null); }; }; })()",
+    )
+
+private fun idbDelete(key: String): Unit =
+    js(
+        "(() => { const open = indexedDB.open('kagari-files', 1); open.onupgradeneeded = () => open.result.createObjectStore('files'); open.onsuccess = () => { const db = open.result; const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(key); tx.oncomplete = () => db.close(); }; })()",
+    )
