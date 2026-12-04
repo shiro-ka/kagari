@@ -59,6 +59,10 @@ public interface KagariWebChannelsState {
     public fun setListType(listType: KagariWebChannelListType)
 
     public fun refresh()
+
+    public fun toggleFollow(index: Int)
+
+    public fun toggleFavorite(index: Int)
 }
 
 @WebPresenter("kagariWebChannels")
@@ -81,6 +85,16 @@ public class KagariWebChannelsPresenter(
 
             override fun refresh() {
                 state.refresh()
+            }
+
+            override fun toggleFollow(index: Int) {
+                val channel = (state.data as? PagingState.Success)?.peek(index) ?: return
+                if (channel.isFollowing == true) state.unfollow(channel) else state.follow(channel)
+            }
+
+            override fun toggleFavorite(index: Int) {
+                val channel = (state.data as? PagingState.Success)?.peek(index) ?: return
+                if (channel.isFavorited == true) state.unfavorite(channel) else state.favorite(channel)
             }
         }
     }

@@ -15,7 +15,14 @@
 	let { kind }: { kind: 'antennas' | 'channels' } = $props();
 
 	type KagariWebChannelListType = 'Following' | 'Favorites' | 'Owned' | 'Featured';
-	type Row = { id: string; title: string; image?: string | null; description?: string | null };
+	type Row = {
+		id: string;
+		title: string;
+		image?: string | null;
+		description?: string | null;
+		isFollowing?: boolean | null;
+		isFavorited?: boolean | null;
+	};
 
 	const channelTypes: KagariWebChannelListType[] = ['Following', 'Favorites', 'Owned', 'Featured'];
 
@@ -41,7 +48,14 @@
 	function row(index: number): Row | null {
 		if (items.type !== 'Success') return null;
 		const item = items.peek(index) as
-			| { id: string; title: string; banner?: string | null; description?: { innerText: string } | null }
+			| {
+					id: string;
+					title: string;
+					banner?: string | null;
+					description?: { innerText: string } | null;
+					isFollowing?: boolean | null;
+					isFavorited?: boolean | null;
+			  }
 			| null
 			| undefined;
 		if (!item) return null;
@@ -50,6 +64,8 @@
 			title: item.title,
 			image: item.banner ?? null,
 			description: item.description?.innerText ?? null,
+			isFollowing: item.isFollowing ?? null,
+			isFavorited: item.isFavorited ?? null,
 		};
 	}
 
@@ -140,6 +156,34 @@
 									{/if}
 								</span>
 							</a>
+							{#if channels}
+								<span class="misskey-lists-actions">
+									{#if target.isFavorited != null}
+										<button
+											class="btn btn-ghost btn-sm btn-square rounded-box"
+											class:text-warning={target.isFavorited}
+											type="button"
+											title={target.isFavorited ? m.actionUnfavorite() : m.actionFavorite()}
+											aria-label={target.isFavorited ? m.actionUnfavorite() : m.actionFavorite()}
+											aria-pressed={target.isFavorited}
+											onclick={() => channels.toggleFavorite(index)}
+										>
+											<FaIcon name="Favourite" size={14} />
+										</button>
+									{/if}
+									{#if target.isFollowing != null}
+										<button
+											class="btn btn-sm rounded-box"
+											class:btn-primary={!target.isFollowing}
+											class:btn-ghost={target.isFollowing}
+											type="button"
+											onclick={() => channels.toggleFollow(index)}
+										>
+											{target.isFollowing ? m.profileFollowButtonFollowing() : m.profileFollowButtonFollow()}
+										</button>
+									{/if}
+								</span>
+							{/if}
 						{:else}
 							<div class="skeleton misskey-lists-placeholder"></div>
 						{/if}
@@ -181,12 +225,22 @@
 	}
 
 	.misskey-lists-row {
-		display: block;
+		display: flex;
+		align-items: center;
 		padding: 0;
+	}
+
+	.misskey-lists-actions {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 0.25rem;
+		padding-inline-end: 0.75rem;
 	}
 
 	.misskey-lists-link {
 		display: flex;
+		flex: 1;
 		align-items: center;
 		gap: 0.75rem;
 		min-width: 0;
