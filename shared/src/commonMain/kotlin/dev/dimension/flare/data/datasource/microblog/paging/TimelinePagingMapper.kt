@@ -1,6 +1,10 @@
 package dev.dimension.flare.data.datasource.microblog.paging
 
 import dev.dimension.flare.common.SnowflakeIdGenerator
+import dev.dimension.flare.common.encodeProtobuf
+import dev.dimension.flare.data.database.cache.model.KagariTimelineRowActions
+import dev.dimension.flare.data.datasource.microblog.ActionMenu
+import dev.dimension.flare.data.datasource.microblog.PostActionFamily
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbStatus
@@ -91,6 +95,11 @@ internal object TimelinePagingMapper {
             } else {
                 emptyList()
             }
+        val rowActions =
+            presentation
+                ?.kagariRowActions
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { KagariTimelineRowActions(it.toList()) }
         return DbPagingTimelineWithStatus(
             timeline =
                 DbPagingTimeline(
@@ -100,6 +109,8 @@ internal object TimelinePagingMapper {
                     isGap = data is UiTimelineV2.Gap,
                     message = presentation?.message,
                     notificationKey = presentation?.notificationKey,
+                    kagariRowActions = rowActions,
+                    messageRenderHash = kagariRowRenderHash(presentation?.message, rowActions),
                     _id = timelineId,
                     semanticReferenceSignature =
                         semanticReferenceSignature(
@@ -176,7 +187,7 @@ internal object TimelinePagingMapper {
                         translationDisplayOptions = translationDisplayOptions,
                     ),
                 itemKey = item.timeline.notificationKey?.let { item.timeline._id } ?: "${pagingKey}_${item.statusData.id}",
-            )
+            ).withKagariRowActions(item.timeline.kagariRowActions)
         } else {
             root
         }
@@ -250,7 +261,7 @@ internal object TimelinePagingMapper {
                                     canonicalProfiles = canonicalProfiles,
                                 ),
                             itemKey = itemKey,
-                        )
+                        ).withKagariRowActions(item.timeline.kagariRowActions)
                     } else {
                         resolvedRoot
                     }
@@ -790,6 +801,46 @@ internal object TimelinePagingMapper {
                     ),
             ),
     )
+
+    private fun kagariRowRenderHash(
+        message: UiTimelineV2.Message?,
+        rowActions: KagariTimelineRowActions?,
+    ): Int? {
+        val rowHash = rowActions?.encodeProtobuf<KagariTimelineRowActions>()?.contentHashCode()
+        val messageHash = message?.renderHash
+        return when {
+            rowHash == null -> messageHash
+            messageHash == null -> rowHash
+            else -> 31 * messageHash + rowHash
+        }
+    }
+
+    private fun UiTimelineV2.TimelinePostItem.withKagariRowActions(rowActions: KagariTimelineRowActions?): UiTimelineV2.TimelinePostItem {
+        if (rowActions == null || rowActions.actions.isEmpty()) return this
+        val repost = presentation.repost
+        return if (repost != null) {
+            copy(presentation = presentation.copy(repost = repost.withInsertedMenuActions(rowActions.actions)))
+        } else {
+            copy(post = post.withInsertedMenuActions(rowActions.actions))
+        }
+    }
+
+    private fun UiTimelineV2.Post.withInsertedMenuActions(extra: List<ActionMenu>): UiTimelineV2.Post {
+        val groupIndex = actions.indexOfLast { it is ActionMenu.Group }
+        if (groupIndex < 0) return this
+        val group = actions[groupIndex] as ActionMenu.Group
+        val deleteIndex =
+            group.actions.indexOfFirst { it is ActionMenu.Item && it.actionFamily == PostActionFamily.Delete }
+        val merged =
+            group.actions.toMutableList().apply {
+                addAll(if (deleteIndex < 0) size else deleteIndex, extra)
+            }
+        val newActions =
+            actions.toMutableList().apply {
+                set(groupIndex, group.copy(actions = merged.toImmutableList()))
+            }
+        return copy(actions = newActions.toImmutableList())
+    }
 
     private fun uiTimelineToDbStatusWithUser(data: UiTimelineV2): DbStatusWithUser =
         DbStatusWithUser(

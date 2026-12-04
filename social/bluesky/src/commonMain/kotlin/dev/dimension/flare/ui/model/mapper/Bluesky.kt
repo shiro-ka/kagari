@@ -741,7 +741,6 @@ private fun FeedViewPost.render(
         post.render(
             accountKey = accountKey,
             downloadUrls = downloadUrls,
-            kagariFeedItem = kagariFeed?.let { KagariFeedItem(feed = it, feedContext = feedContext, reqId = reqId) },
         )
     val feedReason = reason
     val message =
@@ -823,6 +822,12 @@ private fun FeedViewPost.render(
                 } else {
                     null
                 },
+            kagariRowActions =
+                kagariFeedFeedbackMenu(
+                    accountKey = accountKey,
+                    statusKey = renderedPost.statusKey,
+                    item = kagariFeed?.let { KagariFeedItem(feed = it, feedContext = feedContext, reqId = reqId) },
+                ).toImmutableList(),
         )
     val rootPost =
         if (feedReason is FeedViewPostReasonUnion.ReasonRepost) {
@@ -851,7 +856,8 @@ private fun FeedViewPost.render(
         presentation.message != null ||
         presentation.inlineParents.isNotEmpty() ||
         presentation.quotes.isNotEmpty() ||
-        presentation.repost != null
+        presentation.repost != null ||
+        presentation.kagariRowActions.isNotEmpty()
     ) {
         UiTimelineV2.TimelinePostItem(
             post = rootPost,
@@ -887,7 +893,6 @@ private fun PostView.renderTimelineItem(
 internal fun PostView.render(
     accountKey: MicroBlogKey,
     downloadUrls: Map<String, String> = emptyMap(),
-    kagariFeedItem: KagariFeedItem? = null,
 ): UiTimelineV2.Post {
     val user = author.render(accountKey)
     val isFromMe = user.key == accountKey
@@ -1053,7 +1058,6 @@ internal fun PostView.render(
                                         ),
                                 ),
                             )
-                            addAll(kagariFeedFeedbackMenu(accountKey, statusKey, kagariFeedItem))
 
                             if (isFromMe) {
                                 add(

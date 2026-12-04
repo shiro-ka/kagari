@@ -302,6 +302,7 @@ public sealed class UiTimelineV2 {
         val quotes: SerializableImmutableList<Post> = persistentListOf(),
         val repost: Post? = null,
         val notificationKey: MicroBlogKey? = null,
+        val kagariRowActions: SerializableImmutableList<ActionMenu> = persistentListOf(),
     )
 
     @Serializable
