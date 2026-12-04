@@ -33,7 +33,7 @@
 	const statusState = useReactiveRetainedPresenter(
 		() => `status-detail:${presenterKey}`,
 		() => createStatusContextPresenterController(accountType, detailStatusKey),
-		{ ttlMs: Infinity }
+		{ keepRecent: true }
 	);
 	const currentError = $derived(
 		statusState.current.type === 'Error' ? (statusState.current.message ?? m.statusUnableToLoadPost()) : null

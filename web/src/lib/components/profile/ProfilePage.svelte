@@ -78,7 +78,7 @@
                       lookupRouteKey,
                   )
                 : createEmptyUserLookupController(),
-        { ttlMs: Infinity },
+        { keepRecent: true },
     );
     const resolvedUserKey = $derived(
         routeUserMicroBlogKey ??
@@ -102,7 +102,7 @@
                 resolvedUserKey,
                 profilePresenterKey,
             ),
-        { ttlMs: Infinity },
+        { keepRecent: true },
     );
     const deepLink = useDeepLink();
     const hasCurrentProfileState = $derived(

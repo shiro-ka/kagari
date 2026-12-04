@@ -32,7 +32,7 @@
 	const list = useRetainedPresenter(
 		untrack(() => `profile:kagari-list:${profileKey}:${tabKey}`),
 		() => bindKagariProfileListPresenterController(presenter as unknown as ProfileListWebPresenterRef),
-		{ ttlMs: Infinity }
+		{ keepRecent: true }
 	);
 	const items = $derived(list.items);
 	const itemIndexes = $derived(

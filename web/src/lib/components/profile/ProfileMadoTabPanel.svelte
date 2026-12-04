@@ -39,7 +39,7 @@
 	const mado = useRetainedPresenter(
 		untrack(() => `profile:kagari-mado:${profileKey}:${tabKey}`),
 		() => bindKagariMadoPresenterController(presenter as unknown as MadoWebPresenterRef),
-		{ ttlMs: Infinity }
+		{ keepRecent: true }
 	);
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
