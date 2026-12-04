@@ -9,13 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.bluesky.KagariMuteWord
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadMuteWords
-import dev.dimension.flare.data.datasource.bluesky.kagariSaveMuteWords
+import dev.dimension.flare.data.datasource.bluesky.kagariUpdateMuteWords
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiState
-import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.ui.presenter.kagariSubmit
@@ -38,19 +37,21 @@ public class KagariMuteWordsPresenter(
             words = kagariLoadState { source.kagariService().kagariLoadMuteWords(accountKey) }
         }
 
-        fun save(
-            next: List<KagariMuteWord>,
+        fun update(
+            add: List<KagariMuteWord>,
+            remove: List<KagariMuteWord>,
             onResult: (Boolean) -> Unit,
         ) {
             val source = bluesky ?: return onResult(false)
+            var next: List<KagariMuteWord>? = null
             scope.kagariSubmit(
                 busy = { saving = it },
                 onResult = { ok ->
-                    if (ok) words = UiState.Success(next)
+                    next?.takeIf { ok }?.let { words = UiState.Success(it) }
                     onResult(ok)
                 },
             ) {
-                source.kagariService().kagariSaveMuteWords(accountKey, next)
+                next = source.kagariService().kagariUpdateMuteWords(accountKey, add = add, remove = remove)
             }
         }
         return object : KagariMuteWordsState {
@@ -61,16 +62,14 @@ public class KagariMuteWordsPresenter(
                 word: KagariMuteWord,
                 onResult: (Boolean) -> Unit,
             ) {
-                val current = words.takeSuccess() ?: return onResult(false)
-                save(current + word, onResult)
+                update(add = listOf(word), remove = emptyList(), onResult = onResult)
             }
 
             override fun remove(
                 word: KagariMuteWord,
                 onResult: (Boolean) -> Unit,
             ) {
-                val current = words.takeSuccess() ?: return onResult(false)
-                save(current - word, onResult)
+                update(add = emptyList(), remove = listOf(word), onResult = onResult)
             }
         }
     }
