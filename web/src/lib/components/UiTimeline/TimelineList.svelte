@@ -4,7 +4,7 @@
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
 	import type { MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
-	import { scrollParent, trackReadingPosition } from '$lib/timeline/readingPosition';
+	import { distanceFromNewest, scrollParent, trackReadingPosition, type TimelineViewportMeasure } from '$lib/timeline/readingPosition';
 	import { tick, untrack } from 'svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import GalleryTile from './GalleryTile.svelte';
@@ -38,11 +38,12 @@
 	);
 	const galleryMode = $derived(displayMode === 'Gallery');
 	const cardStyleItems = $derived(!galleryMode && displayMode !== 'Plain');
-	const itemIndexes = $derived(
-		listState.type === 'Success'
-			? Array.from({ length: listState.itemCount }, (_, index) => index)
-			: []
-	);
+	const items = $derived.by<(UiTimelineV2 | null)[] | null>(() => {
+		if (listState.type !== 'Success') return null;
+		const state = listState;
+		return Array.from({ length: state.itemCount }, (_, index) => state.peek(index) ?? null);
+	});
+	const itemIndexes = $derived(items ? items.map((_, index) => index) : []);
 
 	const NEWEST_EDGE_SLOP = 24;
 	let listElement = $state<HTMLDivElement | null>(null);
@@ -55,35 +56,11 @@
 			(reading ? reading.hasNewContent : newPostCount > 0)
 	);
 
-	function viewEdges(scroller: HTMLElement | null): [number, number] {
-		if (!scroller) {
-			const bar = document.querySelector('.app-top-bar-header');
-			return [Math.max(0, bar?.getBoundingClientRect().bottom ?? 0), window.innerHeight];
-		}
-		const top = scroller.getBoundingClientRect().top;
-		return [top, top + scroller.clientHeight];
-	}
-
-	function distanceFromNewest(list: HTMLElement, scroller: HTMLElement | null): number {
-		const [top, bottom] = viewEdges(scroller);
-		const rect = list.getBoundingClientRect();
-		return newestAtBottom ? rect.bottom - bottom : top - rect.top;
-	}
-
-	function firstVisibleIndex(list: HTMLElement, scroller: HTMLElement | null): number {
-		const [top, bottom] = viewEdges(scroller);
-		for (const row of list.querySelectorAll<HTMLElement>('[data-timeline-index]')) {
-			const rect = row.getBoundingClientRect();
-			if (newestAtBottom ? rect.top < bottom : rect.bottom > top) return Number(row.dataset.timelineIndex);
-		}
-		return 0;
-	}
-
 	function scrollToNewest() {
 		const list = listElement;
 		if (!list) return;
 		const scroller = scrollParent(list);
-		const distance = distanceFromNewest(list, scroller);
+		const distance = distanceFromNewest(list, scroller, newestAtBottom);
 		if (distance <= 0) return;
 		(scroller ?? window).scrollBy(0, newestAtBottom ? distance : -distance);
 	}
@@ -94,36 +71,21 @@
 		scrollToNewest();
 	}
 
-	$effect(() => {
-		const list = listElement;
-		if (!list) return;
-		const scroller = scrollParent(list);
-		const target: HTMLElement | Window = scroller ?? window;
-		let frame = 0;
-		const measure = () => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				atNewestEdge = distanceFromNewest(list, scroller) <= NEWEST_EDGE_SLOP;
-				if (atNewestEdge) newPostCount = 0;
-				else newPostCount = Math.min(newPostCount, firstVisibleIndex(list, scroller));
-			});
-		};
-		target.addEventListener('scroll', measure, { passive: true });
-		return () => {
-			target.removeEventListener('scroll', measure);
-			cancelAnimationFrame(frame);
-		};
-	});
+	function viewportMeasured(measure: TimelineViewportMeasure) {
+		atNewestEdge = measure.distanceFromNewest <= NEWEST_EDGE_SLOP;
+		if (atNewestEdge) newPostCount = 0;
+		else newPostCount = Math.min(newPostCount, measure.firstVisibleIndex());
+	}
 
 	$effect(() => {
 		if (listState.type === 'Empty') {
 			previousKeys = new Set();
 			return;
 		}
-		if (listState.type !== 'Success') return;
+		if (!items) return;
 		const keys: string[] = [];
-		for (let index = 0; index < listState.itemCount; index++) {
-			const key = listState.peek(index)?.itemKey;
+		for (const item of items) {
+			const key = item?.itemKey;
 			if (key) keys.push(key);
 		}
 		if (keys.length === 0) return;
@@ -149,15 +111,15 @@
 	const galleryColumns = $derived.by(() => {
 		const count = galleryColumnCount;
 		const columns: number[][] = Array.from({ length: count }, () => []);
-		if (!galleryMode || listState.type !== 'Success') return columns;
+		if (!galleryMode || !items) return columns;
 		const heights = new Array<number>(count).fill(0);
-		for (let index = 0; index < listState.itemCount; index++) {
+		for (let index = 0; index < items.length; index++) {
 			let target = 0;
 			for (let column = 1; column < count; column++) {
 				if (heights[column] < heights[target]) target = column;
 			}
 			columns[target].push(index);
-			heights[target] += galleryTileHeight(listState.peek(index));
+			heights[target] += galleryTileHeight(items[index]);
 		}
 		return columns;
 	});
@@ -194,24 +156,17 @@
 		listState.get(index);
 	}
 
-	function loadWhenVisible(node: HTMLElement, index: number) {
-		let currentIndex = index;
-		let observer: IntersectionObserver | null = null;
+	const visibleIndexes = new Map<Element, number>();
+	let visibilityObserver: IntersectionObserver | null = null;
 
-		if (typeof IntersectionObserver === 'undefined') {
-			queueMicrotask(() => requestItem(currentIndex));
-			return {
-				update(nextIndex: number) {
-					currentIndex = nextIndex;
-					queueMicrotask(() => requestItem(currentIndex));
-				},
-			};
-		}
-
-		observer = new IntersectionObserver(
+	function observeVisibility(node: HTMLElement) {
+		if (typeof IntersectionObserver === 'undefined') return false;
+		visibilityObserver ??= new IntersectionObserver(
 			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					requestItem(currentIndex);
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const index = visibleIndexes.get(entry.target);
+					if (index !== undefined) requestItem(index);
 				}
 			},
 			{
@@ -219,14 +174,39 @@
 				threshold: 0,
 			}
 		);
-		observer.observe(node);
+		visibilityObserver.observe(node);
+		return true;
+	}
+
+	$effect(() => () => {
+		visibilityObserver?.disconnect();
+		visibilityObserver = null;
+		visibleIndexes.clear();
+	});
+
+	function loadWhenVisible(node: HTMLElement, index: number) {
+		visibleIndexes.set(node, index);
+
+		if (!observeVisibility(node)) {
+			queueMicrotask(() => requestItem(index));
+			return {
+				update(nextIndex: number) {
+					visibleIndexes.set(node, nextIndex);
+					queueMicrotask(() => requestItem(nextIndex));
+				},
+				destroy() {
+					visibleIndexes.delete(node);
+				},
+			};
+		}
 
 		return {
 			update(nextIndex: number) {
-				currentIndex = nextIndex;
+				visibleIndexes.set(node, nextIndex);
 			},
 			destroy() {
-				observer?.disconnect();
+				visibilityObserver?.unobserve(node);
+				visibleIndexes.delete(node);
 			},
 		};
 	}
@@ -236,7 +216,7 @@
 	class:card-mode={cardStyleItems}
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
-	use:trackReadingPosition={{ reading, listState, newestAtBottom }}
+	use:trackReadingPosition={{ reading, items, newestAtBottom, ordered: !galleryMode, onMeasure: viewportMeasured }}
 	bind:this={listElement}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
@@ -261,7 +241,7 @@
 				<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 			</div>
 		</div>
-	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || listState.peek(0)?.type !== 'User')}
+	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || items?.[0]?.type !== 'User')}
 		<div class="timeline-append-end">{m.timelineNoMorePosts()}</div>
 	{/if}
 		{/if}
@@ -287,7 +267,7 @@
 				{#each galleryColumns as column, columnIndex (columnIndex)}
 					<div class="timeline-gallery-column">
 						{#each column as index (index)}
-							{@const item = listState.peek(index)}
+							{@const item = items?.[index]}
 							<div class="timeline-gallery-cell" data-timeline-index={index} use:loadWhenVisible={index}>
 								{#if item}
 									<GalleryTile {item} />
@@ -304,7 +284,7 @@
 	{:else}
 		<div class="timeline-list-body" class:newest-at-bottom={newestAtBottom}>
 			{#each itemIndexes as index (index)}
-				{@const item = listState.peek(index)}
+				{@const item = items?.[index]}
 				<article
 					class:card-row={cardStyleItems}
 					class:plain-row={!cardStyleItems}

@@ -1,10 +1,17 @@
-import type { PagingState, UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
+import type { UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
 import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
+
+export type TimelineViewportMeasure = {
+	distanceFromNewest: number;
+	firstVisibleIndex: () => number;
+};
 
 type ReadingParams = {
 	reading: TimelineReadingState | null;
-	listState: PagingState<UiTimelineV2>;
+	items: readonly (UiTimelineV2 | null)[] | null;
 	newestAtBottom: boolean;
+	ordered: boolean;
+	onMeasure?: (measure: TimelineViewportMeasure) => void;
 };
 
 export function scrollParent(node: HTMLElement): HTMLElement | null {
@@ -15,12 +22,45 @@ export function scrollParent(node: HTMLElement): HTMLElement | null {
 	return null;
 }
 
+function viewEdges(scroller: HTMLElement | null): [number, number] {
+	if (!scroller) {
+		const bar = document.querySelector('.app-top-bar-header');
+		return [Math.max(0, bar?.getBoundingClientRect().bottom ?? 0), window.innerHeight];
+	}
+	const top = scroller.getBoundingClientRect().top;
+	return [top, top + scroller.clientHeight];
+}
+
+export function distanceFromNewest(list: HTMLElement, scroller: HTMLElement | null, newestAtBottom: boolean): number {
+	const [top, bottom] = viewEdges(scroller);
+	const rect = list.getBoundingClientRect();
+	return newestAtBottom ? rect.bottom - bottom : top - rect.top;
+}
+
+function firstMatching(rows: readonly HTMLElement[], ordered: boolean, visible: (rect: DOMRect) => boolean): number {
+	if (!ordered) {
+		for (let index = 0; index < rows.length; index++) {
+			if (visible(rows[index].getBoundingClientRect())) return index;
+		}
+		return -1;
+	}
+	let low = 0;
+	let high = rows.length;
+	while (low < high) {
+		const middle = (low + high) >> 1;
+		if (visible(rows[middle].getBoundingClientRect())) high = middle;
+		else low = middle + 1;
+	}
+	return low < rows.length ? low : -1;
+}
+
 export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) {
 	let params = initial;
 	const scroller = scrollParent(node);
 	const scrollTarget: HTMLElement | Window = scroller ?? window;
 	let restoring = false;
 	let frame = 0;
+	let trackingFrame = false;
 	let settle: ReturnType<typeof setTimeout> | undefined;
 	let restoreFrame = 0;
 	let startedAtNewest = false;
@@ -29,37 +69,68 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	const viewBottom = () =>
 		scroller ? scroller.getBoundingClientRect().top + scroller.clientHeight : window.innerHeight;
 
+	function rows(): HTMLElement[] {
+		return Array.from(node.querySelectorAll<HTMLElement>('[data-timeline-index]'));
+	}
+
 	function rowOffset(rect: DOMRect): number {
 		return params.newestAtBottom ? viewBottom() - rect.bottom : rect.top - viewTop();
 	}
 
-	function isVisible(rect: DOMRect): boolean {
-		return params.newestAtBottom ? rect.top < viewBottom() : rect.bottom > viewTop();
-	}
-
-	function firstVisible(): [number, number] | null {
-		const state = params.listState;
-		if (state.type !== 'Success') return null;
-		for (const row of node.querySelectorAll<HTMLElement>('[data-timeline-index]')) {
+	function firstVisible(list: readonly HTMLElement[] = rows()): [number, number] | null {
+		const items = params.items;
+		if (!items) return null;
+		const top = viewTop();
+		const bottom = viewBottom();
+		const isVisible = (rect: DOMRect) => (params.newestAtBottom ? rect.top < bottom : rect.bottom > top);
+		const start = firstMatching(list, params.ordered, isVisible);
+		if (start < 0) return null;
+		for (let position = start; position < list.length; position++) {
+			const row = list[position];
 			const rect = row.getBoundingClientRect();
 			if (!isVisible(rect)) continue;
 			const index = Number(row.dataset.timelineIndex);
-			const item = state.peek(index);
+			const item = items[index];
 			if (!item || item.type === 'Gap') continue;
 			return [index, rowOffset(rect)];
 		}
 		return null;
 	}
 
+	function measure(list: () => HTMLElement[]) {
+		const onMeasure = params.onMeasure;
+		if (!onMeasure) return;
+		const newestAtBottom = params.newestAtBottom;
+		onMeasure({
+			distanceFromNewest: distanceFromNewest(node, scroller, newestAtBottom),
+			firstVisibleIndex: () => {
+				const [top, bottom] = viewEdges(scroller);
+				const all = list();
+				const position = firstMatching(all, params.ordered, (rect) =>
+					newestAtBottom ? rect.top < bottom : rect.bottom > top
+				);
+				return position < 0 ? 0 : Number(all[position].dataset.timelineIndex);
+			},
+		});
+	}
+
 	function onScroll() {
 		const reading = params.reading;
-		if (restoring || !reading) return;
-		if (reading.restorePosition) reading.restorationFinished();
+		const tracking = !restoring && reading !== null;
+		if (tracking && reading.restorePosition) reading.restorationFinished();
+		trackingFrame ||= tracking;
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(() => {
-			const position = firstVisible();
+			const track = trackingFrame;
+			trackingFrame = false;
+			let cached: HTMLElement[] | null = null;
+			const list = () => (cached ??= rows());
+			measure(list);
+			if (!track) return;
+			const position = firstVisible(list());
 			if (position) params.reading?.viewportChanged(position[0], position[1]);
 		});
+		if (!tracking) return;
 		clearTimeout(settle);
 		settle = setTimeout(() => {
 			const position = firstVisible();
@@ -78,8 +149,7 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	}
 
 	function startAtNewest() {
-		const state = params.listState;
-		if (startedAtNewest || !params.newestAtBottom || state.type !== 'Success') return;
+		if (startedAtNewest || !params.newestAtBottom || !params.items) return;
 		startedAtNewest = true;
 		if (params.reading?.restorePosition) return;
 		scrollQuietly(() => scrollTarget.scrollBy(0, node.getBoundingClientRect().bottom - viewBottom()));
@@ -89,8 +159,7 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 		startAtNewest();
 		const reading = params.reading;
 		const target = reading?.restorePosition;
-		const state = params.listState;
-		if (!reading || !target || state.type !== 'Success' || !state.peek(target.index)) return;
+		if (!reading || !target || !params.items?.[target.index]) return;
 		const row = node.querySelector<HTMLElement>(`[data-timeline-index="${target.index}"]`);
 		if (!row) return;
 		const delta = rowOffset(row.getBoundingClientRect()) - target.offset;
