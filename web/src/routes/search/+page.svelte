@@ -1,23 +1,19 @@
 <script lang="ts">
-	import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
+	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
-	import DiscoverSection from '$lib/components/discover/DiscoverSection.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import TimelineList from '$lib/components/UiTimeline/TimelineList.svelte';
 	import UserDisplay from '$lib/components/user/UserDisplay.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
+	import { kagariSearchKindLabel } from '$lib/search/searchKind';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
-	import {
-		createSearchPresenterController,
-		type AccountType,
-		type PagingState,
-		type UiProfile as SearchUiProfile,
-	} from '@flare/web-presenters/search.svelte';
+	import { createKagariSearchTabsPresenterController } from '@flare/web-presenters/kagariSearchTabs.svelte';
 	import type {
 		PagingState as TimelinePagingState,
 		UiProfile as TimelineUiProfile,
@@ -25,125 +21,110 @@
 	} from '@flare/web-presenters/timeline.svelte';
 
 	const requestedAccount = $derived(appUrl(page.url).searchParams.get('account'));
-	const accountSegment = $derived(requestedAccount ?? '');
-	const searchQuerySegment = $derived(initialQueryFromUrl());
-	const accountType = $derived(parseAccountType(accountSegment));
+	const searchQuerySegment = $derived(appUrl(page.url).searchParams.get('q') ?? '');
 	const search = useReactiveRetainedPresenter(
-		() => `search:page:${JSON.stringify([requestedAccount, searchQuerySegment])}`,
-		() => createSearchPresenterController(accountType, requestedAccount === null ? '' : searchQuerySegment),
+		() => `search:tabs:${requestedAccount ?? ''}`,
+		() =>
+			createKagariSearchTabsPresenterController(
+				requestedAccount && requestedAccount !== 'guest' && !requestedAccount.startsWith('guest@')
+					? parseMicroBlogKey(requestedAccount)
+					: null,
+				searchQuerySegment
+			),
 		{ ttlMs: 0 }
 	);
 
-	let query = $state(initialQueryFromUrl());
-	let showAccountMenu = $state(false);
-	const accounts = $derived(search.accounts.type === 'Success' ? search.accounts.data : []);
-	const hasMultipleAccounts = $derived(accounts.length > 1);
+	let query = $state(appUrl(page.url).searchParams.get('q') ?? '');
 	const hasQuery = $derived(searchQuerySegment.trim().length > 0);
+	const selectedTab = $derived(search.tabs[search.selectedIndex] ?? null);
+	const showsUsers = $derived(selectedTab?.kind === 'Users');
 	const refreshing = $derived(
 		(search.users.type === 'Success' && search.users.isRefreshing) ||
 			(search.status.type === 'Success' && search.status.isRefreshing)
 	);
 
 	$effect(() => {
-		query = searchQuerySegment;
-	});
-
-	$effect(() => {
-		if (requestedAccount !== null || search.defaultAccountType.type !== 'Success') return;
-		const account = search.defaultAccountType.data;
-		const segment = account.type === 'Specific' ? formatMicroBlogKey(account.accountKey) : 'guest';
-		void goto(appHref(searchUrl(searchQuerySegment, segment)), {
-			reset: false,
-			replace: true,
+		const next = searchQuerySegment;
+		untrack(() => {
+			query = next;
+			search.search(next);
 		});
 	});
-
-	function initialQueryFromUrl(): string {
-		return appUrl(page.url).searchParams.get('q') ?? '';
-	}
 
 	function submitSearch(): void {
 		const next = query.trim();
 		query = next;
-		void goto(appHref(searchUrl(next, accountSegment)), {
-			reset: false,
-			replace: true,
-		});
-	}
-
-	function selectAccount(profile: SearchUiProfile): void {
-		showAccountMenu = false;
-		void goto(appHref(searchUrl(searchQuerySegment, formatMicroBlogKey(profile.key))), {
-			reset: false,
-			replace: true,
-		});
-	}
-
-	function searchUrl(nextQuery: string, nextAccountSegment: string): string {
 		const params = new URLSearchParams();
-		if (nextAccountSegment) {
-			params.set('account', nextAccountSegment);
-		}
-		if (nextQuery) {
-			params.set('q', nextQuery);
-		}
+		if (requestedAccount) params.set('account', requestedAccount);
+		if (next) params.set('q', next);
 		const queryString = params.toString();
-		return queryString ? `/search?${queryString}` : '/search';
+		void goto(appHref(queryString ? `/search?${queryString}` : '/search'), {
+			reset: false,
+			replace: true,
+		});
 	}
 
-	function indexes<T>(state: PagingState<T>, limit: number): number[] {
+	function selectTab(index: number): void {
+		if (index === search.selectedIndex) return;
+		search.select(index);
+		window.scrollTo({ top: 0 });
+	}
+
+	function userIndexes(): number[] {
+		const state = search.users;
 		if (state.type !== 'Success') return [];
-		return Array.from({ length: Math.min(state.itemCount, limit) }, (_, index) => index);
+		return Array.from({ length: state.itemCount }, (_, index) => index);
 	}
 </script>
 
-	<div class="search-page">
-		<AppTopBar>
-			{#snippet start()}
-				<AppBackButton iconSize={14} />
-					<form class="search-shell" role="search" onsubmit={(event) => { event.preventDefault(); submitSearch(); }}>
-						<label class="input input-bordered input-sm search-input rounded-box">
-							<FaIcon name="Search" size={14} />
-							<input
-								bind:value={query}
-								type="search"
-								placeholder={m.discoverSearchPlaceholder()}
-								aria-label={m.discoverSearchPlaceholder()}
-							/>
-						</label>
-					</form>
-			{/snippet}
-
-		{#snippet end()}
-			{#if search.selectedAccount}
-				<div class="dropdown dropdown-end account-dropdown">
-					<button
-						class="btn btn-ghost btn-square btn-sm rounded-box"
-						type="button"
-						aria-label={search.selectedAccount.handle.display}
-						onclick={() => {
-							showAccountMenu = !showAccountMenu;
-						}}
-					>
-						<img class="account-avatar" src={search.selectedAccount.avatar?.url} alt="" />
-					</button>
-					{#if showAccountMenu && hasMultipleAccounts}
-						<ul class="menu dropdown-content z-20 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
-							{#each accounts as account (account.key.host + ':' + account.key.id)}
-								<li>
-									<button type="button" onclick={() => selectAccount(account)}>
-										<img class="menu-avatar" src={account.avatar?.url} alt="" />
-										<span>{account.handle.display}</span>
-									</button>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</div>
-			{/if}
+<div class="search-page">
+	<AppTopBar>
+		{#snippet start()}
+			<AppBackButton iconSize={14} />
+			<form class="search-shell" role="search" onsubmit={(event) => { event.preventDefault(); submitSearch(); }}>
+				<label class="input input-bordered input-sm search-input rounded-box">
+					<FaIcon name="Search" size={14} />
+					<input
+						bind:value={query}
+						type="search"
+						placeholder={m.discoverSearchPlaceholder()}
+						aria-label={m.discoverSearchPlaceholder()}
+					/>
+				</label>
+			</form>
 		{/snippet}
 
 		{#snippet bottom()}
+			<div class="search-tab-bar">
+				<div class="search-tabs" role="tablist" aria-label={m.kagariSearchTabsTitle()}>
+					{#each search.tabs as tab, index (tab.key)}
+						<button
+							class="search-tab"
+							class:active={index === search.selectedIndex}
+							type="button"
+							role="tab"
+							aria-selected={index === search.selectedIndex}
+							onclick={() => selectTab(index)}
+						>
+							{#if tab.mixed}
+								<FaIcon name="Rss" size={13} />
+								<span>{m.kagariSearchMixedTab()}</span>
+							{:else}
+								<img class="search-tab-avatar" src={tab.profile?.avatar?.url} alt={tab.profile?.handle.display ?? ''} />
+								<span>{tab.kind ? kagariSearchKindLabel(tab.kind) : ''}</span>
+							{/if}
+						</button>
+					{/each}
+				</div>
+				<a
+					class="btn btn-ghost btn-square btn-sm rounded-box"
+					href={appHref('/search/tabs')}
+					aria-label={m.kagariSearchTabsEdit()}
+					title={m.kagariSearchTabsEdit()}
+				>
+					<FaIcon name="Edit" size={13} />
+				</a>
+			</div>
 			{#if refreshing}
 				<progress class="progress progress-primary block h-0.5 w-full"></progress>
 			{/if}
@@ -151,47 +132,26 @@
 	</AppTopBar>
 
 	<section class="search-content">
-		{#if hasMultipleAccounts}
-			<div class="account-chips">
-				{#each accounts as account (account.key.host + ':' + account.key.id)}
-					<button
-						class:btn-primary={search.selectedAccount?.key.id === account.key.id && search.selectedAccount?.key.host === account.key.host}
-						class:btn-outline={search.selectedAccount?.key.id !== account.key.id || search.selectedAccount?.key.host !== account.key.host}
-						class="btn btn-sm rounded-box"
-						type="button"
-						onclick={() => selectAccount(account)}
-					>
-						<img class="chip-avatar" src={account.avatar?.url} alt="" />
-						<span>{account.handle.display}</span>
-					</button>
-				{/each}
-			</div>
-		{/if}
-
-		{#if hasQuery}
-			{#if requestedAccount === null && search.defaultAccountType.type === 'Error'}
-				<div class="alert alert-error rounded-box">
-					<span>{search.defaultAccountType.message ?? m.timelineUnableToLoadTimeline()}</span>
-				</div>
-			{:else if requestedAccount === null}
-				<div class="flex justify-center py-8">
-					<span class="loading loading-spinner" aria-label={m.searchTitle()}></span>
-				</div>
-			{:else if search.isSearchUnavailable || search.hasNoResults}
-				<p class="py-8 text-center text-base-content/60">
-					{search.isSearchUnavailable ? m.searchUnavailable() : m.searchNoResults()}
-				</p>
+		{#if search.tabs.length === 0}
+			<p class="py-8 text-center text-base-content/60">{m.kagariSearchTabsEmpty()}</p>
+		{:else if hasQuery}
+			{#if search.hasNoResults}
+				<p class="py-8 text-center text-base-content/60">{m.searchNoResults()}</p>
 			{/if}
-			<DiscoverSection title={m.searchUsers()} state={search.users}>
-				<div class="user-row">
+			{#if showsUsers}
+				<div class="user-list">
 					{#if search.users.type === 'Loading'}
-						{#each Array.from({ length: 4 }) as _, index (index)}
+						{#each Array.from({ length: 6 }) as _, index (index)}
 							<div class="user-card card rounded-box border border-base-300 bg-base-100">
 								{@render UserSkeleton()}
 							</div>
 						{/each}
+					{:else if search.users.type === 'Error'}
+						<div class="alert alert-error rounded-box">
+							<span>{search.users.message ?? m.timelineUnableToLoadTimeline()}</span>
+						</div>
 					{:else}
-						{#each indexes(search.users, 12) as index (index)}
+						{#each userIndexes() as index (index)}
 							{@const user = search.users.type === 'Success' ? search.users.peek(index) : null}
 							<div class="user-card card rounded-box border border-base-300 bg-base-100" use:loadWhenVisible={{ state: search.users, index }}>
 								{#if user}
@@ -203,11 +163,9 @@
 						{/each}
 					{/if}
 				</div>
-			</DiscoverSection>
-
-			<DiscoverSection title={m.searchStatus()} state={search.status}>
+			{:else}
 				<TimelineList listState={search.status as unknown as TimelinePagingState<UiTimelineV2>} />
-			</DiscoverSection>
+			{/if}
 		{/if}
 	</section>
 </div>
@@ -248,24 +206,60 @@
 		min-width: 0;
 	}
 
-	.account-avatar,
-	.menu-avatar,
-	.chip-avatar {
+	.search-tab-bar {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0 0.5rem 0.35rem 0.75rem;
+	}
+
+	.search-tabs {
+		display: flex;
+		flex: 1 1 auto;
+		min-width: 0;
+		gap: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.search-tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.search-tab {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2rem;
+		padding: 0.25rem 0.75rem 0.25rem 0.4rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+		cursor: pointer;
+		font-size: 0.85rem;
+		font-weight: 650;
+		white-space: nowrap;
+	}
+
+	.search-tab:hover {
+		background: var(--color-base-200);
+	}
+
+	.search-tab.active {
+		background: var(--color-primary);
+		color: var(--color-primary-content);
+	}
+
+	.search-tab-avatar {
+		width: 1.4rem;
+		height: 1.4rem;
 		flex: 0 0 auto;
 		border-radius: 999px;
 		object-fit: cover;
 		background: var(--color-base-300);
-	}
-
-	.account-avatar {
-		width: 1.8rem;
-		height: 1.8rem;
-	}
-
-	.menu-avatar,
-	.chip-avatar {
-		width: 1.25rem;
-		height: 1.25rem;
 	}
 
 	.search-content {
@@ -276,40 +270,10 @@
 		padding: 0.75rem;
 	}
 
-	.account-chips {
-		display: flex;
-		min-width: 0;
-		gap: 0.5rem;
-		overflow-x: auto;
-		padding-bottom: 0.1rem;
-		scrollbar-width: none;
-	}
-
-	.account-chips::-webkit-scrollbar,
-	.user-row::-webkit-scrollbar {
-		display: none;
-	}
-
-	.account-chips .btn {
-		flex: 0 0 auto;
-		max-width: 13rem;
-	}
-
-	.account-chips .btn span {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.user-row {
+	.user-list {
 		display: grid;
-		grid-auto-columns: minmax(15rem, 16rem);
-		grid-auto-flow: column;
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 		gap: 0.5rem;
-		overflow-x: auto;
-		padding-bottom: 0.15rem;
-		scrollbar-width: none;
 	}
 
 	.user-card {
@@ -335,11 +299,5 @@
 	:global(.search-page .card-mode .timeline-list-body),
 	:global(.search-page .card-mode .timeline-placeholder-body) {
 		padding: 0;
-	}
-
-	@media (max-width: 820px) {
-		.account-chips {
-			display: none;
-		}
 	}
 </style>

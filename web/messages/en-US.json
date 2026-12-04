@@ -1092,5 +1092,21 @@
   "kagariSettingsRemoteReactionsDescription": "Choose how Misskey reactions with custom emoji from other servers are shown",
   "kagariSettingsRemoteReactionsAsIs": "As is",
   "kagariSettingsRemoteReactionsMergeIntoHeart": "Merge into ♡",
-  "kagariSettingsRemoteReactionsHidden": "Hide"
+  "kagariSettingsRemoteReactionsHidden": "Hide",
+  "kagariSearchKindPosts": "Posts",
+  "kagariSearchKindTop": "Top",
+  "kagariSearchKindLatest": "Latest",
+  "kagariSearchKindUsers": "Users",
+  "kagariSearchKindMedia": "Media",
+  "kagariSearchKindOldest": "Oldest",
+  "kagariSearchKindPopular": "Popular",
+  "kagariSearchTabsTitle": "Search tabs",
+  "kagariSearchTabsEdit": "Edit search tabs",
+  "kagariSearchTabsAdd": "Add a tab",
+  "kagariSearchTabsEmpty": "No search tabs",
+  "kagariSearchMixedTab": "All",
+  "kagariSearchMixedTabSetting": "Show the All tab",
+  "kagariSearchMixedTabSettingDescription": "Mixes the results of the search tabs set to show in All, ordered by time",
+  "kagariSearchMixedShow": "Show in All",
+  "kagariSearchMixedShowDescription": "Include the results of this tab in the All tab"
 }

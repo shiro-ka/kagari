@@ -1092,5 +1092,21 @@
   "kagariSettingsRemoteReactionsDescription": "Misskey で、ほかのサーバーのカスタム絵文字のリアクションをどう出すかを選びます",
   "kagariSettingsRemoteReactionsAsIs": "そのまま",
   "kagariSettingsRemoteReactionsMergeIntoHeart": "♡にまとめる",
-  "kagariSettingsRemoteReactionsHidden": "表示しない"
+  "kagariSettingsRemoteReactionsHidden": "表示しない",
+  "kagariSearchKindPosts": "投稿",
+  "kagariSearchKindTop": "話題",
+  "kagariSearchKindLatest": "最新",
+  "kagariSearchKindUsers": "ユーザー",
+  "kagariSearchKindMedia": "メディア",
+  "kagariSearchKindOldest": "古い順",
+  "kagariSearchKindPopular": "人気順",
+  "kagariSearchTabsTitle": "検索のタブ",
+  "kagariSearchTabsEdit": "検索のタブを編集",
+  "kagariSearchTabsAdd": "タブを足す",
+  "kagariSearchTabsEmpty": "検索のタブがありません",
+  "kagariSearchMixedTab": "まとめて",
+  "kagariSearchMixedTabSetting": "まとめてのタブを出す",
+  "kagariSearchMixedTabSettingDescription": "「まとめてに表示」がオンの検索のタブの結果を、時刻順に1つにまとめます",
+  "kagariSearchMixedShow": "まとめてに表示",
+  "kagariSearchMixedShowDescription": "まとめてのタブに、このタブの結果を含めます"
 }
