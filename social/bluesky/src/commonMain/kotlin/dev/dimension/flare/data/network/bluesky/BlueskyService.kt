@@ -15,12 +15,12 @@ import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.http.Url
 import io.ktor.util.AttributeKey
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import sh.christian.ozone.BlueskyApi
 import sh.christian.ozone.XrpcBlueskyApi
 import sh.christian.ozone.api.Nsid
@@ -124,19 +124,26 @@ internal data class BlueskyService private constructor(
 
     fun newBaseUrlService(baseUrl: String): BlueskyService = copy(baseUrlFlow = flowOf(baseUrl))
 
-    private val kagariProxyServices = MutableStateFlow<Map<String, BlueskyService>>(emptyMap())
+    private val kagariProxyMutex = Mutex()
+    private val kagariProxyServices = LinkedHashMap<String, BlueskyService>()
 
-    private fun kagariProxyService(
+    private suspend fun kagariProxyService(
         key: String,
         create: () -> BlueskyService,
     ): BlueskyService =
-        kagariProxyServices.value[key]
-            ?: create().also { service -> kagariProxyServices.update { it + (key to service) } }
+        kagariProxyMutex.withLock {
+            val service = kagariProxyServices.remove(key) ?: create()
+            kagariProxyServices[key] = service
+            while (kagariProxyServices.size > KAGARI_MAX_PROXY_SERVICES) {
+                kagariProxyServices.remove(kagariProxyServices.keys.first())
+            }
+            service
+        }
 
-    fun kagariForLabeler(did: String): BlueskyService =
+    suspend fun kagariForLabeler(did: String): BlueskyService =
         kagariProxyService("labeler:$did") { copy(kagariLabelerProxy = "$did#atproto_labeler") }
 
-    fun kagariForFeedGenerator(did: String): BlueskyService =
+    suspend fun kagariForFeedGenerator(did: String): BlueskyService =
         kagariProxyService("feed:$did") { copy(kagariFeedGeneratorProxy = "$did#bsky_fg") }
 }
 
@@ -183,3 +190,5 @@ private val BaseUrlPlugin =
             }
         }
     }
+
+private const val KAGARI_MAX_PROXY_SERVICES = 16
