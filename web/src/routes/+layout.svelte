@@ -98,6 +98,7 @@
 			const top = target.scrollTop;
 			const last = lastTops.get(target) ?? top;
 			lastTops.set(target, top);
+			if (top === last) return;
 			if (top <= 0) bottomBarCollapsed = false;
 			else if (top - last > 4) bottomBarCollapsed = true;
 			else if (last - top > 4) bottomBarCollapsed = false;
