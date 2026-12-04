@@ -54,6 +54,8 @@ public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImage
                 val before = draft.takeSuccess() ?: return onResult(false)
                 scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
                     current.save(before, after, images)
+                    val reloaded = kagariLoadState { current.load() }
+                    if (reloaded is UiState.Success) draft = reloaded
                 }
             }
         }

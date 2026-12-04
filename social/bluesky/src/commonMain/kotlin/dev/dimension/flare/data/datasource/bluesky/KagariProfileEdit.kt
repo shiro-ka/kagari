@@ -6,6 +6,7 @@ import com.atproto.repo.DeleteRecordRequest
 import dev.dimension.flare.data.datasource.microblog.KagariProfileDraftImages
 import dev.dimension.flare.data.datasource.microblog.KagariProfileEditor
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImageChanges
+import dev.dimension.flare.data.network.bluesky.BlueskyService
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,7 +32,10 @@ public data class KagariProfileDraft(
     val links: List<KagariProfileLink>,
     override val avatarUrl: String?,
     override val bannerUrl: String?,
+    val recordCid: String? = null,
 ) : KagariProfileDraftImages
+
+public class KagariProfileChangedException : IllegalStateException("The profile was changed elsewhere")
 
 internal class KagariBlueskyProfileEditor(
     private val dataSource: BlueskyDataSource,
@@ -39,7 +43,8 @@ internal class KagariBlueskyProfileEditor(
     override suspend fun load(): KagariProfileDraft {
         val service = dataSource.kagariService()
         val did = Did(did = dataSource.accountKey.id)
-        val record = service.kagariProfileRecord(did)
+        val stored = service.kagariProfileRecordWithCid(did)
+        val record = stored.value
         val view = service.getProfile(GetProfileQueryParams(actor = did)).requireResponse()
         return KagariProfileDraft(
             displayName = record.string("displayName"),
@@ -56,6 +61,7 @@ internal class KagariBlueskyProfileEditor(
                 },
             avatarUrl = view.avatar?.uri,
             bannerUrl = view.banner?.uri,
+            recordCid = stored.cid?.cid,
         )
     }
 
@@ -67,6 +73,7 @@ internal class KagariBlueskyProfileEditor(
         val service = dataSource.kagariService()
         val repo = Did(did = dataSource.accountKey.id)
         val stored = service.kagariProfileRecordWithCid(repo)
+        if (stored.cid?.cid != before.recordCid) throw KagariProfileChangedException()
         val updated = stored.value.toMutableMap()
         updated["\$type"] = JsonPrimitive("app.bsky.actor.profile")
         updated.setOrRemove("displayName", after.displayName)
@@ -81,6 +88,7 @@ internal class KagariBlueskyProfileEditor(
         } else if (images.removeBanner) {
             updated.remove("banner")
         }
+        val createdUris = mutableListOf<String>()
         val refs =
             after.links.map { link ->
                 val same = before.links.firstOrNull { it.uri != null && it.uri == link.uri }
@@ -102,6 +110,7 @@ internal class KagariBlueskyProfileEditor(
                                         }.bskyJson(),
                                 ),
                             ).requireResponse()
+                    createdUris += created.uri.atUri
                     created.uri.atUri to created.cid.cid
                 }
             }
@@ -118,23 +127,31 @@ internal class KagariBlueskyProfileEditor(
                     },
                 )
         }
-        service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
+        try {
+            service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
+        } catch (cause: Exception) {
+            createdUris.forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
+            throw cause
+        }
         val keptUris = refs.map { it.first }.toSet()
         before.links
             .mapNotNull { it.uri }
             .filterNot { it in keptUris }
-            .forEach { uri ->
-                runCatching {
-                    service.deleteRecord(
-                        DeleteRecordRequest(
-                            repo = repo,
-                            collection = Nsid("app.bsky.actor.link"),
-                            rkey = RKey(uri.substringAfterLast('/')),
-                        ),
-                    )
-                }
-            }
+            .forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
     }
+}
+
+private suspend fun BlueskyService.deleteLinkRecord(
+    repo: Did,
+    uri: String,
+) {
+    deleteRecord(
+        DeleteRecordRequest(
+            repo = repo,
+            collection = Nsid("app.bsky.actor.link"),
+            rkey = RKey(uri.substringAfterLast('/')),
+        ),
+    ).requireResponse()
 }
 
 private fun JsonObject.string(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
