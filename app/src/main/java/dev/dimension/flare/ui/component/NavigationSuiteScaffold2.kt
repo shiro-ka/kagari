@@ -7,7 +7,11 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateIntOffsetAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector2D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -23,10 +27,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
@@ -70,7 +74,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collection.MutableVector
@@ -81,28 +85,27 @@ import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.CaretDown
@@ -113,9 +116,10 @@ import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
 import dev.dimension.flare.data.model.resolveBehavior
 import dev.dimension.flare.ui.theme.segmentedShapes2
-import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import soup.compose.material.motion.animation.materialElevationScaleIn
 import soup.compose.material.motion.animation.materialElevationScaleOut
+import kotlin.math.roundToInt
 
 val LocalBottomBarHeight = androidx.compose.runtime.staticCompositionLocalOf<Dp> { 0.dp }
 val LocalBottomBarShowing = androidx.compose.runtime.staticCompositionLocalOf<Boolean> { false }
@@ -152,101 +156,9 @@ class FabCompanion {
     var request by mutableStateOf<FabCompanionRequest?>(null)
 }
 
-private class FabCompanionGeometry(
-    val barBoxSize: IntSize,
-    val fab: Rect?,
-    val barRight: Float?,
-    val barLeft: Float?,
-    val barTop: Float?,
-    val barBottom: Float?,
-    val floating: Boolean,
-)
-
-private class FabCompanionAnchor {
-    private var container: LayoutCoordinates? = null
-    private var barBox: LayoutCoordinates? = null
-    private val bars = mutableMapOf<BottomBarState, LayoutCoordinates>()
-    private val barSurfaces = mutableMapOf<BottomBarState, LayoutCoordinates>()
-    private val fabs = mutableMapOf<BottomBarState, LayoutCoordinates>()
-    private var target: BottomBarState? = null
-
-    var geometry by mutableStateOf<FabCompanionGeometry?>(null)
-        private set
-
-    var footprint by mutableStateOf<Float?>(null)
-        private set
-
-    fun onContainerPositioned(coordinates: LayoutCoordinates) {
-        container = coordinates
-        updateFootprint()
-    }
-
-    fun onBarRemoved() {
-        footprint = 0f
-    }
-
-    fun onBarSurfacePositioned(
-        state: BottomBarState,
-        coordinates: LayoutCoordinates,
-    ) {
-        barSurfaces[state] = coordinates
-        updateFootprint()
-    }
-
-    fun onTargetChanged(state: BottomBarState) {
-        target = state
-        update()
-        updateFootprint()
-    }
-
-    fun onBarBoxPositioned(coordinates: LayoutCoordinates) {
-        barBox = coordinates
-        update()
-    }
-
-    fun onBarPositioned(
-        state: BottomBarState,
-        coordinates: LayoutCoordinates,
-    ) {
-        bars[state] = coordinates
-        update()
-    }
-
-    fun onFabPositioned(
-        state: BottomBarState,
-        coordinates: LayoutCoordinates,
-    ) {
-        fabs[state] = coordinates
-        update()
-        updateFootprint()
-    }
-
-    private fun updateFootprint() {
-        val box = container?.takeIf { it.isAttached } ?: return
-        val current = target ?: return
-        val top =
-            listOfNotNull(fabs[current], barSurfaces[current])
-                .filter { it.isAttached }
-                .minOfOrNull { box.localBoundingBoxOf(it, clipBounds = false).top } ?: return
-        footprint = (box.size.height - top).coerceAtLeast(0f)
-    }
-
-    private fun update() {
-        val box = barBox?.takeIf { it.isAttached } ?: return
-        val current = target ?: return
-        val fabRect = fabs[current]?.takeIf { it.isAttached }?.let { box.localBoundingBoxOf(it, clipBounds = false) }
-        val barRect = bars[current]?.takeIf { it.isAttached }?.let { box.localBoundingBoxOf(it, clipBounds = false) }
-        geometry =
-            FabCompanionGeometry(
-                barBoxSize = box.size,
-                fab = fabRect ?: geometry?.fab,
-                barRight = barRect?.right,
-                barLeft = barRect?.left,
-                barTop = barRect?.top,
-                barBottom = barRect?.bottom,
-                floating = current.isFloating,
-            )
-    }
+@Stable
+private class BottomDockFootprint {
+    var covered by mutableStateOf<Float?>(null)
 }
 
 @OptIn(
@@ -386,14 +298,9 @@ fun NavigationSuiteScaffold2(
                     )
                 }
             }
-            val fabCompanionAnchor = remember { FabCompanionAnchor() }
-            Box(
-                modifier = Modifier.onGloballyPositioned(fabCompanionAnchor::onContainerPositioned),
-            ) {
+            val dockFootprint = remember { BottomDockFootprint() }
+            Box {
                 val fabCompanion = remember { FabCompanion() }
-                SideEffect {
-                    fabCompanionAnchor.onTargetChanged(bottomBarState)
-                }
                 val bottomBarVisible =
                     layoutType == NavigationSuiteType.NavigationBar &&
                         scope.itemList.any { item -> item is NavigationSuiteItem.DefaultItem && item.selected } &&
@@ -425,9 +332,9 @@ fun NavigationSuiteScaffold2(
                 val latestSystemBottom by rememberUpdatedState(systemBottom)
                 val latestPodcastHeight by rememberUpdatedState(if (isPodcastShowing) bottomBarHeight else 0.dp)
                 val bottomBarCoverage =
-                    remember(fabCompanionAnchor, density) {
+                    remember(dockFootprint, density) {
                         derivedStateOf {
-                            val measured = fabCompanionAnchor.footprint
+                            val measured = dockFootprint.covered
                             if (measured == null || !latestReserving) {
                                 null
                             } else {
@@ -499,40 +406,21 @@ fun NavigationSuiteScaffold2(
                     )
                 }
 
-                androidx.compose.animation.AnimatedVisibility(
-                    bottomBarVisible,
-                    enter = slideInVertically { it },
-                    exit = slideOutVertically { it },
+                BottomDock(
+                    state = bottomBarState,
+                    barVisible = bottomBarVisible,
+                    fabShowing = showFab,
+                    footprint = dockFootprint,
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .align(Alignment.BottomCenter),
-                ) {
-                    DisposableEffect(fabCompanionAnchor) {
-                        onDispose {
-                            fabCompanionAnchor.onBarRemoved()
-                        }
-                    }
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned(fabCompanionAnchor::onBarBoxPositioned),
-                    ) {
-                        SharedTransitionLayout(
-                            modifier = Modifier.align(Alignment.BottomStart),
-                        ) {
+                    bar = {
+                        SharedTransitionLayout {
                             AnimatedContent(
                                 bottomBarState,
                             ) { bottomBarState ->
                                 BottomBar(
-                                    modifier =
-                                        Modifier.onGloballyPositioned {
-                                            fabCompanionAnchor.onBarPositioned(bottomBarState, it)
-                                        },
-                                    onSurfacePositioned = {
-                                        fabCompanionAnchor.onBarSurfacePositioned(bottomBarState, it)
-                                    },
                                     state = bottomBarState,
                                     provider = scope,
                                     animatedVisibilityScope = this@AnimatedContent,
@@ -540,16 +428,10 @@ fun NavigationSuiteScaffold2(
                                 )
                             }
                         }
+                    },
+                    fab = {
                         androidx.compose.animation.AnimatedVisibility(
                             showFab,
-                            modifier =
-                                Modifier.align(
-                                    if (!bottomBarState.isFloating) {
-                                        Alignment.BottomEnd
-                                    } else {
-                                        Alignment.CenterEnd
-                                    },
-                                ),
                             enter =
                                 materialElevationScaleIn(
                                     initialAlpha = 0f,
@@ -565,24 +447,16 @@ fun NavigationSuiteScaffold2(
                                 ) { bottomBarState ->
                                     BottomFab(
                                         state = bottomBarState,
-                                        bottomBarHeight = bottomBarHeight,
                                         animatedVisibilityScope = this@AnimatedContent,
                                         onFabClicked = onFabClicked,
-                                        onCirclePositioned = {
-                                            fabCompanionAnchor.onFabPositioned(bottomBarState, it)
-                                        },
                                     )
                                 }
                             }
                         }
-                    }
-                }
-
-                FabCompanionButton(
-                    request = fabCompanion.request,
-                    geometry = fabCompanionAnchor.geometry,
-                    fabShowing = showFab && bottomBarVisible,
-                    modifier = Modifier.align(AbsoluteAlignment.BottomLeft),
+                    },
+                    companion = {
+                        FabCompanionButton(request = fabCompanion.request)
+                    },
                 )
             }
         }
@@ -590,78 +464,15 @@ fun NavigationSuiteScaffold2(
 }
 
 @Composable
-private fun FabCompanionButton(
-    request: FabCompanionRequest?,
-    geometry: FabCompanionGeometry?,
-    fabShowing: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
+private fun FabCompanionButton(request: FabCompanionRequest?) {
     var lastRequest by remember { mutableStateOf(request) }
     if (request != null) {
         lastRequest = request
     }
-    val shown = lastRequest
-    if (geometry == null || shown == null) {
-        return
-    }
-    val size = with(density) { 34.dp.toPx() }
-    val gap = with(density) { 12.dp.toPx() }
-    val fabRect =
-        geometry.fab ?: with(density) {
-            val fabSize = 56.dp.toPx()
-            val horizontalInset =
-                when (layoutDirection) {
-                    LayoutDirection.Ltr -> WindowInsets.systemBars.getRight(this, layoutDirection)
-                    LayoutDirection.Rtl -> WindowInsets.systemBars.getLeft(this, layoutDirection)
-                }
-            val footprint = 72.dp.toPx() + WindowInsets.systemBars.getBottom(this)
-            val top =
-                if (!geometry.floating && geometry.barTop != null) {
-                    geometry.barTop - 32.dp.toPx() - fabSize
-                } else {
-                    (geometry.barBoxSize.height - footprint) / 2f + 8.dp.toPx()
-                }
-            val left =
-                when (layoutDirection) {
-                    LayoutDirection.Ltr -> geometry.barBoxSize.width - horizontalInset - 16.dp.toPx() - fabSize
-                    LayoutDirection.Rtl -> horizontalInset + 16.dp.toPx()
-                }
-            Rect(left, top, left + fabSize, top + fabSize)
-        }
-    val besideLeft =
-        when (layoutDirection) {
-            LayoutDirection.Ltr -> fabRect.left - gap - size
-            LayoutDirection.Rtl -> fabRect.right + gap
-        }
-    val besideTop = fabRect.center.y - size / 2f
-    val overlapsBarRow =
-        geometry.barTop != null &&
-            geometry.barBottom != null &&
-            geometry.barTop < besideTop + size &&
-            geometry.barBottom > besideTop
-    val collidesWithBar =
-        overlapsBarRow &&
-            when (layoutDirection) {
-                LayoutDirection.Ltr -> geometry.barRight?.let { it > besideLeft } == true
-                LayoutDirection.Rtl -> geometry.barLeft?.let { it < besideLeft + size } == true
-            }
-    val topLeft =
-        when {
-            !fabShowing -> Offset(fabRect.center.x - size / 2f, fabRect.center.y - size / 2f)
-            collidesWithBar -> Offset(fabRect.center.x - size / 2f, fabRect.top - gap - size)
-            else -> Offset(besideLeft, besideTop)
-        }
-    val target =
-        IntOffset(
-            topLeft.x.roundToInt(),
-            (topLeft.y + size - geometry.barBoxSize.height).roundToInt(),
-        )
-    val offset by animateIntOffsetAsState(target)
+    val shown = lastRequest ?: return
     androidx.compose.animation.AnimatedVisibility(
         request != null,
-        modifier = modifier.absoluteOffset { offset },
+        modifier = Modifier.animatePlacement(),
         enter = materialElevationScaleIn(initialAlpha = 0f),
         exit = materialElevationScaleOut(targetAlpha = 0f),
     ) {
@@ -669,13 +480,139 @@ private fun FabCompanionButton(
             onClick = shown.onClick,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(FabCompanionSize),
         ) {
             Icon(
                 imageVector = shown.icon,
                 contentDescription = shown.contentDescription,
                 modifier = Modifier.size(16.dp),
             )
+        }
+    }
+}
+
+private val FabCompanionSize = 34.dp
+
+@Composable
+private fun Modifier.animatePlacement(): Modifier {
+    val scope = rememberCoroutineScope()
+    val placement = remember { PlacementAnimation() }
+    return onPlaced { placement.target = it.positionInParent().round() }
+        .offset {
+            val target = placement.target ?: return@offset IntOffset.Zero
+            val animation = placement.animation ?: Animatable(target, IntOffset.VectorConverter).also { placement.animation = it }
+            if (animation.targetValue != target) {
+                scope.launch { animation.animateTo(target, spring(stiffness = Spring.StiffnessMediumLow)) }
+            }
+            animation.value - target
+        }
+}
+
+private class PlacementAnimation {
+    var target: IntOffset? = null
+    var animation: Animatable<IntOffset, AnimationVector2D>? = null
+}
+
+@Composable
+private fun BottomDock(
+    state: BottomBarState,
+    barVisible: Boolean,
+    fabShowing: Boolean,
+    footprint: BottomDockFootprint,
+    bar: @Composable () -> Unit,
+    fab: @Composable () -> Unit,
+    companion: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hidden = remember { Animatable(if (barVisible) 0f else 1f) }
+    LaunchedEffect(barVisible) {
+        hidden.animateTo(if (barVisible) 0f else 1f, spring(stiffness = Spring.StiffnessMediumLow))
+    }
+    val insets = WindowInsets.systemBars
+    Layout(
+        contents = listOf(bar, fab, companion),
+        modifier = modifier,
+    ) { (barMeasurables, fabMeasurables, companionMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val barPlaceables = barMeasurables.map { it.measure(loose) }
+        val fabPlaceables = fabMeasurables.map { it.measure(loose) }
+        val companionPlaceables = companionMeasurables.map { it.measure(loose) }
+        val width = constraints.maxWidth
+        val endInset =
+            if (layoutDirection == LayoutDirection.Ltr) {
+                insets.getRight(this, layoutDirection)
+            } else {
+                insets.getLeft(this, layoutDirection)
+            }
+        val barWidth = barPlaceables.maxOfOrNull { it.width } ?: 0
+        val barHeight = barPlaceables.maxOfOrNull { it.height } ?: 0
+        val fabSize =
+            fabPlaceables.maxOfOrNull { maxOf(it.width, it.height) }?.takeIf { it > 0 }
+                ?: (if (state.isCompact) 40.dp else 56.dp).roundToPx()
+        val companionSize = FabCompanionSize.roundToPx()
+        val gap = 12.dp.roundToPx()
+        val surfaceBottom: Int
+        val surfaceTop: Int
+        val surfaceEnd: Int
+        val fabBottom: Int
+        if (state.isFloating) {
+            val padding = 8.dp.roundToPx()
+            surfaceBottom = insets.getBottom(this) + padding
+            surfaceTop = barHeight - padding
+            surfaceEnd = barWidth - 16.dp.roundToPx() - endInset
+            fabBottom = (surfaceBottom + surfaceTop - fabSize) / 2
+        } else {
+            surfaceBottom = 0
+            surfaceTop = barHeight
+            surfaceEnd = barWidth
+            fabBottom = surfaceTop + 24.dp.roundToPx()
+        }
+        val fabStart = width - endInset - 16.dp.roundToPx() - fabSize
+        val fabCenterBottom = fabBottom + fabSize / 2
+        val besideStart = fabStart - gap - companionSize
+        val besideBottom = fabCenterBottom - companionSize / 2
+        val besideOverlapsBar =
+            besideBottom < surfaceTop &&
+                besideBottom + companionSize > surfaceBottom &&
+                surfaceEnd > besideStart
+        val companionStart: Int
+        val companionBottom: Int
+        when {
+            !fabShowing || !barVisible -> {
+                companionStart = fabStart + (fabSize - companionSize) / 2
+                companionBottom = besideBottom
+            }
+            besideOverlapsBar -> {
+                companionStart = fabStart + (fabSize - companionSize) / 2
+                companionBottom = fabBottom + fabSize + gap
+            }
+            else -> {
+                companionStart = besideStart
+                companionBottom = besideBottom
+            }
+        }
+        val dockTop = maxOf(barHeight, fabBottom + fabSize)
+        val height = maxOf(dockTop, companionBottom + companionSize)
+        val progress = hidden.value
+        val slide = (progress * dockTop).roundToInt()
+        val covered = (maxOf(surfaceTop, if (fabShowing) fabBottom + fabSize else 0) - slide).coerceAtLeast(0)
+        layout(width, height) {
+            if (progress < 1f) {
+                barPlaceables.forEach { it.placeRelative(0, height - it.height + slide) }
+                fabPlaceables.forEach {
+                    it.placeRelative(
+                        fabStart + (fabSize - it.width) / 2,
+                        height - fabBottom - fabSize + (fabSize - it.height) / 2 + slide,
+                    )
+                }
+            }
+            companionPlaceables.forEach {
+                it.placeRelative(companionStart, height - companionBottom - companionSize)
+            }
+            val coveredValue = covered.toFloat()
+            if (footprint.covered != coveredValue) {
+                footprint.covered = coveredValue
+            }
         }
     }
 }
@@ -733,8 +670,6 @@ private fun SharedTransitionScope.BottomFab(
     state: BottomBarState,
     animatedVisibilityScope: AnimatedVisibilityScope,
     onFabClicked: () -> Unit,
-    bottomBarHeight: Dp,
-    onCirclePositioned: (LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Glassify(
@@ -748,23 +683,7 @@ private fun SharedTransitionScope.BottomFab(
                 .sharedElement(
                     rememberSharedContentState("compose_fab"),
                     animatedVisibilityScope = animatedVisibilityScope,
-                ).padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp,
-                ).windowInsetsPadding(
-                    WindowInsets.systemBars.only(
-                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                    ),
-                ).let {
-                    if (state.isFloating) {
-                        it
-                    } else {
-                        it.padding(
-                            bottom = bottomBarHeight + 24.dp,
-                        )
-                    }
-                }.onGloballyPositioned(onCirclePositioned)
-                .size(
+                ).size(
                     if (state.isCompact) {
                         40.dp
                     } else {
@@ -822,7 +741,6 @@ private fun SharedTransitionScope.BottomBar(
     provider: NavigationSuiteItemProvider,
     animatedVisibilityScope: AnimatedVisibilityScope,
     showBottomBarLabels: Boolean,
-    onSurfacePositioned: (LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isFloating = state.isFloating
@@ -850,7 +768,7 @@ private fun SharedTransitionScope.BottomBar(
                     } else {
                         it
                     }
-                }.onGloballyPositioned(onSurfacePositioned),
+                },
     ) {
         Row(
             modifier =
