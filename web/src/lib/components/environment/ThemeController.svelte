@@ -24,7 +24,7 @@
 		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.bottomBarBehavior : 'MinimizeOnScroll'
 	);
 	const showBottomBarLabels = $derived(
-		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.showBottomBarLabels : true
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.showBottomBarLabels : false
 	);
 	const resolvedTheme = $derived(themeSetting === 'SYSTEM' ? (systemDark ? 'dark' : 'light') : themeSetting.toLowerCase());
 
