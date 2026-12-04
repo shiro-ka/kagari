@@ -1,17 +1,28 @@
 package dev.dimension.flare.ui.component.status
 
+import dev.dimension.flare.data.datasource.microblog.KagariPostActionPlatforms
 import dev.dimension.flare.ui.model.ClickContext
 import dev.dimension.flare.ui.model.UiMedia
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.route.DeeplinkRoute
 import dev.dimension.flare.ui.route.toUri
 
+public fun UiTimelineV2.Post.resolvedMediaClickPolicy(
+    pixivOpensPost: Boolean,
+): UiTimelineV2.Post.MediaClickPolicy =
+    if (pixivOpensPost && platformId == KagariPostActionPlatforms.PIXIV) {
+        UiTimelineV2.Post.MediaClickPolicy.OpenPostClickEvent
+    } else {
+        mediaClickPolicy
+    }
+
 internal fun UiTimelineV2.Post.openMedia(
     index: Int,
     launcher: (String) -> Unit,
+    pixivOpensPost: Boolean = false,
 ) {
     val media = images.getOrNull(index) ?: return
-    when (mediaClickPolicy) {
+    when (resolvedMediaClickPolicy(pixivOpensPost)) {
         UiTimelineV2.Post.MediaClickPolicy.OpenStatusMedia -> {
             launcher(statusMediaRoute(media, index).toUri())
         }

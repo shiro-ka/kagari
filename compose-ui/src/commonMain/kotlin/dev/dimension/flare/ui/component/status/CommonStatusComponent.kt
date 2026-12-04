@@ -230,6 +230,7 @@ public fun CommonStatusComponent(
             return@CompositionLocalProvider
         }
         val uriHandler = LocalUriHandler.current
+        val pixivOpensPost = LocalGlobalAppearance.current.kagariPixivOpenPostOnMediaClick
         val openPostLabel = stringResource(Res.string.status_open_post)
         val appearanceSettings = LocalTimelineAppearance.current
         val isGalleryFallback = LocalEffectiveTimelineDisplayMode.current == TimelineDisplayMode.Gallery
@@ -580,6 +581,7 @@ public fun CommonStatusComponent(
                             item.openMedia(
                                 index = index,
                                 launcher = uriHandler::openUri,
+                                pixivOpensPost = pixivOpensPost,
                             )
                         },
                     )

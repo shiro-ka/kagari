@@ -74,6 +74,12 @@ public object AppearanceKeys {
 
     public object KagariShortenLinks : Global<Boolean>("app.kagari_shorten_links", true, Boolean.serializer())
 
+    public object KagariPixivOpenPostOnMediaClick : Global<Boolean>(
+        "app.kagari_pixiv_open_post_on_media_click",
+        false,
+        Boolean.serializer(),
+    )
+
     public object KagariRemoteReactionMode : Global<AppearanceKagariRemoteReactionMode>(
         "app.kagari_remote_reaction_mode",
         AppearanceKagariRemoteReactionMode.AsIs,
@@ -183,6 +189,7 @@ public object AppearanceKeys {
             KagariShowHiddenReplies,
             KagariSearchTop,
             KagariShortenLinks,
+            KagariPixivOpenPostOnMediaClick,
             KagariRemoteReactionMode,
             KagariReactionLayout,
             KagariAvailableReactionsFirst,

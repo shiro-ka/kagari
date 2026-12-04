@@ -81,6 +81,7 @@ import dev.dimension.flare.ui.component.ErrorContent
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.FlareTopAppBar
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.ProfileHeader
 import dev.dimension.flare.ui.component.ProfileHeaderLoading
@@ -98,6 +99,7 @@ import dev.dimension.flare.ui.component.status.ListEmptyView
 import dev.dimension.flare.ui.component.status.MediaItem
 import dev.dimension.flare.ui.component.status.StatusComponentDefaults
 import dev.dimension.flare.ui.component.status.StatusPlaceholder
+import dev.dimension.flare.ui.component.status.resolvedMediaClickPolicy
 import dev.dimension.flare.ui.component.status.status
 import dev.dimension.flare.ui.component.status.statusLoadingPlaceholders
 import dev.dimension.flare.ui.model.ClickContext
@@ -779,6 +781,7 @@ private fun ProfileMediaTab(
 ) {
     val isBigScreen = isBigScreen()
     val uriHandler = LocalUriHandler.current
+    val pixivOpensPost = LocalGlobalAppearance.current.kagariPixivOpenPostOnMediaClick
     CompositionLocalProvider(
         LocalTimelineAppearance provides
             LocalTimelineAppearance.current.copy(
@@ -832,7 +835,7 @@ private fun ProfileMediaTab(
                                 .clipToBounds()
                                 .clickable {
                                     item.status.contentPostOrNull()?.let { content ->
-                                        when (content.mediaClickPolicy) {
+                                        when (content.resolvedMediaClickPolicy(pixivOpensPost)) {
                                             UiTimelineV2.Post.MediaClickPolicy.OpenStatusMedia -> {
                                                 onItemClicked(
                                                     item.statusKey,

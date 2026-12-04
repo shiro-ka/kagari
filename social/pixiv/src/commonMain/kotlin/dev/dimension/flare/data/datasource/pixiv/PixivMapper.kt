@@ -154,7 +154,6 @@ internal fun PixivIllust.toUiTimeline(
                     accountType = AccountType.Specific(accountKey),
                 ),
             ),
-        mediaClickPolicy = UiTimelineV2.Post.MediaClickPolicy.OpenPostClickEvent,
         accountType = AccountType.Specific(accountKey),
     ).bindMediaProxy()
 }

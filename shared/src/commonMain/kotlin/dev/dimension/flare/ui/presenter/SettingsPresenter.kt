@@ -239,6 +239,10 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
             update(AppearanceKeys.KagariShortenLinks, value)
         }
 
+        public fun updateKagariPixivOpenPostOnMediaClick(value: Boolean) {
+            update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, value)
+        }
+
         public fun updateKagariRemoteReactionMode(value: KagariRemoteReactionMode) {
             update(AppearanceKeys.KagariRemoteReactionMode, value)
         }

@@ -33,6 +33,7 @@ import dev.dimension.flare.compose.ui.feed_open_article
 import dev.dimension.flare.data.model.TimelineDisplayMode
 import dev.dimension.flare.data.model.VideoAutoplay
 import dev.dimension.flare.ui.component.AvatarComponent
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.NetworkImage
 import dev.dimension.flare.ui.component.RichText
@@ -99,6 +100,7 @@ private fun GalleryPostTile(
         PlatformTheme.colorScheme.card.compositeOver(LocalStatusBackgroundColor.current ?: PlatformTheme.colorScheme.background),
 ) {
     val uriHandler = LocalUriHandler.current
+    val pixivOpensPost = LocalGlobalAppearance.current.kagariPixivOpenPostOnMediaClick
     val appearance = LocalTimelineAppearance.current
     var isMenuExpanded by remember(post.itemKey) { mutableStateOf(false) }
     val showOriginalWithTranslation = appearance.aiConfig.showOriginalWithTranslation
@@ -150,6 +152,7 @@ private fun GalleryPostTile(
                             post.openMedia(
                                 index = 0,
                                 launcher = uriHandler::openUri,
+                                pixivOpensPost = pixivOpensPost,
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
