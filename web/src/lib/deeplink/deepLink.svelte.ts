@@ -28,6 +28,8 @@ export function createDeepLinkContext(
 	openRoute: (route: string) => void,
 	openLink: (url: string) => void
 ): DeepLinkContext {
+	const supportedUrls = new Map<string, boolean>();
+
 	return {
 		state,
 		handle: (url: string) => {
@@ -46,8 +48,6 @@ export function createDeepLinkContext(
 			state.vote(poll as unknown as Parameters<WebDeepLinkPresenterState['vote']>[0], selectedOptions);
 		},
 	};
-
-	const supportedUrls = new Map<string, boolean>();
 
 	function supported(clickEvent: Extract<ClickEvent, { type: 'Deeplink' }>): boolean {
 		const url = clickEvent.url;
