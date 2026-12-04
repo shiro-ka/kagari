@@ -658,14 +658,15 @@ internal class BlueskyDataSource(
                     }
                 collections.forEach { collection ->
                     runCatching {
-                        service.deleteRecord(
-                            DeleteRecordRequest(
-                                repo = Did(did = accountKey.id),
-                                collection = Nsid(collection),
-                                rkey = RKey(postUri.substringAfterLast('/')),
-                            ),
-                        )
-                    }
+                        service
+                            .deleteRecord(
+                                DeleteRecordRequest(
+                                    repo = Did(did = accountKey.id),
+                                    collection = Nsid(collection),
+                                    rkey = RKey(postUri.substringAfterLast('/')),
+                                ),
+                            ).requireResponse()
+                    }.onFailure { cause.addSuppressed(it) }
                 }
             }
             throw cause
