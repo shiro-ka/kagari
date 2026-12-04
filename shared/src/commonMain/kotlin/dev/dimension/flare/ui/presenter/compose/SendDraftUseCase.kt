@@ -1,7 +1,10 @@
 package dev.dimension.flare.ui.presenter.compose
 
+import dev.dimension.flare.common.ComposeUploadProgress
 import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.datasource.microblog.ComposeData
+import dev.dimension.flare.data.datasource.microblog.ComposeMediaPhase
+import dev.dimension.flare.data.datasource.microblog.ComposeMediaProgress
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.ComposeDraftBundle
 import dev.dimension.flare.data.repository.DraftMediaStore
@@ -38,6 +41,7 @@ internal class SendDraftUseCase(
     suspend operator fun invoke(
         bundle: ComposeDraftBundle,
         onPrepared: suspend () -> Unit = {},
+        onUpload: (ComposeUploadProgress) -> Unit = {},
         progress: suspend (ComposeProgressState) -> Unit,
     ) {
         withCancellationRecovery(bundle.groupId, bundle.accounts.map { it.accountKey }) { pendingTargets ->
@@ -70,6 +74,7 @@ internal class SendDraftUseCase(
                 targets = bundle.accounts.map { ComposeTargetData(account = it, data = data) },
                 groupId = savedGroupId,
                 pendingTargets = pendingTargets,
+                onUpload = onUpload,
                 progress = progress,
             )
         }
@@ -77,6 +82,7 @@ internal class SendDraftUseCase(
 
     suspend operator fun invoke(
         groupId: String,
+        onUpload: (ComposeUploadProgress) -> Unit = {},
         progress: suspend (ComposeProgressState) -> Unit,
     ) {
         val draft = draftRepository.draft(groupId).firstOrNull() ?: return
@@ -97,6 +103,7 @@ internal class SendDraftUseCase(
                 targets = datas,
                 groupId = groupId,
                 pendingTargets = pendingTargets,
+                onUpload = onUpload,
                 progress = progress,
             )
         }
@@ -135,6 +142,7 @@ internal class SendDraftUseCase(
         targets: List<ComposeTargetData>,
         groupId: String,
         pendingTargets: MutableSet<MicroBlogKey>,
+        onUpload: (ComposeUploadProgress) -> Unit,
         progress: suspend (ComposeProgressState) -> Unit,
     ) {
         val progressTracker = ComposeProgressTracker(targets)
@@ -149,14 +157,32 @@ internal class SendDraftUseCase(
                 lastAttemptAt = Clock.System.now().toEpochMilliseconds(),
             )
             var pendingProgressTicks = 0
-            try {
-                composeDraft(target.account, target.data) {
-                    pendingProgressTicks++
+            val accountKey = target.account.accountKey
+            var lastUpload: ComposeUploadProgress? = null
+            val mediaProgress =
+                ComposeMediaProgress { index, fraction, phase ->
+                    val upload = progressTracker.upload(accountKey, index, fraction, phase)
+                    val last = lastUpload
+                    if (last == null ||
+                        last.mediaIndex != upload.mediaIndex ||
+                        last.processing != upload.processing ||
+                        upload.fraction - last.fraction >= UPLOAD_REPORT_STEP ||
+                        fraction >= 1f
+                    ) {
+                        lastUpload = upload
+                        onUpload(upload)
+                    }
                 }
-                // Publishing succeeded: retire this target before progress reporting can be cancelled.
-                withContext(NonCancellable) {
-                    draftRepository.deleteTarget(groupId, target.account.accountKey)
-                    pendingTargets.remove(target.account.accountKey)
+            try {
+                withContext(mediaProgress) {
+                    composeDraft(target.account, target.data) {
+                        pendingProgressTicks++
+                    }
+                    // Publishing succeeded: retire this target before progress reporting can be cancelled.
+                    withContext(NonCancellable) {
+                        draftRepository.deleteTarget(groupId, target.account.accountKey)
+                        pendingTargets.remove(target.account.accountKey)
+                    }
                 }
                 repeat(pendingProgressTicks) {
                     progressTracker.onComposeProgress(target.account.accountKey)
@@ -200,6 +226,7 @@ private class ComposeProgressTracker(
     private val completedMediaStepsByAccount = mutableMapOf<MicroBlogKey, Int>()
     private val completedSendAccounts = mutableSetOf<MicroBlogKey>()
     private val maxSteps = targets.sumOf { it.data.medias.size + 1 }
+    private val uploadWeight = targets.sumOf { it.data.medias.size + PUBLISH_UPLOAD_WEIGHT }
     private var completedSteps = 0
 
     fun onComposeProgress(accountKey: MicroBlogKey) {
@@ -218,12 +245,38 @@ private class ComposeProgressTracker(
         }
     }
 
+    fun upload(
+        accountKey: MicroBlogKey,
+        index: Int,
+        fraction: Float,
+        phase: ComposeMediaPhase,
+    ): ComposeUploadProgress {
+        val mediaCount = mediaStepLimitsByAccount.getValue(accountKey)
+        val done = completedMediaStepsByAccount.values.sum() + completedSendAccounts.size * PUBLISH_UPLOAD_WEIGHT
+        val overall =
+            if (uploadWeight <= 0.0) {
+                0f
+            } else {
+                ((done + index.coerceIn(0, mediaCount) + fraction) / uploadWeight).toFloat().coerceIn(0f, 1f)
+            }
+        return ComposeUploadProgress(
+            fraction = overall,
+            mediaIndex = index,
+            mediaCount = mediaCount,
+            video = phase != ComposeMediaPhase.Uploading,
+            processing = phase == ComposeMediaPhase.ProcessingVideo,
+        )
+    }
+
     fun state(): ComposeProgressState.Progress =
         ComposeProgressState.Progress(
             current = completedSteps,
             max = maxSteps,
         )
 }
+
+private const val UPLOAD_REPORT_STEP = 0.01f
+private const val PUBLISH_UPLOAD_WEIGHT = 0.1
 
 private data class ComposeTargetData(
     val account: UiAccount,

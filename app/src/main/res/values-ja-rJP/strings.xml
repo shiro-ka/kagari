@@ -36,6 +36,10 @@
     <string name="compose_notification_progress">投稿を送信中</string>
     <string name="compose_notification_success">投稿を送信しました</string>
     <string name="compose_notification_error">投稿の送信に失敗しました</string>
+    <string name="compose_notification_uploading_image">画像を送信中 %1$d/%2$d</string>
+    <string name="compose_notification_uploading_video">動画を送信中</string>
+    <string name="compose_notification_processing_video">動画を変換中</string>
+    <string name="compose_notification_open_drafts">下書き</string>
     <string name="compose_close_confirm_title">下書きを保存しますか？</string>
     <string name="compose_close_confirm_message">未保存の変更があります。閉じる前に下書きとして保存しますか？</string>
     <string name="compose_save_draft">保存</string>

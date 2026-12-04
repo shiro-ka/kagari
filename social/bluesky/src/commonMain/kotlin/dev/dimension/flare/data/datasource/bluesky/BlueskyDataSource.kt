@@ -77,6 +77,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.notSupported
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
+import dev.dimension.flare.data.datasource.microblog.composeMediaProgress
 import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
@@ -438,6 +439,7 @@ internal class BlueskyDataSource(
         }
 
         val service = pdsService()
+        val mediaProgress = composeMediaProgress()
         val quoteId =
             data.referenceStatus
                 ?.composeStatus
@@ -456,7 +458,8 @@ internal class BlueskyDataSource(
         val uploadedImages =
             data.medias
                 .filterNot { hasVideo }
-                .map { (item, altText) ->
+                .mapIndexed { index, (item, altText) ->
+                    mediaProgress?.report(index, 0f)
                     val bytes = item.readBytes()
                     val finalBytes =
                         imageCompressor.compress(
@@ -474,6 +477,7 @@ internal class BlueskyDataSource(
                             null
                         }
                     val blob = service.uploadBlob(finalBytes).requireResponse().blob
+                    mediaProgress?.report(index, 1f)
                     progress()
                     ImagesImage(
                         image = blob,

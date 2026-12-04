@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import dev.dimension.flare.common.InAppNotification
 import dev.dimension.flare.common.Message
+import dev.dimension.flare.common.onComposeUpload
 import dev.dimension.flare.data.database.app.model.DraftMediaType
 import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.di.koinInject
@@ -21,6 +22,7 @@ import dev.dimension.flare.ui.render.toUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
 
@@ -118,7 +120,12 @@ public class DraftBoxPresenter : PresenterBase<DraftBoxState>() {
 
             private fun sendDraft(groupId: String) {
                 coroutineScope.launch {
-                    sendDraftUseCase(groupId) {
+                    sendDraftUseCase(
+                        groupId,
+                        onUpload = { upload ->
+                            coroutineScope.launch(Dispatchers.Main) { inAppNotification.onComposeUpload(upload) }
+                        },
+                    ) {
                         when (it) {
                             is ComposeProgressState.Error -> {
                                 inAppNotification.onError(Message.Compose, it.throwable)

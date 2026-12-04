@@ -1,8 +1,10 @@
 package dev.dimension.flare.ui.presenter.compose
 
 import androidx.compose.runtime.Immutable
+import dev.dimension.flare.common.ComposeUploadProgress
 import dev.dimension.flare.common.InAppNotification
 import dev.dimension.flare.common.Message
+import dev.dimension.flare.common.onComposeUpload
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datastore.AppDataStore
 import dev.dimension.flare.data.repository.DebugRepository
@@ -39,6 +41,9 @@ internal class ComposeUseCase(
             groupId = groupId,
             onPrepared = onPrepared,
             onPreparationFailed = onPreparationFailed,
+            onUpload = { upload ->
+                scope.launch(Dispatchers.Main) { inAppNotification.onComposeUpload(upload) }
+            },
         ) {
             if (it is ComposeProgressState.Error) {
                 DebugRepository.error(it.throwable)
@@ -67,6 +72,7 @@ internal class ComposeUseCase(
         groupId: String,
         onPrepared: suspend () -> Unit = {},
         onPreparationFailed: suspend () -> Unit = {},
+        onUpload: (ComposeUploadProgress) -> Unit = {},
         progress: suspend (ComposeProgressState) -> Unit,
     ) {
         scope.launch {
@@ -90,6 +96,7 @@ internal class ComposeUseCase(
                         prepared = true
                         onPrepared()
                     },
+                    onUpload = onUpload,
                     progress = progress,
                 )
             }.onFailure { error ->

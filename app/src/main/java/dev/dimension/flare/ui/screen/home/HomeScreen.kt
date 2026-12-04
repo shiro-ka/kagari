@@ -542,6 +542,9 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                     onRelogin = {
                         state.navigate(Route.ServiceSelect.Relogin(it))
                     },
+                    onOpenDrafts = {
+                        state.navigate(Route.DraftBox)
+                    },
                 )
             }
         }.onLoading {
