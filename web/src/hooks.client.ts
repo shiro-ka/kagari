@@ -1,4 +1,4 @@
-import { defineCustomClientStrategy, locales, type Locale } from '$lib/paraglide/runtime';
+import { defineCustomClientStrategy, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 import { readChosenLocale } from '$lib/i18n/chosenLocale';
 
 function matchLocale(tag: string): Locale | undefined {
@@ -26,3 +26,5 @@ defineCustomClientStrategy('custom-chosenLocale', {
 	getLocale: () => readChosenLocale(),
 	setLocale: () => {}
 });
+
+document.documentElement.lang = getLocale();
