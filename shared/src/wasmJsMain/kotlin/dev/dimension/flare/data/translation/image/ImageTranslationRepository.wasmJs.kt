@@ -40,6 +40,7 @@ import org.khronos.webgl.Uint8Array
 import org.khronos.webgl.set
 import org.koin.core.annotation.Single
 import kotlin.js.js
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @Single
@@ -59,6 +60,8 @@ internal actual class ImageTranslationRepository(
     private val imagePreparer = AiImagePreparer(imageCompressor)
     private val root: Path = fileStorage.dataStoreFile("image_translation")
     private val mutex = Mutex()
+    private val cacheMutex = Mutex()
+    private var lastTrim = 0L
     private val active = mutableMapOf<Job, Pair<String, String>>()
     private val sessionUrls = mutableMapOf<String, MutableList<String>>()
     private val closedSessions = mutableSetOf<String>()
@@ -121,8 +124,8 @@ internal actual class ImageTranslationRepository(
                     val identified = owner != null || media.proxy is ProxyRef.Account || media.customHeaders.isNullOrEmpty()
                     val cachePath = root.resolve(ownerId).resolve(key)
                     val cached =
-                        if (!regenerate && identified && fileStorage.exists(cachePath)) {
-                            cacheOrNull { fileStorage.readAsync(cachePath) }
+                        if (!regenerate && identified) {
+                            cacheOrNull { readCache(cachePath) }
                         } else {
                             null
                         }
@@ -183,7 +186,7 @@ internal actual class ImageTranslationRepository(
                     val info = inspectStaticImage(bytes)
                     currentCoroutineContext().ensureActive()
                     if (identified && cached == null) {
-                        cacheOrNull { fileStorage.write(cachePath, UploadMedia.fromBytes(key, bytes, info.mimeType)) }
+                        cacheOrNull { writeCache(cachePath, key, bytes, info.mimeType) }
                     }
                     val url = createObjectUrl(bytes.toUint8Array(), info.mimeType)
                     mutex.withLock { sessionUrls.getOrPut(session) { mutableListOf() }.add(url) }
@@ -218,14 +221,13 @@ internal actual class ImageTranslationRepository(
     }
 
     actual suspend fun clear() {
-        cachedFiles(root).forEach(fileStorage::delete)
-        fileStorage.list(root).forEach(fileStorage::delete)
+        cacheMutex.withLock {
+            cachedFiles(root).forEach(fileStorage::delete)
+            fileStorage.list(root).forEach(fileStorage::delete)
+        }
     }
 
-    actual suspend fun size(): Long =
-        cachedFiles(root).sumOf { path ->
-            cacheOrNull { fileStorage.readAsync(path).size.toLong() } ?: 0L
-        }
+    actual suspend fun size(): Long = cacheMutex.withLock { trimLocked().sumOf { it.size } }
 
     actual suspend fun removeOwner(owner: MicroBlogKey) {
         val ownerId =
@@ -237,9 +239,100 @@ internal actual class ImageTranslationRepository(
         val jobs = mutex.withLock { active.filterValues { it.second == ownerId }.keys.toList() }
         jobs.forEach { it.cancelAndJoin() }
         val dir = root.resolve(ownerId)
-        cachedFiles(dir).forEach(fileStorage::delete)
-        fileStorage.delete(dir)
+        cacheMutex.withLock {
+            cachedFiles(dir).forEach(fileStorage::delete)
+            fileStorage.delete(dir)
+        }
     }
+
+    private class CacheEntry(
+        val path: Path,
+        val lastAccess: Long,
+        val size: Long,
+    )
+
+    private fun metaPath(path: Path): Path = checkNotNull(path.parent).resolve(path.name + META_SUFFIX)
+
+    private suspend fun readMeta(path: Path): CacheEntry? =
+        cacheOrNull {
+            val (lastAccess, size) = fileStorage.readAsync(metaPath(path)).decodeToString().split(' ')
+            CacheEntry(path, lastAccess.toLong(), size.toLong())
+        }
+
+    private suspend fun writeMeta(entry: CacheEntry) {
+        val meta = metaPath(entry.path)
+        fileStorage.write(meta, UploadMedia.fromBytes(meta.name, "${entry.lastAccess} ${entry.size}".encodeToByteArray(), "text/plain"))
+    }
+
+    private fun deleteEntry(path: Path) {
+        fileStorage.delete(path)
+        fileStorage.delete(metaPath(path))
+    }
+
+    private suspend fun readCache(path: Path): ByteArray? =
+        cacheMutex.withLock {
+            trimSometimesLocked()
+            if (!fileStorage.exists(path)) return@withLock null
+            val meta = readMeta(path)
+            if (meta == null || now() - meta.lastAccess >= ImageTranslationCachePolicy.retentionMillis) {
+                deleteEntry(path)
+                return@withLock null
+            }
+            val bytes = fileStorage.readAsync(path)
+            cacheOrNull { writeMeta(CacheEntry(path, now(), meta.size)) }
+            bytes
+        }
+
+    private suspend fun writeCache(
+        path: Path,
+        key: String,
+        bytes: ByteArray,
+        mimeType: String,
+    ) {
+        if (bytes.size > MAX_CACHE_BYTES) return
+        cacheMutex.withLock {
+            fileStorage.write(path, UploadMedia.fromBytes(key, bytes, mimeType))
+            writeMeta(CacheEntry(path, now(), bytes.size.toLong()))
+            trimSometimesLocked()
+        }
+    }
+
+    private suspend fun trimSometimesLocked() {
+        if (now() - lastTrim >= TRIM_INTERVAL_MILLIS) trimLocked()
+    }
+
+    private suspend fun trimLocked(): List<CacheEntry> {
+        lastTrim = now()
+        val files = cachedFiles(root)
+        val metas = files.filter { it.name.endsWith(META_SUFFIX) }.toSet()
+        val current = now()
+        val retention = ImageTranslationCachePolicy.retentionMillis
+        metas
+            .filterNot { meta -> checkNotNull(meta.parent).resolve(meta.name.removeSuffix(META_SUFFIX)) in files }
+            .forEach(fileStorage::delete)
+        val entries =
+            files
+                .filterNot { it.name.endsWith(META_SUFFIX) }
+                .mapNotNull { path ->
+                    val entry = readMeta(path)
+                    if (entry == null || current - entry.lastAccess >= retention) {
+                        deleteEntry(path)
+                        null
+                    } else {
+                        entry
+                    }
+                }.sortedBy { it.lastAccess }
+                .toMutableList()
+        var total = entries.sumOf { it.size }
+        while (total > MAX_CACHE_BYTES && entries.isNotEmpty()) {
+            val oldest = entries.removeAt(0)
+            deleteEntry(oldest.path)
+            total -= oldest.size
+        }
+        return entries
+    }
+
+    private fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
     private fun cachedFiles(dir: Path): List<Path> =
         if (!fileStorage.exists(dir)) {
@@ -300,6 +393,9 @@ internal actual class ImageTranslationRepository(
 
     private companion object {
         const val MAX_WORKING_BYTES = 64L * 1024 * 1024
+        const val MAX_CACHE_BYTES = 512L * 1024 * 1024
+        const val META_SUFFIX = ".meta"
+        const val TRIM_INTERVAL_MILLIS = 10L * 60 * 1000
     }
 }
 
