@@ -50,6 +50,9 @@ internal class AccountTabSyncCoordinator(
             accountRepository.allAccounts
                 .first()
                 .mapTo(linkedSetOf()) { it.accountKey }
+        if (existingAccounts.isEmpty()) {
+            return
+        }
         settingsRepository.updateTabSettingsV2 {
             copy(
                 homeSlots =
