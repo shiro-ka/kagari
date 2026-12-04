@@ -58,7 +58,7 @@ public class KagariMadoVoicePresenter(
                     return@produceState
                 }
                 value =
-                    runCatching { KagariMadoClient.voice(did, embed.handle, embed.rkey) }
+                    runCatching { KagariMadoClient.voice(dataSource?.accountKey, did, embed.handle, embed.rkey) }
                         .getOrNull()
                         ?.let { UiState.Success(it) }
                         ?: UiState.Error(IllegalStateException(embed.url))

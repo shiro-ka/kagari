@@ -1,7 +1,7 @@
 package dev.dimension.flare.data.network.bluesky
 
 import dev.dimension.flare.common.JSON
-import dev.dimension.flare.data.network.ktorClient
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariMadoAnswer
 import dev.dimension.flare.ui.model.KagariMadoBox
 import dev.dimension.flare.ui.model.KagariMadoProfile
@@ -16,6 +16,8 @@ import io.ktor.http.Url
 import io.ktor.http.appendPathSegments
 import io.ktor.http.encodeURLPathPart
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,9 +42,11 @@ internal object KagariMadoClient {
     private const val MADO_ORIGIN = "https://mado.blue"
     private val cacheTtl = 10.minutes
 
-    private val client by lazy { ktorClient() }
-    private val pdsCache = MutableStateFlow<Map<String, Pair<String, Instant>>>(emptyMap())
+    private val clients = KagariAccountHttpClients()
+    private val pdsCache = MutableStateFlow<Map<String, Pair<String?, Instant>>>(emptyMap())
     private val voiceCache = MutableStateFlow<Map<String, Pair<KagariMadoVoice, Instant>>>(emptyMap())
+    private val recordsCache = MutableStateFlow<Map<String, Pair<List<Record>, Instant>>>(emptyMap())
+    private val recordsLoading = MutableStateFlow<Map<String, CompletableDeferred<List<Record>>>>(emptyMap())
 
     private data class Record(
         val uri: String,
@@ -72,17 +76,21 @@ internal object KagariMadoClient {
         val createdAt: Instant,
     )
 
-    suspend fun hasBoxes(did: String): Boolean = listRecords(did, BOX) { it.toBox() != null }.any { it.toBox() != null }
+    suspend fun hasBoxes(
+        accountKey: MicroBlogKey?,
+        did: String,
+    ): Boolean = boxes(accountKey, did).isNotEmpty()
 
     suspend fun profile(
+        accountKey: MicroBlogKey?,
         did: String,
         handle: String,
     ): KagariMadoProfile {
         val (boxes, answers, koes) =
             coroutineScope {
-                val boxes = async { boxes(did) }
-                val answers = async { answers(did) }
-                val koes = async { listRecords(did, KOE) }
+                val boxes = async { boxes(accountKey, did) }
+                val answers = async { answers(accountKey, did) }
+                val koes = async { records(accountKey, did, KOE) }
                 Triple(boxes.await(), answers.await(), koes.await())
             }
         val boxByUri = boxes.associateBy { it.uri }
@@ -114,6 +122,7 @@ internal object KagariMadoClient {
     }
 
     suspend fun voice(
+        accountKey: MicroBlogKey?,
         did: String,
         handle: String,
         rkey: String,
@@ -123,8 +132,8 @@ internal object KagariMadoClient {
         voiceCache.value[cacheKey]
             ?.takeIf { now - it.second < cacheTtl }
             ?.let { return it.first }
-        val koe = getRecord(did, KOE, rkey)?.toKoe() ?: return null
-        val koeAnswers = answers(did).filter { it.koe == koe.uri }
+        val koe = getRecord(accountKey, did, KOE, rkey)?.toKoe() ?: return null
+        val koeAnswers = answers(accountKey, did).filter { it.koe == koe.uri }
         if (koeAnswers.isEmpty()) {
             return null
         }
@@ -132,7 +141,7 @@ internal object KagariMadoClient {
         if (boxRef.second != BOX) {
             return null
         }
-        val box = getRecord(boxRef.first, BOX, boxRef.third)?.toBox() ?: return null
+        val box = getRecord(accountKey, boxRef.first, BOX, boxRef.third)?.toBox() ?: return null
         val result = voice(koe, box, koeAnswers, handle) ?: return null
         voiceCache.update { it + (cacheKey to (result to now)) }
         return result
@@ -164,9 +173,15 @@ internal object KagariMadoClient {
         slug: String,
     ): String = "$MADO_ORIGIN/@${handle.encodeURLPathPart()}/${slug.encodeURLPathPart()}"
 
-    private suspend fun boxes(did: String): List<Box> = listRecords(did, BOX).mapNotNull { it.toBox() }
+    private suspend fun boxes(
+        accountKey: MicroBlogKey?,
+        did: String,
+    ): List<Box> = records(accountKey, did, BOX).mapNotNull { it.toBox() }
 
-    private suspend fun answers(did: String): List<Answer> = listRecords(did, ANSWER).mapNotNull { it.toAnswer() }
+    private suspend fun answers(
+        accountKey: MicroBlogKey?,
+        did: String,
+    ): List<Answer> = records(accountKey, did, ANSWER).mapNotNull { it.toAnswer() }
 
     private fun Record.toBox(): Box? {
         val slug = value.kagariMadoString("slug")?.takeIf { it.isNotBlank() } ?: return null
@@ -215,12 +230,24 @@ internal object KagariMadoClient {
         return Triple(parts[0], parts[1], parts[2])
     }
 
-    private suspend fun pds(did: String): String? {
+    private suspend fun pds(
+        accountKey: MicroBlogKey?,
+        did: String,
+    ): String? {
         val now = Clock.System.now()
         pdsCache.value[did]
             ?.takeIf { now - it.second < cacheTtl }
             ?.let { return it.first }
-        val document = runCatching { getJson(didDocumentUrl(did)) }.getOrNull() as? JsonObject ?: return null
+        val endpoint = resolvePds(accountKey, did)
+        pdsCache.update { current -> current.filterValues { now - it.second < cacheTtl } + (did to (endpoint to now)) }
+        return endpoint
+    }
+
+    private suspend fun resolvePds(
+        accountKey: MicroBlogKey?,
+        did: String,
+    ): String? {
+        val document = getJson(accountKey, didDocumentUrl(did)) as? JsonObject ?: return null
         val endpoint =
             (document["service"] as? JsonArray)
                 ?.mapNotNull { it as? JsonObject }
@@ -234,16 +261,60 @@ internal object KagariMadoClient {
         if (url.protocol != URLProtocol.HTTPS) {
             return null
         }
-        pdsCache.update { it + (did to (endpoint to now)) }
         return endpoint
     }
 
-    private suspend fun listRecords(
+    private suspend fun records(
+        accountKey: MicroBlogKey?,
         did: String,
         collection: String,
-        enough: (Record) -> Boolean = { false },
     ): List<Record> {
-        val pds = pds(did) ?: return emptyList()
+        val key = "$did $collection"
+        val now = Clock.System.now()
+        recordsCache.value[key]
+            ?.takeIf { now - it.second < cacheTtl }
+            ?.let { return it.first }
+        val created = CompletableDeferred<List<Record>>()
+        var loading = created
+        recordsLoading.update { current ->
+            val existing = current[key]
+            if (existing != null) {
+                loading = existing
+                current
+            } else {
+                loading = created
+                current + (key to created)
+            }
+        }
+        if (loading !== created) {
+            try {
+                return loading.await()
+            } catch (cause: Exception) {
+                if (cause is CancellationException) throw cause
+            }
+            return records(accountKey, did, collection)
+        }
+        val result =
+            try {
+                listRecords(accountKey, did, collection)
+            } catch (cause: Throwable) {
+                recordsLoading.update { it - key }
+                created.completeExceptionally(if (cause is CancellationException) IllegalStateException(cause) else cause)
+                throw cause
+            }
+        val loadedAt = Clock.System.now()
+        recordsCache.update { current -> current.filterValues { loadedAt - it.second < cacheTtl } + (key to (result to loadedAt)) }
+        recordsLoading.update { it - key }
+        created.complete(result)
+        return result
+    }
+
+    private suspend fun listRecords(
+        accountKey: MicroBlogKey?,
+        did: String,
+        collection: String,
+    ): List<Record> {
+        val pds = pds(accountKey, did) ?: return emptyList()
         val records = mutableListOf<Record>()
         var cursor: String? = null
         repeat(MAX_PAGES) {
@@ -256,15 +327,12 @@ internal object KagariMadoClient {
                         parameters.append("limit", "100")
                         cursor?.let { parameters.append("cursor", it) }
                     }.build()
-            val response = runCatching { getJson(url) }.getOrNull() as? JsonObject ?: return records
+            val response = getJson(accountKey, url) as? JsonObject ?: return records
             val page =
                 (response["records"] as? JsonArray)
                     ?.mapNotNull { (it as? JsonObject)?.toRecord(collection) }
                     .orEmpty()
             records += page
-            if (page.any(enough)) {
-                return records
-            }
             val next = response.kagariMadoString("cursor")
             if (next == null || next == cursor || (response["records"] as? JsonArray).isNullOrEmpty()) {
                 return records
@@ -275,11 +343,12 @@ internal object KagariMadoClient {
     }
 
     private suspend fun getRecord(
+        accountKey: MicroBlogKey?,
         did: String,
         collection: String,
         rkey: String,
     ): Record? {
-        val pds = pds(did) ?: return null
+        val pds = pds(accountKey, did) ?: return null
         val url =
             URLBuilder(pds)
                 .apply {
@@ -288,7 +357,7 @@ internal object KagariMadoClient {
                     parameters.append("collection", collection)
                     parameters.append("rkey", rkey)
                 }.build()
-        return (runCatching { getJson(url) }.getOrNull() as? JsonObject)?.toRecord(collection)
+        return (getJson(accountKey, url) as? JsonObject)?.toRecord(collection)
     }
 
     private fun JsonObject.toRecord(collection: String): Record? {
@@ -301,11 +370,21 @@ internal object KagariMadoClient {
         return Record(uri = uri, rkey = parts.third, value = value)
     }
 
-    private suspend fun getJson(url: Url): JsonElement? {
-        val response = client.get(url)
+    private suspend fun getJson(
+        accountKey: MicroBlogKey?,
+        url: Url,
+    ): JsonElement? {
+        val response = clients[accountKey].get(url)
+        if (response.status == HttpStatusCode.TooManyRequests || response.status.value >= 500) {
+            throw KagariMadoUnavailableException(response.status.value)
+        }
         if (response.status != HttpStatusCode.OK) {
             return null
         }
         return JSON.parseToJsonElement(response.bodyAsText())
     }
 }
+
+internal class KagariMadoUnavailableException(
+    status: Int,
+) : IllegalStateException("HTTP $status")

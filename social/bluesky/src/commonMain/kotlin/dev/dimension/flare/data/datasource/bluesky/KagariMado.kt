@@ -6,7 +6,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariMadoProfile
 import sh.christian.ozone.api.Did
 
-internal suspend fun BlueskyDataSource.kagariLoadMadoHasBoxes(userKey: MicroBlogKey): Boolean = KagariMadoClient.hasBoxes(userKey.id)
+internal suspend fun BlueskyDataSource.kagariLoadMadoHasBoxes(userKey: MicroBlogKey): Boolean = KagariMadoClient.hasBoxes(accountKey, userKey.id)
 
 internal suspend fun BlueskyDataSource.kagariLoadMadoProfile(userKey: MicroBlogKey): KagariMadoProfile {
     val handle =
@@ -15,5 +15,5 @@ internal suspend fun BlueskyDataSource.kagariLoadMadoProfile(userKey: MicroBlogK
             .requireResponse()
             .handle
             .handle
-    return KagariMadoClient.profile(userKey.id, handle)
+    return KagariMadoClient.profile(accountKey, userKey.id, handle)
 }

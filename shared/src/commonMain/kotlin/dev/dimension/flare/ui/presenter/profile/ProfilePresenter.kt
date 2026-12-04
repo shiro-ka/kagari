@@ -205,7 +205,7 @@ public class ProfilePresenter(
                             }.orEmpty()
                     suspend fun kagariMadoTabs(): List<ProfileState.Tab> =
                         (service as? KagariMadoSource)
-                            ?.takeIf { source -> runCatching { source.kagariMadoHasBoxes(actualUserKey) }.getOrDefault(false) }
+                            ?.takeIf { source -> runCatching { source.kagariMadoHasBoxes(actualUserKey) }.getOrDefault(true) }
                             ?.let { source ->
                                 listOf(
                                     ProfileState.Tab.KagariMado(
