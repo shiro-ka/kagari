@@ -94,6 +94,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.profile.ProfilePresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariProfileListPresenter",
             "dev.dimension.flare.ui.presenter.profile.KagariMadoPresenter",
+            "dev.dimension.flare.ui.presenter.dm.KagariSendViaChatPresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfileWithUserNameAndHostPresenter",
             "dev.dimension.flare.ui.presenter.profile.BlockUserPresenter",
             "dev.dimension.flare.ui.presenter.profile.UnblockUserPresenter",

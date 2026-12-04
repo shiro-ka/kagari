@@ -43,6 +43,16 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/starter-pack/${uri.toWebPathSegment()}"
         }
 
+        is KagariSendViaChatRoute -> {
+            statusActionPath(
+                "send-via-chat",
+                AccountType.Specific(accountKey),
+                null,
+                "uri" to uri.toWebPathSegment(),
+                "cid" to cid.toWebPathSegment(),
+            )
+        }
+
         is KagariListRoute -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists/${uri.toWebPathSegment()}"
         }
