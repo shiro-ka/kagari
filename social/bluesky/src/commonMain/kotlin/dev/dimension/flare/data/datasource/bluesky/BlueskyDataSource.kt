@@ -680,7 +680,7 @@ internal class BlueskyDataSource(
         val thumb =
             try {
                 KagariTokimekiPollClient
-                    .ogPreview(poll.options)
+                    .ogPreview(accountKey, poll.options)
                     ?.let { imageBytes ->
                         imageCompressor
                             .compress(

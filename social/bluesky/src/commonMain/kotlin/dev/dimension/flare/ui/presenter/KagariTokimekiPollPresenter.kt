@@ -46,7 +46,7 @@ public class KagariTokimekiPollPresenter(
     override fun body(): KagariTokimekiPollState {
         val dataSource = accountService.rememberKagariBluesky(accountType)
         val server by produceState<UiState<KagariTokimekiPoll>>(UiState.Loading(), dataSource) {
-            val viewer = dataSource?.accountKey?.id ?: return@produceState
+            val viewer = dataSource?.accountKey ?: return@produceState
             value =
                 runCatching { KagariTokimekiPollClient.poll(embed.did, embed.rkey, embed.url, viewer) }
                     .getOrNull()
