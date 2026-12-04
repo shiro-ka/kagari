@@ -152,6 +152,7 @@
 	let kagariTokimekiDraftOptions = $state<string[]>(['', '']);
 	let kagariTokimekiDraftDuration = $state(kagariTokimekiDefaultDuration);
 	let kagariDismissedLinkUrl = $state<string | null>(null);
+	let kagariDraftNoLinkCardText = $state<string | null>(null);
 	let kagariCursor = $state(0);
 	let kagariCursorCollapsed = $state(true);
 
@@ -241,6 +242,19 @@
 			applyLoadedDraft(json);
 			compose.consumeLoadedDraft();
 		});
+	});
+
+	$effect(() => {
+		const pending = kagariDraftNoLinkCardText;
+		if (pending === null) return;
+		if (text !== pending) {
+			kagariDraftNoLinkCardText = null;
+			return;
+		}
+		const url = kagariFirstUrl;
+		if (!url) return;
+		kagariDismissedLinkUrl = url;
+		kagariDraftNoLinkCardText = null;
 	});
 
 	$effect(() => {
@@ -782,6 +796,7 @@
 		kagariOptions: {
 			interactionGate?: Partial<KagariGate> | null;
 			selfLabels?: string[];
+			noLinkCard?: boolean;
 			tokimekiPoll?: { options: string[]; durationMillis: number } | null;
 		};
 	};
@@ -810,6 +825,8 @@
 		const gate = draft.kagariOptions.interactionGate;
 		kagariGate = gate ? { ...kagariDefaultGate(), ...gate } : kagariDefaultGate();
 		kagariSelfLabels = draft.kagariOptions.selfLabels ?? [];
+		kagariDismissedLinkUrl = null;
+		kagariDraftNoLinkCardText = draft.kagariOptions.noLinkCard ? draft.content : null;
 		const tokimeki = draft.kagariOptions.tokimekiPoll;
 		kagariTokimekiPoll = tokimeki ? { options: tokimeki.options, durationMillis: tokimeki.durationMillis } : null;
 	}
