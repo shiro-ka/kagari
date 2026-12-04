@@ -1007,6 +1007,7 @@
   "kagariTokimekiCancelFailed": "Couldn't remove your vote",
   "kagariRssHostAccess": "To read RSS from this site, allow kagari to access it.",
   "kagariRssHostAccessAllow": "Allow",
+  "settingsAiHostAccess": "To use this AI server, allow kagari to access it.",
   "settingsAppearanceMediaLayout": "Media layout",
   "settingsAppearanceMediaLayoutDescription": "Choose how multiple media items are arranged in timeline posts",
   "settingsAppearanceMediaLayoutGrid": "Grid",

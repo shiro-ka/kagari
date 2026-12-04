@@ -4,7 +4,7 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import AiConfigHeadersSetting from '$lib/components/settings/AiConfigHeadersSetting.svelte';
 	import { m } from '$lib/paraglide/messages.js';
-	import { requestHostAccess } from '$lib/extension/hostAccess';
+	import { createHostAccessGate, requestHostAccess, type HostAccessGate } from '$lib/extension/hostAccess.svelte';
 	import {
 		createAiConfigPresenter,
 		type AgentOpenAIApi,
@@ -14,11 +14,20 @@
 
 	const baseAi = createAiConfigPresenter(false);
 
+	const agentAi = createAiConfigPresenter(true);
+	const baseAiAccess = createHostAccessGate(() => (baseAi.aiType === 'OpenAI' ? baseAi.openAIServerUrl : null));
+	const agentAiAccess = createHostAccessGate(() =>
+		agentAi.aiType === 'OpenAI' && !agentAi.useSharedConfig ? agentAi.openAIServerUrl : null
+	);
+
 	function setServerUrl(target: typeof baseAi, value: string): void {
 		target.setOpenAIServerUrl(value);
 		if (value.trim()) void requestHostAccess(value.trim());
 	}
-	const agentAi = createAiConfigPresenter(true);
+
+	function hostAccess(target: typeof baseAi): HostAccessGate {
+		return target === baseAi ? baseAiAccess : agentAiAccess;
+	}
 
 	function checked(event: Event): boolean {
 		return (event.currentTarget as HTMLInputElement).checked;
@@ -163,6 +172,16 @@
 										{/each}
 									</datalist>
 								</label>
+
+								{#if hostAccess(ai).needed}
+									<div class="alert">
+										<FaIcon name="Lock" size={18} />
+										<span>{m.settingsAiHostAccess()}</span>
+										<button class="btn btn-sm btn-primary" type="button" onclick={() => void hostAccess(ai).allow()}>
+											{m.kagariRssHostAccessAllow()}
+										</button>
+									</div>
+								{/if}
 
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiApiKey()}</span>

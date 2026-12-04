@@ -1007,6 +1007,7 @@
   "kagariTokimekiCancelFailed": "投票の取り消しに失敗しました",
   "kagariRssHostAccess": "このサイトの RSS を読むには、このサイトへのアクセスを許可してください。",
   "kagariRssHostAccessAllow": "許可する",
+  "settingsAiHostAccess": "この AI のサーバーを使うには、このサーバーへのアクセスを許可してください。",
   "settingsAppearanceMediaLayout": "メディアレイアウト",
   "settingsAppearanceMediaLayoutDescription": "タイムライン投稿に複数のメディア項目を配置する方法を選択します",
   "settingsAppearanceMediaLayoutGrid": "グリッド",

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
-	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess';
+	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { untrack } from 'svelte';
 	import {

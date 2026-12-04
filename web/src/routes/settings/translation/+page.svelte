@@ -14,43 +14,16 @@
 		type ImageTranslationProvider,
 	} from '@flare/web-presenters/kagariImageTranslationSettings.svelte';
 	import { imageTranslationText } from '$lib/components/media/imageTranslationText';
-	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess';
+	import { createHostAccessGate, requestHostAccess } from '$lib/extension/hostAccess.svelte';
 
 	const ai = createAiConfigPresenter(false);
 	const aiTranslationTest = createAiTranslationTestPresenter();
 	const imageTranslation = createKagariImageTranslationSettingsPresenter();
-	let imageServiceNeedsAccess = $state(false);
-
-	$effect(() => {
-		const serviceUrl = imageTranslation.serviceUrl;
-		if (!serviceUrl) {
-			imageServiceNeedsAccess = false;
-			return;
-		}
-		let active = true;
-		void needsHostAccess(serviceUrl).then((needed) => {
-			if (active) imageServiceNeedsAccess = needed;
-		});
-		return () => {
-			active = false;
-		};
-	});
-
-	function allowImageService(): void {
-		const serviceUrl = imageTranslation.serviceUrl;
-		if (!serviceUrl) return;
-		void requestHostAccess(serviceUrl).then((granted) => {
-			if (granted) imageServiceNeedsAccess = false;
-		});
-	}
+	const imageServiceAccess = createHostAccessGate(() => imageTranslation.serviceUrl);
 
 	function setImageTranslationField(id: string, value: string): void {
 		imageTranslation.setField(id, value);
-		if (id === 'baseUrl' && value.trim()) {
-			void requestHostAccess(value.trim()).then((granted) => {
-				if (granted) imageServiceNeedsAccess = false;
-			});
-		}
+		if (id === 'baseUrl' && value.trim()) void requestHostAccess(value.trim());
 	}
 
 	function checked(event: Event): boolean {
@@ -328,11 +301,11 @@
 				{/if}
 			</div>
 
-			{#if imageServiceNeedsAccess}
+			{#if imageServiceAccess.needed}
 				<div class="alert">
 					<FaIcon name="Lock" size={18} />
 					<span>{m.imageTranslationHostAccess()}</span>
-					<button class="btn btn-sm btn-primary" type="button" onclick={allowImageService}>
+					<button class="btn btn-sm btn-primary" type="button" onclick={() => void imageServiceAccess.allow()}>
 						{m.kagariRssHostAccessAllow()}
 					</button>
 				</div>

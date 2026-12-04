@@ -6,7 +6,7 @@
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
 	import { createKagariImageTranslationPresenter } from '@flare/web-presenters/kagariImageTranslation.svelte';
 	import { imageTranslationError } from '$lib/components/media/imageTranslationText';
-	import { requestHostAccess } from '$lib/extension/hostAccess';
+	import { requestHostAccess } from '$lib/extension/hostAccess.svelte';
 	import { onMount, untrack, type Snippet } from 'svelte';
 
 	let {
