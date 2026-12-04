@@ -393,8 +393,9 @@
                         detailActions={isDetail}
                         onLongPress={(action) =>
                             deepLink.state.performLongClick(
-                                post as unknown as Parameters<typeof deepLink.state.performLongClick>[0],
-                                action as unknown as Parameters<typeof deepLink.state.performLongClick>[1],
+                                post.accountType as Parameters<typeof deepLink.state.performLongClick>[0],
+                                post.statusKey,
+                                action.updateKey,
                             )}
                     />
                 {/if}

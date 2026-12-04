@@ -270,8 +270,15 @@ private fun ImmutableList<ActionMenu>.pixivAuthorFollowed(followKey: String): Bo
     }
 
 public fun UiTimelineV2.Post.kagariPixivLongClickEvent(item: ActionMenu.Item): ClickEvent? =
+    kagariPixivLongClickEvent(accountType, statusKey, item.updateKey)
+
+public fun kagariPixivLongClickEvent(
+    accountType: AccountType,
+    statusKey: MicroBlogKey,
+    updateKey: String,
+): ClickEvent? =
     PixivBookmarkKind.entries
-        .firstOrNull { item.updateKey == pixivBookmarkUpdateKey(it, statusKey) }
+        .firstOrNull { updateKey == pixivBookmarkUpdateKey(it, statusKey) }
         ?.let {
             ClickEvent.Deeplink(
                 KagariPixivBookmarkRoute(

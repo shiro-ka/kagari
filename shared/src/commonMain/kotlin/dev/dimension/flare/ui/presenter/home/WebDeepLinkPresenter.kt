@@ -2,11 +2,11 @@ package dev.dimension.flare.ui.presenter.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import dev.dimension.flare.data.datasource.microblog.ActionMenu
+import dev.dimension.flare.model.AccountType
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.ClickContext
 import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiPoll
-import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.model.UriLauncher
 import dev.dimension.flare.ui.model.mapper.kagariPixivLongClickEvent
 import dev.dimension.flare.ui.model.onClicked
@@ -31,8 +31,9 @@ public class WebDeepLinkPresenter(
         public fun canHandle(clickEvent: ClickEvent): Boolean
 
         public fun performLongClick(
-            post: UiTimelineV2.Post,
-            item: ActionMenu.Item,
+            accountType: AccountType,
+            statusKey: MicroBlogKey,
+            updateKey: String,
         ): Boolean
 
         public fun vote(
@@ -71,10 +72,11 @@ public class WebDeepLinkPresenter(
             override fun canHandle(clickEvent: ClickEvent): Boolean = clickEvent.isWebSupported()
 
             override fun performLongClick(
-                post: UiTimelineV2.Post,
-                item: ActionMenu.Item,
+                accountType: AccountType,
+                statusKey: MicroBlogKey,
+                updateKey: String,
             ): Boolean {
-                val event = post.kagariPixivLongClickEvent(item)?.takeIf { it.isWebSupported() } ?: return false
+                val event = kagariPixivLongClickEvent(accountType, statusKey, updateKey)?.takeIf { it.isWebSupported() } ?: return false
                 event.onClicked.invoke(clickContext(deepLinkState))
                 return true
             }
