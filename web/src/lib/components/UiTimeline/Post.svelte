@@ -526,6 +526,7 @@
 
     .content-stack {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--post-gap);
         margin-top: var(--post-gap);
     }
