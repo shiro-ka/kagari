@@ -194,7 +194,7 @@ public class SettingsRepository internal constructor(
                 .first()
                 .homeSlots
                 .map(timelineResolver::toTabItem)
-        val after = tabSettingsV2Store.updateData(block).homeSlots.map(timelineResolver::toTabItem)
+        val after = tabSettingsV2Store.updateData { val next = block(); println("KAGARI_DBG update ${homeSlots.size} -> ${next.homeSlots.size} ids=${next.homeSlots.map { it.id }}"); next }.homeSlots.map(timelineResolver::toTabItem)
         before.forEach { previous ->
             if (after.findById(previous.id)?.contentSourceKey != previous.contentSourceKey) {
                 appDataStore.homeTimelinePreferences.updateData { it.copy(positions = it.positions - previous.id) }
