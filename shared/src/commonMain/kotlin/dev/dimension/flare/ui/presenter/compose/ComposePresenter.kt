@@ -451,6 +451,7 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
+        val directSentAccounts = remember { mutableSetOf<MicroBlogKey>() }
         var webDraftSavePhase by remember {
             mutableStateOf(ComposeDraftSavePhase.Idle)
         }
@@ -714,6 +715,7 @@ public class ComposePresenter(
                 if (directSendState.phase == ComposeDirectSendPhase.Sending) {
                     return
                 }
+                directSendState = ComposeDirectSendState.sending(current = 0, max = accountKeys.size)
                 scope.launch {
                     val selectedAccounts =
                         if (accountKeys.isNotEmpty()) {
@@ -752,8 +754,9 @@ public class ComposePresenter(
                             return@launch
                         }
 
+                    val pendingAccounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts }
                     val max = selectedAccounts.size
-                    var current = 0
+                    var current = max - pendingAccounts.size
                     directSendState = ComposeDirectSendState.sending(current = current, max = max)
                     runCatching {
                         appDataStore.composeConfigData.updateData {
@@ -767,14 +770,16 @@ public class ComposePresenter(
                                     },
                             )
                         }
-                        selectedAccounts.forEach { account ->
+                        pendingAccounts.forEach { account ->
                             accountRepository.publish(account, data) {
                                 // Media upload progress is not surfaced by this web-only entry yet.
                             }
+                            directSentAccounts += account.accountKey
                             current += 1
                             directSendState = ComposeDirectSendState.sending(current = current, max = max)
                         }
                     }.onSuccess {
+                        directSentAccounts.clear()
                         editingDraftGroupIdFlow.value?.let { groupId ->
                             runCatching { draftRepository.deleteGroup(groupId) }
                             editingDraftGroupIdFlow.value = null
@@ -862,7 +867,9 @@ public class ComposePresenter(
             }
 
             override fun clearDirectSendState() {
-                directSendState = ComposeDirectSendState.idle()
+                if (directSendState.phase != ComposeDirectSendPhase.Sending) {
+                    directSendState = ComposeDirectSendState.idle()
+                }
             }
 
             override fun kagariSearchMention(query: String) {
