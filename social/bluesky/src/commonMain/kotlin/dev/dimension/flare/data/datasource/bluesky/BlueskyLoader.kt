@@ -50,8 +50,7 @@ internal class BlueskyLoader(
 
     override suspend fun userById(id: String): UiProfile =
         getService()
-            .getProfile(GetProfileQueryParams(actor = Did(did = id)))
-            .requireResponse()
+            .kagariProfileView(accountKey, id, reuseLoaded = false)
             .render(accountKey)
 
     override suspend fun relation(userKey: MicroBlogKey): UiRelation {

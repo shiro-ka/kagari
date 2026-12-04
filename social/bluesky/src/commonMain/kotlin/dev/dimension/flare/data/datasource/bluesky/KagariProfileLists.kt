@@ -3,7 +3,6 @@ package dev.dimension.flare.data.datasource.bluesky
 import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.PagingState
-import app.bsky.actor.GetProfileQueryParams
 import app.bsky.feed.GetActorFeedsQueryParams
 import app.bsky.graph.GetActorStarterPacksQueryParams
 import app.bsky.graph.GetListsQueryParams
@@ -23,8 +22,7 @@ internal suspend fun BlueskyDataSource.kagariLoadProfileListKinds(userKey: Micro
     val isMe = userKey == accountKey
     val associated =
         kagariService()
-            .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-            .requireResponse()
+            .kagariProfileView(accountKey, userKey.id, reuseLoaded = true)
             .associated
     val starterPacks = associated?.starterPacks ?: 0L
     val lists = (associated?.lists ?: 0L) - starterPacks

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.bsky.actor.GetProfileQueryParams
 import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
+import dev.dimension.flare.data.datasource.bluesky.kagariProfileView
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -24,7 +25,6 @@ import dev.dimension.flare.ui.render.toUi
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import sh.christian.ozone.api.Did
 
 public class KagariVerificationPresenter(
     private val accountType: AccountType,
@@ -65,10 +65,7 @@ public data class KagariVerifier(
 
 internal suspend fun BlueskyDataSource.kagariVerifiers(userKey: MicroBlogKey): ImmutableList<KagariVerifier> {
     val service = kagariService()
-    val target =
-        service
-            .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-            .requireResponse()
+    val target = service.kagariProfileView(accountKey, userKey.id, reuseLoaded = true)
     val views =
         target.verification
             ?.verifications
