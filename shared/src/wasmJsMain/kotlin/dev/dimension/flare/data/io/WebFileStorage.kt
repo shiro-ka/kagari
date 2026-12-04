@@ -1,3 +1,5 @@
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+
 package dev.dimension.flare.data.io
 
 import dev.dimension.flare.common.UploadMedia
