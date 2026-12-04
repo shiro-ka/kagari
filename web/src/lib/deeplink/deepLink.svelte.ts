@@ -21,6 +21,8 @@ type MenuNode = { type: 'Divider' } | { type: 'Group'; actions: MenuNode[] } | {
 
 export const [useDeepLink, provideDeepLink] = createContext<DeepLinkContext>();
 
+const SUPPORTED_URL_CACHE_LIMIT = 4096;
+
 export function createDeepLinkContext(
 	state: WebDeepLinkPresenterState,
 	openRoute: (route: string) => void,
@@ -45,13 +47,25 @@ export function createDeepLinkContext(
 		},
 	};
 
+	const supportedUrls = new Map<string, boolean>();
+
+	function supported(clickEvent: Extract<ClickEvent, { type: 'Deeplink' }>): boolean {
+		const url = clickEvent.url;
+		const cached = supportedUrls.get(url);
+		if (cached !== undefined) return cached;
+		const result = state.canHandle(clickEvent as unknown as DeepLinkClickEvent);
+		if (supportedUrls.size >= SUPPORTED_URL_CACHE_LIMIT) supportedUrls.clear();
+		supportedUrls.set(url, result);
+		return result;
+	}
+
 	function canPerform(clickEvent: unknown): clickEvent is ClickEvent {
-		return canPerformClickEvent(clickEvent) && state.canHandle(clickEvent as unknown as DeepLinkClickEvent);
+		return canPerformClickEvent(clickEvent) && supported(clickEvent);
 	}
 
 	function canHandle(clickEvent: unknown): boolean {
 		if (!canPerformClickEvent(clickEvent)) return true;
-		return state.canHandle(clickEvent as unknown as DeepLinkClickEvent);
+		return supported(clickEvent);
 	}
 }
 
@@ -71,7 +85,7 @@ function supportedMenu<T extends MenuNode>(actions: T[], canHandle: (clickEvent:
 	return kept;
 }
 
-function canPerformClickEvent(clickEvent: unknown): clickEvent is ClickEvent {
+function canPerformClickEvent(clickEvent: unknown): clickEvent is Extract<ClickEvent, { type: 'Deeplink' }> {
 	if (clickEvent === null || typeof clickEvent !== 'object') return false;
 
 	const type = (clickEvent as { type?: unknown }).type;
