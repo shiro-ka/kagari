@@ -21,6 +21,7 @@
     import {
         defaultTimelineAppearance,
         hasActionControls,
+        KAGARI_PIXIV_PLATFORM_ID,
         postKey,
         shouldIgnorePostContainerClick,
     } from "./post/postUtils";
@@ -62,6 +63,11 @@
         globalAppearanceState.type === "Success"
             ? globalAppearanceState.data.showPostInMediaViewer
             : true,
+    );
+    const pixivOpensPost = $derived(
+        globalAppearanceState.type === "Success"
+            ? globalAppearanceState.data.kagariPixivOpenPostOnMediaClick
+            : false,
     );
     const showOriginalWithTranslation = $derived(
         appSettingsState.type === "Success"
@@ -167,6 +173,16 @@
                 ? selectedPollOptions.filter((item) => item !== index)
                 : [...selectedPollOptions, index]
             : [index];
+    }
+
+    const mediaOpensPost = $derived(
+        postClickable &&
+            ((pixivOpensPost && post.platformId === KAGARI_PIXIV_PLATFORM_ID) ||
+                post.mediaClickPolicy === "OpenPostClickEvent"),
+    );
+
+    function openPostFromMedia(): void {
+        deepLink.performClickEvent(post.clickEvent);
     }
 
     function performPostClick(event: MouseEvent): void {
@@ -308,6 +324,7 @@
                                 {appearance}
                                 quoteMedia={isQuote}
                                 aside={showPostInMediaViewer ? viewerPost : null}
+                                onOpenPost={mediaOpensPost ? openPostFromMedia : null}
                             />
                             {#if hideSensitiveMedia}
                                 <button

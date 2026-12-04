@@ -478,6 +478,13 @@
 							(event) => appearanceSettings.updateShowPostInMediaViewer(checked(event))
 						)}
 						{@render ToggleRow(
+							'Pixiv',
+							m.settingsKagariPixivOpenPostOnMediaClick(),
+							m.settingsKagariPixivOpenPostOnMediaClickDescription(),
+							globalAppearance.kagariPixivOpenPostOnMediaClick,
+							(event) => appearanceSettings.updateKagariPixivOpenPostOnMediaClick(checked(event))
+						)}
+						{@render ToggleRow(
 							'PhotoFilm',
 							m.settingsAppearanceExpandMedia(),
 							m.settingsAppearanceExpandMediaDescription(),

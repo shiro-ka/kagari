@@ -48,6 +48,8 @@ const postClickIgnoreSelector = [
 	'[data-post-click-ignore]',
 ].join(',');
 
+export const KAGARI_PIXIV_PLATFORM_ID = 'Pixiv';
+
 export function postKey(post: UiTimelineV2Post): string {
 	return post.itemKey ?? `${post.statusKey.host}:${post.statusKey.id}`;
 }

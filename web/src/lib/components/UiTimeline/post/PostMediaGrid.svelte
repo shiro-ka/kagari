@@ -12,11 +12,13 @@
 		appearance,
 		quoteMedia = false,
 		aside = null,
+		onOpenPost = null,
 	}: {
 		media: UiMedia[];
 		appearance: TimelineAppearance;
 		quoteMedia?: boolean;
 		aside?: Snippet | null;
+		onOpenPost?: (() => void) | null;
 	} = $props();
 
 	const componentId = $props.id();
@@ -48,6 +50,10 @@
 	function openViewer(event: MouseEvent, index: number) {
 		event.preventDefault();
 		event.stopPropagation();
+		if (onOpenPost) {
+			onOpenPost();
+			return;
+		}
 		viewerIndex = index;
 	}
 
