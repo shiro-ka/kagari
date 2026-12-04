@@ -124,6 +124,7 @@ public fun LazyStatusVerticalStaggeredGrid(
             bigScreen -> verticalItemSpacing
             else -> 2.dp
         }
+    val reversedAnchor = remember(state, reverseLayout) { if (reverseLayout) ReversedTimelineAnchor(state) else null }
     val playbackScope = rememberCoroutineScope()
     val playback = remember(state) { TimelinePlaybackCoordinator(playbackScope) }
     SideEffect { playback.multipleColumns = columnCount > 1 }
@@ -145,11 +146,11 @@ public fun LazyStatusVerticalStaggeredGrid(
         LocalMultipleColumns provides bigScreen,
         LocalEffectiveTimelineDisplayMode provides effectiveMode,
         LocalTimelineReverseLayout provides reverseLayout,
-        LocalReversedTimelineState provides if (reverseLayout) state else null,
+        LocalReversedTimelineState provides reversedAnchor,
     ) {
         LazyVerticalStaggeredGrid(
             modifier =
-                gridModifier.onGloballyPositioned {
+                gridModifier.reversedTimelineAnchor(reversedAnchor).onGloballyPositioned {
                     val bounds = Rect(it.positionInWindow(), it.size.toSize())
                     // Scaffold/window padding reserves the area occupied by bars.
                     val viewport =

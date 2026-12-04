@@ -38,17 +38,21 @@ class TimelineGrowDownwardTest {
         firstIndex: Int = 0,
         bottomPadding: Int = 0,
         watch: Int = grow,
+        initialHeight: Int = 100,
+        grownHeight: Int = 200,
+        forgetPlacements: Boolean = false,
         check: (before: Placed, after: Placed) -> Unit,
     ) {
-        val heights = mutableStateMapOf<Int, Int>()
+        val heights = mutableStateMapOf(grow to initialHeight)
         val placed = mutableMapOf<Int, Placed>()
         val scroll = LazyStaggeredGridState()
+        val anchor = if (reverseLayout) ReversedTimelineAnchor(scroll) else null
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
-                CompositionLocalProvider(LocalReversedTimelineState provides if (reverseLayout) scroll else null) {
+                CompositionLocalProvider(LocalReversedTimelineState provides anchor) {
                     LazyVerticalStaggeredGrid(
                         StaggeredGridCells.Fixed(1),
-                        Modifier.size(300.dp, 400.dp),
+                        Modifier.size(300.dp, 400.dp).reversedTimelineAnchor(anchor),
                         state = scroll,
                         contentPadding = PaddingValues(bottom = bottomPadding.dp),
                         reverseLayout = reverseLayout,
@@ -72,7 +76,10 @@ class TimelineGrowDownwardTest {
         runBlocking { scroll.scrollToItem(firstIndex, initialOffset) }
         composeRule.waitForIdle()
         val before = placed.getValue(watch)
-        composeRule.runOnIdle { heights[grow] = 200 }
+        composeRule.runOnIdle {
+            if (forgetPlacements) placed.clear()
+            heights[grow] = grownHeight
+        }
         composeRule.waitForIdle()
         check(before, placed.getValue(watch))
     }
@@ -112,5 +119,20 @@ class TimelineGrowDownwardTest {
         run(reverseLayout = false, initialOffset = 0, grow = 1) { before, after ->
             assertEquals(before.top, after.top)
             assertEquals(before.bottom + 100f, after.bottom)
+        }
+
+    @Test
+    fun reversedTallPostShrinkingPastTheBottomKeepsItsTop() =
+        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, initialHeight = 1000, grownHeight = 200, forgetPlacements = true) { before, after ->
+            assertEquals(100f, before.top)
+            assertEquals(before.top, after.top)
+            assertEquals(before.top + 200f, after.bottom)
+        }
+
+    @Test
+    fun reversedTallPostShrinkingKeepsThePostAboveInPlace() =
+        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, watch = 2, initialHeight = 1000, grownHeight = 200, forgetPlacements = true) { before, after ->
+            assertEquals(0f, before.top)
+            assertEquals(before.top, after.top)
         }
 }
