@@ -157,6 +157,9 @@ private class FabCompanionGeometry(
     val fab: Rect?,
     val barRight: Float?,
     val barLeft: Float?,
+    val barTop: Float?,
+    val barBottom: Float?,
+    val floating: Boolean,
 )
 
 private class FabCompanionAnchor {
@@ -239,6 +242,9 @@ private class FabCompanionAnchor {
                 fab = fabRect ?: geometry?.fab,
                 barRight = barRect?.right,
                 barLeft = barRect?.left,
+                barTop = barRect?.top,
+                barBottom = barRect?.bottom,
+                floating = current.isFloating,
             )
     }
 }
@@ -444,7 +450,7 @@ fun NavigationSuiteScaffold2(
                     LocalBottomBarShowing provides (layoutType == NavigationSuiteType.NavigationBar),
                     LocalFabCompanion provides
                         fabCompanion.takeIf {
-                            bottomBarState.isFloating && layoutType == NavigationSuiteType.NavigationBar
+                            layoutType == NavigationSuiteType.NavigationBar
                         },
                 ) {
                     content.invoke()
@@ -611,7 +617,12 @@ private fun FabCompanionButton(
                     LayoutDirection.Rtl -> WindowInsets.systemBars.getLeft(this, layoutDirection)
                 }
             val footprint = 72.dp.toPx() + WindowInsets.systemBars.getBottom(this)
-            val top = (geometry.barBoxSize.height - footprint) / 2f + 8.dp.toPx()
+            val top =
+                if (!geometry.floating && geometry.barTop != null) {
+                    geometry.barTop - 32.dp.toPx() - fabSize
+                } else {
+                    (geometry.barBoxSize.height - footprint) / 2f + 8.dp.toPx()
+                }
             val left =
                 when (layoutDirection) {
                     LayoutDirection.Ltr -> geometry.barBoxSize.width - horizontalInset - 16.dp.toPx() - fabSize
@@ -624,16 +635,23 @@ private fun FabCompanionButton(
             LayoutDirection.Ltr -> fabRect.left - gap - size
             LayoutDirection.Rtl -> fabRect.right + gap
         }
+    val besideTop = fabRect.center.y - size / 2f
+    val overlapsBarRow =
+        geometry.barTop != null &&
+            geometry.barBottom != null &&
+            geometry.barTop < besideTop + size &&
+            geometry.barBottom > besideTop
     val collidesWithBar =
-        when (layoutDirection) {
-            LayoutDirection.Ltr -> geometry.barRight?.let { it > besideLeft } == true
-            LayoutDirection.Rtl -> geometry.barLeft?.let { it < besideLeft + size } == true
-        }
+        overlapsBarRow &&
+            when (layoutDirection) {
+                LayoutDirection.Ltr -> geometry.barRight?.let { it > besideLeft } == true
+                LayoutDirection.Rtl -> geometry.barLeft?.let { it < besideLeft + size } == true
+            }
     val topLeft =
         when {
             !fabShowing -> Offset(fabRect.center.x - size / 2f, fabRect.center.y - size / 2f)
             collidesWithBar -> Offset(fabRect.center.x - size / 2f, fabRect.top - gap - size)
-            else -> Offset(besideLeft, fabRect.center.y - size / 2f)
+            else -> Offset(besideLeft, besideTop)
         }
     val target =
         IntOffset(
