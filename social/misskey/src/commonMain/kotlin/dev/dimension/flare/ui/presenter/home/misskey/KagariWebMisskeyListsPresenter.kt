@@ -3,6 +3,7 @@ package dev.dimension.flare.ui.presenter.home.misskey
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import dev.dimension.flare.common.PagingState
+import dev.dimension.flare.common.isRefreshing
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.tab.TimelineSpec
 import dev.dimension.flare.data.model.tab.toUiTimelineTabItem
