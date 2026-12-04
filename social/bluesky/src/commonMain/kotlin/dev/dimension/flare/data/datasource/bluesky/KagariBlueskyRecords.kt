@@ -74,12 +74,6 @@ internal suspend fun BlueskyService.kagariGetRecordWithCid(
             }
     }
 
-internal suspend fun BlueskyService.kagariGetRecord(
-    repo: Did,
-    collection: String,
-    rkey: RKey,
-): JsonContent? = kagariGetRecordWithCid(repo, collection, rkey)?.value
-
 internal suspend fun BlueskyService.kagariPutRecord(
     repo: Did,
     collection: String,
