@@ -44,7 +44,7 @@
     <string name="compose_close_confirm_message">未保存の変更があります。閉じる前に下書きとして保存しますか？</string>
     <string name="compose_save_draft">保存</string>
     <string name="compose_close_discard">破棄</string>
-    <string name="status_insight_title">洞察力を投稿</string>
+    <string name="status_insight_title">投稿の解説</string>
     <string name="status_insight_send">送信</string>
     <string name="status_insight_error">この投稿を分析できません。</string>
     <string name="status_insight_trace_post_context_loaded">投稿内容を読み込みました</string>
@@ -566,7 +566,7 @@
     <string name="channel_item_favourite">お気に入りに追加</string>
     <string name="channel_item_unfavourite">お気に入りから削除</string>
     <string name="app_name" translatable="false">Flare</string>
-    <string name="profile_insight_title">プロフィールインサイト</string>
+    <string name="profile_insight_title">プロフィールの解説</string>
     <string name="status_insight_input_placeholder">追加で質問…</string>
     <string name="status_insight_analyzing">この投稿を分析しています...</string>
     <string name="profile_insight_analyzing">このプロフィールを分析中…</string>
