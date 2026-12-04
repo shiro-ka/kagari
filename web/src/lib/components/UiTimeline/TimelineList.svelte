@@ -2,11 +2,12 @@
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
-	import type { MicroBlogKey, PagingState, UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
+	import type { MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
 	import { scrollParent, trackReadingPosition } from '$lib/timeline/readingPosition';
 	import { tick, untrack } from 'svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import GalleryTile from './GalleryTile.svelte';
 	import PostLoadingPlaceholder from './post/PostLoadingPlaceholder.svelte';
 	import { defaultTimelineAppearance } from './post/postUtils';
 	import TimelineItem from './TimelineItem.svelte';
@@ -134,6 +135,40 @@
 		});
 	});
 
+	const GALLERY_GAP = 8;
+	let galleryWidth = $state(0);
+	const galleryColumnCount = $derived.by(() => {
+		const minWidth = galleryWidth >= 600 ? 240 : 160;
+		return Math.max(1, Math.floor((galleryWidth - GALLERY_GAP * 2 + GALLERY_GAP) / (minWidth + GALLERY_GAP)));
+	});
+	const galleryColumns = $derived.by(() => {
+		const count = galleryColumnCount;
+		const columns: number[][] = Array.from({ length: count }, () => []);
+		if (!galleryMode || listState.type !== 'Success') return columns;
+		const heights = new Array<number>(count).fill(0);
+		for (let index = 0; index < listState.itemCount; index++) {
+			let target = 0;
+			for (let column = 1; column < count; column++) {
+				if (heights[column] < heights[target]) target = column;
+			}
+			columns[target].push(index);
+			heights[target] += galleryTileHeight(listState.peek(index));
+		}
+		return columns;
+	});
+
+	function galleryTileHeight(item: UiTimelineV2 | null | undefined): number {
+		let post: UiTimelineV2Post | null = null;
+		if (item?.type === 'Post') post = item as unknown as UiTimelineV2Post;
+		else if (item?.type === 'TimelinePostItem') {
+			const timelinePostItem = item as Extract<UiTimelineV2, { type: 'TimelinePostItem' }>;
+			post = timelinePostItem.presentation.repost ?? timelinePostItem.post;
+		}
+		const media = post?.images[0];
+		if (!media || media.type === 'Audio') return 1.6;
+		return Math.min(Math.max(media.height, 1) / Math.max(media.width, 1), 2.4) + 0.6;
+	}
+
 	let requestedListKey = '';
 	let requestedVisibleIndexes = new Set<number>();
 
@@ -146,7 +181,7 @@
 	});
 
 	function requestItem(index: number) {
-		if (galleryMode || listState.type !== 'Success' || requestedVisibleIndexes.has(index)) {
+		if (listState.type !== 'Success' || requestedVisibleIndexes.has(index)) {
 			return;
 		}
 
@@ -208,6 +243,24 @@
 			</button>
 		</div>
 	{/snippet}
+	{#snippet appendStateView()}
+		{#if listState.type === 'Success'}
+	{#if listState.appendState.type === 'Loading'}
+		<div class="timeline-append-state">
+			<progress class="progress progress-primary timeline-append-progress"></progress>
+		</div>
+	{:else if listState.appendState.type === 'Error'}
+		<div class="timeline-append-state">
+			<div class="alert alert-error timeline-append-error">
+				<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+			</div>
+		</div>
+	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || listState.peek(0)?.type !== 'User')}
+		<div class="timeline-append-end">{m.timelineNoMorePosts()}</div>
+	{/if}
+		{/if}
+	{/snippet}
 	{#if showNewPosts && !newestAtBottom}
 		{@render newPostsButton()}
 	{/if}
@@ -224,7 +277,25 @@
 			<span>{m.timelineEmpty()}</span>
 		</div>
 	{:else if galleryMode}
-		<div class="timeline-gallery-slot"></div>
+		<div class="timeline-gallery" bind:clientWidth={galleryWidth} style={`--gallery-gap: ${GALLERY_GAP}px;`}>
+			<div class="timeline-gallery-columns">
+				{#each galleryColumns as column, columnIndex (columnIndex)}
+					<div class="timeline-gallery-column">
+						{#each column as index (index)}
+							{@const item = listState.peek(index)}
+							<div class="timeline-gallery-cell" data-timeline-index={index} use:loadWhenVisible={index}>
+								{#if item}
+									<GalleryTile {item} />
+								{:else}
+									<div class="timeline-gallery-placeholder rounded-box"></div>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				{/each}
+			</div>
+			{@render appendStateView()}
+		</div>
 	{:else}
 		<div class="timeline-list-body" class:newest-at-bottom={newestAtBottom}>
 			{#each itemIndexes as index (index)}
@@ -250,20 +321,7 @@
 				</article>
 			{/each}
 
-			{#if listState.appendState.type === 'Loading'}
-				<div class="timeline-append-state">
-					<progress class="progress progress-primary timeline-append-progress"></progress>
-				</div>
-			{:else if listState.appendState.type === 'Error'}
-				<div class="timeline-append-state">
-					<div class="alert alert-error timeline-append-error">
-						<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
-						<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
-					</div>
-				</div>
-			{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || listState.peek(0)?.type !== 'User')}
-				<div class="timeline-append-end">{m.timelineNoMorePosts()}</div>
-			{/if}
+			{@render appendStateView()}
 		</div>
 	{/if}
 	{#if showNewPosts && newestAtBottom}
@@ -322,9 +380,32 @@
 		font-size: 0.9rem;
 	}
 
-	.timeline-gallery-slot {
+	.timeline-gallery {
 		min-height: 100%;
 		min-width: 0;
+		padding: var(--gallery-gap);
+		background: var(--color-base-200);
+	}
+
+	.timeline-gallery-columns {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--gallery-gap);
+	}
+
+	.timeline-gallery-column {
+		display: grid;
+		flex: 1 1 0;
+		min-width: 0;
+		gap: var(--gallery-gap);
+	}
+
+	.timeline-gallery-cell {
+		min-width: 0;
+	}
+
+	.timeline-gallery-placeholder {
+		aspect-ratio: 3 / 4;
 		background: var(--color-base-100);
 	}
 
