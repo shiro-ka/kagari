@@ -544,6 +544,12 @@ private fun BottomDock(
             } else {
                 insets.getLeft(this, layoutDirection)
             }
+        val startInset =
+            if (layoutDirection == LayoutDirection.Ltr) {
+                insets.getLeft(this, layoutDirection)
+            } else {
+                insets.getRight(this, layoutDirection)
+            }
         val barWidth = barPlaceables.maxOfOrNull { it.width } ?: 0
         val barHeight = barPlaceables.maxOfOrNull { it.height } ?: 0
         val fabSize =
@@ -578,6 +584,10 @@ private fun BottomDock(
         val companionStart: Int
         val companionBottom: Int
         when {
+            !state.isFloating -> {
+                companionStart = startInset + 16.dp.roundToPx()
+                companionBottom = besideBottom
+            }
             !fabShowing || !barVisible -> {
                 companionStart = fabStart + (fabSize - companionSize) / 2
                 companionBottom = besideBottom
