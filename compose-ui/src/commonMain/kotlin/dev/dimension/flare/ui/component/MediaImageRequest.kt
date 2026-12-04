@@ -72,7 +72,7 @@ public fun rememberMediaProxySnapshot(media: UiMedia?): Result<ProxySnapshot>? {
     if (media?.isRemote != true) return null
     val revision by ProxyNetwork.changes.collectAsState()
     val route by key(media.proxy) {
-        produceState<Result<ProxySnapshot>?>(null, revision) {
+        produceState(ProxyNetwork.cachedSnapshot(media.proxy)?.let { Result.success(it) }, revision) {
             value =
                 try {
                     Result.success(ProxyNetwork.snapshot(media.proxy))
