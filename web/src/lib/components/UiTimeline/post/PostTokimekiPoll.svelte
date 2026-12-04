@@ -14,7 +14,11 @@
 		showsResults: boolean;
 	};
 
-	let { accountType, embed }: { accountType: unknown; embed: PollEmbed } = $props();
+	let {
+		accountType,
+		embed,
+		shown = $bindable(false),
+	}: { accountType: unknown; embed: PollEmbed; shown?: boolean } = $props();
 
 	const presenter = createKagariTokimekiPollPresenter(
 		accountType as Parameters<typeof createKagariTokimekiPollPresenter>[0],
@@ -24,6 +28,10 @@
 		embed.optionCount ?? null
 	);
 	const poll = $derived(presenter.poll ? (presenter.poll as unknown as Poll) : null);
+
+	$effect(() => {
+		shown = poll !== null;
+	});
 
 	function percent(option: PollOption, total: number): number {
 		return total > 0 ? Math.round((option.count * 100) / total) : 0;

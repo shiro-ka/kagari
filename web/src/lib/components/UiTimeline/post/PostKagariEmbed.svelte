@@ -5,7 +5,11 @@
 	import PostMadoVoice from './PostMadoVoice.svelte';
 	import PostTokimekiPoll from './PostTokimekiPoll.svelte';
 
-	let { embed, accountType }: { embed: KagariEmbed; accountType: unknown } = $props();
+	let {
+		embed,
+		accountType,
+		replacesCard = $bindable(false),
+	}: { embed: KagariEmbed; accountType: unknown; replacesCard?: boolean } = $props();
 
 	const deepLink = useDeepLink();
 
@@ -70,9 +74,9 @@
 {:else if embed.type === 'Unavailable'}
 	<p class="kagari-embed-unavailable rounded-box border border-base-300">{reasonLabel(embed.reason)}</p>
 {:else if embed.type === 'MadoVoice'}
-	<PostMadoVoice {accountType} {embed} />
+	<PostMadoVoice {accountType} {embed} bind:shown={replacesCard} />
 {:else if embed.type === 'TokimekiPoll'}
-	<PostTokimekiPoll {accountType} {embed} />
+	<PostTokimekiPoll {accountType} {embed} bind:shown={replacesCard} />
 {/if}
 
 <style>

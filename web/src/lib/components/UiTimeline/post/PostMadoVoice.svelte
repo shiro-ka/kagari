@@ -5,7 +5,11 @@
 	type MadoVoiceEmbed = { handle: string; rkey: string; url: string; ownerDid?: string | null };
 	type MadoVoice = { body: string; boxTitle: string; answers: { body: string }[]; url: string };
 
-	let { accountType, embed }: { accountType: unknown; embed: MadoVoiceEmbed } = $props();
+	let {
+		accountType,
+		embed,
+		shown = $bindable(false),
+	}: { accountType: unknown; embed: MadoVoiceEmbed; shown?: boolean } = $props();
 
 	const presenter = createKagariMadoVoicePresenter(
 		accountType as Parameters<typeof createKagariMadoVoicePresenter>[0],
@@ -17,6 +21,10 @@
 	const voice = $derived(
 		presenter.voice.type === 'Success' ? (presenter.voice.data as unknown as MadoVoice) : null
 	);
+
+	$effect(() => {
+		shown = voice !== null;
+	});
 </script>
 
 {#if voice}
