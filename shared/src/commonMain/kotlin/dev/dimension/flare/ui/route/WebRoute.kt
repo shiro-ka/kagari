@@ -31,6 +31,14 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/lists"
         }
 
+        is DeeplinkRoute.Misskey.AllAntennas -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/antennas"
+        }
+
+        is DeeplinkRoute.Misskey.AllChannels -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/channels"
+        }
+
         is DeeplinkRoute.Bluesky.AllFeeds -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/feeds"
         }
