@@ -20,7 +20,8 @@
 			createDmConversationPresenterController(
 				parseAccountType(routeAccountKey),
 				parseMicroBlogKey(routeRoomKey)
-			)
+			),
+		{ ttlMs: 0 }
 	);
 	const items = $derived(conversation.items);
 	const itemIndexes = $derived(
