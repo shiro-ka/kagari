@@ -10,6 +10,7 @@
     import PostCard from "./post/PostCard.svelte";
     import PostHeader from "./post/PostHeader.svelte";
     import PostKagariEmbed from "./post/PostKagariEmbed.svelte";
+    import PostMisskeyUrlCard from "./post/PostMisskeyUrlCard.svelte";
     import PostMediaGrid from "./post/PostMediaGrid.svelte";
     import PostPoll from "./post/PostPoll.svelte";
     import PostQuote from "./post/PostQuote.svelte";
@@ -131,12 +132,17 @@
             !appearance.showSensitiveContent &&
             !sensitiveRevealed,
     );
-    const visibleCard = $derived(
-        post.card &&
-            appearance.showLinkPreview &&
+    let embedReplacesCard = $state(false);
+    const showsCardSlot = $derived(
+        appearance.showLinkPreview &&
             post.images.length === 0 &&
-            quotes.length === 0
-            ? post.card
+            quotes.length === 0 &&
+            !embedReplacesCard,
+    );
+    const visibleCard = $derived(post.card && showsCardSlot ? post.card : null);
+    const misskeyCardUrl = $derived(
+        !post.card && !isQuote && showsCardSlot && post.kagariEmbed?.type === "MisskeyUrlPreview"
+            ? post.kagariEmbed.url
             : null,
     );
     const visibleActions = $derived(
@@ -338,10 +344,16 @@
 
                 {#if visibleCard}
                     <PostCard card={visibleCard} {appearance} />
+                {:else if misskeyCardUrl}
+                    <PostMisskeyUrlCard accountType={post.accountType} url={misskeyCardUrl} {appearance} />
                 {/if}
 
                 {#if post.kagariEmbed && !isQuote}
-                    <PostKagariEmbed embed={post.kagariEmbed} accountType={post.accountType} />
+                    <PostKagariEmbed
+                        embed={post.kagariEmbed}
+                        accountType={post.accountType}
+                        bind:replacesCard={embedReplacesCard}
+                    />
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}

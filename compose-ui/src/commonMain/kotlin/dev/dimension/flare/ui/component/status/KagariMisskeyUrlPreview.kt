@@ -20,5 +20,5 @@ internal fun kagariRememberMisskeyUrlCard(
     val state by producePresenter(key = "kagari_misskey_url_${accountType}_${preview.url}") {
         remember(accountType, preview) { KagariMisskeyUrlPreviewPresenter(accountType, preview) }.invoke()
     }
-    return state.takeSuccess()
+    return state.card.takeSuccess()
 }

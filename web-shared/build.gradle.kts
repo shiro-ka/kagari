@@ -98,6 +98,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.status.action.KagariPixivBookmarkPresenter",
             "dev.dimension.flare.ui.presenter.KagariMadoVoicePresenter",
             "dev.dimension.flare.ui.presenter.KagariTokimekiPollPresenter",
+            "dev.dimension.flare.ui.presenter.KagariMisskeyUrlPreviewPresenter",
             "dev.dimension.flare.ui.presenter.profile.ProfileWithUserNameAndHostPresenter",
             "dev.dimension.flare.ui.presenter.profile.BlockUserPresenter",
             "dev.dimension.flare.ui.presenter.profile.UnblockUserPresenter",
