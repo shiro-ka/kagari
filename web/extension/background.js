@@ -42,7 +42,7 @@ browser.webRequest.onBeforeSendHeaders.addListener(
 		for (const [name, value] of restored) requestHeaders.push({ name, value });
 		return { requestHeaders };
 	},
-	{ urls: ['<all_urls>'] },
+	{ urls: browser.runtime.getManifest().host_permissions },
 	['blocking', 'requestHeaders']
 );
 
