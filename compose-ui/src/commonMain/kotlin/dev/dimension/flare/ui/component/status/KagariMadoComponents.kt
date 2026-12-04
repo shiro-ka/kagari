@@ -66,7 +66,7 @@ internal fun kagariRememberMadoVoice(
     val state by producePresenter(key = "kagari_mado_${accountType}_${mado.url}") {
         remember(accountType, mado) { KagariMadoVoicePresenter(accountType, mado) }.invoke()
     }
-    return state.takeSuccess()
+    return state.voice.takeSuccess()
 }
 
 @Composable

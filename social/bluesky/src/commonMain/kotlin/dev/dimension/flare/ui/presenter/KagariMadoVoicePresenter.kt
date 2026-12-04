@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.presenter
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
 import com.atproto.identity.ResolveHandleQueryParams
 import dev.dimension.flare.data.network.bluesky.KagariMadoClient
@@ -10,42 +11,53 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.model.KagariEmbed
 import dev.dimension.flare.ui.model.KagariMadoVoice
 import dev.dimension.flare.ui.model.UiState
+import dev.dimension.flare.web.shared.WebPresenter
 import sh.christian.ozone.api.Handle
 
+@WebPresenter(name = "kagariMadoVoice")
 public class KagariMadoVoicePresenter(
     private val accountType: AccountType,
     private val embed: KagariEmbed.MadoVoice,
-) : PresenterBase<UiState<KagariMadoVoice>>() {
+) : PresenterBase<KagariMadoVoiceState>() {
     private val accountService: AccountService by koinInject()
 
     @Composable
-    override fun body(): UiState<KagariMadoVoice> {
+    override fun body(): KagariMadoVoiceState {
         val dataSource = accountService.rememberKagariBluesky(accountType)
-        return produceState<UiState<KagariMadoVoice>>(UiState.Loading(), dataSource) {
-            val did =
-                embed.ownerDid
-                    ?: embed.handle.takeIf { it.startsWith("did:") }
-                    ?: dataSource?.let { source ->
-                        runCatching {
-                            source
-                                .kagariService()
-                                .resolveHandle(ResolveHandleQueryParams(Handle(embed.handle)))
-                                .requireResponse()
-                                .did
-                                .did
-                        }.getOrNull()
+        val state =
+            produceState<UiState<KagariMadoVoice>>(UiState.Loading(), dataSource) {
+                val did =
+                    embed.ownerDid
+                        ?: embed.handle.takeIf { it.startsWith("did:") }
+                        ?: dataSource?.let { source ->
+                            runCatching {
+                                source
+                                    .kagariService()
+                                    .resolveHandle(ResolveHandleQueryParams(Handle(embed.handle)))
+                                    .requireResponse()
+                                    .did
+                                    .did
+                            }.getOrNull()
+                        }
+                if (did == null) {
+                    if (dataSource != null) {
+                        value = UiState.Error(IllegalStateException(embed.url))
                     }
-            if (did == null) {
-                if (dataSource != null) {
-                    value = UiState.Error(IllegalStateException(embed.url))
+                    return@produceState
                 }
-                return@produceState
-            }
-            value =
-                runCatching { KagariMadoClient.voice(did, embed.handle, embed.rkey) }
-                    .getOrNull()
-                    ?.let { UiState.Success(it) }
-                    ?: UiState.Error(IllegalStateException(embed.url))
-        }.value
+                value =
+                    runCatching { KagariMadoClient.voice(did, embed.handle, embed.rkey) }
+                        .getOrNull()
+                        ?.let { UiState.Success(it) }
+                        ?: UiState.Error(IllegalStateException(embed.url))
+            }.value
+        return object : KagariMadoVoiceState {
+            override val voice: UiState<KagariMadoVoice> = state
+        }
     }
+}
+
+@Immutable
+public interface KagariMadoVoiceState {
+    public val voice: UiState<KagariMadoVoice>
 }

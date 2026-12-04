@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.model
 
 import androidx.compose.runtime.Immutable
+import dev.dimension.flare.web.shared.WebIgnore
 import kotlinx.collections.immutable.ImmutableList
 import kotlin.time.Instant
 
@@ -19,6 +20,7 @@ public data class KagariTokimekiPoll(
     val options: ImmutableList<KagariTokimekiPollOption>,
     val totalVotes: Int,
     val isEnded: Boolean,
+    @WebIgnore
     val endsAt: Instant?,
     val isAuthor: Boolean,
     val myVote: Int?,
@@ -26,4 +28,7 @@ public data class KagariTokimekiPoll(
 ) {
     val showsResults: Boolean
         get() = isEnded || isAuthor || myVote != null
+
+    val endsAtMillis: Long?
+        get() = endsAt?.toEpochMilliseconds()
 }

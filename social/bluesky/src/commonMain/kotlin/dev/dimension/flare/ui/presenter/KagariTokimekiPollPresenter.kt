@@ -19,8 +19,10 @@ import dev.dimension.flare.ui.model.KagariEmbed
 import dev.dimension.flare.ui.model.KagariTokimekiPoll
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.takeSuccess
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter(name = "kagariTokimekiPoll")
 public class KagariTokimekiPollPresenter(
     private val accountType: AccountType,
     private val embed: KagariEmbed.TokimekiPoll,
