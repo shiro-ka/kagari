@@ -159,8 +159,8 @@ private class MastodonOAuthLoginHandler(
             val service =
                 MastodonOAuthService(
                 proxy = context.proxy,                    baseUrl = baseUrl.toString(),
-                    client_name = "kagari",
-                    website = "https://github.com/shiro-ka/kagari",
+                    client_name = KAGARI_CLIENT_NAME,
+                    website = KAGARI_WEBSITE,
                     redirect_uri = context.redirectUri ?: DeeplinkRoute.Companion.Callback.MASTODON,
                 )
             val application =
@@ -184,7 +184,7 @@ private class MastodonOAuthLoginHandler(
     override suspend fun resume(value: String) {
         _state.value = oauthState(loading = true)
         runCatching {
-            val code = value.substringAfter("code=").substringBeforeLast('&')
+            val code = value.substringAfter("code=").substringBefore('&').substringBefore('#')
             require(code.isNotBlank() && code != value) { "No code" }
             val pendingOAuth =
                 pendingRepository
@@ -223,8 +223,8 @@ private class MastodonOAuthLoginHandler(
         val service =
             MastodonOAuthService(
                 proxy = context.proxy,                baseUrl = "https://$host/",
-                client_name = "kagari",
-                website = "https://github.com/shiro-ka/kagari",
+                client_name = KAGARI_CLIENT_NAME,
+                website = KAGARI_WEBSITE,
                 redirect_uri = application.application.redirectURI,
             )
         val accessTokenResponse = service.getAccessToken(code, application.application)
@@ -333,3 +333,6 @@ private fun PlatformOAuthPending.toMastodonPending(): MastodonLoginStore.Pending
 }
 
 private const val LOGIN_ACTION = "login"
+
+private const val KAGARI_CLIENT_NAME = "kagari"
+private const val KAGARI_WEBSITE = "https://github.com/shiro-ka/kagari"
