@@ -25,8 +25,20 @@ import kotlinx.coroutines.CoroutineScope
 @WebPresenter(name = "kagariTokimekiPoll")
 public class KagariTokimekiPollPresenter(
     private val accountType: AccountType,
-    private val embed: KagariEmbed.TokimekiPoll,
+    did: String,
+    rkey: String,
+    url: String,
+    optionCount: Int?,
 ) : PresenterBase<KagariTokimekiPollState>() {
+    public constructor(accountType: AccountType, embed: KagariEmbed.TokimekiPoll) : this(
+        accountType,
+        embed.did,
+        embed.rkey,
+        embed.url,
+        embed.optionCount,
+    )
+
+    private val embed: KagariEmbed.TokimekiPoll = KagariEmbed.TokimekiPoll(did, rkey, url, optionCount)
     private val scope by koinInject<CoroutineScope>()
     private val accountService: AccountService by koinInject()
 

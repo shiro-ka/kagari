@@ -9,7 +9,10 @@
 
 	const presenter = createKagariMadoVoicePresenter(
 		accountType as Parameters<typeof createKagariMadoVoicePresenter>[0],
-		embed as unknown as Parameters<typeof createKagariMadoVoicePresenter>[1]
+		embed.handle,
+		embed.rkey,
+		embed.url,
+		embed.ownerDid ?? null
 	);
 	const voice = $derived(
 		presenter.voice.type === 'Success' ? (presenter.voice.data as unknown as MadoVoice) : null

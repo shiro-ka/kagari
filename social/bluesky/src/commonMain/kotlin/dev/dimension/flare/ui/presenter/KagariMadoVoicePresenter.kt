@@ -17,8 +17,20 @@ import sh.christian.ozone.api.Handle
 @WebPresenter(name = "kagariMadoVoice")
 public class KagariMadoVoicePresenter(
     private val accountType: AccountType,
-    private val embed: KagariEmbed.MadoVoice,
+    handle: String,
+    rkey: String,
+    url: String,
+    ownerDid: String?,
 ) : PresenterBase<KagariMadoVoiceState>() {
+    public constructor(accountType: AccountType, embed: KagariEmbed.MadoVoice) : this(
+        accountType,
+        embed.handle,
+        embed.rkey,
+        embed.url,
+        embed.ownerDid,
+    )
+
+    private val embed: KagariEmbed.MadoVoice = KagariEmbed.MadoVoice(handle, rkey, url, ownerDid)
     private val accountService: AccountService by koinInject()
 
     @Composable

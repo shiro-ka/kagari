@@ -18,7 +18,10 @@
 
 	const presenter = createKagariTokimekiPollPresenter(
 		accountType as Parameters<typeof createKagariTokimekiPollPresenter>[0],
-		embed as unknown as Parameters<typeof createKagariTokimekiPollPresenter>[1]
+		embed.did,
+		embed.rkey,
+		embed.url,
+		embed.optionCount ?? null
 	);
 	const poll = $derived(presenter.poll ? (presenter.poll as unknown as Poll) : null);
 
