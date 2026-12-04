@@ -56,7 +56,10 @@
 	);
 
 	function viewEdges(scroller: HTMLElement | null): [number, number] {
-		if (!scroller) return [0, window.innerHeight];
+		if (!scroller) {
+			const bar = document.querySelector('.app-top-bar-header');
+			return [Math.max(0, bar?.getBoundingClientRect().bottom ?? 0), window.innerHeight];
+		}
 		const top = scroller.getBoundingClientRect().top;
 		return [top, top + scroller.clientHeight];
 	}
@@ -80,7 +83,9 @@
 		const list = listElement;
 		if (!list) return;
 		const scroller = scrollParent(list);
-		(scroller ?? window).scrollBy(0, newestAtBottom ? distanceFromNewest(list, scroller) : -distanceFromNewest(list, scroller));
+		const distance = distanceFromNewest(list, scroller);
+		if (distance <= 0) return;
+		(scroller ?? window).scrollBy(0, newestAtBottom ? distance : -distance);
 	}
 
 	function showNewest() {
