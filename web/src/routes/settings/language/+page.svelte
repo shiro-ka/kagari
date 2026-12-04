@@ -2,18 +2,10 @@
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import { m } from '$lib/paraglide/messages.js';
-	import { getLocale, locales, localStorageKey, setLocale, type Locale } from '$lib/paraglide/runtime';
+	import { readChosenLocale, writeChosenLocale } from '$lib/i18n/chosenLocale';
+	import { getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 
-	function storedLocale(): Locale | null {
-		try {
-			const value = localStorage.getItem(localStorageKey);
-			return (locales as readonly string[]).includes(value ?? '') ? (value as Locale) : null;
-		} catch {
-			return null;
-		}
-	}
-
-	const current = storedLocale();
+	const current = readChosenLocale() ?? null;
 	const active = getLocale();
 	const options = locales
 		.map((locale) => ({ locale, native: displayName(locale, locale), local: displayName(locale, active) }))
@@ -29,16 +21,7 @@
 
 	function choose(value: Locale | null): void {
 		if (value === current) return;
-		if (value) {
-			setLocale(value);
-			return;
-		}
-		try {
-			localStorage.removeItem(localStorageKey);
-		} catch {
-			return;
-		}
-		location.reload();
+		if (writeChosenLocale(value)) location.reload();
 	}
 </script>
 

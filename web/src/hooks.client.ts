@@ -1,4 +1,5 @@
 import { defineCustomClientStrategy, locales, type Locale } from '$lib/paraglide/runtime';
+import { readChosenLocale } from '$lib/i18n/chosenLocale';
 
 function matchLocale(tag: string): Locale | undefined {
 	const lower = tag.toLowerCase();
@@ -18,5 +19,10 @@ defineCustomClientStrategy('custom-browserLanguage', {
 		}
 		return undefined;
 	},
+	setLocale: () => {}
+});
+
+defineCustomClientStrategy('custom-chosenLocale', {
+	getLocale: () => readChosenLocale(),
 	setLocale: () => {}
 });
