@@ -4,6 +4,9 @@
 	import { downloadWithExtension, fetchableFromPage } from '$lib/extension/downloads';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiMedia } from '@flare/web-presenters/timeline.svelte';
+	import { createKagariImageTranslationPresenter } from '@flare/web-presenters/kagariImageTranslation.svelte';
+	import { imageTranslationError } from '$lib/components/media/imageTranslationText';
+	import { requestHostAccess } from '$lib/extension/hostAccess';
 	import { onMount, untrack, type Snippet } from 'svelte';
 
 	let {
@@ -25,6 +28,51 @@
 	const item = $derived(media[current]);
 	const hasMany = $derived(media.length > 1);
 	const saveUrl = $derived(item ? downloadSource(item) : null);
+	const imageTranslation = createKagariImageTranslationPresenter(null);
+	type TranslatableImage = Parameters<typeof imageTranslation.toggle>[0];
+	const translation = $derived(
+		item?.type === 'Image' ? imageTranslation.items.find((entry: { url: string }) => entry.url === item.url) : undefined
+	);
+	const canTranslate = $derived(
+		item?.type === 'Image' && (imageTranslation.configured || translation?.translatedUrl != null)
+	);
+	const translatedSource = $derived(
+		translation?.showingTranslated && translation.translatedUrl ? translation.translatedUrl : null
+	);
+
+	function withServiceAccess(run: () => void): void {
+		const serviceUrl = imageTranslation.serviceUrl;
+		if (!serviceUrl || translation?.showingTranslated) {
+			run();
+			return;
+		}
+		void requestHostAccess(serviceUrl).then((granted) => {
+			if (granted) run();
+		});
+	}
+
+	function toggleTranslation(): void {
+		if (item?.type !== 'Image') return;
+		const target = item as unknown as TranslatableImage;
+		if (translation?.translatedUrl) {
+			imageTranslation.toggle(target);
+			return;
+		}
+		withServiceAccess(() => imageTranslation.toggle(target));
+	}
+
+	function regenerateTranslation(): void {
+		if (item?.type !== 'Image') return;
+		const target = item as unknown as TranslatableImage;
+		const serviceUrl = imageTranslation.serviceUrl;
+		if (!serviceUrl) {
+			imageTranslation.regenerate(target);
+			return;
+		}
+		void requestHostAccess(serviceUrl).then((granted) => {
+			if (granted) imageTranslation.regenerate(target);
+		});
+	}
 
 	let image: HTMLImageElement | undefined = $state();
 	let scale = $state(1);
@@ -280,7 +328,7 @@
 						bind:this={image}
 						class="viewer-media viewer-image"
 						class:zoomed={scale > 1}
-						src={(item.type === 'Ugoira' ? ugoiraSrc : null) ?? imageSource(item)}
+						src={translatedSource ?? (item.type === 'Ugoira' ? ugoiraSrc : null) ?? imageSource(item)}
 						alt={item.description ?? ''}
 						draggable="false"
 						style={`transform: translate(${offsetX}px, ${offsetY}px) scale(${scale});`}
@@ -315,6 +363,41 @@
 			</button>
 			{#if saveFailed}
 				<span class="viewer-save-error">{m.kagariMediaSaveFailed()}</span>
+			{/if}
+		{/if}
+
+		{#if canTranslate}
+			<div class="viewer-translate">
+				<button
+					class="btn btn-circle btn-ghost"
+					class:viewer-translate-active={translation?.showingTranslated}
+					type="button"
+					aria-label={translation?.showingTranslated ? m.imageTranslationOriginal() : m.imageTranslationAction()}
+					title={translation?.showingTranslated ? m.imageTranslationOriginal() : m.imageTranslationAction()}
+					disabled={translation?.loading}
+					onclick={toggleTranslation}
+				>
+					{#if translation?.loading}
+						<span class="loading loading-spinner loading-sm"></span>
+					{:else}
+						<FaIcon name="Translate" size={20} />
+					{/if}
+				</button>
+				{#if translation?.showingTranslated && imageTranslation.configured}
+					<button
+						class="btn btn-circle btn-ghost"
+						type="button"
+						aria-label={m.imageTranslationRegenerate()}
+						title={m.imageTranslationRegenerate()}
+						disabled={translation.loading}
+						onclick={regenerateTranslation}
+					>
+						<FaIcon name="Refresh" size={20} />
+					</button>
+				{/if}
+			</div>
+			{#if translation?.errorCode}
+				<span class="viewer-translate-error">{imageTranslationError(translation.errorCode)}</span>
 			{/if}
 		{/if}
 
@@ -470,6 +553,35 @@
 	.viewer-save {
 		top: 0.75rem;
 		right: 4rem;
+	}
+
+	.viewer-translate {
+		position: absolute;
+		top: 0.75rem;
+		left: 0.75rem;
+		display: flex;
+		gap: 0.25rem;
+		color: white;
+	}
+
+	.viewer-translate .btn {
+		color: inherit;
+	}
+
+	.viewer-translate-active {
+		background: hsl(0 0% 100% / 0.2);
+	}
+
+	.viewer-translate-error {
+		position: absolute;
+		top: 4.25rem;
+		left: 0.75rem;
+		max-width: min(24rem, calc(100% - 1.5rem));
+		border-radius: var(--radius-box, 0.5rem);
+		background: hsl(0 0% 0% / 0.7);
+		padding: 0.25rem 0.75rem;
+		color: white;
+		font-size: 0.85rem;
 	}
 
 	.viewer-save-error {

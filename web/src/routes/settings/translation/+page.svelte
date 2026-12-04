@@ -9,9 +9,49 @@
 		type TranslateProviderOption,
 	} from '@flare/web-presenters/aiConfig.svelte';
 	import { createAiTranslationTestPresenter } from '@flare/web-presenters/aiTranslationTest.svelte';
+	import {
+		createKagariImageTranslationSettingsPresenter,
+		type ImageTranslationProvider,
+	} from '@flare/web-presenters/kagariImageTranslationSettings.svelte';
+	import { imageTranslationText } from '$lib/components/media/imageTranslationText';
+	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess';
 
 	const ai = createAiConfigPresenter(false);
 	const aiTranslationTest = createAiTranslationTestPresenter();
+	const imageTranslation = createKagariImageTranslationSettingsPresenter();
+	let imageServiceNeedsAccess = $state(false);
+
+	$effect(() => {
+		const serviceUrl = imageTranslation.serviceUrl;
+		if (!serviceUrl) {
+			imageServiceNeedsAccess = false;
+			return;
+		}
+		let active = true;
+		void needsHostAccess(serviceUrl).then((needed) => {
+			if (active) imageServiceNeedsAccess = needed;
+		});
+		return () => {
+			active = false;
+		};
+	});
+
+	function allowImageService(): void {
+		const serviceUrl = imageTranslation.serviceUrl;
+		if (!serviceUrl) return;
+		void requestHostAccess(serviceUrl).then((granted) => {
+			if (granted) imageServiceNeedsAccess = false;
+		});
+	}
+
+	function setImageTranslationField(id: string, value: string): void {
+		imageTranslation.setField(id, value);
+		if (id === 'baseUrl' && value.trim()) {
+			void requestHostAccess(value.trim()).then((granted) => {
+				if (granted) imageServiceNeedsAccess = false;
+			});
+		}
+	}
 
 	function checked(event: Event): boolean {
 		return (event.currentTarget as HTMLInputElement).checked;
@@ -254,6 +294,91 @@
 							></textarea>
 						</label>
 					{/if}
+				</div>
+			{/if}
+		</section>
+
+		<section class="settings-section" aria-labelledby="image-translation-heading">
+			<h2 id="image-translation-heading" class="section-title">{m.imageTranslationTitle()}</h2>
+			<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list-row setting-row">
+					{@render Icon('Image')}
+					{@render Copy(m.imageTranslationProvider(), m.imageTranslationDescription())}
+					<select
+						class="select select-sm w-52 max-w-full"
+						value={imageTranslation.provider}
+						onchange={(event) => imageTranslation.selectProvider(selectValue<ImageTranslationProvider>(event))}
+					>
+						{#each imageTranslation.providers as provider, index (provider)}
+							<option value={provider}>{imageTranslationText(imageTranslation.providerTitles[index] ?? provider)}</option>
+						{/each}
+					</select>
+				</div>
+				{#if imageTranslation.canUseSharedConfig}
+					<div class="list-row setting-row">
+						{@render Icon('Sliders')}
+						{@render Copy(m.imageTranslationUseShared(), m.imageTranslationUseSharedDescription())}
+						<input
+							class="toggle toggle-primary"
+							type="checkbox"
+							checked={imageTranslation.useSharedConfig}
+							onchange={(event) => imageTranslation.setUseSharedConfig(checked(event))}
+						/>
+					</div>
+				{/if}
+			</div>
+
+			{#if imageServiceNeedsAccess}
+				<div class="alert">
+					<FaIcon name="Lock" size={18} />
+					<span>{m.imageTranslationHostAccess()}</span>
+					<button class="btn btn-sm btn-primary" type="button" onclick={allowImageService}>
+						{m.kagariRssHostAccessAllow()}
+					</button>
+				</div>
+			{/if}
+
+			{#if imageTranslation.provider === 'Qwen'}
+				<p class="setting-description">{m.imageTranslationQwenNote()}</p>
+			{/if}
+
+			{#if imageTranslation.fields.length > 0}
+				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+					{#each imageTranslation.fields as field (field.id)}
+						<label class="form-control">
+							<span class="label-text">{imageTranslationText(field.title)}</span>
+							{#if field.choices.length > 0}
+								<select
+									class="select select-bordered w-full"
+									value={field.value}
+									onchange={(event) => setImageTranslationField(field.id, selectValue<string>(event))}
+								>
+									{#if !field.choices.includes(field.value)}
+										<option value={field.value}>{field.value}</option>
+									{/if}
+									{#each field.choices as choice, index (choice)}
+										<option value={choice}>{imageTranslationText(field.choiceTitles[index] ?? choice)}</option>
+									{/each}
+								</select>
+							{:else if field.multiline}
+								<textarea
+									class="textarea textarea-bordered min-h-32 w-full"
+									value={field.value}
+									placeholder={field.placeholder}
+									onchange={(event) => setImageTranslationField(field.id, textValue(event))}
+								></textarea>
+							{:else}
+								<input
+									class="input input-bordered w-full"
+									type={field.secret ? 'password' : 'text'}
+									autocomplete="off"
+									value={field.value}
+									placeholder={field.placeholder}
+									onchange={(event) => setImageTranslationField(field.id, textValue(event))}
+								/>
+							{/if}
+						</label>
+					{/each}
 				</div>
 			{/if}
 		</section>

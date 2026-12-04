@@ -4,6 +4,7 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import AiConfigHeadersSetting from '$lib/components/settings/AiConfigHeadersSetting.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { requestHostAccess } from '$lib/extension/hostAccess';
 	import {
 		createAiConfigPresenter,
 		type AgentOpenAIApi,
@@ -12,6 +13,11 @@
 	} from '@flare/web-presenters/aiConfig.svelte';
 
 	const baseAi = createAiConfigPresenter(false);
+
+	function setServerUrl(target: typeof baseAi, value: string): void {
+		target.setOpenAIServerUrl(value);
+		if (value.trim()) void requestHostAccess(value.trim());
+	}
 	const agentAi = createAiConfigPresenter(true);
 
 	function checked(event: Event): boolean {
@@ -149,7 +155,7 @@
 										type="url"
 										list={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}
 										value={ai.openAIServerUrl}
-										onchange={(event) => ai.setOpenAIServerUrl(textValue(event))}
+										onchange={(event) => setServerUrl(ai, textValue(event))}
 									/>
 									<datalist id={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}>
 										{#each ai.serverSuggestions as suggestion}
