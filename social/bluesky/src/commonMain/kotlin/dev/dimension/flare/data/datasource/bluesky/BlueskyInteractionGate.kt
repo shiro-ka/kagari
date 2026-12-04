@@ -283,13 +283,7 @@ internal suspend fun loadBlueskyReplyVisibility(
     accountKey: MicroBlogKey,
     replyUri: String,
 ): BlueskyReplyVisibility {
-    val reply =
-        service
-            .getPosts(GetPostsQueryParams(persistentListOf(AtUri(replyUri))))
-            .requireResponse()
-            .posts
-            .first()
-    val rootUri = reply.record.kagariReplyRootUri() ?: error("not a reply")
+    val rootUri = blueskyReplyRootUri(service, replyUri)
     val threadgate = loadThreadgate(service, accountKey, rootUri)?.value
     return BlueskyReplyVisibility(
         rootUri = rootUri,
@@ -303,8 +297,8 @@ internal suspend fun setBlueskyReplyHidden(
     replyUri: String,
     hide: Boolean,
 ) {
-    val visibility = loadBlueskyReplyVisibility(service, accountKey, replyUri)
-    val rootUri = visibility.rootUri
+    val rootUri = blueskyReplyRootUri(service, replyUri)
+    check(rootUri.removePrefix("at://").substringBefore('/') == accountKey.id) { "not your thread" }
     val currentRecord = loadThreadgate(service, accountKey, rootUri)
     val current = currentRecord?.value
     val hidden = current?.hiddenReplies.orEmpty().filterNot { it.atUri == replyUri }
@@ -330,6 +324,19 @@ internal suspend fun setBlueskyReplyHidden(
             },
     )
 }
+
+private suspend fun blueskyReplyRootUri(
+    service: BlueskyService,
+    replyUri: String,
+): String =
+    service
+        .getPosts(GetPostsQueryParams(persistentListOf(AtUri(replyUri))))
+        .requireResponse()
+        .posts
+        .first()
+        .record
+        .kagariReplyRootUri()
+        ?: error("not a reply")
 
 private const val MAX_HIDDEN_REPLIES = 300
 
