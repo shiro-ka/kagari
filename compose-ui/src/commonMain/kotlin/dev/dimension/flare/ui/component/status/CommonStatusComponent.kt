@@ -25,7 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -1673,6 +1675,10 @@ private fun StatusContentComponent(
     var expanded by rememberSaveable {
         mutableStateOf(false)
     }
+    var keepFullText by remember { mutableStateOf(false) }
+    SideEffect {
+        if (expanded) keepFullText = true
+    }
     var overflowingTextIndexes by remember(visibleContent, effectiveMaxLines, expanded) {
         mutableStateOf(emptySet<Int>())
     }
@@ -1714,6 +1720,9 @@ private fun StatusContentComponent(
             }
         }
         AnimatedVisibility(visible = expanded || expandContentWarning || visibleContentWarning.all { it.isEmpty }) {
+            DisposableEffect(Unit) {
+                onDispose { keepFullText = false }
+            }
             Column(
                 modifier =
                     Modifier.padding(
@@ -1729,7 +1738,7 @@ private fun StatusContentComponent(
                 key(visibleContent, effectiveMaxLines) {
                     visibleContent.forEachIndexed { index, visibleText ->
                         if (!visibleText.isEmpty) {
-                            if (expanded || effectiveMaxLines == Int.MAX_VALUE) {
+                            if (expanded || keepFullText || effectiveMaxLines == Int.MAX_VALUE) {
                                 RichText(
                                     text = visibleText,
                                     modifier = Modifier.fillMaxWidth(),

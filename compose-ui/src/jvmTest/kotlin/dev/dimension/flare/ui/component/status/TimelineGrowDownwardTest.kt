@@ -41,18 +41,19 @@ class TimelineGrowDownwardTest {
         initialHeight: Int = 100,
         grownHeight: Int = 200,
         forgetPlacements: Boolean = false,
+        steadyTop: Boolean = false,
         check: (before: Placed, after: Placed) -> Unit,
     ) {
         val heights = mutableStateMapOf(grow to initialHeight)
         val placed = mutableMapOf<Int, Placed>()
+        val frames = mutableListOf<Float>()
         val scroll = LazyStaggeredGridState()
-        val anchor = if (reverseLayout) ReversedTimelineAnchor(scroll) else null
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
-                CompositionLocalProvider(LocalReversedTimelineState provides anchor) {
+                CompositionLocalProvider(LocalReversedTimelineState provides if (reverseLayout) scroll else null) {
                     LazyVerticalStaggeredGrid(
                         StaggeredGridCells.Fixed(1),
-                        Modifier.size(300.dp, 400.dp).reversedTimelineAnchor(anchor),
+                        Modifier.size(300.dp, 400.dp),
                         state = scroll,
                         contentPadding = PaddingValues(bottom = bottomPadding.dp),
                         reverseLayout = reverseLayout,
@@ -60,11 +61,12 @@ class TimelineGrowDownwardTest {
                         items(20, key = { it }) { index ->
                             Box(
                                 Modifier
-                                    .growDownwardInReversedTimeline()
                                     .onGloballyPositioned {
                                         val top = it.positionInParent().y
                                         placed[index] = Placed(top, top + it.size.height)
-                                    }.fillMaxWidth()
+                                        if (index == watch) frames += top
+                                    }.growDownwardInReversedTimeline(index)
+                                    .fillMaxWidth()
                                     .height((heights[index] ?: 100).dp),
                             )
                         }
@@ -76,17 +78,22 @@ class TimelineGrowDownwardTest {
         runBlocking { scroll.scrollToItem(firstIndex, initialOffset) }
         composeRule.waitForIdle()
         val before = placed.getValue(watch)
+        composeRule.mainClock.autoAdvance = false
         composeRule.runOnIdle {
             if (forgetPlacements) placed.clear()
+            frames.clear()
             heights[grow] = grownHeight
         }
+        repeat(40) { composeRule.mainClock.advanceTimeByFrame() }
+        composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
         check(before, placed.getValue(watch))
+        if (steadyTop) frames.forEach { assertEquals(before.top, it) }
     }
 
     @Test
     fun reversedPostWithVisibleTopGrowsDownward() =
-        run(reverseLayout = true, initialOffset = 0, grow = 2) { before, after ->
+        run(reverseLayout = true, initialOffset = 0, grow = 2, steadyTop = true) { before, after ->
             assertEquals(100f, before.top)
             assertEquals(before.top, after.top)
             assertEquals(before.bottom + 100f, after.bottom)
@@ -123,7 +130,7 @@ class TimelineGrowDownwardTest {
 
     @Test
     fun reversedTallPostShrinkingPastTheBottomKeepsItsTop() =
-        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, initialHeight = 1000, grownHeight = 200, forgetPlacements = true) { before, after ->
+        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, initialHeight = 1000, grownHeight = 200, forgetPlacements = true, steadyTop = true) { before, after ->
             assertEquals(100f, before.top)
             assertEquals(before.top, after.top)
             assertEquals(before.top + 200f, after.bottom)
@@ -131,7 +138,7 @@ class TimelineGrowDownwardTest {
 
     @Test
     fun reversedTallPostShrinkingKeepsThePostAboveInPlace() =
-        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, watch = 2, initialHeight = 1000, grownHeight = 200, forgetPlacements = true) { before, after ->
+        run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, watch = 2, initialHeight = 1000, grownHeight = 200, forgetPlacements = true, steadyTop = true) { before, after ->
             assertEquals(0f, before.top)
             assertEquals(before.top, after.top)
         }
