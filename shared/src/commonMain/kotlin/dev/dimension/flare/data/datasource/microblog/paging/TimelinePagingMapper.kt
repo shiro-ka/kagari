@@ -829,11 +829,22 @@ internal object TimelinePagingMapper {
         val groupIndex = actions.indexOfLast { it is ActionMenu.Group }
         if (groupIndex < 0) return this
         val group = actions[groupIndex] as ActionMenu.Group
+        val sendViaChatIndex =
+            group.actions.indexOfFirst {
+                it is ActionMenu.Item &&
+                    (it.text as? ActionMenu.Item.Text.Localized)?.type == ActionMenu.Item.Text.Localized.Type.KagariSendViaChat
+            }
         val deleteIndex =
             group.actions.indexOfFirst { it is ActionMenu.Item && it.actionFamily == PostActionFamily.Delete }
+        val insertAt =
+            when {
+                sendViaChatIndex >= 0 -> sendViaChatIndex + 1
+                deleteIndex >= 0 -> deleteIndex
+                else -> group.actions.size
+            }
         val merged =
             group.actions.toMutableList().apply {
-                addAll(if (deleteIndex < 0) size else deleteIndex, extra)
+                addAll(insertAt, extra)
             }
         val newActions =
             actions.toMutableList().apply {
