@@ -452,7 +452,9 @@
 					aria-label={m.settingsTitle()}
 					aria-current={isTabActive('Settings') ? 'page' : undefined}
 				>
-					<FaIcon name="Settings" size={18} />
+					<span class="nav-icon-indicator indicator">
+						<FaIcon name="Settings" size={18} />
+					</span>
 					<span class="dock-label">{m.settingsTitle()}</span>
 				</a>
 			</nav>
