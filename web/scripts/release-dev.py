@@ -1,11 +1,15 @@
-import datetime
+import base64
+import hashlib
+import hmac
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
+import uuid
 import zipfile
 
 import web_shared
@@ -35,9 +39,30 @@ def node_env():
     return dict(os.environ, NODE_USE_ENV_PROXY='1', PATH=NODE_BIN + ':' + os.environ.get('PATH', ''))
 
 
-def stamp(base):
-    now = datetime.datetime.now()
-    return '%s.%s.%d' % (base, now.strftime('%Y%m%d'), int(now.strftime('%H%M')))
+def amo_versions():
+    def b64(data):
+        return base64.urlsafe_b64encode(data).rstrip(b'=')
+    now = int(time.time())
+    head = b64(json.dumps({'alg': 'HS256', 'typ': 'JWT'}).encode())
+    claims = b64(json.dumps({'iss': os.environ['WEB_EXT_API_KEY'], 'jti': str(uuid.uuid4()), 'iat': now,
+                             'exp': now + 60}).encode())
+    sig = b64(hmac.new(os.environ['WEB_EXT_API_SECRET'].encode(), head + b'.' + claims, hashlib.sha256).digest())
+    token = (head + b'.' + claims + b'.' + sig).decode()
+    url = 'https://addons.mozilla.org/api/v5/addons/addon/%s/versions/?filter=all_with_unlisted&page_size=50' % ADDON_ID
+    versions = []
+    while url:
+        req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + token})
+        with urllib.request.urlopen(req) as res:
+            page = json.load(res)
+        versions += [v['version'] for v in page['results']]
+        url = page.get('next')
+    return versions
+
+
+def next_version(base, versions):
+    major = base.split('.')[0]
+    minors = [int(v.split('.')[1]) for v in versions if len(v.split('.')) == 2 and v.split('.')[0] == major]
+    return '%s.%d' % (major, max(minors, default=0) + 1)
 
 
 def build(version):
@@ -91,7 +116,7 @@ def upload(rel, name, data, content_type):
 
 def main():
     with open(os.path.join(WEB, 'extension', 'manifest.json')) as f:
-        version = stamp(json.load(f)['version'])
+        version = next_version(json.load(f)['version'], amo_versions())
     xpi = sign(build(version))
     name = 'kagari-%s.xpi' % version
     updates = {'addons': {ADDON_ID: {'updates': [{'version': version, 'update_link': DOWNLOAD + name}]}}}
