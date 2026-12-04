@@ -61,6 +61,8 @@
 				return m.settingsAiReasoningDefault();
 		}
 	}
+
+	let contextWindowDraft = $state<string | null>(null);
 </script>
 
 <svelte:head>
@@ -205,14 +207,17 @@
 									<span class="label-text">{m.settingsAiContextWindow()}</span>
 									<input
 										class="input input-bordered w-full"
-										class:input-error={!ai.isValidOpenAIContextWindow(ai.openAIContextWindow)}
+										class:input-error={!ai.isValidOpenAIContextWindow(contextWindowDraft ?? ai.openAIContextWindow)}
 										type="text"
 										inputmode="numeric"
 										placeholder="8192"
-										value={ai.openAIContextWindow}
+										value={contextWindowDraft ?? ai.openAIContextWindow}
+										oninput={(event) => (contextWindowDraft = textValue(event))}
 										onchange={(event) => {
 											const value = textValue(event);
-											if (ai.isValidOpenAIContextWindow(value)) ai.setOpenAIContextWindow(value);
+											if (!ai.isValidOpenAIContextWindow(value)) return;
+											ai.setOpenAIContextWindow(value);
+											contextWindowDraft = null;
 										}}
 									/>
 									<span class="label-text-alt context-window-hint">{m.settingsAiContextWindowHint()}</span>
