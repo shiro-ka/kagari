@@ -215,7 +215,9 @@
 			<path d={trustedVerifierPath} fill="currentColor" fill-rule="evenodd" />
 		</svg>
 	{:else}
-		<FontAwesomeIcon {icon} />
+		{#key icon}
+			<FontAwesomeIcon {icon} />
+		{/key}
 	{/if}
 </span>
 
