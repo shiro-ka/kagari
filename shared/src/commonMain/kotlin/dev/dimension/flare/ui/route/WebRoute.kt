@@ -169,6 +169,10 @@ public fun DeeplinkRoute.toWebPath(): String? =
             )
         }
 
+        is KagariPixivBookmarkRoute -> {
+            statusActionPath("pixiv-bookmark", accountType, statusKey)
+        }
+
         is KagariFeedFeedbackRoute -> {
             statusActionPath(
                 "feed-feedback",
