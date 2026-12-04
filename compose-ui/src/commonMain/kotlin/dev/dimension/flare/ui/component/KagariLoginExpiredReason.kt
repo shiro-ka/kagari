@@ -1,7 +1,7 @@
 package dev.dimension.flare.ui.component
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import dev.dimension.flare.compose.ui.Res
@@ -17,7 +17,7 @@ internal fun KagariLoginExpiredReason(
     accountKey: MicroBlogKey,
     modifier: Modifier = Modifier,
 ) {
-    val reason = remember(accountKey) { KagariLoginExpiredReasons.get(accountKey) } ?: return
+    val reason = produceState<String?>(null, accountKey) { value = KagariLoginExpiredReasons.get(accountKey) }.value ?: return
     PlatformText(
         text = stringResource(Res.string.kagari_login_expired_reason, reason),
         modifier = modifier,
