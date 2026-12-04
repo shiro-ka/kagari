@@ -13,11 +13,17 @@
 		actions,
 		appearance,
 		detailActions = false,
+		onLongPress,
 	}: {
 		actions: ActionMenu[];
 		appearance: TimelineAppearance;
 		detailActions?: boolean;
+		onLongPress?: (action: ActionMenuActionItem) => boolean;
 	} = $props();
+
+	const LONG_PRESS_MS = 500;
+	let pressTimer: ReturnType<typeof setTimeout> | undefined;
+	let suppressClick = false;
 
 	const deepLink = useDeepLink();
 	const componentId = $props.id();
@@ -39,7 +45,36 @@
 	}
 
 	function performAction(action: ActionMenuActionItem): void {
+		if (suppressClick) {
+			suppressClick = false;
+			return;
+		}
 		deepLink.performClickEvent(action.clickEvent);
+	}
+
+	function startPress(event: PointerEvent, action: ActionMenuActionItem): void {
+		if (!onLongPress || event.button !== 0 || event.pointerType === 'mouse') return;
+		cancelPress();
+		suppressClick = false;
+		pressTimer = setTimeout(() => {
+			pressTimer = undefined;
+			if (onLongPress?.(action)) suppressClick = true;
+		}, LONG_PRESS_MS);
+	}
+
+	function cancelPress(): void {
+		clearTimeout(pressTimer);
+		pressTimer = undefined;
+	}
+
+	function contextMenu(event: MouseEvent, action: ActionMenuActionItem): void {
+		if (!onLongPress) return;
+		const fired = pressTimer === undefined && suppressClick;
+		cancelPress();
+		if (fired || onLongPress(action)) {
+			event.preventDefault();
+			suppressClick = event instanceof PointerEvent && event.pointerType !== 'mouse';
+		}
 	}
 
 	function performMenuAction(event: MouseEvent, action: ActionMenuActionItem): void {
@@ -94,6 +129,11 @@
 			title={actionLabel(action)}
 			aria-label={actionLabel(action)}
 			onclick={() => performAction(action)}
+			onpointerdown={(event) => startPress(event, action)}
+			onpointerup={cancelPress}
+			onpointerleave={cancelPress}
+			onpointercancel={cancelPress}
+			oncontextmenu={(event) => contextMenu(event, action)}
 		>
 			<FaIcon name={action.icon} size={15} />
 			{#if appearance.showNumbers && action.count}

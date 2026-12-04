@@ -375,7 +375,16 @@
                 {/if}
 
                 {#if visibleActions}
-                    <PostActions actions={post.actions} {appearance} detailActions={isDetail} />
+                    <PostActions
+                        actions={post.actions}
+                        {appearance}
+                        detailActions={isDetail}
+                        onLongPress={(action) =>
+                            deepLink.state.performLongClick(
+                                post as unknown as Parameters<typeof deepLink.state.performLongClick>[0],
+                                action as unknown as Parameters<typeof deepLink.state.performLongClick>[1],
+                            )}
+                    />
                 {/if}
             </div>
         </div>
