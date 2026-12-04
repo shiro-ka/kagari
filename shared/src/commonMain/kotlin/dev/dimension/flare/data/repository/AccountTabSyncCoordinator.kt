@@ -50,7 +50,6 @@ internal class AccountTabSyncCoordinator(
             accountRepository.allAccounts
                 .first()
                 .mapTo(linkedSetOf()) { it.accountKey }
-        println("KAGARI_DBG cleanupStartup accounts=$existingAccounts")
         if (existingAccounts.isEmpty()) {
             return
         }
@@ -67,7 +66,6 @@ internal class AccountTabSyncCoordinator(
     }
 
     private suspend fun addDefaultTabs(account: UiAccount) {
-        println("KAGARI_DBG addDefaultTabs ${account.accountKey}")
         val defaultTabs =
             accountRepository.withAccountChanges {
                 val current = accountRepository.find(account.accountKey)
@@ -86,7 +84,6 @@ internal class AccountTabSyncCoordinator(
             return
         }
         val defaultSlots = defaultTabs.map { timelineResolver.toNewSlot(it) }
-        println("KAGARI_DBG defaultSlots ${defaultSlots.map { it.id }}")
         settingsRepository.updateTabSettingsV2 {
             val shouldEnableSystemHomeMixedTimeline =
                 homeSlots.anySystemHomeMixedTimeline() ||
@@ -106,7 +103,6 @@ internal class AccountTabSyncCoordinator(
     }
 
     private suspend fun removeTabsForAccount(accountKey: MicroBlogKey) {
-        println("KAGARI_DBG removeTabsForAccount $accountKey")
         settingsRepository.updateTabSettingsV2 {
             copy(
                 homeSlots =
