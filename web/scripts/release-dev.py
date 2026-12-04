@@ -39,7 +39,7 @@ def node_env():
     return dict(os.environ, NODE_USE_ENV_PROXY='1', PATH=NODE_BIN + ':' + os.environ.get('PATH', ''))
 
 
-def amo_versions():
+def amo_token():
     def b64(data):
         return base64.urlsafe_b64encode(data).rstrip(b'=')
     now = int(time.time())
@@ -47,11 +47,14 @@ def amo_versions():
     claims = b64(json.dumps({'iss': os.environ['WEB_EXT_API_KEY'], 'jti': str(uuid.uuid4()), 'iat': now,
                              'exp': now + 60}).encode())
     sig = b64(hmac.new(os.environ['WEB_EXT_API_SECRET'].encode(), head + b'.' + claims, hashlib.sha256).digest())
-    token = (head + b'.' + claims + b'.' + sig).decode()
+    return (head + b'.' + claims + b'.' + sig).decode()
+
+
+def amo_versions():
     url = 'https://addons.mozilla.org/api/v5/addons/addon/%s/versions/?filter=all_with_unlisted&page_size=50' % ADDON_ID
     versions = []
     while url:
-        req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + token})
+        req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + amo_token()})
         with urllib.request.urlopen(req) as res:
             page = json.load(res)
         versions += [v['version'] for v in page['results']]
@@ -114,6 +117,10 @@ def upload(rel, name, data, content_type):
     return api('POST', url, data, content_type)
 
 
+def rename_asset(asset, name):
+    api('PATCH', API + '/releases/assets/%d' % asset['id'], json.dumps({'name': name}).encode())
+
+
 def main():
     with open(os.path.join(WEB, 'extension', 'manifest.json')) as f:
         version = next_version(json.load(f)['version'], amo_versions())
@@ -123,19 +130,24 @@ def main():
 
     rel = release()
     for asset in rel.get('assets', []):
-        if asset['name'] == 'updates.json.next':
+        if asset['name'] in ('updates.json.next', 'updates.json.old'):
             api('DELETE', API + '/releases/assets/%d' % asset['id'])
-    old = [asset for asset in rel.get('assets', []) if asset['name'] not in (name, 'updates.json.next')]
+    old = [asset for asset in rel.get('assets', [])
+           if asset['name'] not in (name, 'updates.json.next', 'updates.json.old')]
     with open(xpi, 'rb') as f:
         upload(rel, name, f.read(), 'application/x-xpinstall')
     staged = upload(rel, 'updates.json.next', json.dumps(updates, indent=2).encode(), 'application/json')
+    current = next((asset for asset in old if asset['name'] == 'updates.json'), None)
+    if current:
+        rename_asset(current, 'updates.json.old')
+    try:
+        rename_asset(staged, 'updates.json')
+    except Exception:
+        if current:
+            rename_asset(current, 'updates.json')
+        raise
     for asset in old:
-        if asset['name'] == 'updates.json':
-            api('DELETE', API + '/releases/assets/%d' % asset['id'])
-    api('PATCH', API + '/releases/assets/%d' % staged['id'], json.dumps({'name': 'updates.json'}).encode())
-    for asset in old:
-        if asset['name'] != 'updates.json':
-            api('DELETE', API + '/releases/assets/%d' % asset['id'])
+        api('DELETE', API + '/releases/assets/%d' % asset['id'])
     print(version, DOWNLOAD + name)
 
 
