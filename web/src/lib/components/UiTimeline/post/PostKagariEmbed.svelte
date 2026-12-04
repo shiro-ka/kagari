@@ -2,8 +2,10 @@
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { KagariEmbed, KagariEmbedKind, KagariEmbedReason } from '@flare/web-presenters/timeline.svelte';
+	import PostMadoVoice from './PostMadoVoice.svelte';
+	import PostTokimekiPoll from './PostTokimekiPoll.svelte';
 
-	let { embed }: { embed: KagariEmbed } = $props();
+	let { embed, accountType }: { embed: KagariEmbed; accountType: unknown } = $props();
 
 	const deepLink = useDeepLink();
 
@@ -67,6 +69,10 @@
 	</button>
 {:else if embed.type === 'Unavailable'}
 	<p class="kagari-embed-unavailable rounded-box border border-base-300">{reasonLabel(embed.reason)}</p>
+{:else if embed.type === 'MadoVoice'}
+	<PostMadoVoice {accountType} {embed} />
+{:else if embed.type === 'TokimekiPoll'}
+	<PostTokimekiPoll {accountType} {embed} />
 {/if}
 
 <style>

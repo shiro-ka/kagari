@@ -341,7 +341,7 @@
                 {/if}
 
                 {#if post.kagariEmbed && !isQuote}
-                    <PostKagariEmbed embed={post.kagariEmbed} />
+                    <PostKagariEmbed embed={post.kagariEmbed} accountType={post.accountType} />
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
