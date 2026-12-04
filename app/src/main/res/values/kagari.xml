@@ -168,6 +168,7 @@
     <string name="kagari_search_latest">Latest</string>
     <string name="kagari_settings_search_top">Open search in Top</string>
     <string name="kagari_settings_search_top_description">Bluesky post search starts with Top instead of Latest</string>
+    <string name="kagari_scroll_to_start">Back to top</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click">Open the pixiv work when tapping an image</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click_description">Tapping an image in a pixiv work opens the work page instead of the media viewer.</string>
     <string name="kagari_settings_shorten_links">Shorten links when posting</string>

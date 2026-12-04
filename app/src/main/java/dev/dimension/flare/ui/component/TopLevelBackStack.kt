@@ -77,6 +77,16 @@ internal class TopLevelBackStack<T : NavKey>(
         updateBackStack()
     }
 
+    fun popToTopLevel(): Boolean {
+        val stack = topLevelStacks[topLevelKey] ?: return false
+        if (stack.size <= 1) {
+            return false
+        }
+        stack.removeRange(1, stack.size)
+        updateBackStack()
+        return true
+    }
+
     fun canRemoveLast(): Boolean = (topLevelStacks[topLevelKey]?.size ?: 0) > 1 || topLevelStacks.size > 1
 
     fun isInBackStack(key: T): Boolean =

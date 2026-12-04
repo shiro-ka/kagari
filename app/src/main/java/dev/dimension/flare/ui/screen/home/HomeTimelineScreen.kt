@@ -58,7 +58,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -90,7 +89,6 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.repeatOnLifecycle
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
@@ -113,7 +111,6 @@ import dev.dimension.flare.data.model.tab.resolveTimelineAppearance
 import dev.dimension.flare.ui.common.plus
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.FAIcon
-import dev.dimension.flare.ui.component.FabCompanionRequest
 import dev.dimension.flare.ui.component.FlareDropdownMenu
 import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.FlareTopAppBar
@@ -701,17 +698,6 @@ private fun KagariTimelineItemContentBody(
             }
         }
     }
-    if (isCurrentlyVisible) {
-        RegisterTabCallback(
-            lazyListState = state.lazyListState,
-            onScrollToTop = state.reading?.let { { it.showLatest() } },
-            canRefreshAtTop = state.reading?.isAtLatest != false,
-            onRefresh = {
-                state.refreshSync()
-                changeLogState?.dismissChangeLog()
-            },
-        )
-    }
     val scope = rememberCoroutineScope()
     val showNewest: () -> Unit = {
         state.onNewTootsShown()
@@ -722,6 +708,18 @@ private fun KagariTimelineItemContentBody(
                 state.lazyListState.scrollToItem(0)
             }
         }
+    }
+    if (isCurrentlyVisible) {
+        RegisterTabCallback(
+            lazyListState = state.lazyListState,
+            onScrollToTop = showNewest,
+            canRefreshAtTop = state.reading?.isAtLatest != false,
+            onRefresh = {
+                state.refreshSync()
+                changeLogState?.dismissChangeLog()
+            },
+            startIcon = newestEdge.icon,
+        )
     }
     val newTootsText =
         if (state.reading != null) {
@@ -735,28 +733,7 @@ private fun KagariTimelineItemContentBody(
         }
     val newestButtonReady =
         state.reading != null || state.listState is dev.dimension.flare.common.PagingState.Success
-    val fabCompanion = LocalFabCompanion.current.takeIf { newestEdge == TimelineNewestEdge.Bottom }
-    val resumed = lifecycleOwner.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
-    if (fabCompanion != null && isCurrentlyVisible && resumed) {
-        val request =
-            if (newestButtonReady && state.showNewToots) {
-                FabCompanionRequest(
-                    icon = newestEdge.icon,
-                    contentDescription = newTootsText,
-                    onClick = showNewest,
-                )
-            } else {
-                null
-            }
-        SideEffect {
-            fabCompanion.request = request
-        }
-        DisposableEffect(fabCompanion) {
-            onDispose {
-                fabCompanion.request = null
-            }
-        }
-    }
+    val newestInFabCompanion = LocalFabCompanion.current != null && newestEdge == TimelineNewestEdge.Bottom
     RefreshContainer(
         modifier = modifier,
         onRefresh = {
@@ -832,7 +809,7 @@ private fun KagariTimelineItemContentBody(
 
                 status(state.listState, onLoadGap = state::loadGap)
             }
-            if (fabCompanion == null && newestButtonReady) {
+            if (!newestInFabCompanion && newestButtonReady) {
                 AnimatedVisibility(
                     state.showNewToots,
                     enter = slideInVertically { it * newestEdge.slideDirection },

@@ -167,6 +167,7 @@
     <string name="kagari_search_latest">最新</string>
     <string name="kagari_settings_search_top">検索をトップで開く</string>
     <string name="kagari_settings_search_top_description">Bluesky の投稿の検索を、最新ではなくトップの並びで開きます</string>
+    <string name="kagari_scroll_to_start">先頭へ戻る</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click">pixiv の画像を押したら作品のページを開く</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click_description">pixiv の作品の画像を押したとき、ビューアーではなく作品のページを開きます。</string>
     <string name="kagari_settings_shorten_links">投稿するときにリンクを短くする</string>

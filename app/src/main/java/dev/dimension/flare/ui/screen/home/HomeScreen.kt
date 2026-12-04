@@ -31,6 +31,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,8 +46,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.AnglesUp
 import compose.icons.fontawesomeicons.solid.Bars
 import compose.icons.fontawesomeicons.solid.Bell
 import compose.icons.fontawesomeicons.solid.ClockRotateLeft
@@ -66,7 +71,9 @@ import dev.dimension.flare.ui.common.OnNewIntent
 import dev.dimension.flare.ui.common.isLoginCallbackDeepLink
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.FAIcon
+import dev.dimension.flare.ui.component.FabCompanionRequest
 import dev.dimension.flare.ui.component.InAppNotificationComponent
+import dev.dimension.flare.ui.component.LocalFabCompanion
 import dev.dimension.flare.ui.component.NavigationSuiteScaffold2
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
@@ -250,7 +257,7 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                                 selected = currentRoute == tab.route,
                                 onClick = {
                                     if (currentRoute == tab.route) {
-                                        state.scrollToTopRegistry.scrollToTop()
+                                        state.reselect()
                                     } else {
                                         state.navigate(tab.route)
                                     }
@@ -384,7 +391,7 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                                                     selected = currentRoute == direction,
                                                     onClick = {
                                                         if (currentRoute == direction) {
-                                                            state.scrollToTopRegistry.scrollToTop()
+                                                            state.reselect()
                                                         } else {
                                                             state.navigate(direction)
                                                         }
@@ -682,6 +689,12 @@ private fun presenter(uriHandler: UriHandler) =
                 topLevelBackStack.takeSuccess()?.removeLast()
             }
 
+            fun reselect() {
+                if (topLevelBackStack.takeSuccess()?.popToTopLevel() != true) {
+                    scrollToTopRegistry.scrollToTop()
+                }
+            }
+
             fun openDrawer() {
                 scope.launch {
                     wideNavigationRailState.toggle()
@@ -741,6 +754,7 @@ internal fun RegisterTabCallback(
     onRefresh: () -> Unit,
     onScrollToTop: (() -> Unit)? = null,
     canRefreshAtTop: Boolean = true,
+    startIcon: ImageVector = FontAwesomeIcons.Solid.AnglesUp,
 ) {
     val onRefreshState by rememberUpdatedState(onRefresh)
     val onScrollToTopState by rememberUpdatedState(onScrollToTop)
@@ -748,15 +762,17 @@ internal fun RegisterTabCallback(
     val tabState = LocalScrollToTopRegistry.current
     if (tabState != null) {
         val scope = rememberCoroutineScope()
-        val callback: () -> Unit =
+        val atTop by remember(lazyListState) {
+            derivedStateOf {
+                lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset == 0
+            }
+        }
+        val scrollToStart: () -> Unit =
             remember(lazyListState, scope) {
                 {
-                    if (canRefreshAtTopState && lazyListState.firstVisibleItemIndex == 0 &&
-                        lazyListState.firstVisibleItemScrollOffset == 0
-                    ) {
-                        onRefreshState.invoke()
-                    } else if (onScrollToTopState != null) {
-                        onScrollToTopState?.invoke()
+                    val custom = onScrollToTopState
+                    if (custom != null) {
+                        custom.invoke()
                     } else {
                         scope.launch {
                             if (lazyListState.firstVisibleItemIndex > 20) {
@@ -768,10 +784,46 @@ internal fun RegisterTabCallback(
                     }
                 }
             }
+        val callback: () -> Unit =
+            remember(lazyListState, scrollToStart) {
+                {
+                    if (canRefreshAtTopState && atTop) {
+                        onRefreshState.invoke()
+                    } else {
+                        scrollToStart()
+                    }
+                }
+            }
         DisposableEffect(tabState, callback, lazyListState) {
             tabState.registerCallback(callback)
             onDispose {
                 tabState.unregisterCallback(callback)
+            }
+        }
+        val fabCompanion = LocalFabCompanion.current
+        val resumed =
+            LocalLifecycleOwner.current.lifecycle
+                .currentStateAsState()
+                .value
+                .isAtLeast(Lifecycle.State.RESUMED)
+        if (fabCompanion != null && resumed) {
+            val label = stringResource(R.string.kagari_scroll_to_start)
+            val showStartButton = !(atTop && canRefreshAtTop)
+            val request =
+                remember(showStartButton, startIcon, label, scrollToStart) {
+                    if (showStartButton) {
+                        FabCompanionRequest(icon = startIcon, contentDescription = label, onClick = scrollToStart)
+                    } else {
+                        null
+                    }
+                }
+            SideEffect {
+                fabCompanion.request = request
+            }
+            DisposableEffect(fabCompanion) {
+                onDispose {
+                    fabCompanion.request = null
+                }
             }
         }
     }
