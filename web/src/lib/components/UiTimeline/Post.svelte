@@ -76,6 +76,7 @@
 
     // svelte-ignore state_referenced_locally -- reset logic below handles prop changes.
     let lastPostKey = $state(postKey(post));
+    const currentPostKey = $derived(postKey(post));
     let contentExpanded = $state(false);
     let bodyExpanded = $state(false);
     let mediaExpanded = $state(false);
@@ -91,6 +92,7 @@
             mediaExpanded = false;
             sensitiveRevealed = false;
             selectedPollOptions = [];
+            embedReplacesCard = false;
         }
     });
 
@@ -345,15 +347,19 @@
                 {#if visibleCard}
                     <PostCard card={visibleCard} {appearance} />
                 {:else if misskeyCardUrl}
-                    <PostMisskeyUrlCard accountType={post.accountType} url={misskeyCardUrl} {appearance} />
+                    {#key `${currentPostKey}:${misskeyCardUrl}`}
+                        <PostMisskeyUrlCard accountType={post.accountType} url={misskeyCardUrl} {appearance} />
+                    {/key}
                 {/if}
 
                 {#if post.kagariEmbed && !isQuote}
-                    <PostKagariEmbed
-                        embed={post.kagariEmbed}
-                        accountType={post.accountType}
-                        bind:replacesCard={embedReplacesCard}
-                    />
+                    {#key currentPostKey}
+                        <PostKagariEmbed
+                            embed={post.kagariEmbed}
+                            accountType={post.accountType}
+                            bind:replacesCard={embedReplacesCard}
+                        />
+                    {/key}
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
@@ -377,7 +383,9 @@
                 {/if}
 
                 {#if appearance.showEmojiReactions && post.emojiReactions.length > 0 && !isQuote}
-                    <PostReactions reactions={post.emojiReactions} accountType={post.accountType} statusKey={post.statusKey} {isDetail} />
+                    {#key currentPostKey}
+                        <PostReactions reactions={post.emojiReactions} accountType={post.accountType} statusKey={post.statusKey} {isDetail} />
+                    {/key}
                 {/if}
 
                 {#if isDetail}
