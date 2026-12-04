@@ -1108,5 +1108,10 @@
   "kagariSearchMixedTabSetting": "まとめてのタブを出す",
   "kagariSearchMixedTabSettingDescription": "「まとめてに表示」がオンの検索のタブの結果を、時刻順に1つにまとめます",
   "kagariSearchMixedShow": "まとめてに表示",
-  "kagariSearchMixedShowDescription": "まとめてのタブに、このタブの結果を含めます"
+  "kagariSearchMixedShowDescription": "まとめてのタブに、このタブの結果を含めます",
+  "composeSaveDraftAction": "下書きに保存",
+  "composeDraftSaveFailed": "下書きを保存できませんでした",
+  "draftBoxDeleteConfirm": "この下書きを削除しますか？",
+  "draftBoxStatusSending": "送信中",
+  "draftBoxStatusFailed": "送信できませんでした"
 }

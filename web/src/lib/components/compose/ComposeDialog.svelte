@@ -95,14 +95,15 @@
 	const routeStatus = $derived(composeRouteUrl.searchParams.get('status'));
 	const routeComposeType = $derived(composeRouteUrl.searchParams.get('type'));
 	const routeRootId = $derived(composeRouteUrl.searchParams.get('rootId'));
+	const routeDraft = $derived(composeRouteUrl.searchParams.get('draft'));
 	const composeAccountType = $derived(routeAccount ? specificAccountType(parseMicroBlogKey(routeAccount)) : null);
 	const composeStatus = $derived(parseComposeStatus(routeComposeType, routeStatus));
 	const composePresenterKey = $derived(
-		`compose:${routeAccount ?? ''}:${routeComposeType ?? ''}:${routeStatus ?? ''}:${routeRootId ?? ''}`
+		`compose:${routeAccount ?? ''}:${routeComposeType ?? ''}:${routeStatus ?? ''}:${routeRootId ?? ''}:${routeDraft ?? ''}`
 	);
 	const compose = useReactiveRetainedPresenter(
 		() => composePresenterKey,
-		() => createComposePresenterController(composeAccountType, composeStatus, null),
+		() => createComposePresenterController(composeAccountType, composeStatus, routeDraft),
 		{ ttlMs: 0 }
 	);
 
@@ -117,6 +118,7 @@
 	let selectedLanguage = $state(browserLanguageCode());
 	let successHandled = $state(false);
 	let showCloseConfirmDialog = $state(false);
+	let draftSaveError = $state(false);
 	let mediaPreparing = $state(false);
 	let mediaError = $state<string | null>(null);
 	let accountMenuAnchorElement = $state<HTMLElement | null>(null);
@@ -158,7 +160,8 @@
 	const otherProfiles = $derived(successProfiles(compose.otherUsers));
 	const accountProfiles = $derived([...selectedProfiles, ...otherProfiles]);
 	const sending = $derived(compose.directSendState.phase === 'Sending');
-	const composeBusy = $derived(sending || mediaPreparing);
+	const savingDraft = $derived(compose.kagariDraftSavePhase === 'Saving');
+	const composeBusy = $derived(sending || mediaPreparing || savingDraft);
 	const kagariTokimekiActive = $derived(compose.kagariTokimekiPollEnabled && kagariTokimekiPoll !== null);
 	const kagariTokimekiMediaConflict = $derived(kagariTokimekiActive && selectedMedia.length > 0);
 	const canSubmit = $derived(compose.canSend && !composeBusy && !kagariTokimekiMediaConflict);
@@ -228,6 +231,32 @@
 	$effect(() => {
 		if (compose.languageCodes.length > 0 && !compose.languageCodes.includes(selectedLanguage)) {
 			selectedLanguage = compose.languageCodes[0];
+		}
+	});
+
+	$effect(() => {
+		const json = compose.kagariLoadedDraftJson;
+		if (!json) return;
+		untrack(() => {
+			applyLoadedDraft(json);
+			compose.consumeLoadedDraft();
+		});
+	});
+
+	$effect(() => {
+		const phase = compose.kagariDraftSavePhase;
+		if (phase === 'Saved') {
+			untrack(() => {
+				compose.kagariClearDraftSavePhase();
+				showCloseConfirmDialog = false;
+				clearMedia();
+				navigateAway();
+			});
+		} else if (phase === 'Failed') {
+			untrack(() => {
+				compose.kagariClearDraftSavePhase();
+				draftSaveError = true;
+			});
 		}
 	});
 
@@ -740,6 +769,88 @@
 			return;
 		}
 		void goto(appHref('/'));
+	}
+
+	type LoadedDraft = {
+		content: string;
+		language: string | null;
+		spoilerText: string | null;
+		pollOptions: string[];
+		pollExpiredAfter: number | null;
+		pollMultiple: boolean;
+		medias: { name: string | null; mimeType: string | null; bytesBase64: string; altText: string | null }[];
+		kagariOptions: {
+			interactionGate?: Partial<KagariGate> | null;
+			selfLabels?: string[];
+			tokimekiPoll?: { options: string[]; durationMillis: number } | null;
+		};
+	};
+
+	function applyLoadedDraft(json: string): void {
+		let draft: LoadedDraft;
+		try {
+			draft = JSON.parse(json) as LoadedDraft;
+		} catch {
+			return;
+		}
+		text = draft.content;
+		contentWarningEnabled = draft.spoilerText !== null && draft.spoilerText.length > 0;
+		spoilerText = draft.spoilerText ?? '';
+		if (draft.language) selectedLanguage = draft.language;
+		pollEnabled = draft.pollOptions.length > 0;
+		pollOptions = draft.pollOptions.length > 0 ? [...draft.pollOptions] : ['', ''];
+		pollSingleChoice = !draft.pollMultiple;
+		if (draft.pollExpiredAfter !== null) pollExpiredAfter = draft.pollExpiredAfter;
+		clearMedia();
+		selectedMedia = draft.medias.map((item) => {
+			const type = item.mimeType ?? 'image/jpeg';
+			const file = new File([base64ToBytes(item.bytesBase64)], item.name ?? 'image.jpg', { type });
+			return { file, previewUrl: URL.createObjectURL(file), altText: item.altText ?? '' };
+		});
+		const gate = draft.kagariOptions.interactionGate;
+		kagariGate = gate ? { ...kagariDefaultGate(), ...gate } : kagariDefaultGate();
+		kagariSelfLabels = draft.kagariOptions.selfLabels ?? [];
+		const tokimeki = draft.kagariOptions.tokimekiPoll;
+		kagariTokimekiPoll = tokimeki ? { options: tokimeki.options, durationMillis: tokimeki.durationMillis } : null;
+	}
+
+	function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
+		const binary = atob(value);
+		const bytes = new Uint8Array(binary.length);
+		for (let index = 0; index < binary.length; index += 1) {
+			bytes[index] = binary.charCodeAt(index);
+		}
+		return bytes;
+	}
+
+	async function saveDraft(): Promise<void> {
+		if (composeBusy || !hasTextContent) return;
+		draftSaveError = false;
+		mediaError = null;
+		mediaPreparing = selectedMedia.length > 0;
+		try {
+			const mediaItemsJson = JSON.stringify(
+				await Promise.all(selectedMedia.map((item) => mediaPayload(item, selectedMediaLimit)))
+			);
+			compose.kagariSaveDraftDirect(
+				text,
+				[],
+				currentVisibility,
+				selectedLanguage,
+				false,
+				contentWarningEnabled ? spoilerText.trim() || null : null,
+				false,
+				pollEnabled ? visiblePollOptions.map((item) => item.trim()).filter(Boolean).join('\n') : '',
+				pollExpiredAfter,
+				!pollSingleChoice,
+				mediaItemsJson,
+				kagariOptionsJson()
+			);
+		} catch (error) {
+			mediaError = error instanceof Error ? error.message : m.composeUnableToPrepareMedia();
+		} finally {
+			mediaPreparing = false;
+		}
 	}
 
 	async function submit(): Promise<void> {
@@ -1430,6 +1541,23 @@
 				</button>
 			{/if}
 			<span class="toolbar-spacer"></span>
+			{#if draftSaveError}
+				<span class="draft-save-error">{m.composeDraftSaveFailed()}</span>
+			{/if}
+			<button
+				class="btn btn-ghost btn-square btn-sm"
+				type="button"
+				disabled={composeBusy || !hasTextContent}
+				aria-label={m.composeSaveDraftAction()}
+				title={m.composeSaveDraftAction()}
+				onclick={saveDraft}
+			>
+				{#if savingDraft}
+					<span class="loading loading-spinner loading-xs"></span>
+				{:else}
+					<FaIcon name="FloppyDisk" size={15} />
+				{/if}
+			</button>
 			{#if remainingLength !== null}
 				<span class:over-limit={remainingLength < 0} class="counter">{remainingLength}</span>
 			{/if}
@@ -1497,6 +1625,9 @@
 		<div class="modal-box discard-dialog">
 			<h3>{m.composeDiscardConfirmTitle()}</h3>
 			<p>{m.composeDiscardConfirmMessage()}</p>
+			{#if draftSaveError}
+				<p class="draft-save-error">{m.composeDraftSaveFailed()}</p>
+			{/if}
 			<div class="modal-action">
 				<button
 					class="btn btn-ghost btn-sm"
@@ -1513,6 +1644,17 @@
 					onclick={discardAndClose}
 				>
 					{m.composeCloseDiscard()}
+				</button>
+				<button
+					class="btn btn-primary btn-sm"
+					type="button"
+					disabled={composeBusy}
+					onclick={saveDraft}
+				>
+					{#if savingDraft}
+						<span class="loading loading-spinner loading-xs"></span>
+					{/if}
+					{m.composeSaveDraft()}
 				</button>
 			</div>
 		</div>
@@ -2292,6 +2434,11 @@
 		border-top: 1px solid var(--color-base-300);
 		padding-top: 0;
 		padding-bottom: 0.35rem;
+	}
+
+	.draft-save-error {
+		color: var(--color-error);
+		font-size: 0.75rem;
 	}
 
 	.toolbar-spacer {

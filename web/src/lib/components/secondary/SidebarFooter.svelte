@@ -28,6 +28,7 @@
 
 	const links = [
 		{ href: '/subscriptions', icon: 'Rss', title: () => m.settingsRssManagementTitle() },
+		{ href: '/drafts', icon: 'FileLines', title: () => m.draftBoxTitle() },
 		{ href: '/history', icon: 'ClockRotateLeft', title: () => m.settingsLocalHistoryTitle() },
 		{ href: '/settings', icon: 'Settings', title: () => m.settingsTitle() },
 	] as const;

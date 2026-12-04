@@ -1108,5 +1108,10 @@
   "kagariSearchMixedTabSetting": "Show the All tab",
   "kagariSearchMixedTabSettingDescription": "Mixes the results of the search tabs set to show in All, ordered by time",
   "kagariSearchMixedShow": "Show in All",
-  "kagariSearchMixedShowDescription": "Include the results of this tab in the All tab"
+  "kagariSearchMixedShowDescription": "Include the results of this tab in the All tab",
+  "composeSaveDraftAction": "Save as draft",
+  "composeDraftSaveFailed": "Couldn't save the draft",
+  "draftBoxDeleteConfirm": "Delete this draft?",
+  "draftBoxStatusSending": "Sending",
+  "draftBoxStatusFailed": "Failed to send"
 }

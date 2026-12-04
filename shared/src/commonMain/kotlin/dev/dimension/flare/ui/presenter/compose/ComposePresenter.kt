@@ -25,6 +25,7 @@ import dev.dimension.flare.data.datasource.microblog.accountKeyOrNull
 import dev.dimension.flare.data.datasource.microblog.accountProfileFlow
 import dev.dimension.flare.data.datasource.microblog.capabilities
 import dev.dimension.flare.data.datastore.AppDataStore
+import dev.dimension.flare.data.io.FileStorage
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.data.repository.accountServiceFlow
@@ -41,6 +42,7 @@ import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.EmojiData
 import dev.dimension.flare.ui.model.UiAccount
 import dev.dimension.flare.ui.model.UiDraft
+import dev.dimension.flare.ui.model.UiDraftMediaType
 import dev.dimension.flare.ui.model.UiEmoji
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.UiState
@@ -77,6 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okio.Path.Companion.toPath
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -92,6 +95,7 @@ public class ComposePresenter(
     private val appDataStore: AppDataStore by koinInject()
     private val restoreDraftUseCase: RestoreDraftUseCase by koinInject()
     private val draftRepository: DraftRepository by koinInject()
+    private val fileStorage: FileStorage by koinInject()
     private val ioScope: CoroutineScope by koinInject()
     private val platformRegistry: PlatformRegistry by koinInject()
     private val shouldPersistSelectedAccounts: Boolean =
@@ -454,7 +458,7 @@ public class ComposePresenter(
             value =
                 if (isWebPlatform) {
                     (loadedDraftState as? UiState.Success)?.data?.let { draft ->
-                        runCatching { encodeWebLoadedDraft(draft.data) }.getOrNull()
+                        runCatching { encodeWebLoadedDraft(draft) }.getOrNull()
                     }
                 } else {
                     null
@@ -1015,8 +1019,9 @@ public class ComposePresenter(
         )
     }
 
-    private suspend fun encodeWebLoadedDraft(data: ComposeData): String =
-        webComposeKagariOptionsJson.encodeToString(
+    private suspend fun encodeWebLoadedDraft(draft: UiDraft): String {
+        val data = draft.data
+        return webComposeKagariOptionsJson.encodeToString(
             WebComposeLoadedDraft(
                 content = data.content,
                 visibility = data.visibility?.name,
@@ -1028,12 +1033,17 @@ public class ComposePresenter(
                 pollExpiredAfter = data.poll?.expiredAfter,
                 pollMultiple = data.poll?.multiple == true,
                 medias =
-                    data.medias.map { media ->
+                    draft.medias.map { media ->
                         WebComposeMedia(
-                            name = media.file.name,
-                            mimeType = media.file.mimeType,
-                            type = media.file.type.name,
-                            bytesBase64 = Base64.encode(media.file.readBytes()),
+                            name = media.fileName,
+                            mimeType = media.fileName?.let(::webDraftMimeType),
+                            type =
+                                when (media.type) {
+                                    UiDraftMediaType.IMAGE -> FileType.Image
+                                    UiDraftMediaType.VIDEO -> FileType.Video
+                                    UiDraftMediaType.OTHER -> FileType.Other
+                                }.name,
+                            bytesBase64 = Base64.encode(fileStorage.readAsync(media.cachePath.toPath())),
                             altText = media.altText,
                         )
                     },
@@ -1053,6 +1063,7 @@ public class ComposePresenter(
                     ),
             ),
         )
+    }
 
     private suspend fun loadDraftInternal(groupId: String) {
         loadedDraftStateFlow.value = UiState.Loading()
@@ -1515,3 +1526,15 @@ public enum class ComposeDirectSendPhase {
     Success,
     Error,
 }
+
+private fun webDraftMimeType(fileName: String): String? =
+    when (fileName.substringAfterLast('.', "").lowercase()) {
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        "gif" -> "image/gif"
+        "mp4" -> "video/mp4"
+        "webm" -> "video/webm"
+        "mov" -> "video/quicktime"
+        else -> null
+    }
