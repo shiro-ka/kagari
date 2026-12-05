@@ -270,12 +270,13 @@ internal open class TimelineRemoteMediator(
                         createdGap = gap
                         val gapRows = if (gap != null) TimelinePagingMapper.toDb(listOf(gap), pagingKey) else emptyList()
                         if (ordersByTime) {
-                            val frontier = checkNotNull(mixedPageLoader).frontier(result.nextKey, boundary)
-                            val position = gapSortId(frontier) ?: (checkNotNull(first).sortId - 1)
-                            saveToDatabase(
-                                database,
-                                mapped + gapRows.map { it.copy(timeline = it.timeline.copy(sortId = position)) },
-                            )
+                            val placedGapRows =
+                                first?.let { head ->
+                                    val frontier = checkNotNull(mixedPageLoader).frontier(result.nextKey, boundary)
+                                    val position = gapSortId(frontier) ?: (head.sortId - 1)
+                                    gapRows.map { it.copy(timeline = it.timeline.copy(sortId = position)) }
+                                }.orEmpty()
+                            saveToDatabase(database, mapped + placedGapRows)
                         } else {
                             val overlap = if (gapRows.isNotEmpty()) existing.values.maxByOrNull { it.sortId } else null
                             savePreservingOrder(
