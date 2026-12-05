@@ -13,6 +13,7 @@ import androidx.datastore.core.use
 import dev.dimension.flare.data.io.FileStorage
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
@@ -22,6 +23,7 @@ import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.toByteString
 import org.w3c.dom.StorageEvent
 import org.w3c.dom.events.Event
+import kotlin.js.js
 
 internal actual fun <T> createDataStoreStorage(
     name: String,
@@ -85,7 +87,7 @@ private open class LocalStorageReadScope<T>(
 
     override suspend fun readData(): T {
         checkClose()
-        val stringData = localStorage.getItem(name)
+        val stringData = readStoredString(name)
         if (stringData.isNullOrEmpty()) {
             return serializer.defaultValue
         }
@@ -116,7 +118,7 @@ private class LocalStorageWriteScope<T>(
         val buffer = Buffer()
         serializer.writeTo(value, buffer)
         val stringData = buffer.readByteArray().toByteString().base64()
-        localStorage.setItem(name, stringData)
+        writeStoredString(name, stringData)
     }
 }
 
@@ -134,24 +136,93 @@ private class LocalStorageCoordinator(
         }
     }
 
+    private val extensionListener: JsAny? =
+        if (extensionStorageAvailable()) {
+            addExtensionStorageListener(versionKey) { updateNotificationsMutable.value += 1 }
+        } else {
+            null
+        }
+
     init {
-        window.addEventListener("storage", storageEventListener)
+        if (extensionListener == null) {
+            window.addEventListener("storage", storageEventListener)
+        }
     }
 
     override suspend fun <T> lock(block: suspend () -> T): T = block()
 
     override suspend fun <T> tryLock(block: suspend (Boolean) -> T): T = block(true)
 
-    override suspend fun getVersion(): Int = localStorage.getItem(versionKey)?.toIntOrNull() ?: 0
+    override suspend fun getVersion(): Int = readStoredString(versionKey)?.toIntOrNull() ?: 0
 
     override suspend fun incrementAndGetVersion(): Int {
         val newVersion = getVersion() + 1
-        localStorage.setItem(versionKey, newVersion.toString())
+        writeStoredString(versionKey, newVersion.toString())
         updateNotificationsMutable.value += 1
         return newVersion
     }
 
     fun removeStorageEventListener() {
-        window.removeEventListener("storage", storageEventListener)
+        if (extensionListener != null) {
+            removeExtensionStorageListener(extensionListener)
+        } else {
+            window.removeEventListener("storage", storageEventListener)
+        }
     }
 }
+
+private suspend fun readStoredString(key: String): String? {
+    if (!extensionStorageAvailable()) return localStorage.getItem(key)
+    val result = CompletableDeferred<String?>()
+    extensionStorageGet(key) { value, ok ->
+        if (ok) result.complete(value) else result.completeExceptionally(IllegalStateException("Unable to read $key"))
+    }
+    val stored = result.await()
+    if (stored != null) return stored
+    val legacy = localStorage.getItem(key) ?: return null
+    writeStoredString(key, legacy)
+    return legacy
+}
+
+private suspend fun writeStoredString(
+    key: String,
+    value: String,
+) {
+    if (!extensionStorageAvailable()) {
+        localStorage.setItem(key, value)
+        return
+    }
+    val result = CompletableDeferred<Boolean>()
+    extensionStorageSet(key, value) { result.complete(it) }
+    check(result.await()) { "Unable to save $key" }
+}
+
+private fun extensionStorageAvailable(): Boolean =
+    js("(() => { try { return typeof browser !== 'undefined' && !!browser.storage && !!browser.storage.local; } catch (e) { return false; } })()")
+
+private fun extensionStorageGet(
+    key: String,
+    done: (String?, Boolean) -> Unit,
+): Unit =
+    js(
+        "(() => { try { browser.storage.local.get(key).then((r) => { const v = r ? r[key] : undefined; done(typeof v === 'string' ? v : null, true); }, () => done(null, false)); } catch (e) { done(null, false); } })()",
+    )
+
+private fun extensionStorageSet(
+    key: String,
+    value: String,
+    done: (Boolean) -> Unit,
+): Unit =
+    js(
+        "(() => { try { browser.storage.local.set({ [key]: value }).then(() => done(true), () => done(false)); } catch (e) { done(false); } })()",
+    )
+
+private fun addExtensionStorageListener(
+    key: String,
+    changed: () -> Unit,
+): JsAny =
+    js(
+        "(() => { const listener = (changes, area) => { if (area === 'local' && changes[key]) changed(); }; browser.storage.onChanged.addListener(listener); return listener; })()",
+    )
+
+private fun removeExtensionStorageListener(listener: JsAny): Unit = js("browser.storage.onChanged.removeListener(listener)")
