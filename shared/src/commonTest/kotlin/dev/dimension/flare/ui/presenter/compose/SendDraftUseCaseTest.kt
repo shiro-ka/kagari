@@ -1383,16 +1383,16 @@ class SendDraftUseCaseTest : RobolectricTest() {
             val threads = mutableListOf<SentThread>()
             var failAt: Int? = 1
             val useCase =
-                testUseCase(threads = threads, findAccount = { account.takeIf { key -> key == it.accountKey } }) {
-                    start,
-                    count,
-                    onPosted,
-                    ->
-                    for (index in start until count) {
-                        check(index != failAt) { "failed" }
-                        onPosted(index, KagariPostedRef(id = "post-$index", cid = "cid-$index"))
-                    }
-                }
+                testUseCase(
+                    threads = threads,
+                    findAccount = { key -> account.takeIf { it.accountKey == key } },
+                    composeThread = { start, count, onPosted ->
+                        for (index in start until count) {
+                            check(index != failAt) { "failed" }
+                            onPosted(index, KagariPostedRef(id = "post-$index", cid = "cid-$index"))
+                        }
+                    },
+                )
             val bundle =
                 ComposeDraftBundle(
                     accounts = listOf(account),
@@ -1428,11 +1428,11 @@ class SendDraftUseCaseTest : RobolectricTest() {
     private fun testUseCase(
         sent: MutableList<SentCompose> = mutableListOf(),
         findAccount: suspend (MicroBlogKey) -> UiAccount? = { null },
-        composeDraft: suspend (UiAccount, ComposeData, () -> Unit) -> Unit = { _, _, _ -> },
         threads: MutableList<SentThread> = mutableListOf(),
         composeThread: suspend (Int, Int, suspend (Int, KagariPostedRef) -> Unit) -> Unit = { start, count, onPosted ->
             for (index in start until count) onPosted(index, KagariPostedRef(id = "post-$index", cid = "cid-$index"))
         },
+        composeDraft: suspend (UiAccount, ComposeData, () -> Unit) -> Unit = { _, _, _ -> },
     ): SendDraftUseCase =
         SendDraftUseCase(
             draftRepository = repository,
