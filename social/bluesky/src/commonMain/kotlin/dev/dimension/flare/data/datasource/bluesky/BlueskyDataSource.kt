@@ -40,6 +40,7 @@ import dev.dimension.flare.data.datasource.microblog.ActionMenu
 import dev.dimension.flare.data.datasource.microblog.AuthenticatedMicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.data.datasource.microblog.KagariComposeLinks
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
@@ -422,6 +423,20 @@ internal class BlueskyDataSource(
         data: ComposeData,
         progress: () -> Unit,
     ) {
+        kagariPublishPost(data, threadParent = null, progress = progress)
+    }
+
+    override suspend fun kagariPublishThreadItem(
+        data: ComposeData,
+        parent: KagariPostedRef?,
+        progress: () -> Unit,
+    ): KagariPostedRef = kagariPublishPost(data, threadParent = parent, progress = progress)
+
+    private suspend fun kagariPublishPost(
+        data: ComposeData,
+        threadParent: KagariPostedRef?,
+        progress: () -> Unit,
+    ): KagariPostedRef {
         require(data.medias.size <= BLUESKY_GALLERY_AUTHOR_LIMIT) {
             "Bluesky supports at most $BLUESKY_GALLERY_AUTHOR_LIMIT images when authoring a post"
         }
@@ -556,7 +571,7 @@ internal class BlueskyDataSource(
                         external = externalEmbed,
                     ),
                 reply =
-                    inReplyToID
+                    threadParent?.toBlueskyReplyRef() ?: inReplyToID
                         ?.let {
                             service
                                 .getPosts(GetPostsQueryParams(persistentListOf(AtUri(it))))
@@ -593,23 +608,23 @@ internal class BlueskyDataSource(
         val gate = data.interactionGate
         if (post.reply == null && gate != null && gate.needsBlueskyRecords()) {
             val postUri = createBlueskyPostWithGate(service, accountKey, post.bskyJson(), gate)
+            val postCid =
+                runCatching {
+                    service
+                        .getRecord(
+                            GetRecordQueryParams(
+                                repo = Did(did = accountKey.id),
+                                collection = Nsid("app.bsky.feed.post"),
+                                rkey = RKey(postUri.substringAfterLast('/')),
+                            ),
+                        ).requireResponse()
+                        .cid
+                        ?.cid
+                }.getOrNull()
             if (tokimekiPoll != null) {
-                val postCid =
-                    runCatching {
-                        service
-                            .getRecord(
-                                GetRecordQueryParams(
-                                    repo = Did(did = accountKey.id),
-                                    collection = Nsid("app.bsky.feed.post"),
-                                    rkey = RKey(postUri.substringAfterLast('/')),
-                                ),
-                            ).requireResponse()
-                            .cid
-                            ?.cid
-                    }.getOrNull()
                 kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, postUri, postCid, withGates = true)
             }
-            return
+            return post.kagariPostedRef(postUri, postCid)
         }
         val created =
             service
@@ -623,6 +638,7 @@ internal class BlueskyDataSource(
         if (tokimekiPoll != null) {
             kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, created.uri.atUri, created.cid.cid, withGates = false)
         }
+        return post.kagariPostedRef(created.uri.atUri, created.cid.cid)
     }
 
     private suspend fun kagariCreateTokimekiPollOrDeletePost(
@@ -996,6 +1012,7 @@ internal class BlueskyDataSource(
                     linkCard = { url -> linkCardResolver.kagariPreview(url, accountKey) },
                 ),
             kagariTokimekiPoll = true,
+            kagariThread = true,
         )
 
     private val myFeedsKey = "my_feeds_$accountKey"
@@ -1350,3 +1367,22 @@ private fun UiIcon.withBlueskyLogo(): IconType = IconType.Badged(IconType.Materi
 
 private fun <T : TimelineSpec.Data> TimelineCandidate<T>.withBlueskyLogo(): TimelineCandidate<T> =
     copy(icon = IconType.Badged(icon, blueskyLogo))
+
+internal fun KagariPostedRef.toBlueskyReplyRef(): PostReplyRef {
+    val parentCid = requireNotNull(cid) { "The previous Bluesky post of this thread has no cid." }
+    return PostReplyRef(
+        root = StrongRef(uri = AtUri(rootId ?: id), cid = Cid(rootCid ?: parentCid)),
+        parent = StrongRef(uri = AtUri(id), cid = Cid(parentCid)),
+    )
+}
+
+internal fun Post.kagariPostedRef(
+    uri: String,
+    cid: String?,
+): KagariPostedRef =
+    KagariPostedRef(
+        id = uri,
+        cid = cid,
+        rootId = reply?.root?.uri?.atUri ?: uri,
+        rootCid = reply?.root?.cid?.cid ?: cid,
+    )

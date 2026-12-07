@@ -30,6 +30,7 @@ public data class ComposeConfig public constructor(
     val kagariMentionSearch: KagariMentionSearch? = null,
     val kagariComposeLinks: KagariComposeLinks? = null,
     val kagariTokimekiPoll: Boolean = false,
+    val kagariThread: Boolean = false,
     val supportedTypes: Set<ComposeType> = ComposeType.entries.toSet(),
     val canRestrictReplies: Boolean = false,
 ) {
@@ -485,6 +486,7 @@ public data class ComposeConfig public constructor(
             language = language,
             supportedTypes = supportedTypes intersect other.supportedTypes,
             canRestrictReplies = canRestrictReplies || other.canRestrictReplies,
+            kagariThread = kagariThread && other.kagariThread,
         )
     }
 }

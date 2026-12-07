@@ -24,6 +24,38 @@ public interface ComposeDataSource : AuthenticatedMicroblogDataSource {
         data: ComposeData,
         progress: () -> Unit,
     ) {
+        publish(kagariValidateCompose(data), progress)
+    }
+
+    public val kagariSupportsThread: Boolean
+        get() = composeConfig(ComposeType.New).kagariThread
+
+    public suspend fun kagariPublishThreadItem(
+        data: ComposeData,
+        parent: KagariPostedRef?,
+        progress: () -> Unit,
+    ): KagariPostedRef = throw UnsupportedOperationException("This account does not support threads.")
+
+    public suspend fun kagariComposeThread(
+        items: List<ComposeData>,
+        start: Int,
+        parent: KagariPostedRef?,
+        progress: () -> Unit,
+        onPosted: (index: Int, posted: KagariPostedRef) -> Unit,
+    ) {
+        require(kagariSupportsThread) { "This account does not support threads." }
+        require(start in items.indices) { "Nothing left to post in this thread." }
+        require(start == 0 || parent != null) { "The previous post of this thread is missing." }
+        val validated = items.drop(start).map { kagariValidateCompose(it) }
+        var previous = parent
+        validated.forEachIndexed { offset, data ->
+            val posted = kagariPublishThreadItem(data, previous, progress)
+            previous = posted
+            onPosted(start + offset, posted)
+        }
+    }
+
+    public suspend fun kagariValidateCompose(data: ComposeData): ComposeData {
         // ponytail: Use cached/default limits like the editor; add provider expiry if stale limits cause failures.
         val config = composeConfig(data.type)
         require(data.type in config.supportedTypes) { "This account does not support ${data.type.name.lowercase()} posts." }
@@ -42,7 +74,7 @@ public interface ComposeDataSource : AuthenticatedMicroblogDataSource {
         ) { "The selected visibility is not supported by this account for this post." }
         val remaining = config.text?.remainingLength(data.content, data.spoilerText)?.first()
         require(remaining?.isValid != false) { "Post text exceeds the platform limits." }
-        publish(data.copy(visibility = visibility, poll = poll), progress)
+        return data.copy(visibility = visibility, poll = poll)
     }
 
     // Platform hook; callers use compose to validate before uploading media.
