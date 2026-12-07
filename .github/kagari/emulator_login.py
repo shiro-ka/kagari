@@ -254,16 +254,38 @@ def main():
         stamp = time.strftime("%Y%m%d%H%M", time.gmtime())
         if not tap("happening"):
             return 1
-        type_text(f"Claude Code: kagari threadgate test {stamp}", 0.15)
+        type_text(f"Claude Code: kagari thread test {stamp} 1/2", 0.15)
         time.sleep(1)
         hide_ime()
         shot("post-filled")
+        if not tap("Add a post to the thread", exact=True):
+            return 1
+        time.sleep(2)
+        shot("thread-added")
+        dump("thread-added")
+        if not tap("happening"):
+            return 1
+        type_text(f"Claude Code: kagari thread test {stamp} 2/2", 0.15)
+        time.sleep(1)
+        hide_ime()
+        shot("thread-filled")
+        dump("thread-filled")
+        if tap(f"{stamp} 1/2", timeout=5):
+            time.sleep(2)
+            shot("thread-switched")
+            dump("thread-switched")
         if not tap("Send post"):
             return 1
-        time.sleep(15)
+        time.sleep(20)
         shot("after-post")
         shot("timeline")
         dump("timeline")
+        if tap(f"{stamp} 2/2", timeout=10):
+            time.sleep(8)
+            shot("thread-detail")
+            dump("thread-detail")
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(3)
         if open_own_post_menu():
             shot("post-menu")
             dump("post-menu")
