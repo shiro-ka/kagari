@@ -45,6 +45,9 @@ jobs:
       - name: Reversed timeline tests
         run: ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
 
+      - name: Thread compose tests
+        run: ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --stacktrace
+
   apk:
     name: Signed APK
     if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator]') || contains(github.event.head_commit.message, '[two-accounts]') || contains(github.event.head_commit.message, '[prerelease]') }}
