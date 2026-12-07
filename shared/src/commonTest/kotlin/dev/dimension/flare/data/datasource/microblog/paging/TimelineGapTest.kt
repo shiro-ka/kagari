@@ -57,7 +57,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -2520,7 +2519,7 @@ class TimelineGapTest : RobolectricTest() {
             }
             val home = TimelineRemoteMediator(ordered, database, false, retainHistory = true, gapFillTimeout = 1.minutes)
             val result = home.loadGap(gap)
-            assertEquals(listOf(PagingRequest.Append("page-2"), PagingRequest.Append("page-3")), requests)
+            assertEquals<List<PagingRequest>>(listOf(PagingRequest.Append("page-2"), PagingRequest.Append("page-3")), requests)
             assertEquals(4, result.insertedKeys.size)
             assertEquals(null, result.next)
             assertEquals(listOf("16", "15", "14", "13", "12", "11", "10", "9"), contents(home).map { it.statusKey.id })
