@@ -58,6 +58,8 @@ public object AppearanceKeys {
 
     public object DeckMode : Global<Boolean>("app.deck_mode", false, Boolean.serializer())
 
+    public object KagariComposeFullScreen : Global<Boolean>("app.kagari_compose_full_screen", false, Boolean.serializer())
+
     public object ShowMedia : PerTimeline<Boolean>("timeline.show_media", true, Boolean.serializer())
 
     public object ShowPostInMediaViewer : Global<Boolean>("app.show_post_in_media_viewer", true, Boolean.serializer())
@@ -183,6 +185,7 @@ public object AppearanceKeys {
             ShowComposeInHomeTimeline,
             ShowBottomBarLabels,
             DeckMode,
+            KagariComposeFullScreen,
             ShowMedia,
             ShowPostInMediaViewer,
             KagariVerifiedBadge,

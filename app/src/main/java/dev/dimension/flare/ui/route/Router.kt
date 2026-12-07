@@ -36,6 +36,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import dev.dimension.flare.ui.component.BottomSheetSceneStrategy
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.platform.isBigScreen
 import dev.dimension.flare.ui.screen.article.articleEntryBuilder
 import dev.dimension.flare.ui.screen.bluesky.blueskyEntryBuilder
@@ -90,13 +91,14 @@ internal fun Router(
                 }
             }
         }
+    val composeFullScreen = LocalGlobalAppearance.current.kagariComposeFullScreen
     val navEntryProvider =
-        remember {
+        remember(composeFullScreen) {
             entryProvider<NavKey> {
                 homeEntryBuilder(stableNavigate, stableOnBack, stableOpenDrawer, uriHandler = stableUriHandler)
                 articleEntryBuilder(stableNavigate, stableOnBack)
                 blueskyEntryBuilder(stableNavigate, stableOnBack)
-                composeEntryBuilder(stableNavigate, stableOnBack)
+                composeEntryBuilder(stableNavigate, stableOnBack, composeFullScreen)
                 dmEntryBuilder(stableNavigate, stableOnBack)
                 galleryEntryBuilder(stableNavigate, stableOnBack)
                 listEntryBuilder(stableNavigate, stableOnBack)

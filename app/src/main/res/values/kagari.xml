@@ -317,6 +317,8 @@
     <string name="kagari_settings_timeline_newest_at_bottom">Show newest posts at the bottom</string>
     <string name="kagari_settings_timeline_newest_at_bottom_description">Older posts are at the top and newer posts at the bottom. Pull up at the bottom to refresh.</string>
     <string name="kagari_settings_appearance_bottombar_style_floating_compact">Floating (compact)</string>
+    <string name="kagari_settings_compose_full_screen">Full-screen compose</string>
+    <string name="kagari_settings_compose_full_screen_description">Open the compose screen full screen instead of over the timeline</string>
     <string name="kagari_search_kind_posts">Posts</string>
     <string name="kagari_search_kind_top">Top</string>
     <string name="kagari_search_kind_latest">Latest</string>
@@ -334,7 +336,7 @@
     <string name="kagari_search_mixed_show">Show in All</string>
     <string name="kagari_search_mixed_show_description">Include the results of this tab in the All tab</string>
     <string name="kagari_settings_group_frame">Screen layout</string>
-    <string name="kagari_settings_group_frame_subtitle">Bottom bar, deck</string>
+    <string name="kagari_settings_group_frame_subtitle">Bottom bar, deck, compose</string>
     <string name="kagari_settings_group_timeline">Timeline</string>
     <string name="kagari_settings_group_timeline_subtitle">Display mode, newest position, refresh</string>
     <string name="kagari_settings_group_post">Posts</string>

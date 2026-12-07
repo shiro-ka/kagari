@@ -13,13 +13,20 @@ import dev.dimension.flare.ui.route.Route
 internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     navigate: (Route) -> Unit,
     onBack: () -> Unit,
+    fullScreen: Boolean,
 ) {
-    entry<Route.Compose.New>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
+    val composeMetadata: Map<String, Any> =
+        if (fullScreen) {
+            emptyMap()
+        } else {
+            DialogSceneStrategy.dialog(
+                dialogProperties = DialogProperties(
+                    dismissOnClickOutside = false,
+                ),
             )
-        )
+        }
+    entry<Route.Compose.New>(
+        metadata = composeMetadata
     ) {
         ComposeScreen(
             onBack = onBack,
@@ -31,11 +38,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.Draft>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
@@ -48,11 +51,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.Reply>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
@@ -65,11 +64,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.Quote>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
@@ -82,11 +77,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.VVOReplyComment>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,

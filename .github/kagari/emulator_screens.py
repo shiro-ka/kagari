@@ -162,13 +162,40 @@ def direct_messages():
     record("dm-conversation")
 
 
+def compose_full_screen():
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    record("compose-dialog")
+    back()
+    if not open_drawer():
+        return
+    if not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    if not e.tap("画面の作り", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("settings-frame")
+    if not e.tap("投稿画面を全画面で開く", timeout=5, exact=True):
+        return
+    time.sleep(2)
+    record("settings-frame-on")
+    reset_home()
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    record("compose-full-screen")
+    back()
+
+
 def main():
     os.makedirs(e.OUT, exist_ok=True)
     e.adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (notifications, profile_tabs, muted_words, moderation_lists, direct_messages):
+    for step in (compose_full_screen, notifications, profile_tabs, muted_words, moderation_lists, direct_messages):
         try:
             step()
         except Exception as error:

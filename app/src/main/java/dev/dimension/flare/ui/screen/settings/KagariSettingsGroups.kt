@@ -191,7 +191,14 @@ internal fun KagariFrameSettingsScreen(onBack: () -> Unit) {
                 description = R.string.settings_appearance_deck_mode_description,
                 checked = globalAppearance.deckMode,
                 onCheckedChange = { state.update(AppearanceKeys.DeckMode, it) },
-                shapes = ListItemDefaults.single(),
+                shapes = ListItemDefaults.first(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_settings_compose_full_screen,
+                description = R.string.kagari_settings_compose_full_screen_description,
+                checked = globalAppearance.kagariComposeFullScreen,
+                onCheckedChange = { state.update(AppearanceKeys.KagariComposeFullScreen, it) },
+                shapes = ListItemDefaults.last(),
             )
         }
     }

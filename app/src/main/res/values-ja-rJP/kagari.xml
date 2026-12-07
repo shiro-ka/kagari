@@ -316,6 +316,8 @@
     <string name="kagari_settings_timeline_newest_at_bottom">新しい投稿を下に並べる</string>
     <string name="kagari_settings_timeline_newest_at_bottom_description">古い投稿が上、新しい投稿が下になります。一番下で上に引っ張ると更新します。</string>
     <string name="kagari_settings_appearance_bottombar_style_floating_compact">フローティング(コンパクト)</string>
+    <string name="kagari_settings_compose_full_screen">投稿画面を全画面で開く</string>
+    <string name="kagari_settings_compose_full_screen_description">オフのときは、タイムラインの上に重ねて開きます</string>
     <string name="kagari_search_kind_posts">投稿</string>
     <string name="kagari_search_kind_top">話題</string>
     <string name="kagari_search_kind_latest">最新</string>
@@ -333,7 +335,7 @@
     <string name="kagari_search_mixed_show">まとめてに表示</string>
     <string name="kagari_search_mixed_show_description">まとめてのタブに、このタブの結果を含めます</string>
     <string name="kagari_settings_group_frame">画面の作り</string>
-    <string name="kagari_settings_group_frame_subtitle">下部バー、デッキ</string>
+    <string name="kagari_settings_group_frame_subtitle">下部バー、デッキ、投稿画面</string>
     <string name="kagari_settings_group_timeline">タイムライン</string>
     <string name="kagari_settings_group_timeline_subtitle">表示の形、新しい投稿の位置、更新</string>
     <string name="kagari_settings_group_post">投稿</string>
