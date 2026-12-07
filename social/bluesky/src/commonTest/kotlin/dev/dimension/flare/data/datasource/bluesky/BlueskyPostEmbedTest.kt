@@ -179,6 +179,24 @@ class BlueskyPostEmbedTest {
         assertEquals(AspectRatio(width = 640, height = 480), jpeg.requireJpegAspectRatio())
     }
 
+    @Test
+    fun pngAspectRatioIsReadFromItsHeader() {
+        val png =
+            intArrayOf(
+                0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+                0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+                0x00, 0x00, 0x07, 0x80, 0x00, 0x00, 0x04, 0x38,
+                0x08, 0x06, 0x00, 0x00, 0x00,
+            ).map { it.toByte() }.toByteArray()
+
+        assertEquals(AspectRatio(width = 1920, height = 1080), png.imageAspectRatioOrNull())
+    }
+
+    @Test
+    fun unknownImageFormatHasNoAspectRatio() {
+        assertNull(byteArrayOf(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0).imageAspectRatioOrNull())
+    }
+
     private fun images(count: Int): List<ImagesImage> =
         List(count) { index ->
             ImagesImage(

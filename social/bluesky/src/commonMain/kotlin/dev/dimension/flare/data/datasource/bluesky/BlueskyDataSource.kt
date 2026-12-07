@@ -454,7 +454,6 @@ internal class BlueskyDataSource(
                     it as? ComposeStatus.Reply
                 }?.statusKey
                 ?.id
-        val galleryRequiresAspectRatio = data.medias.size > BLUESKY_LEGACY_IMAGE_LIMIT
         val uploadedImages =
             data.medias
                 .filterNot { hasVideo }
@@ -470,12 +469,7 @@ internal class BlueskyDataSource(
                     require(finalBytes.size <= MEDIA_COMPRESSION.maxSizeBytes) {
                         "Compressed Bluesky image exceeds ${MEDIA_COMPRESSION.maxSizeBytes} bytes"
                     }
-                    val aspectRatio =
-                        if (galleryRequiresAspectRatio) {
-                            finalBytes.requireJpegAspectRatio()
-                        } else {
-                            null
-                        }
+                    val aspectRatio = finalBytes.imageAspectRatioOrNull()
                     val blob = service.uploadBlob(finalBytes).requireResponse().blob
                     mediaProgress?.report(index, 1f)
                     progress()
