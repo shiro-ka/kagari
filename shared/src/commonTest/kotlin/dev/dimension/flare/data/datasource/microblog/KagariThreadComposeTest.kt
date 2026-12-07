@@ -50,7 +50,7 @@ class KagariThreadComposeTest {
 
             assertEquals(listOf("a", "b", "c"), source.sent.map { it.first.content })
             assertEquals("post-0", source.sent[1].second?.id)
-            assertEquals(3, last?.first)
+            assertEquals(3, last.first)
         }
 
     @Test
