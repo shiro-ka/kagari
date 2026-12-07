@@ -459,6 +459,12 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         val atLatest by remember(reading) { reading?.isAtLatest ?: flowOf(true) }.collectAsState(true)
         val refreshOnLaunch by startupRefresh.collectAsState()
         LaunchedEffect(reading) { reading?.restore() }
+        LaunchedEffect(items) {
+            if (!isHomeTimeline) return@LaunchedEffect
+            dev.dimension.flare.data.repository.KagariPostPublications.accounts.collect { account ->
+                if (account in sourceAccounts) items.refresh()
+            }
+        }
         LaunchedEffect(reading, target, items.itemSnapshotList, items.loadState.source) {
             val source = items.loadState.source
             if (source.refresh is LoadState.NotLoading) {
