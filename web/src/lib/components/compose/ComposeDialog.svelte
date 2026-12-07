@@ -25,6 +25,17 @@
 	import type { UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import type { UiProfile as TimelineUiProfile } from '@flare/web-presenters/timeline.svelte';
 
+	type KagariThreadPost = {
+		text: string;
+		media: SelectedMedia[];
+		contentWarningEnabled: boolean;
+		spoilerText: string;
+		language: string;
+		dismissedLinkUrl: string | null;
+		noLinkCard: boolean;
+		overLimit: boolean;
+	};
+
 	type SelectedMedia = {
 		file: File;
 		previewUrl: string;
@@ -155,6 +166,8 @@
 	let kagariDraftNoLinkCardText = $state<string | null>(null);
 	let kagariCursor = $state(0);
 	let kagariCursorCollapsed = $state(true);
+	let kagariThreadPosts = $state<KagariThreadPost[]>([]);
+	let kagariThreadActive = $state(0);
 
 	const remainingLength = $derived(compose.remainingLength);
 	const selectedProfiles = $derived(successProfiles(compose.selectedUsers));
@@ -165,7 +178,28 @@
 	const composeBusy = $derived(sending || mediaPreparing || savingDraft);
 	const kagariTokimekiActive = $derived(compose.kagariTokimekiPollEnabled && kagariTokimekiPoll !== null);
 	const kagariTokimekiMediaConflict = $derived(kagariTokimekiActive && selectedMedia.length > 0);
-	const canSubmit = $derived(compose.canSend && !composeBusy && !kagariTokimekiMediaConflict);
+	const kagariThreadMode = $derived(kagariThreadPosts.length > 1);
+	const kagariThreadActiveHasContent = $derived(text.trim().length > 0 || selectedMedia.length > 0);
+	const kagariThreadSendCount = $derived(
+		kagariThreadMode
+			? kagariThreadPosts.filter((post, index) =>
+					index === kagariThreadActive ? kagariThreadActiveHasContent : kagariThreadHasContent(post)
+				).length
+			: 1
+	);
+	const kagariThreadOtherOverLimit = $derived(
+		kagariThreadPosts.some((post, index) => index !== kagariThreadActive && post.overLimit)
+	);
+	const kagariThreadReady = $derived(
+		selectedProfiles.length > 0 &&
+			kagariThreadSendCount > 0 &&
+			!(remainingLength !== null && remainingLength < 0) &&
+			!kagariThreadOtherOverLimit
+	);
+	const kagariThreadCanAdd = $derived(compose.kagariThreadEnabled && !composeBusy);
+	const canSubmit = $derived(
+		(kagariThreadMode ? kagariThreadReady : compose.canSend) && !composeBusy && !kagariTokimekiMediaConflict
+	);
 	const kagariIsQuote = $derived(composeStatus?.type === 'Quote');
 	const kagariFirstUrl = $derived(compose.kagariFirstLink ?? null);
 	const kagariTextSegments = $derived(kagariSplitHighlights(text, compose.kagariLinkHighlights));
@@ -218,6 +252,10 @@
 			selectedMedia.length > 0 ||
 			pollEnabled ||
 			kagariTokimekiPoll !== null
+	);
+	const kagariHasAnyContent = $derived(
+		hasTextContent ||
+			kagariThreadPosts.some((post, index) => index !== kagariThreadActive && kagariThreadHasContent(post))
 	);
 	const allVisibilities = $derived(compose.allVisibilities);
 	const emojiEnabled = $derived(compose.emojis.length > 0);
@@ -679,11 +717,12 @@
 		updateKagariCursor();
 	}
 
-	function kagariOptionsJson(): string {
+	function kagariOptionsJson(noLinkCard: boolean = kagariLinkCardDismissed, thread: unknown[] = []): string {
 		return JSON.stringify({
+			thread,
 			interactionGate: compose.kagariInteractionGateEnabled ? kagariGate : null,
 			selfLabels: kagariSelfLabelsVisible ? kagariSelfLabels : [],
-			noLinkCard: kagariLinkCardDismissed,
+			noLinkCard,
 			tokimekiPoll:
 				kagariTokimekiActive && kagariTokimekiPoll
 					? {
@@ -763,8 +802,140 @@
 		);
 	}
 
+	function kagariThreadHasContent(post: KagariThreadPost): boolean {
+		return post.text.trim().length > 0 || post.media.length > 0;
+	}
+
+	function kagariThreadCapture(): KagariThreadPost {
+		return {
+			text,
+			media: selectedMedia,
+			contentWarningEnabled,
+			spoilerText,
+			language: selectedLanguage,
+			dismissedLinkUrl: kagariDismissedLinkUrl,
+			noLinkCard: kagariLinkCardDismissed,
+			overLimit: remainingLength !== null && remainingLength < 0,
+		};
+	}
+
+	function kagariThreadEmpty(): KagariThreadPost {
+		return {
+			text: '',
+			media: [],
+			contentWarningEnabled: false,
+			spoilerText: '',
+			language: selectedLanguage,
+			dismissedLinkUrl: null,
+			noLinkCard: false,
+			overLimit: false,
+		};
+	}
+
+	function kagariThreadLoad(post: KagariThreadPost): void {
+		text = post.text;
+		selectedMedia = post.media;
+		contentWarningEnabled = post.contentWarningEnabled;
+		spoilerText = post.spoilerText;
+		selectedLanguage = post.language;
+		kagariDismissedLinkUrl = post.dismissedLinkUrl;
+	}
+
+	async function kagariThreadFocus(): Promise<void> {
+		await tick();
+		textAreaElement?.focus({ preventScroll: true });
+		textAreaElement?.closest('.kagari-thread-post')?.scrollIntoView({ block: 'nearest' });
+	}
+
+	function addKagariThreadPost(): void {
+		if (!kagariThreadCanAdd) return;
+		const posts = kagariThreadPosts.length > 0 ? [...kagariThreadPosts] : [kagariThreadEmpty()];
+		posts[kagariThreadActive] = kagariThreadCapture();
+		posts.splice(kagariThreadActive + 1, 0, kagariThreadEmpty());
+		kagariThreadPosts = posts;
+		kagariThreadActive += 1;
+		kagariThreadLoad(posts[kagariThreadActive]);
+		void kagariThreadFocus();
+	}
+
+	function selectKagariThreadPost(index: number): void {
+		if (composeBusy || index === kagariThreadActive) return;
+		const posts = [...kagariThreadPosts];
+		posts[kagariThreadActive] = kagariThreadCapture();
+		kagariThreadPosts = posts;
+		kagariThreadActive = index;
+		kagariThreadLoad(posts[index]);
+		void kagariThreadFocus();
+	}
+
+	function removeKagariThreadPost(index: number): void {
+		if (composeBusy || index === 0 || index >= kagariThreadPosts.length) return;
+		const posts = [...kagariThreadPosts];
+		if (index === kagariThreadActive) {
+			selectedMedia.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+			posts.splice(index, 1);
+			kagariThreadActive = index - 1;
+			kagariThreadLoad(posts[kagariThreadActive]);
+		} else {
+			posts[kagariThreadActive] = kagariThreadCapture();
+			posts[index].media.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+			posts.splice(index, 1);
+			if (index < kagariThreadActive) kagariThreadActive -= 1;
+		}
+		kagariThreadPosts = posts.length > 1 ? posts : [];
+		if (posts.length <= 1) kagariThreadActive = 0;
+		void kagariThreadFocus();
+	}
+
+	async function kagariThreadMediaPayload(post: KagariThreadPost): Promise<string> {
+		return JSON.stringify(await Promise.all(post.media.map((item) => mediaPayload(item, selectedMediaLimit))));
+	}
+
+	async function submitKagariThread(): Promise<void> {
+		const posts = [...kagariThreadPosts];
+		posts[kagariThreadActive] = kagariThreadCapture();
+		kagariThreadPosts = posts;
+		const sendable = posts.filter(kagariThreadHasContent);
+		const [first, ...rest] = sendable;
+		if (!first) return;
+		successHandled = false;
+		mediaError = null;
+		mediaPreparing = sendable.some((post) => post.media.length > 0);
+		compose.clearDirectSendState();
+		try {
+			const thread = await Promise.all(
+				rest.map(async (post) => ({
+					content: post.text,
+					language: post.language,
+					sensitive: false,
+					spoilerText: post.contentWarningEnabled ? post.spoilerText.trim() || null : null,
+					noLinkCard: post.noLinkCard,
+					medias: JSON.parse(await kagariThreadMediaPayload(post)),
+				}))
+			);
+			compose.sendDirect(
+				first.text,
+				[],
+				currentVisibility,
+				first.language,
+				false,
+				first.contentWarningEnabled ? first.spoilerText.trim() || null : null,
+				false,
+				pollEnabled ? visiblePollOptions.map((item) => item.trim()).filter(Boolean).join('\n') : '',
+				pollExpiredAfter,
+				!pollSingleChoice,
+				await kagariThreadMediaPayload(first),
+				kagariOptionsJson(first.noLinkCard, thread)
+			);
+		} catch (error) {
+			mediaError = error instanceof Error ? error.message : m.composeUnableToPrepareMedia();
+		} finally {
+			mediaPreparing = false;
+		}
+	}
+
 	function closeDialog(): void {
-		if (hasTextContent) {
+		if (kagariHasAnyContent) {
 			showCloseConfirmDialog = true;
 			return;
 		}
@@ -773,6 +944,9 @@
 
 	function discardAndClose(): void {
 		showCloseConfirmDialog = false;
+		kagariThreadPosts.forEach((post, index) => {
+			if (index !== kagariThreadActive) post.media.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+		});
 		clearMedia();
 		navigateAway();
 	}
@@ -841,7 +1015,7 @@
 	}
 
 	async function saveDraft(): Promise<void> {
-		if (composeBusy || !hasTextContent) return;
+		if (composeBusy || !hasTextContent || kagariThreadMode) return;
 		draftSaveError = false;
 		mediaError = null;
 		mediaPreparing = selectedMedia.length > 0;
@@ -872,6 +1046,10 @@
 
 	async function submit(): Promise<void> {
 		if (!canSubmit) return;
+		if (kagariThreadMode) {
+			await submitKagariThread();
+			return;
+		}
 		successHandled = false;
 		mediaError = null;
 		mediaPreparing = selectedMedia.length > 0;
@@ -1113,6 +1291,52 @@
 	}
 </script>
 
+{#snippet kagariThreadAvatar()}
+	<span class="kagari-thread-avatar" aria-hidden="true">
+		{#if selectedProfiles[0]?.avatar?.url}
+			<img src={selectedProfiles[0].avatar.url} alt="" />
+		{:else if selectedProfiles[0]}
+			<span>{initials(selectedProfiles[0])}</span>
+		{/if}
+	</span>
+{/snippet}
+
+{#snippet kagariThreadPreview(post: KagariThreadPost, index: number)}
+	<div class:kagari-thread-over={post.overLimit} class="kagari-thread-post kagari-thread-preview">
+		{@render kagariThreadAvatar()}
+		<button class="kagari-thread-preview-body" type="button" disabled={composeBusy} onclick={() => selectKagariThreadPost(index)}>
+			{#if post.contentWarningEnabled && post.spoilerText.trim()}
+				<span class="kagari-thread-preview-cw">{post.spoilerText}</span>
+			{/if}
+			<span class:kagari-thread-preview-empty={!post.text.trim()} class="kagari-thread-preview-text">
+				{post.text.trim() ? post.text : index > 0 ? m.composeKagariThreadNextHint() : m.composeHint()}
+			</span>
+			{#if post.media.length > 0}
+				<span class="kagari-thread-preview-media">
+					{#each post.media as item (item.previewUrl)}
+						<img src={item.previewUrl} alt={item.altText} />
+					{/each}
+				</span>
+			{/if}
+		</button>
+		{#if post.overLimit}
+			<span class="kagari-thread-over-icon" aria-hidden="true"><FaIcon name="CircleExclamation" size={14} /></span>
+		{/if}
+		{#if index > 0}
+			<button
+				class="btn btn-ghost btn-square btn-xs kagari-thread-remove"
+				type="button"
+				disabled={composeBusy}
+				aria-label={m.composeKagariThreadRemove()}
+				title={m.composeKagariThreadRemove()}
+				onclick={() => removeKagariThreadPost(index)}
+			>
+				<FaIcon name="Close" size={12} />
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
 <div class="modal modal-open compose-modal" role="presentation">
 	<div class="modal-box compose-dialog" role="presentation" ondragover={allowMediaDrop} ondrop={dropMedia}>
 		<div class="compose-app-bar">
@@ -1166,6 +1390,30 @@
 			</div>
 		{/if}
 
+		<div class:kagari-thread-mode={kagariThreadMode} class="compose-scroll">
+		{#if kagariThreadMode}
+			{#each kagariThreadPosts as post, index (index)}
+				{#if index < kagariThreadActive}
+					{@render kagariThreadPreview(post, index)}
+				{/if}
+			{/each}
+		{/if}
+		<div class="kagari-thread-post kagari-thread-active">
+		{#if kagariThreadMode}
+			{@render kagariThreadAvatar()}
+			{#if kagariThreadActive > 0}
+				<button
+					class="btn btn-ghost btn-square btn-xs kagari-thread-remove"
+					type="button"
+					disabled={composeBusy}
+					aria-label={m.composeKagariThreadRemove()}
+					title={m.composeKagariThreadRemove()}
+					onclick={() => removeKagariThreadPost(kagariThreadActive)}
+				>
+					<FaIcon name="Close" size={12} />
+				</button>
+			{/if}
+		{/if}
 		{#if compose.contentWarningEnabled && contentWarningEnabled}
 			<input
 				class="input compose-inline-input"
@@ -1187,7 +1435,7 @@
 				disabled={composeBusy}
 				autocapitalize="sentences"
 				inputmode="text"
-				placeholder={m.composeHint()}
+				placeholder={kagariThreadActive > 0 ? m.composeKagariThreadNextHint() : m.composeHint()}
 				oninput={updateKagariCursor}
 				onkeyup={updateKagariCursor}
 				onclick={updateKagariCursor}
@@ -1249,7 +1497,7 @@
 			</div>
 		{/if}
 
-		{#if kagariTokimekiActive && kagariTokimekiPoll}
+		{#if kagariTokimekiActive && kagariTokimekiPoll && kagariThreadActive === 0}
 			<div class="kagari-tokimeki-preview">
 				<div class="kagari-tokimeki-box">
 					<div class="kagari-tokimeki-header">
@@ -1282,7 +1530,7 @@
 			</div>
 		{/if}
 
-		{#if postReference}
+		{#if postReference && kagariThreadActive === 0}
 			<div class="compose-reference-post">
 				<UiTimelinePost
 					post={postReference}
@@ -1322,7 +1570,7 @@
 			</div>
 		{/if}
 
-		{#if pollEnabled}
+		{#if pollEnabled && kagariThreadActive === 0}
 			<div class="poll-box">
 				<div class="poll-header">
 					<div class="join">
@@ -1391,6 +1639,16 @@
 				</div>
 			</div>
 		{/if}
+
+		</div>
+		{#if kagariThreadMode}
+			{#each kagariThreadPosts as post, index (index)}
+				{#if index > kagariThreadActive}
+					{@render kagariThreadPreview(post, index)}
+				{/if}
+			{/each}
+		{/if}
+		</div>
 
 		{#if kagariSelfLabelsVisible || compose.kagariInteractionGateEnabled}
 			<div class="kagari-option-rows">
@@ -1474,7 +1732,7 @@
 					class:btn-active={kagariTokimekiPoll !== null}
 					class="btn btn-ghost btn-square btn-sm"
 					type="button"
-					disabled={composeBusy}
+					disabled={composeBusy || kagariThreadActive !== 0}
 					aria-label={m.composeKagariTokimekiAddPoll()}
 					title={m.composeKagariTokimekiAddPoll()}
 					onclick={openKagariTokimekiDialog}
@@ -1487,7 +1745,7 @@
 					class:btn-active={pollEnabled}
 					class="btn btn-ghost btn-square btn-sm"
 					type="button"
-					disabled={composeBusy || !canPoll}
+					disabled={composeBusy || !canPoll || kagariThreadActive !== 0}
 					aria-label={m.composePoll()}
 					onclick={togglePoll}
 				>
@@ -1557,6 +1815,18 @@
 					{languageName(selectedLanguage)}
 				</button>
 			{/if}
+			{#if compose.kagariThreadEnabled}
+				<button
+					class="btn btn-ghost btn-square btn-sm kagari-thread-add"
+					type="button"
+					disabled={!kagariThreadCanAdd}
+					aria-label={m.composeKagariThreadAdd()}
+					title={m.composeKagariThreadAdd()}
+					onclick={addKagariThreadPost}
+				>
+					<FaIcon name="Plus" size={16} />
+				</button>
+			{/if}
 			<span class="toolbar-spacer"></span>
 			{#if draftSaveError}
 				<span class="draft-save-error">{m.composeDraftSaveFailed()}</span>
@@ -1564,9 +1834,9 @@
 			<button
 				class="btn btn-ghost btn-square btn-sm"
 				type="button"
-				disabled={composeBusy || !hasTextContent}
-				aria-label={m.composeSaveDraftAction()}
-				title={m.composeSaveDraftAction()}
+				disabled={composeBusy || !hasTextContent || kagariThreadMode}
+				aria-label={kagariThreadMode ? m.composeKagariThreadDraftUnsupported() : m.composeSaveDraftAction()}
+				title={kagariThreadMode ? m.composeKagariThreadDraftUnsupported() : m.composeSaveDraftAction()}
 				onclick={saveDraft}
 			>
 				{#if savingDraft}
@@ -1578,11 +1848,21 @@
 			{#if remainingLength !== null}
 				<span class:over-limit={remainingLength < 0} class="counter">{remainingLength}</span>
 			{/if}
-			<button class="btn btn-primary btn-square btn-sm" type="button" disabled={!canSubmit} aria-label={m.draftBoxSend()} onclick={submit}>
+			<button
+				class:btn-square={kagariThreadSendCount < 2}
+				class="btn btn-primary btn-sm kagari-send-button"
+				type="button"
+				disabled={!canSubmit}
+				aria-label={m.draftBoxSend()}
+				onclick={submit}
+			>
 				{#if sending || mediaPreparing}
 					<span class="loading loading-spinner loading-xs"></span>
 				{:else}
 					<FaIcon name="Send" size={15} />
+				{/if}
+				{#if kagariThreadSendCount > 1}
+					<span>{m.composeKagariThreadCount({ count: String(kagariThreadSendCount) })}</span>
 				{/if}
 			</button>
 		</div>
@@ -1662,17 +1942,19 @@
 				>
 					{m.composeCloseDiscard()}
 				</button>
-				<button
-					class="btn btn-primary btn-sm"
-					type="button"
-					disabled={composeBusy}
-					onclick={saveDraft}
-				>
-					{#if savingDraft}
-						<span class="loading loading-spinner loading-xs"></span>
-					{/if}
-					{m.composeSaveDraft()}
-				</button>
+				{#if !kagariThreadMode}
+					<button
+						class="btn btn-primary btn-sm"
+						type="button"
+						disabled={composeBusy}
+						onclick={saveDraft}
+					>
+						{#if savingDraft}
+							<span class="loading loading-spinner loading-xs"></span>
+						{/if}
+						{m.composeSaveDraft()}
+					</button>
+				{/if}
 			</div>
 		</div>
 		<button
@@ -1899,13 +2181,153 @@
 	}
 
 	.compose-dialog {
-		display: grid;
+		display: flex;
+		flex-direction: column;
 		width: min(100vw - 1rem, 38rem);
 		max-height: calc(100vh - 2rem);
 		gap: 0.75rem;
-		overflow-y: auto;
+		overflow: hidden;
 		border-radius: var(--radius-box);
 		padding: 0;
+	}
+
+	.compose-dialog > * {
+		flex: none;
+	}
+
+	.compose-dialog > .compose-scroll {
+		display: grid;
+		flex: 1 1 auto;
+		align-content: start;
+		gap: 0.75rem;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.kagari-thread-post {
+		position: relative;
+		display: grid;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+
+	.kagari-thread-mode > .kagari-thread-post {
+		padding-left: 2.75rem;
+	}
+
+	.kagari-thread-mode > .kagari-thread-post:not(:last-child)::before {
+		position: absolute;
+		top: 2.25rem;
+		bottom: -0.75rem;
+		left: calc(1rem + 0.875rem - 1px);
+		width: 2px;
+		border-radius: 1px;
+		background: var(--color-base-300);
+		content: '';
+	}
+
+	.kagari-thread-avatar {
+		position: absolute;
+		top: 0;
+		left: 1rem;
+		display: grid;
+		width: 1.75rem;
+		height: 1.75rem;
+		place-items: center;
+		overflow: hidden;
+		border-radius: 50%;
+		background: var(--color-base-300);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.kagari-thread-avatar img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.kagari-thread-remove {
+		position: absolute;
+		top: 0;
+		right: 0.5rem;
+		z-index: 1;
+	}
+
+	.kagari-thread-active > .kagari-thread-remove ~ .compose-text-field .compose-textarea,
+	.kagari-thread-active > .kagari-thread-remove ~ .compose-inline-input {
+		padding-right: 2.5rem;
+	}
+
+	.kagari-thread-mode .compose-textarea {
+		min-height: 6rem;
+	}
+
+	.kagari-thread-preview-body {
+		display: grid;
+		gap: 0.25rem;
+		min-width: 0;
+		border: 0;
+		border-radius: var(--radius-field);
+		background: transparent;
+		padding: 0.25rem 2.5rem 0.25rem 1rem;
+		color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+		text-align: left;
+		cursor: text;
+	}
+
+	.kagari-thread-preview-body:hover:not(:disabled) {
+		background: var(--color-base-200);
+	}
+
+	.kagari-thread-preview-cw {
+		font-size: 0.8125rem;
+		font-weight: 700;
+	}
+
+	.kagari-thread-preview-text {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		line-height: 1.45;
+	}
+
+	.kagari-thread-preview-empty {
+		font-style: italic;
+		opacity: 0.7;
+	}
+
+	.kagari-thread-preview-media {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+	}
+
+	.kagari-thread-preview-media img {
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: var(--radius-field);
+		object-fit: cover;
+	}
+
+	.kagari-thread-over .kagari-thread-preview-body {
+		box-shadow: inset 2px 0 0 var(--color-error);
+	}
+
+	.kagari-thread-over-icon {
+		position: absolute;
+		top: 0.375rem;
+		right: 2.25rem;
+		color: var(--color-error);
+	}
+
+	.kagari-send-button {
+		gap: 0.375rem;
 	}
 
 	.compose-app-bar {
@@ -2548,8 +2970,9 @@
 
 		.compose-dialog {
 			width: 100vw;
-			max-height: 100vh;
-			min-height: 100vh;
+			height: 100dvh;
+			max-height: 100dvh;
+			min-height: 100dvh;
 			border-radius: 0;
 		}
 	}

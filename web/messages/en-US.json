@@ -1161,5 +1161,10 @@
   "imageTranslationOriginalFile": "Original file",
   "imageTranslationUseSharedDescription": "Share the service URL, API key, model and custom headers. The service and model must support image output. Turn off to configure image translation separately.",
   "imageTranslationUseShared": "Use translation and summary AI settings",
-  "imageTranslationHostAccess": "To translate images, allow access to the translation service."
+  "imageTranslationHostAccess": "To translate images, allow access to the translation service.",
+  "composeKagariThreadAdd": "Add a post to the thread",
+  "composeKagariThreadRemove": "Remove this post",
+  "composeKagariThreadNextHint": "Continue the thread",
+  "composeKagariThreadCount": "{count} posts",
+  "composeKagariThreadDraftUnsupported": "Threads cannot be saved as drafts yet"
 }

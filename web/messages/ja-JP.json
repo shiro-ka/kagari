@@ -1161,5 +1161,10 @@
   "imageTranslationOriginalFile": "元のファイル",
   "imageTranslationUseSharedDescription": "サービスURL、APIキー、モデル、カスタムヘッダーを共有します。サービスとモデルは画像出力をサポートする必要があります。オフにすると、画像翻訳を個別に設定できます。",
   "imageTranslationUseShared": "翻訳と要約のAI設定を使用する",
-  "imageTranslationHostAccess": "画像を翻訳するには、翻訳の送り先へのアクセスを許可してください。"
+  "imageTranslationHostAccess": "画像を翻訳するには、翻訳の送り先へのアクセスを許可してください。",
+  "composeKagariThreadAdd": "スレッドに投稿を足す",
+  "composeKagariThreadRemove": "この投稿を消す",
+  "composeKagariThreadNextHint": "続きを書く",
+  "composeKagariThreadCount": "{count}件",
+  "composeKagariThreadDraftUnsupported": "スレッドはまだ下書きに保存できません"
 }
