@@ -46,6 +46,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
+import dev.dimension.flare.data.datasource.microblog.InteractionGate
 import dev.dimension.flare.data.datasource.microblog.DirectMessageDataSource
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
 import dev.dimension.flare.data.datasource.microblog.NotificationTimelineDataSource
@@ -605,8 +606,15 @@ internal class BlueskyDataSource(
                     },
                 labels = kagariSelfLabels(data.selfLabels),
             )
-        val gate = data.interactionGate
-        if (post.reply == null && gate != null && gate.needsBlueskyRecords()) {
+        val gate =
+            data.interactionGate?.let { gate ->
+                when {
+                    post.reply == null -> gate
+                    threadParent != null -> gate.copy(reply = InteractionGate.Reply.Anyone)
+                    else -> null
+                }
+            }
+        if (gate != null && gate.needsBlueskyRecords()) {
             val postUri = createBlueskyPostWithGate(service, accountKey, post.bskyJson(), gate)
             val postCid =
                 runCatching {
