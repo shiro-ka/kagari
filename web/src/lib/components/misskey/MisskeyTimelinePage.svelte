@@ -7,6 +7,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
+	import { appUrl } from '$lib/routing';
 	import { createKagariAntennaTimelinePresenterController } from '@flare/web-presenters/kagariAntennaTimeline.svelte';
 	import { createKagariChannelTimelinePresenterController } from '@flare/web-presenters/kagariChannelTimeline.svelte';
 
@@ -14,7 +15,7 @@
 
 	const routeAccountKey = $derived(page.params.accountKey ?? '');
 	const id = $derived(page.params.id ?? '');
-	const title = $derived(page.url.searchParams.get('title') ?? '');
+	const title = $derived(appUrl(page.url).searchParams.get('title') ?? '');
 	const isAntennas = untrack(() => kind) === 'antennas';
 	const timeline = useReactiveRetainedPresenter(
 		() => `misskey-${isAntennas ? 'antenna' : 'channel'}-timeline:${JSON.stringify([routeAccountKey, id])}`,
