@@ -280,6 +280,10 @@ def main():
         shot("after-post")
         shot("timeline")
         dump("timeline")
+        if tap("View latest posts", timeout=10):
+            time.sleep(4)
+            shot("timeline-latest")
+            dump("timeline-latest")
         if tap(f"{stamp} 2/2", timeout=10):
             time.sleep(8)
             shot("thread-detail")
