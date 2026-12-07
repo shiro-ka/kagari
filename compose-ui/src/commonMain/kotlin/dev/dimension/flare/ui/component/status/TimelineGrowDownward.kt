@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -84,7 +85,7 @@ private class ReversedItemHeight(
         }
 
     private fun follow(): Job =
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             var quietFrames = 0
             while (quietFrames < FOLLOW_QUIET_FRAMES) {
                 withFrameNanos { }
