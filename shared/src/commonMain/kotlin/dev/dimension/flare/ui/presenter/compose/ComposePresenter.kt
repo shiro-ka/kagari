@@ -11,9 +11,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import dev.dimension.flare.common.isWebPlatform
 import dev.dimension.flare.common.FileType
 import dev.dimension.flare.common.combineLatestFlowLists
+import dev.dimension.flare.common.isWebPlatform
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeReplyRestriction
@@ -25,6 +25,7 @@ import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.accountKeyOrNull
 import dev.dimension.flare.data.datasource.microblog.accountProfileFlow
 import dev.dimension.flare.data.datasource.microblog.capabilities
+import dev.dimension.flare.data.datasource.microblog.kagariThreadItems
 import dev.dimension.flare.data.datastore.AppDataStore
 import dev.dimension.flare.data.io.FileStorage
 import dev.dimension.flare.data.repository.AccountRepository
@@ -306,6 +307,10 @@ public class ComposePresenter(
         MutableStateFlow("")
     }
 
+    private val kagariThreadOtherContentFlow by lazy {
+        MutableStateFlow(false)
+    }
+
     private val mediaMimeTypesFlow by lazy {
         MutableStateFlow<List<String>>(emptyList())
     }
@@ -342,9 +347,10 @@ public class ComposePresenter(
             textCheckFlow,
             selectedComposeAccountKeysFlow,
             composeConfigFlow,
-        ) { contentValid, check, selectedAccountKeys, composeConfig ->
+            kagariThreadOtherContentFlow,
+        ) { contentValid, check, selectedAccountKeys, composeConfig, threadOtherContent ->
             selectedAccountKeys.isNotEmpty() &&
-                contentValid &&
+                (contentValid || threadOtherContent) &&
                 check?.isValid != false &&
                 composeConfig.visibility?.allVisibilities?.isNotEmpty() != false
         }
@@ -957,6 +963,10 @@ public class ComposePresenter(
                 spoilerTextFlow.value = value
             }
 
+            override fun setKagariThreadOtherContent(value: Boolean) {
+                kagariThreadOtherContentFlow.value = value
+            }
+
             override fun setMediaSize(value: Int) {
                 mediaMimeTypesFlow.value = List(value) { "" }
             }
@@ -1138,24 +1148,21 @@ public class ComposePresenter(
         first: ComposeData,
         kagariOptionsJson: String,
     ): List<ComposeData> {
-        val rest =
+        val thread =
             decodeWebComposeKagariOptions(kagariOptionsJson)
                 .thread
                 .filter { it.content.isNotBlank() || it.medias.isNotEmpty() }
                 .map { item ->
-                    first.copy(
+                    ComposeData.KagariThreadPost(
                         content = item.content,
                         language = item.language?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: first.language,
                         medias = item.medias.map { it.toComposeMedia() },
                         sensitive = item.sensitive,
                         spoilerText = item.spoilerText,
-                        poll = null,
-                        referenceStatus = null,
                         kagariNoLinkCard = item.noLinkCard,
-                        kagariTokimekiPoll = null,
                     )
                 }
-        return listOf(first) + rest
+        return first.copy(kagariThread = thread).kagariThreadItems()
     }
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -1530,6 +1537,9 @@ public abstract class ComposeState(
     public abstract fun setText(value: String)
 
     public abstract fun setSpoilerText(value: String?)
+
+    @WebIgnore
+    public abstract fun setKagariThreadOtherContent(value: Boolean)
 
     public abstract fun setMediaSize(value: Int)
 

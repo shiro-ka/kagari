@@ -21,6 +21,7 @@ public data class ComposeData(
     val replyRestriction: ComposeReplyRestriction? = null,
     val kagariNoLinkCard: Boolean = false,
     val kagariTokimekiPoll: KagariTokimekiPoll? = null,
+    val kagariThread: List<KagariThreadPost> = emptyList(),
 ) {
     public val type: ComposeType
         get() =
@@ -41,6 +42,15 @@ public data class ComposeData(
         val options: List<String>,
         val durationMillis: Long,
         val label: String,
+    )
+
+    public data class KagariThreadPost(
+        val content: String,
+        val language: List<String>,
+        val medias: List<Media> = emptyList(),
+        val sensitive: Boolean = false,
+        val spoilerText: String? = null,
+        val kagariNoLinkCard: Boolean = false,
     )
 
     public data class Media(

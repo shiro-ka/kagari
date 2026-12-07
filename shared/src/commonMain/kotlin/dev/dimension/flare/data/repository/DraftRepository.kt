@@ -10,6 +10,7 @@ import dev.dimension.flare.data.database.app.model.DraftMediaType
 import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.datasource.microblog.ComposeData
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiAccount
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,14 @@ internal class DraftRepository(
     ): String {
         val now = Clock.System.now().toEpochMilliseconds()
         val groupId = input.groupId
-        val createdAt = input.createdAt ?: database.draftDao().getGroup(groupId)?.created_at ?: now
+        val existing = database.draftDao().getGroup(groupId)
+        val createdAt = input.createdAt ?: existing?.created_at ?: now
+        val content =
+            if (input.content.kagariThreadPosted.isEmpty() && input.content.kagariThread.isNotEmpty()) {
+                input.content.copy(kagariThreadPosted = existing?.content?.kagariThreadPosted.orEmpty())
+            } else {
+                input.content
+            }
 
         database.connect {
             check(input.targets.all { database.accountDao().getAccount(it.accountKey) != null }) {
@@ -58,7 +66,7 @@ internal class DraftRepository(
             database.draftDao().upsertGroup(
                 DbDraftGroup(
                     group_id = groupId,
-                    content = input.content,
+                    content = content,
                     created_at = createdAt,
                     updated_at = now,
                 ),
@@ -119,6 +127,28 @@ internal class DraftRepository(
                 updatedAt = now,
             )
             database.draftDao().touchGroup(groupId = groupId, updatedAt = now)
+        }
+    }
+
+    suspend fun kagariUpdateThreadPosted(
+        groupId: String,
+        accountKey: MicroBlogKey,
+        next: Int,
+        posted: KagariPostedRef,
+    ) {
+        database.connect {
+            val group = database.draftDao().getGroup(groupId) ?: return@connect
+            database.draftDao().upsertGroup(
+                group.copy(
+                    content =
+                        group.content.copy(
+                            kagariThreadPosted =
+                                group.content.kagariThreadPosted +
+                                    (accountKey.toString() to DraftContent.DraftKagariThreadPosted(next, posted)),
+                        ),
+                    updated_at = Clock.System.now().toEpochMilliseconds(),
+                ),
+            )
         }
     }
 

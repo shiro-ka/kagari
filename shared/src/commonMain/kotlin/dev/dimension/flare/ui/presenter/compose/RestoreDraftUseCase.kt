@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.presenter.compose
 
 import dev.dimension.flare.data.database.app.model.DraftContent
 import dev.dimension.flare.data.database.app.model.DraftMediaType
+import dev.dimension.flare.data.datasource.microblog.kagariSplitMedias
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.ui.model.UiDraft
@@ -34,6 +35,7 @@ public class RestoreDraftUseCase internal constructor(
             updatedAt = Instant.fromEpochMilliseconds(draft.updatedAt).toUi(),
             accounts = accounts.toImmutableList(),
             data = draft.content.toComposeData(medias = emptyList()),
+            kagariThreadMediaCounts = draft.content.kagariThread.map { it.mediaCount }.toImmutableList(),
             medias =
                 draft.medias
                     .map { media ->
@@ -90,7 +92,17 @@ internal fun DraftContent.toComposeData(
                     label = it.label,
                 )
             },
-    )
+        kagariThread =
+            kagariThread.map {
+                dev.dimension.flare.data.datasource.microblog.ComposeData.KagariThreadPost(
+                    content = it.text,
+                    language = it.language,
+                    sensitive = it.sensitive,
+                    spoilerText = it.spoilerText,
+                    kagariNoLinkCard = it.noLinkCard,
+                )
+            },
+    ).kagariSplitMedias(medias, kagariThread.map { if (medias.isEmpty()) 0 else it.mediaCount })
 
 internal fun DraftContent.DraftReference.toComposeStatus(): ComposeStatus =
     when (type) {

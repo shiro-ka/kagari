@@ -493,7 +493,7 @@ internal class AccountRepository internal constructor(
         start: Int,
         parent: KagariPostedRef?,
         progress: () -> Unit,
-        onPosted: (index: Int, posted: KagariPostedRef) -> Unit,
+        onPosted: suspend (index: Int, posted: KagariPostedRef) -> Unit,
     ) {
         val compose =
             getOrCreateDataSource(account).capabilities.compose

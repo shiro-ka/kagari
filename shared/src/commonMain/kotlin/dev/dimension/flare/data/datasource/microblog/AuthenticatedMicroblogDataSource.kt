@@ -41,7 +41,7 @@ public interface ComposeDataSource : AuthenticatedMicroblogDataSource {
         start: Int,
         parent: KagariPostedRef?,
         progress: () -> Unit,
-        onPosted: (index: Int, posted: KagariPostedRef) -> Unit,
+        onPosted: suspend (index: Int, posted: KagariPostedRef) -> Unit,
     ) {
         require(kagariSupportsThread) { "This account does not support threads." }
         require(start in items.indices) { "Nothing left to post in this thread." }

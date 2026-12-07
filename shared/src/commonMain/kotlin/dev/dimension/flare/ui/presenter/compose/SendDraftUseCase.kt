@@ -1,10 +1,15 @@
 package dev.dimension.flare.ui.presenter.compose
 
 import dev.dimension.flare.common.ComposeUploadProgress
+import dev.dimension.flare.data.database.app.model.DraftContent
 import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeMediaPhase
 import dev.dimension.flare.data.datasource.microblog.ComposeMediaProgress
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
+import dev.dimension.flare.data.datasource.microblog.kagariAllMedias
+import dev.dimension.flare.data.datasource.microblog.kagariThreadItems
+import dev.dimension.flare.data.datasource.microblog.kagariWithAllMedias
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.ComposeDraftBundle
 import dev.dimension.flare.data.repository.DraftMediaStore
@@ -26,6 +31,14 @@ internal class SendDraftUseCase(
     private val draftMediaStore: DraftMediaStore,
     private val findAccount: suspend (MicroBlogKey) -> UiAccount?,
     private val composeDraft: suspend (UiAccount, ComposeData, () -> Unit) -> Unit,
+    private val composeThread: suspend (
+        UiAccount,
+        List<ComposeData>,
+        Int,
+        KagariPostedRef?,
+        () -> Unit,
+        suspend (Int, KagariPostedRef) -> Unit,
+    ) -> Unit = { _, _, _, _, _, _ -> error("Threads are not supported.") },
 ) {
     constructor(
         draftRepository: DraftRepository,
@@ -36,6 +49,7 @@ internal class SendDraftUseCase(
         draftMediaStore = draftMediaStore,
         findAccount = { accountRepository.find(it) },
         composeDraft = accountRepository::publish,
+        composeThread = accountRepository::kagariPublishThread,
     )
 
     suspend operator fun invoke(
@@ -61,17 +75,19 @@ internal class SendDraftUseCase(
                                     )
                                 },
                         ),
-                ) { draftMediaStore.persist(bundle.groupId, bundle.template.medias) }
-            val data =
-                bundle.template.copy(
-                    medias =
-                        draftMediaStore.restore(
-                            checkNotNull(draftRepository.draft(savedGroupId).firstOrNull()).medias,
-                        ),
-                )
+                ) { draftMediaStore.persist(bundle.groupId, bundle.template.kagariAllMedias()) }
+            val saved = checkNotNull(draftRepository.draft(savedGroupId).firstOrNull())
+            val data = bundle.template.kagariWithAllMedias(draftMediaStore.restore(saved.medias))
             onPrepared()
             sendDatas(
-                targets = bundle.accounts.map { ComposeTargetData(account = it, data = data) },
+                targets =
+                    bundle.accounts.map {
+                        ComposeTargetData(
+                            account = it,
+                            data = data,
+                            threadResume = saved.content.kagariThreadPosted[it.accountKey.toString()],
+                        )
+                    },
                 groupId = savedGroupId,
                 pendingTargets = pendingTargets,
                 onUpload = onUpload,
@@ -95,6 +111,7 @@ internal class SendDraftUseCase(
                         ComposeTargetData(
                             account = account,
                             data = draft.content.toComposeData(medias = medias),
+                            threadResume = draft.content.kagariThreadPosted[target.accountKey.toString()],
                         )
                     }
                 }
@@ -175,8 +192,22 @@ internal class SendDraftUseCase(
                 }
             try {
                 withContext(mediaProgress) {
-                    composeDraft(target.account, target.data) {
-                        pendingProgressTicks++
+                    if (target.data.kagariThread.isEmpty()) {
+                        composeDraft(target.account, target.data) {
+                            pendingProgressTicks++
+                        }
+                    } else {
+                        composeThread(
+                            target.account,
+                            target.data.kagariThreadItems(),
+                            target.threadResume?.next ?: 0,
+                            target.threadResume?.posted,
+                            { pendingProgressTicks++ },
+                        ) { index, ref ->
+                            withContext(NonCancellable) {
+                                draftRepository.kagariUpdateThreadPosted(groupId, accountKey, index + 1, ref)
+                            }
+                        }
                     }
                     // Publishing succeeded: retire this target before progress reporting can be cancelled.
                     withContext(NonCancellable) {
@@ -222,11 +253,11 @@ private class ComposeProgressTracker(
     targets: List<ComposeTargetData>,
 ) {
     private val mediaStepLimitsByAccount =
-        targets.associate { it.account.accountKey to it.data.medias.size }
+        targets.associate { it.account.accountKey to it.data.kagariAllMedias().size }
     private val completedMediaStepsByAccount = mutableMapOf<MicroBlogKey, Int>()
     private val completedSendAccounts = mutableSetOf<MicroBlogKey>()
-    private val maxSteps = targets.sumOf { it.data.medias.size + 1 }
-    private val uploadWeight = targets.sumOf { it.data.medias.size + PUBLISH_UPLOAD_WEIGHT }
+    private val maxSteps = targets.sumOf { it.data.kagariAllMedias().size + 1 }
+    private val uploadWeight = targets.sumOf { it.data.kagariAllMedias().size + PUBLISH_UPLOAD_WEIGHT }
     private var completedSteps = 0
 
     fun onComposeProgress(accountKey: MicroBlogKey) {
@@ -281,6 +312,7 @@ private const val PUBLISH_UPLOAD_WEIGHT = 0.1
 private data class ComposeTargetData(
     val account: UiAccount,
     val data: ComposeData,
+    val threadResume: DraftContent.DraftKagariThreadPosted? = null,
 )
 
 internal class ComposeDraftFailedException(

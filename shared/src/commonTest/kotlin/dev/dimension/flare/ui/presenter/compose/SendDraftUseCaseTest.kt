@@ -20,6 +20,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.UnavailableMicroblogDataSource
 import dev.dimension.flare.data.datastore.AppDataStore
@@ -1335,10 +1336,103 @@ class SendDraftUseCaseTest : RobolectricTest() {
             }
         }
 
+    @Test
+    fun kagariThreadSendsEveryPostWithItsOwnMedia() =
+        runTest {
+            val account = mastodonAccount("alice", "mastodon.social")
+            val threads = mutableListOf<SentThread>()
+            val useCase = testUseCase(threads = threads)
+
+            useCase(
+                ComposeDraftBundle(
+                    accounts = listOf(account),
+                    groupId = "thread-media",
+                    template =
+                        ComposeData(
+                            content = "first",
+                            medias = listOf(media(name = "a.png", bytes = byteArrayOf(1), altText = "a")),
+                            kagariThread =
+                                listOf(
+                                    ComposeData.KagariThreadPost(content = "second", language = listOf("ja")),
+                                    ComposeData.KagariThreadPost(
+                                        content = "third",
+                                        language = listOf("ja"),
+                                        medias =
+                                            listOf(
+                                                media(name = "b.png", bytes = byteArrayOf(2), altText = "b"),
+                                                media(name = "c.png", bytes = byteArrayOf(3), altText = "c"),
+                                            ),
+                                    ),
+                                ),
+                        ),
+                ),
+            ) {}
+            advanceUntilIdle()
+
+            val items = threads.single().items
+            assertEquals(listOf("first", "second", "third"), items.map { it.content })
+            assertEquals(listOf(listOf("a"), emptyList(), listOf("b", "c")), items.map { item -> item.medias.map { it.altText } })
+            assertEquals(0, threads.single().start)
+            assertNull(repository.draft("thread-media").first())
+        }
+
+    @Test
+    fun kagariFailedThreadResumesFromThePostThatFailed() =
+        runTest {
+            val account = mastodonAccount("alice", "mastodon.social")
+            val threads = mutableListOf<SentThread>()
+            var failAt: Int? = 1
+            val useCase =
+                testUseCase(threads = threads, findAccount = { account.takeIf { key -> key == it.accountKey } }) {
+                    start,
+                    count,
+                    onPosted,
+                    ->
+                    for (index in start until count) {
+                        check(index != failAt) { "failed" }
+                        onPosted(index, KagariPostedRef(id = "post-$index", cid = "cid-$index"))
+                    }
+                }
+            val bundle =
+                ComposeDraftBundle(
+                    accounts = listOf(account),
+                    groupId = "thread-retry",
+                    template =
+                        ComposeData(
+                            content = "first",
+                            kagariThread =
+                                listOf(
+                                    ComposeData.KagariThreadPost(content = "second", language = listOf("en")),
+                                    ComposeData.KagariThreadPost(content = "third", language = listOf("en")),
+                                ),
+                        ),
+                )
+
+            useCase(bundle) {}
+            advanceUntilIdle()
+
+            val failed = assertNotNull(repository.draft("thread-retry").first())
+            assertEquals(DraftTargetStatus.FAILED, failed.targets.single().status)
+            assertEquals(1, failed.content.kagariThreadPosted[account.accountKey.toString()]?.next)
+
+            failAt = null
+            useCase("thread-retry") {}
+            advanceUntilIdle()
+
+            assertEquals(1, threads.last().start)
+            assertEquals("post-0", threads.last().parent?.id)
+            assertEquals(listOf("first", "second", "third"), threads.last().items.map { it.content })
+            assertNull(repository.draft("thread-retry").first())
+        }
+
     private fun testUseCase(
         sent: MutableList<SentCompose> = mutableListOf(),
         findAccount: suspend (MicroBlogKey) -> UiAccount? = { null },
         composeDraft: suspend (UiAccount, ComposeData, () -> Unit) -> Unit = { _, _, _ -> },
+        threads: MutableList<SentThread> = mutableListOf(),
+        composeThread: suspend (Int, Int, suspend (Int, KagariPostedRef) -> Unit) -> Unit = { start, count, onPosted ->
+            for (index in start until count) onPosted(index, KagariPostedRef(id = "post-$index", cid = "cid-$index"))
+        },
     ): SendDraftUseCase =
         SendDraftUseCase(
             draftRepository = repository,
@@ -1347,6 +1441,10 @@ class SendDraftUseCaseTest : RobolectricTest() {
             composeDraft = { account, data, progress ->
                 sent += SentCompose(account = account, data = data)
                 composeDraft(account, data, progress)
+            },
+            composeThread = { account, items, start, parent, _, onPosted ->
+                threads += SentThread(account = account, items = items, start = start, parent = parent)
+                composeThread(start, items.size, onPosted)
             },
         )
 
@@ -1401,5 +1499,12 @@ class SendDraftUseCaseTest : RobolectricTest() {
     private data class SentCompose(
         val account: UiAccount,
         val data: ComposeData,
+    )
+
+    private data class SentThread(
+        val account: UiAccount,
+        val items: List<ComposeData>,
+        val start: Int,
+        val parent: KagariPostedRef?,
     )
 }
