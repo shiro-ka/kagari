@@ -312,10 +312,11 @@ class SendDraftUseCaseTest : RobolectricTest() {
         runTest {
             val accounts = listOf(mastodonAccount("a", "example.com"), mastodonAccount("b", "example.com"))
             val published = mutableListOf<MicroBlogKey>()
+            var sending: Job? = null
             val useCase =
                 testUseCase { account, _, _ ->
                     published += account.accountKey
-                    currentCoroutineContext().cancel()
+                    sending?.cancel()
                 }
             val job =
                 launch {
@@ -327,6 +328,7 @@ class SendDraftUseCaseTest : RobolectricTest() {
                         ),
                     ) {}
                 }
+            sending = job
             job.join()
             assertTrue(job.isCancelled)
             assertEquals(listOf(accounts.first().accountKey), published)
