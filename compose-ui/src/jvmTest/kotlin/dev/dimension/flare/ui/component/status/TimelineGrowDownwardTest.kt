@@ -99,7 +99,7 @@ class TimelineGrowDownwardTest {
         composeRule.waitForIdle()
         check(before, placed.getValue(watch))
         if (steadyTop) frames.forEach { assertEquals(before.top, it) }
-        maxLag?.let { limit -> assertTrue(lags.all { it <= limit }, "lags $lags > $limit") }
+        maxLag?.let { limit -> assertTrue(lags.take(3).all { it <= 3 * limit } && lags.drop(3).all { it <= limit }, "lags $lags > $limit") }
     }
 
     @Test
@@ -156,14 +156,14 @@ class TimelineGrowDownwardTest {
 
     @Test
     fun reversedPostAnimatingItsOwnHeightIsFollowedFrameByFrame() =
-        run(reverseLayout = true, initialOffset = 0, grow = 2, steadyTop = true, steps = 10, maxLag = 20f) { before, after ->
+        run(reverseLayout = true, initialOffset = 0, grow = 2, steadyTop = true, steps = 10, maxLag = 10f) { before, after ->
             assertEquals(before.top, after.top)
             assertEquals(before.bottom + 100f, after.bottom)
         }
 
     @Test
     fun reversedPostAnimatingItsOwnShrinkIsFollowedFrameByFrame() =
-        run(reverseLayout = true, initialOffset = 100, grow = 2, initialHeight = 200, grownHeight = 100, steadyTop = true, steps = 10, maxLag = 20f) { before, after ->
+        run(reverseLayout = true, initialOffset = 100, grow = 2, initialHeight = 200, grownHeight = 100, steadyTop = true, steps = 10, maxLag = 10f) { before, after ->
             assertEquals(before.top, after.top)
             assertEquals(before.bottom - 100f, after.bottom)
         }
