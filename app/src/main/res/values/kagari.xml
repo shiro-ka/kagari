@@ -341,4 +341,8 @@
     <string name="kagari_settings_group_post_subtitle">Time, badges, links, actions</string>
     <string name="kagari_settings_group_reactions">Reactions</string>
     <string name="kagari_settings_group_reactions_subtitle">Misskey emoji reactions</string>
+    <string name="kagari_thread_add">Add a post to the thread</string>
+    <string name="kagari_thread_remove">Remove this post</string>
+    <string name="kagari_thread_next_hint">Continue the thread</string>
+    <string name="kagari_thread_media_count">%1$d media</string>
 </resources>

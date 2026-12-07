@@ -340,4 +340,8 @@
     <string name="kagari_settings_group_post_subtitle">時刻、バッジ、リンク、アクション</string>
     <string name="kagari_settings_group_reactions">リアクション</string>
     <string name="kagari_settings_group_reactions_subtitle">Misskey の絵文字リアクション</string>
+    <string name="kagari_thread_add">スレッドに投稿を足す</string>
+    <string name="kagari_thread_remove">この投稿を消す</string>
+    <string name="kagari_thread_next_hint">続きを書く</string>
+    <string name="kagari_thread_media_count">画像 %1$d枚</string>
 </resources>

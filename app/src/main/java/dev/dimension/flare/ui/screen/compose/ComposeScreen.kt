@@ -431,6 +431,12 @@ internal fun ComposeScreen(
                     }
                 }
             }
+            KagariThreadPostList(
+                posts = state.kagariThread.before,
+                canSwitch = state.kagariCanSwitch,
+                onSelect = state::kagariSelectThreadPost,
+                onRemove = state::kagariRemoveThreadPost,
+            )
             state.contentWarningState.onSuccess {
                 AnimatedVisibility(it.enabled) {
                     Column(
@@ -513,7 +519,7 @@ internal fun ComposeScreen(
                 dismissed = state.kagariLinkCard.isDismissed(state.kagariLinkCardUrl),
                 onDismiss = { state.kagariLinkCard.dismissedUrl = state.kagariLinkCardUrl },
             )
-            if (state.kagariTokimekiPollEnabled) {
+            if (state.kagariTokimekiPollEnabled && state.kagariThread.active == 0) {
                 KagariTokimekiPollPreview(
                     state = state.kagariTokimekiPoll,
                     hasMedia = state.kagariHasMedia,
@@ -684,7 +690,7 @@ internal fun ComposeScreen(
                 }
             }
             state.pollState.let { pollState ->
-                AnimatedVisibility(pollState.enabled) {
+                AnimatedVisibility(pollState.enabled && state.kagariThread.active == 0) {
                     Column(
                         modifier =
                             Modifier
@@ -795,6 +801,12 @@ internal fun ComposeScreen(
                     }
                 }
             }
+            KagariThreadPostList(
+                posts = state.kagariThread.after,
+                canSwitch = state.kagariCanSwitch,
+                onSelect = state::kagariSelectThreadPost,
+                onRemove = state::kagariRemoveThreadPost,
+            )
 
             state.state.replyState?.let { replyState ->
                 replyState.onSuccess { state ->
@@ -863,11 +875,17 @@ internal fun ComposeScreen(
                         }
                     }
                 }
+                if (state.kagariThreadEnabled) {
+                    KagariThreadAddButton(
+                        enabled = state.kagariCanSwitch,
+                        onClick = state::kagariAddThreadPost,
+                    )
+                }
                 KagariQuoteToggleButton(state.interactionGate)
-                if (state.kagariTokimekiPollEnabled) {
+                if (state.kagariTokimekiPollEnabled && state.kagariThread.active == 0) {
                     KagariTokimekiPollButton(state.kagariTokimekiPoll)
                 }
-                state.pollState.takeIf { it.isSupported || it.enabled }?.let {
+                state.pollState.takeIf { (it.isSupported || it.enabled) && state.kagariThread.active == 0 }?.let {
                     IconButton(
                         onClick = {
                             it.togglePoll()
@@ -1265,6 +1283,7 @@ private fun composePresenter(
     val scope = rememberCoroutineScope()
     val notification = koinInject<InAppNotification>()
     val pollEnabled by rememberUpdatedState(pollState.enabled)
+    val kagariThread = remember { KagariThreadComposeState() }
     val media =
         remember(context) {
             ComposeMediaState(
@@ -1272,7 +1291,7 @@ private fun composePresenter(
                 { mediaConfig },
                 initialMedias,
                 scope,
-                imagesAllowed = { !pollEnabled },
+                imagesAllowed = { !pollEnabled || kagariThread.active != 0 },
                 onError = { notification.onError(Message.Compose, it) },
             )
         }
@@ -1324,7 +1343,7 @@ private fun composePresenter(
     val kagariLinkCardUrl =
         kagariComposeLinks
             .kagariCardUrl(textFieldState.text, media.medias.isNotEmpty(), state.composeStatus)
-            ?.takeIf { !kagariTokimekiPollActive }
+            ?.takeIf { !kagariTokimekiPollActive || kagariThread.active != 0 }
     val languageState =
         state.composeConfig
             .mapNotNull {
@@ -1358,8 +1377,26 @@ private fun composePresenter(
                 append(draft.data.content)
                 selection = TextRange(length)
             }
-            media.replaceMedias(draft.medias)
+            val threadCounts = draft.kagariThreadMediaCounts
+            val firstMediaCount = (draft.medias.size - threadCounts.sum()).takeIf { it >= 0 } ?: draft.medias.size
+            media.replaceMedias(draft.medias.take(firstMediaCount))
             media.setMediaSensitive(draft.data.sensitive)
+            var threadMediaOffset = firstMediaCount
+            kagariThread.posts =
+                listOf<KagariThreadSlot?>(null) +
+                draft.data.kagariThread.mapIndexed { index, post ->
+                    val count = threadCounts.getOrElse(index) { 0 }.coerceAtMost(draft.medias.size - threadMediaOffset)
+                    val slotMedias = draft.medias.subList(threadMediaOffset, threadMediaOffset + count)
+                    threadMediaOffset += count
+                    KagariThreadSlot(
+                        text = post.content,
+                        medias = media.parkDraft(slotMedias, post.sensitive),
+                        spoilerText = post.spoilerText,
+                        language = post.language,
+                        noLinkCard = post.kagariNoLinkCard,
+                    )
+                }
+            kagariThread.active = 0
             selfLabels.labels = draft.data.selfLabels
             kagariLinkCard.restore(composeConfig?.kagariComposeLinks, draft.data)
             kagariTokimekiPoll.restore(draft.data.kagariTokimekiPoll)
@@ -1371,24 +1408,132 @@ private fun composePresenter(
         }
     }
 
-    val canPoll = pollState.enabled || media.medias.isEmpty()
-    val canMedia = media.canAddMedia && !pollEnabled
-    val hasPollMediaConflict = pollState.enabled && state.pollConfig?.allowsMedia == false && media.medias.isNotEmpty()
+    val kagariFirstHasMedia =
+        if (kagariThread.active == 0) {
+            media.medias.isNotEmpty()
+        } else {
+            !kagariThread.posts
+                .firstOrNull()
+                ?.medias
+                ?.entries
+                .isNullOrEmpty()
+        }
+    val canPoll = pollState.enabled || !kagariFirstHasMedia
+    val canMedia = media.canAddMedia && !(pollEnabled && kagariThread.active == 0)
+    val hasPollMediaConflict = pollState.enabled && state.pollConfig?.allowsMedia == false && kagariFirstHasMedia
+    val kagariCanSwitch = (state.remainingLength ?: 0) >= 0 && !media.hasPendingImports
+
+    fun kagariCaptureSlot(): KagariThreadSlot? {
+        val parked = media.park() ?: return null
+        return KagariThreadSlot(
+            text = textFieldState.text.toString(),
+            medias = parked,
+            spoilerText = spoilerText,
+            language = languageState.takeSuccess()?.selectedLanguage.orEmpty(),
+            noLinkCard = kagariLinkCard.isDismissed(kagariLinkCardUrl),
+        )
+    }
+
+    fun kagariLoadSlot(slot: KagariThreadSlot) {
+        textFieldState.edit {
+            delete(0, length)
+            append(slot.text)
+            selection = TextRange(length)
+        }
+        slot.medias?.let(media::unpark)
+        contentWarningState.takeSuccess()?.setText(slot.spoilerText)
+        if (slot.language.isNotEmpty()) {
+            languageState.takeSuccess()?.setSelectedLanguages(slot.language)
+        }
+        kagariLinkCard.restore(kagariComposeLinks, ComposeData(content = slot.text, kagariNoLinkCard = slot.noLinkCard))
+    }
+
+    fun kagariSelect(index: Int) {
+        val active = kagariThread.active
+        if (index == active || !kagariCanSwitch) return
+        val target = kagariThread.posts.getOrNull(index) ?: return
+        val current = kagariCaptureSlot() ?: return
+        kagariThread.posts =
+            kagariThread.posts.toMutableList().also {
+                it[active] = current
+                it[index] = null
+            }
+        kagariLoadSlot(target)
+        kagariThread.active = index
+    }
+
+    fun kagariAdd() {
+        if (!kagariCanSwitch) return
+        val active = kagariThread.active
+        val current = kagariCaptureSlot() ?: return
+        kagariThread.posts =
+            kagariThread.posts.toMutableList().also {
+                it[active] = current
+                it.add(active + 1, null)
+            }
+        kagariLoadSlot(KagariThreadSlot("", null, null, current.language, false))
+        kagariThread.active = active + 1
+    }
+
+    fun kagariRemove(index: Int) {
+        val active = kagariThread.active
+        if (index == active) return
+        val removed = kagariThread.posts.getOrNull(index) ?: return
+        removed.medias?.let(media::discard)
+        kagariThread.posts = kagariThread.posts.filterIndexed { i, _ -> i != index }
+        if (index < active) {
+            kagariThread.active = active - 1
+        }
+    }
+
+    val kagariOthersHaveContent = kagariThread.othersHaveContent
+    LaunchedEffect(kagariOthersHaveContent) { state.setKagariThreadOtherContent(kagariOthersHaveContent) }
     var showEmojiMenu by remember { mutableStateOf(false) }
     var showAccountSelectMenu by remember { mutableStateOf(false) }
     val buildComposeData by rememberUpdatedState {
+        fun composeMedias(items: List<MediaData>) =
+            items.map {
+                ComposeData.Media(
+                    file = FileItem(context, it.uri),
+                    altText =
+                        it.textState.text
+                            .toString()
+                            .takeIf { it.isNotEmpty() },
+                )
+            }
+        val livePost =
+            ComposeData.KagariThreadPost(
+                content = textFieldState.text.toString(),
+                language = languageState.takeSuccess()?.selectedLanguage.orEmpty(),
+                medias = composeMedias(media.medias),
+                sensitive = media.isMediaSensitive,
+                spoilerText = spoilerText,
+                kagariNoLinkCard = kagariLinkCard.isDismissed(kagariLinkCardUrl),
+            )
+        val firstKeepsExtras = pollState.enabled || kagariTokimekiPollActive
+        val threadPosts =
+            kagariThread.posts
+                .map { slot ->
+                    if (slot == null) {
+                        livePost
+                    } else {
+                        ComposeData.KagariThreadPost(
+                            content = slot.text,
+                            language = slot.language,
+                            medias = composeMedias(slot.medias?.medias.orEmpty()),
+                            sensitive = slot.medias?.sensitive == true,
+                            spoilerText = slot.spoilerText,
+                            kagariNoLinkCard = slot.noLinkCard,
+                        )
+                    }
+                }.filterIndexed { index, post ->
+                    (index == 0 && firstKeepsExtras) || post.content.isNotBlank() || post.medias.isNotEmpty()
+                }.ifEmpty { listOf(livePost) }
+        val firstPost = threadPosts.first()
         ComposeData(
-            content = textFieldState.text.toString(),
-            medias =
-                media.medias.map {
-                    ComposeData.Media(
-                        file = FileItem(context, it.uri),
-                        altText =
-                            it.textState.text
-                                .toString()
-                                .takeIf { it.isNotEmpty() },
-                    )
-                },
+            content = firstPost.content,
+            medias = firstPost.medias,
+            kagariThread = threadPosts.drop(1),
             poll =
                 pollState.takeIf { it.enabled }?.let {
                     ComposeData.Poll(
@@ -1400,8 +1545,8 @@ private fun composePresenter(
                             },
                     )
                 },
-            sensitive = media.isMediaSensitive,
-            spoilerText = spoilerText,
+            sensitive = firstPost.sensitive,
+            spoilerText = firstPost.spoilerText,
             visibility = state.visibility,
             replyRestriction = state.replyRestriction,
             referenceStatus =
@@ -1410,13 +1555,14 @@ private fun composePresenter(
                         composeStatus = it,
                     )
                 },
-            language = languageState.takeSuccess()?.selectedLanguage.orEmpty(),
+            language = firstPost.language,
             interactionGate = interactionGate.composeValue(),
             selfLabels =
                 selfLabels.composeValue(
                     state.composeConfig.takeSuccess()?.selfLabels == true &&
                         (
                             media.medias.isNotEmpty() ||
+                                kagariThread.othersHaveMedia ||
                                 (
                                     kagariHasLinkCard(textFieldState.text, false, state.composeStatus) &&
                                         !kagariLinkCard.isDismissed(kagariLinkCardUrl) &&
@@ -1424,7 +1570,7 @@ private fun composePresenter(
                                 )
                         ),
                 ),
-            kagariNoLinkCard = kagariLinkCard.isDismissed(kagariLinkCardUrl),
+            kagariNoLinkCard = firstPost.kagariNoLinkCard,
             kagariTokimekiPoll =
                 kagariTokimekiPoll.composeValue(
                     enabled = kagariTokimekiPollEnabled,
@@ -1441,7 +1587,7 @@ private fun composePresenter(
         val textFieldState = textFieldState
         val canSend =
             state.canSend && pollState.canSend && !hasPollMediaConflict && !interactionGate.blocksSend &&
-                !(kagariTokimekiPollActive && media.medias.isNotEmpty())
+                !(kagariTokimekiPollActive && kagariFirstHasMedia)
         val canPoll = canPoll
         val canMedia = canMedia
         val pollState = pollState
@@ -1463,12 +1609,21 @@ private fun composePresenter(
         val kagariComposeLinks = kagariComposeLinks
         val kagariTokimekiPoll = kagariTokimekiPoll
         val kagariTokimekiPollEnabled = kagariTokimekiPollEnabled
-        val kagariHasMedia = media.medias.isNotEmpty()
+        val kagariHasMedia = kagariFirstHasMedia
+        val kagariThread = kagariThread
+        val kagariThreadEnabled = state.kagariThreadEnabled
+        val kagariCanSwitch = kagariCanSwitch
+
+        fun kagariSelectThreadPost(index: Int) = kagariSelect(index)
+
+        fun kagariAddThreadPost() = kagariAdd()
+
+        fun kagariRemoveThreadPost(index: Int) = kagariRemove(index)
         val kagariLinkCard = kagariLinkCard
         val kagariLinkCardUrl = kagariLinkCardUrl
         val hasTextContent =
             textFieldState.text.toString().isNotBlank() || media.medias.isNotEmpty() || media.hasPendingImports || pollEnabled ||
-                kagariTokimekiPollActive
+                kagariTokimekiPollActive || kagariOthersHaveContent
 
         fun selectEmoji(emoji: UiEmoji) {
             textFieldState.edit {
