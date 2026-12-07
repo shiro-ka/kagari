@@ -166,7 +166,7 @@
 											title={target.isFavorited ? m.actionUnfavorite() : m.actionFavorite()}
 											aria-label={target.isFavorited ? m.actionUnfavorite() : m.actionFavorite()}
 											aria-pressed={target.isFavorited}
-											onclick={() => channels.toggleFavorite(index)}
+											onclick={() => channels.toggleFavorite(index, target.id)}
 										>
 											<FaIcon name="Favourite" size={14} />
 										</button>
@@ -177,7 +177,7 @@
 											class:btn-primary={!target.isFollowing}
 											class:btn-ghost={target.isFollowing}
 											type="button"
-											onclick={() => channels.toggleFollow(index)}
+											onclick={() => channels.toggleFollow(index, target.id)}
 										>
 											{target.isFollowing ? m.profileFollowButtonFollowing() : m.profileFollowButtonFollow()}
 										</button>

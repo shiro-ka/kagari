@@ -60,10 +60,13 @@ public class KagariWebMuteWordsPresenter(
             }
 
             override fun remove(
-                index: Int,
+                value: String,
+                tagOnly: Boolean,
                 onResult: (Boolean) -> Unit,
             ) {
-                val word = state.words.takeSuccess()?.getOrNull(index) ?: return onResult(false)
+                val word =
+                    state.words.takeSuccess()?.firstOrNull { it.value == value && it.tagOnly == tagOnly }
+                        ?: return onResult(false)
                 state.remove(word, onResult)
             }
         }
@@ -92,7 +95,8 @@ public interface KagariWebMuteWordsState {
     )
 
     public fun remove(
-        index: Int,
+        value: String,
+        tagOnly: Boolean,
         onResult: (Boolean) -> Unit,
     )
 }

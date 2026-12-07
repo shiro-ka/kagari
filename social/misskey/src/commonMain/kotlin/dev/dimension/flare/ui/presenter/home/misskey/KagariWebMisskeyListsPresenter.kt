@@ -61,9 +61,15 @@ public interface KagariWebChannelsState {
 
     public fun refresh()
 
-    public fun toggleFollow(index: Int)
+    public fun toggleFollow(
+        index: Int,
+        id: String,
+    )
 
-    public fun toggleFavorite(index: Int)
+    public fun toggleFavorite(
+        index: Int,
+        id: String,
+    )
 }
 
 @WebPresenter("kagariWebChannels")
@@ -88,13 +94,19 @@ public class KagariWebChannelsPresenter(
                 state.refresh()
             }
 
-            override fun toggleFollow(index: Int) {
-                val channel = (state.data as? PagingState.Success)?.peek(index) ?: return
+            override fun toggleFollow(
+                index: Int,
+                id: String,
+            ) {
+                val channel = state.data.channelAt(index, id) ?: return
                 if (channel.isFollowing == true) state.unfollow(channel) else state.follow(channel)
             }
 
-            override fun toggleFavorite(index: Int) {
-                val channel = (state.data as? PagingState.Success)?.peek(index) ?: return
+            override fun toggleFavorite(
+                index: Int,
+                id: String,
+            ) {
+                val channel = state.data.channelAt(index, id) ?: return
                 if (channel.isFavorited == true) state.unfavorite(channel) else state.favorite(channel)
             }
         }
@@ -139,4 +151,13 @@ public class KagariChannelTimelinePresenter(
 
     @Composable
     override fun body(): TimelineItemPresenter.State = remember { delegate }.body()
+}
+
+private fun PagingState<UiList.Channel>.channelAt(
+    index: Int,
+    id: String,
+): UiList.Channel? {
+    val loaded = this as? PagingState.Success ?: return null
+    loaded.peek(index)?.takeIf { it.id == id }?.let { return it }
+    return (0 until loaded.itemCount).firstNotNullOfOrNull { position -> loaded.peek(position)?.takeIf { it.id == id } }
 }

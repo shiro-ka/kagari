@@ -42,9 +42,9 @@
 		});
 	}
 
-	function remove(index: number) {
+	function remove(word: KagariWebMuteWord) {
 		failed = false;
-		muteWords.remove(index, (ok) => {
+		muteWords.remove(word.value, word.tagOnly, (ok) => {
 			if (!ok) failed = true;
 		});
 	}
@@ -128,7 +128,7 @@
 				<p class="mute-words-empty">{m.kagariMuteWordsEmpty()}</p>
 			{:else}
 				<div class="list rounded-box border border-base-300 bg-base-100">
-					{#each words.data as word, index (`${index}:${word.value}`)}
+					{#each words.data as word, index (`${index}:${word.tagOnly}:${word.value}`)}
 						<div class="list-row mute-words-row">
 							<div class="mute-words-copy">
 								<span class="mute-words-value">{word.value}</span>
@@ -139,7 +139,7 @@
 								type="button"
 								aria-label={m.actionDelete()}
 								disabled={muteWords.saving}
-								onclick={() => remove(index)}
+								onclick={() => remove(word)}
 							>
 								<FaIcon name="Delete" size={14} />
 							</button>
