@@ -839,6 +839,7 @@
 		spoilerText = post.spoilerText;
 		selectedLanguage = post.language;
 		kagariDismissedLinkUrl = post.dismissedLinkUrl;
+		kagariDraftNoLinkCardText = post.noLinkCard && post.dismissedLinkUrl === null ? post.text : null;
 	}
 
 	async function kagariThreadFocus(): Promise<void> {
@@ -891,11 +892,45 @@
 		return JSON.stringify(await Promise.all(post.media.map((item) => mediaPayload(item, selectedMediaLimit))));
 	}
 
-	async function submitKagariThread(): Promise<void> {
+	function kagariThreadSendable(): KagariThreadPost[] {
 		const posts = [...kagariThreadPosts];
 		posts[kagariThreadActive] = kagariThreadCapture();
 		kagariThreadPosts = posts;
-		const sendable = posts.filter(kagariThreadHasContent);
+		return posts.filter(kagariThreadHasContent);
+	}
+
+	async function kagariThreadArgs(
+		first: KagariThreadPost,
+		rest: KagariThreadPost[]
+	): Promise<Parameters<typeof compose.sendDirect>> {
+		const thread = await Promise.all(
+			rest.map(async (post) => ({
+				content: post.text,
+				language: post.language,
+				sensitive: false,
+				spoilerText: post.contentWarningEnabled ? post.spoilerText.trim() || null : null,
+				noLinkCard: post.noLinkCard,
+				medias: JSON.parse(await kagariThreadMediaPayload(post)),
+			}))
+		);
+		return [
+			first.text,
+			[],
+			currentVisibility,
+			first.language,
+			false,
+			first.contentWarningEnabled ? first.spoilerText.trim() || null : null,
+			false,
+			pollEnabled ? visiblePollOptions.map((item) => item.trim()).filter(Boolean).join('\n') : '',
+			pollExpiredAfter,
+			!pollSingleChoice,
+			await kagariThreadMediaPayload(first),
+			kagariOptionsJson(first.noLinkCard, thread),
+		];
+	}
+
+	async function submitKagariThread(): Promise<void> {
+		const sendable = kagariThreadSendable();
 		const [first, ...rest] = sendable;
 		if (!first) return;
 		successHandled = false;
@@ -903,30 +938,7 @@
 		mediaPreparing = sendable.some((post) => post.media.length > 0);
 		compose.clearDirectSendState();
 		try {
-			const thread = await Promise.all(
-				rest.map(async (post) => ({
-					content: post.text,
-					language: post.language,
-					sensitive: false,
-					spoilerText: post.contentWarningEnabled ? post.spoilerText.trim() || null : null,
-					noLinkCard: post.noLinkCard,
-					medias: JSON.parse(await kagariThreadMediaPayload(post)),
-				}))
-			);
-			compose.sendDirect(
-				first.text,
-				[],
-				currentVisibility,
-				first.language,
-				false,
-				first.contentWarningEnabled ? first.spoilerText.trim() || null : null,
-				false,
-				pollEnabled ? visiblePollOptions.map((item) => item.trim()).filter(Boolean).join('\n') : '',
-				pollExpiredAfter,
-				!pollSingleChoice,
-				await kagariThreadMediaPayload(first),
-				kagariOptionsJson(first.noLinkCard, thread)
-			);
+			compose.sendDirect(...(await kagariThreadArgs(first, rest)));
 		} catch (error) {
 			mediaError = error instanceof Error ? error.message : m.composeUnableToPrepareMedia();
 		} finally {
@@ -966,14 +978,33 @@
 		pollOptions: string[];
 		pollExpiredAfter: number | null;
 		pollMultiple: boolean;
-		medias: { name: string | null; mimeType: string | null; bytesBase64: string; altText: string | null }[];
+		medias: LoadedDraftMedia[];
 		kagariOptions: {
 			interactionGate?: Partial<KagariGate> | null;
 			selfLabels?: string[];
 			noLinkCard?: boolean;
 			tokimekiPoll?: { options: string[]; durationMillis: number } | null;
+			thread?: LoadedDraftThreadItem[];
 		};
 	};
+
+	type LoadedDraftMedia = { name: string | null; mimeType: string | null; bytesBase64: string; altText: string | null };
+
+	type LoadedDraftThreadItem = {
+		content: string;
+		language: string | null;
+		spoilerText: string | null;
+		noLinkCard: boolean;
+		medias: LoadedDraftMedia[];
+	};
+
+	function loadedDraftMedia(items: LoadedDraftMedia[]): SelectedMedia[] {
+		return items.map((item) => {
+			const type = item.mimeType ?? 'image/jpeg';
+			const file = new File([base64ToBytes(item.bytesBase64)], item.name ?? 'image.jpg', { type });
+			return { file, previewUrl: URL.createObjectURL(file), altText: item.altText ?? '' };
+		});
+	}
 
 	function applyLoadedDraft(json: string): void {
 		let draft: LoadedDraft;
@@ -990,12 +1021,11 @@
 		pollOptions = draft.pollOptions.length > 0 ? [...draft.pollOptions] : ['', ''];
 		pollSingleChoice = !draft.pollMultiple;
 		if (draft.pollExpiredAfter !== null) pollExpiredAfter = draft.pollExpiredAfter;
-		clearMedia();
-		selectedMedia = draft.medias.map((item) => {
-			const type = item.mimeType ?? 'image/jpeg';
-			const file = new File([base64ToBytes(item.bytesBase64)], item.name ?? 'image.jpg', { type });
-			return { file, previewUrl: URL.createObjectURL(file), altText: item.altText ?? '' };
+		kagariThreadPosts.forEach((post, index) => {
+			if (index !== kagariThreadActive) post.media.forEach((item) => URL.revokeObjectURL(item.previewUrl));
 		});
+		clearMedia();
+		selectedMedia = loadedDraftMedia(draft.medias);
 		const gate = draft.kagariOptions.interactionGate;
 		kagariGate = gate ? { ...kagariDefaultGate(), ...gate } : kagariDefaultGate();
 		kagariSelfLabels = draft.kagariOptions.selfLabels ?? [];
@@ -1003,6 +1033,24 @@
 		kagariDraftNoLinkCardText = draft.kagariOptions.noLinkCard ? draft.content : null;
 		const tokimeki = draft.kagariOptions.tokimekiPoll;
 		kagariTokimekiPoll = tokimeki ? { options: tokimeki.options, durationMillis: tokimeki.durationMillis } : null;
+		const thread = draft.kagariOptions.thread ?? [];
+		kagariThreadActive = 0;
+		kagariThreadPosts =
+			thread.length > 0
+				? [
+						{ ...kagariThreadCapture(), noLinkCard: draft.kagariOptions.noLinkCard ?? false },
+						...thread.map((item) => ({
+							text: item.content,
+							media: loadedDraftMedia(item.medias),
+							contentWarningEnabled: item.spoilerText !== null && item.spoilerText.length > 0,
+							spoilerText: item.spoilerText ?? '',
+							language: item.language ?? selectedLanguage,
+							dismissedLinkUrl: null,
+							noLinkCard: item.noLinkCard,
+							overLimit: false,
+						})),
+					]
+				: [];
 	}
 
 	function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
@@ -1014,8 +1062,28 @@
 		return bytes;
 	}
 
+	async function saveKagariThreadDraft(): Promise<void> {
+		const sendable = kagariThreadSendable();
+		const [first, ...rest] = sendable;
+		if (!first) return;
+		draftSaveError = false;
+		mediaError = null;
+		mediaPreparing = sendable.some((post) => post.media.length > 0);
+		try {
+			compose.kagariSaveDraftDirect(...(await kagariThreadArgs(first, rest)));
+		} catch (error) {
+			mediaError = error instanceof Error ? error.message : m.composeUnableToPrepareMedia();
+		} finally {
+			mediaPreparing = false;
+		}
+	}
+
 	async function saveDraft(): Promise<void> {
-		if (composeBusy || !hasTextContent || kagariThreadMode) return;
+		if (composeBusy || !kagariHasAnyContent) return;
+		if (kagariThreadMode) {
+			await saveKagariThreadDraft();
+			return;
+		}
 		draftSaveError = false;
 		mediaError = null;
 		mediaPreparing = selectedMedia.length > 0;
@@ -1834,9 +1902,9 @@
 			<button
 				class="btn btn-ghost btn-square btn-sm"
 				type="button"
-				disabled={composeBusy || !hasTextContent || kagariThreadMode}
-				aria-label={kagariThreadMode ? m.composeKagariThreadDraftUnsupported() : m.composeSaveDraftAction()}
-				title={kagariThreadMode ? m.composeKagariThreadDraftUnsupported() : m.composeSaveDraftAction()}
+				disabled={composeBusy || !kagariHasAnyContent}
+				aria-label={m.composeSaveDraftAction()}
+				title={m.composeSaveDraftAction()}
 				onclick={saveDraft}
 			>
 				{#if savingDraft}

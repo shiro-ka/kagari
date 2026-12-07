@@ -1165,6 +1165,5 @@
   "composeKagariThreadAdd": "Add a post to the thread",
   "composeKagariThreadRemove": "Remove this post",
   "composeKagariThreadNextHint": "Continue the thread",
-  "composeKagariThreadCount": "{count} posts",
-  "composeKagariThreadDraftUnsupported": "Threads cannot be saved as drafts yet"
+  "composeKagariThreadCount": "{count} posts"
 }

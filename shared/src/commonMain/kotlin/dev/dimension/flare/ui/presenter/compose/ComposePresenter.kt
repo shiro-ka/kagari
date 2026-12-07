@@ -44,6 +44,7 @@ import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.EmojiData
 import dev.dimension.flare.ui.model.UiAccount
 import dev.dimension.flare.ui.model.UiDraft
+import dev.dimension.flare.ui.model.UiDraftMedia
 import dev.dimension.flare.ui.model.UiDraftMediaType
 import dev.dimension.flare.ui.model.UiEmoji
 import dev.dimension.flare.ui.model.UiProfile
@@ -882,7 +883,7 @@ public class ComposePresenter(
                                 pollMultiple = pollMultiple,
                                 mediaItemsJson = mediaItemsJson,
                                 kagariOptionsJson = kagariOptionsJson,
-                            )
+                            ).let { webComposeWithThread(it, kagariOptionsJson) }
                         }.getOrNull()
                     if (selectedAccounts.isEmpty() || data == null) {
                         webDraftSavePhase = ComposeDraftSavePhase.Failed
@@ -1078,6 +1079,24 @@ public class ComposePresenter(
 
     private suspend fun encodeWebLoadedDraft(draft: UiDraft): String {
         val data = draft.data
+        val threadCounts = draft.kagariThreadMediaCounts
+        val firstMediaCount = (draft.medias.size - threadCounts.sum()).takeIf { it >= 0 } ?: draft.medias.size
+        val medias = draft.medias.map { encodeWebDraftMedia(it) }
+        var threadMediaOffset = firstMediaCount
+        val thread =
+            data.kagariThread.mapIndexed { index, post ->
+                val count = threadCounts.getOrElse(index) { 0 }.coerceAtMost(medias.size - threadMediaOffset)
+                val postMedias = medias.subList(threadMediaOffset, threadMediaOffset + count)
+                threadMediaOffset += count
+                WebComposeThreadItem(
+                    content = post.content,
+                    language = post.language.firstOrNull(),
+                    sensitive = post.sensitive,
+                    spoilerText = post.spoilerText,
+                    noLinkCard = post.kagariNoLinkCard,
+                    medias = postMedias,
+                )
+            }
         return webComposeKagariOptionsJson.encodeToString(
             WebComposeLoadedDraft(
                 content = data.content,
@@ -1089,23 +1108,10 @@ public class ComposePresenter(
                 pollOptions = data.poll?.options.orEmpty(),
                 pollExpiredAfter = data.poll?.expiredAfter,
                 pollMultiple = data.poll?.multiple == true,
-                medias =
-                    draft.medias.map { media ->
-                        WebComposeMedia(
-                            name = media.fileName,
-                            mimeType = media.fileName?.let(::webDraftMimeType),
-                            type =
-                                when (media.type) {
-                                    UiDraftMediaType.IMAGE -> FileType.Image
-                                    UiDraftMediaType.VIDEO -> FileType.Video
-                                    UiDraftMediaType.OTHER -> FileType.Other
-                                }.name,
-                            bytesBase64 = Base64.encode(fileStorage.readAsync(media.cachePath.toPath())),
-                            altText = media.altText,
-                        )
-                    },
+                medias = medias.take(firstMediaCount),
                 kagariOptions =
                     WebComposeKagariOptions(
+                        thread = thread,
                         interactionGate = data.interactionGate,
                         selfLabels = data.selfLabels,
                         noLinkCard = data.kagariNoLinkCard,
@@ -1121,6 +1127,20 @@ public class ComposePresenter(
             ),
         )
     }
+
+    private suspend fun encodeWebDraftMedia(media: UiDraftMedia): WebComposeMedia =
+        WebComposeMedia(
+            name = media.fileName,
+            mimeType = media.fileName?.let(::webDraftMimeType),
+            type =
+                when (media.type) {
+                    UiDraftMediaType.IMAGE -> FileType.Image
+                    UiDraftMediaType.VIDEO -> FileType.Video
+                    UiDraftMediaType.OTHER -> FileType.Other
+                }.name,
+            bytesBase64 = Base64.encode(fileStorage.readAsync(media.cachePath.toPath())),
+            altText = media.altText,
+        )
 
     private suspend fun loadDraftInternal(groupId: String) {
         loadedDraftStateFlow.value = UiState.Loading()
@@ -1147,23 +1167,28 @@ public class ComposePresenter(
     private fun webComposeThreadItems(
         first: ComposeData,
         kagariOptionsJson: String,
-    ): List<ComposeData> {
-        val thread =
-            decodeWebComposeKagariOptions(kagariOptionsJson)
-                .thread
-                .filter { it.content.isNotBlank() || it.medias.isNotEmpty() }
-                .map { item ->
-                    ComposeData.KagariThreadPost(
-                        content = item.content,
-                        language = item.language?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: first.language,
-                        medias = item.medias.map { it.toComposeMedia() },
-                        sensitive = item.sensitive,
-                        spoilerText = item.spoilerText,
-                        kagariNoLinkCard = item.noLinkCard,
-                    )
-                }
-        return first.copy(kagariThread = thread).kagariThreadItems()
-    }
+    ): List<ComposeData> = webComposeWithThread(first, kagariOptionsJson).kagariThreadItems()
+
+    private fun webComposeWithThread(
+        first: ComposeData,
+        kagariOptionsJson: String,
+    ): ComposeData =
+        first.copy(
+            kagariThread =
+                decodeWebComposeKagariOptions(kagariOptionsJson)
+                    .thread
+                    .filter { it.content.isNotBlank() || it.medias.isNotEmpty() }
+                    .map { item ->
+                        ComposeData.KagariThreadPost(
+                            content = item.content,
+                            language = item.language?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: first.language,
+                            medias = item.medias.map { it.toComposeMedia() },
+                            sensitive = item.sensitive,
+                            spoilerText = item.spoilerText,
+                            kagariNoLinkCard = item.noLinkCard,
+                        )
+                    },
+        )
 
     @OptIn(ExperimentalEncodingApi::class)
     private fun decodeWebComposeKagariOptions(value: String): WebComposeKagariOptions {

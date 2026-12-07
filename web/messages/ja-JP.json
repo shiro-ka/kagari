@@ -1165,6 +1165,5 @@
   "composeKagariThreadAdd": "スレッドに投稿を足す",
   "composeKagariThreadRemove": "この投稿を消す",
   "composeKagariThreadNextHint": "続きを書く",
-  "composeKagariThreadCount": "{count}件",
-  "composeKagariThreadDraftUnsupported": "スレッドはまだ下書きに保存できません"
+  "composeKagariThreadCount": "{count}件"
 }
