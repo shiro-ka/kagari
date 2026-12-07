@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -24,6 +25,7 @@ internal val LocalReversedTimelineState =
     compositionLocalOf<LazyStaggeredGridState?> { null }
 
 private const val REVERSED_TIMELINE_HEIGHT_MILLIS = 220
+private const val FOLLOW_QUIET_FRAMES = 2
 
 private class ReversedItemHeight(
     private val state: LazyStaggeredGridState,
@@ -37,6 +39,7 @@ private class ReversedItemHeight(
     private var shown = -1
     private val frame = mutableIntStateOf(0)
     private var job: Job? = null
+    private var followJob: Job? = null
 
     fun measure(
         newWidth: Int,
@@ -53,20 +56,46 @@ private class ReversedItemHeight(
         }
         if (height != target) {
             target = height
-            val from = shown
-            job?.cancel()
-            job =
-                scope.launch {
-                    val progress = Animatable(from.toFloat())
-                    progress.animateTo(height.toFloat(), tween(REVERSED_TIMELINE_HEIGHT_MILLIS)) {
-                        moveTo(value.roundToInt())
+            if (followJob?.isActive != true) {
+                val contentIsAnimating = job?.isActive == true
+                job?.cancel()
+                job =
+                    if (contentIsAnimating) {
+                        follow().also { followJob = it }
+                    } else {
+                        ease(from = shown, to = height)
                     }
-                    moveTo(height)
-                }
+            }
         }
         if (job?.isActive != true) shown = target
         return shown
     }
+
+    private fun ease(
+        from: Int,
+        to: Int,
+    ): Job =
+        scope.launch {
+            val progress = Animatable(from.toFloat())
+            progress.animateTo(to.toFloat(), tween(REVERSED_TIMELINE_HEIGHT_MILLIS)) {
+                moveTo(value.roundToInt())
+            }
+            moveTo(to)
+        }
+
+    private fun follow(): Job =
+        scope.launch {
+            var quietFrames = 0
+            while (quietFrames < FOLLOW_QUIET_FRAMES) {
+                withFrameNanos { }
+                if (shown != target) {
+                    moveTo(target)
+                    quietFrames = 0
+                } else {
+                    quietFrames++
+                }
+            }
+        }
 
     private fun moveTo(height: Int) {
         val delta = height - shown

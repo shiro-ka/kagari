@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class TimelineGrowDownwardTest {
     @get:Rule
@@ -42,6 +44,8 @@ class TimelineGrowDownwardTest {
         grownHeight: Int = 200,
         forgetPlacements: Boolean = false,
         steadyTop: Boolean = false,
+        steps: Int = 1,
+        maxLag: Float? = null,
         check: (before: Placed, after: Placed) -> Unit,
     ) {
         val heights = mutableStateMapOf(grow to initialHeight)
@@ -82,13 +86,20 @@ class TimelineGrowDownwardTest {
         composeRule.runOnIdle {
             if (forgetPlacements) placed.clear()
             frames.clear()
-            heights[grow] = grownHeight
+        }
+        val lags = mutableListOf<Float>()
+        for (step in 1..steps) {
+            val content = initialHeight + (grownHeight - initialHeight) * step / steps
+            composeRule.runOnUiThread { heights[grow] = content }
+            composeRule.mainClock.advanceTimeByFrame()
+            placed[grow]?.let { lags += abs(content - (it.bottom - it.top)) }
         }
         repeat(40) { composeRule.mainClock.advanceTimeByFrame() }
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
         check(before, placed.getValue(watch))
         if (steadyTop) frames.forEach { assertEquals(before.top, it) }
+        maxLag?.let { limit -> lags.forEach { assertTrue(it <= limit, "lag $it > $limit") } }
     }
 
     @Test
@@ -141,5 +152,19 @@ class TimelineGrowDownwardTest {
         run(reverseLayout = true, initialOffset = 700, grow = 1, firstIndex = 1, watch = 2, initialHeight = 1000, grownHeight = 200, forgetPlacements = true, steadyTop = true) { before, after ->
             assertEquals(0f, before.top)
             assertEquals(before.top, after.top)
+        }
+
+    @Test
+    fun reversedPostAnimatingItsOwnHeightIsFollowedFrameByFrame() =
+        run(reverseLayout = true, initialOffset = 0, grow = 2, steadyTop = true, steps = 10, maxLag = 20f) { before, after ->
+            assertEquals(before.top, after.top)
+            assertEquals(before.bottom + 100f, after.bottom)
+        }
+
+    @Test
+    fun reversedPostAnimatingItsOwnShrinkIsFollowedFrameByFrame() =
+        run(reverseLayout = true, initialOffset = 0, grow = 2, initialHeight = 200, grownHeight = 100, steadyTop = true, steps = 10, maxLag = 20f) { before, after ->
+            assertEquals(before.top, after.top)
+            assertEquals(before.bottom - 100f, after.bottom)
         }
 }
