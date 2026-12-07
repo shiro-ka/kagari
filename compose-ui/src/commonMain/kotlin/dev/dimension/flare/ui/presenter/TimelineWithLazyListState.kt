@@ -33,6 +33,7 @@ public interface TimelineWithLazyListState : TimelineItemPresenter.State {
     public val showNewToots: Boolean
     public val lazyListState: LazyStaggeredGridState
     public val newPostsCount: Int
+    public val showsNewestEdge: Boolean
 
     public fun onNewTootsShown()
 
@@ -89,8 +90,11 @@ internal fun rememberTimelineWithLazyListState(
     val currentHeadKey by rememberUpdatedState(
         (baseState.listState as? PagingState.Success)?.peek(0)?.stableItemKey,
     )
-    val isAtNewestEdge by remember(lazyListState, newestEdgeSlop) {
-        derivedStateOf { lazyListState.showsAtNewestEdge(currentHeadKey, newestEdgeSlop) }
+    val newestPostVisible by remember(lazyListState, newestEdgeSlop) {
+        derivedStateOf { lazyListState.showsNewestPost(currentHeadKey, newestEdgeSlop) }
+    }
+    val isAtNewestEdge by remember(lazyListState) {
+        derivedStateOf { newestPostVisible && !lazyListState.isScrollInProgress }
     }
     LaunchedEffect(lazyListState, baseState.reading != null) {
         latestReading?.restoreCurrentPosition()
@@ -282,6 +286,7 @@ internal fun rememberTimelineWithLazyListState(
         override val showNewToots = !isAtNewestEdge && (baseState.reading?.hasNewContent ?: (newPostCount > 0))
         override val lazyListState = lazyListState
         override val newPostsCount = newPostCount
+        override val showsNewestEdge: Boolean get() = newestPostVisible
 
         override fun onNewTootsShown() {
             newPostCount = 0
@@ -321,13 +326,15 @@ internal fun rememberTimelineWithLazyListState(
 
 private const val NEWEST_EDGE_SLOP_DP = 16
 
+private fun LazyStaggeredGridState.showsNewestPost(
+    key: String?,
+    slop: Int,
+): Boolean = key != null && layoutInfo.visibleItemsInfo.any { it.key == key && it.offset.y >= -slop }
+
 private fun LazyStaggeredGridState.showsAtNewestEdge(
     key: String?,
     slop: Int,
-): Boolean =
-    key != null &&
-        !isScrollInProgress &&
-        layoutInfo.visibleItemsInfo.any { it.key == key && it.offset.y >= -slop }
+): Boolean = !isScrollInProgress && showsNewestPost(key, slop)
 
 private data class GapScrollAnchor(
     val itemKey: String,

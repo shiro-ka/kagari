@@ -666,9 +666,8 @@ private fun KagariTimelineItemContentBody(
             snapshotFlow { timelinePadding.calculateBottomPadding() }.collect { bottom ->
                 val shift = with(density) { (bottom - previous).toPx() }
                 previous = bottom
-                val listState = state.lazyListState
-                if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
-                    listState.dispatchRawDelta(shift)
+                if (!latestState.showsNewestEdge) {
+                    state.lazyListState.dispatchRawDelta(shift)
                 }
             }
         }
