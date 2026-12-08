@@ -19,12 +19,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -185,6 +191,7 @@ internal fun ComposeScreen(
     initialCursorPosition: Int = initialText.length,
     initialMedias: ImmutableList<Uri> = persistentListOf(),
     onOpenDraftBox: (() -> Unit)? = null,
+    fullScreen: Boolean = false,
 ) {
     val context = LocalContext.current
     val editAltTextLabel = stringResource(R.string.compose_edit_alt_text)
@@ -242,11 +249,18 @@ internal fun ComposeScreen(
     }
     Column(
         modifier =
-            modifier
-                .background(
-                    MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp),
-                    shape = MaterialTheme.shapes.large,
-                ).clip(MaterialTheme.shapes.large),
+            if (fullScreen) {
+                modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+            } else {
+                modifier
+                    .background(
+                        MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp),
+                        shape = MaterialTheme.shapes.large,
+                    ).clip(MaterialTheme.shapes.large)
+            },
     ) {
         FlareTopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -348,7 +362,7 @@ internal fun ComposeScreen(
         Column(
             modifier =
                 Modifier
-                    .weight(1f, fill = false)
+                    .weight(1f, fill = fullScreen)
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -852,7 +866,8 @@ internal fun ComposeScreen(
                 Modifier
                     .heightIn(min = 16.dp)
                     .fillMaxWidth(),
-            tonalElevation = 8.dp,
+            color = if (fullScreen) Color.Transparent else MaterialTheme.colorScheme.surface,
+            tonalElevation = if (fullScreen) 0.dp else 8.dp,
         ) {
             Row {
                 state.mediaState.onSuccess {
