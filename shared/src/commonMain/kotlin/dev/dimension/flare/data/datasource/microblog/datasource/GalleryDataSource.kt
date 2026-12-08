@@ -56,6 +56,10 @@ public data class GalleryDetail(
         bookmarkAction.onClicked
     }
 
+    val onBookmarkLongClick: (ClickContext.() -> Unit)? by lazy {
+        bookmarkLongClickAction?.onClicked
+    }
+
     val onTranslate: ClickContext.() -> Unit
         get() = translationAction.onClicked
 
