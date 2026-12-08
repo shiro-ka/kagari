@@ -678,6 +678,10 @@ private fun GalleryAuthorCard(
                 onClicked = {
                     detail.onBookmark.invoke(ClickContext(uriHandler::openUri))
                 },
+                onLongClicked =
+                    detail.bookmarkLongClickAction?.let { event ->
+                        { event.onClicked.invoke(ClickContext(uriHandler::openUri)) }
+                    },
             )
         }
     }

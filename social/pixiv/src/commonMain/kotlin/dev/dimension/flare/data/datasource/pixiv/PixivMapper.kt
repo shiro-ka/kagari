@@ -34,6 +34,7 @@ import dev.dimension.flare.ui.model.asType
 import dev.dimension.flare.ui.model.bindMediaProxy
 import dev.dimension.flare.ui.model.mapper.PixivBookmarkKind
 import dev.dimension.flare.ui.model.mapper.PixivBookmarkState
+import dev.dimension.flare.ui.model.mapper.kagariPixivLongClickEvent
 import dev.dimension.flare.ui.model.mapper.pixivBookmark
 import dev.dimension.flare.ui.model.mapper.pixivFollow
 import dev.dimension.flare.ui.model.mapper.pixivOpenInBrowser
@@ -428,6 +429,7 @@ internal fun UiTimelineV2.Post.toGalleryDetail(accountKey: MicroBlogKey): Galler
         content = content.original.takeUnless { content -> content.isEmpty },
         isBookmarked = favourited,
         bookmarkIcon = favouriteAction?.icon,
+        bookmarkLongClickAction = favouriteAction?.let { kagariPixivLongClickEvent(accountType, statusKey, it.updateKey) },
         bookmarkAction =
             favouriteAction?.clickEvent ?: ClickEvent.event(
                 accountKey = accountKey,
