@@ -98,6 +98,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.CaretDown
 import compose.icons.fontawesomeicons.solid.FaceSmile
 import compose.icons.fontawesomeicons.solid.Image
 import compose.icons.fontawesomeicons.solid.PaperPlane
@@ -1174,18 +1175,11 @@ private fun ComposeAccountSelector(
                 }
             }
         }
-        Box(
-            modifier =
-                Modifier
-                    .size(32.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
-                        CircleShape,
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            FAIcon(FontAwesomeIcons.Solid.Plus, contentDescription = null)
-        }
+        FAIcon(
+            FontAwesomeIcons.Solid.CaretDown,
+            contentDescription = null,
+            modifier = Modifier.padding(end = 4.dp).size(16.dp),
+        )
     }
 }
 
