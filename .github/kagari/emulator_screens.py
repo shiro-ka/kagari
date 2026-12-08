@@ -167,7 +167,8 @@ def compose_full_screen():
         return
     time.sleep(4)
     record("compose-dialog")
-    back()
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
     if not open_drawer():
         return
     if not e.tap("設定", timeout=5, exact=True):
@@ -186,7 +187,8 @@ def compose_full_screen():
         return
     time.sleep(4)
     record("compose-full-screen")
-    back()
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
 
 
 def main():
