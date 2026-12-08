@@ -2,59 +2,32 @@ name: kagari Android
 
 on:
   workflow_dispatch:
+    inputs:
+      test_post:
+        description: Post a test thread from the sub account on the emulator
+        type: boolean
+        default: false
   push:
     branches:
       - main
       - dev
+      - prerelease
 
 permissions:
   contents: read
 
 concurrency:
-  group: kagari-android-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[prerelease]') }}
-  cancel-in-progress: true
+  group: kagari-android-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/dev' }}
 
 jobs:
-  check:
-    name: Compile check
-    if: ${{ !(github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator]') || contains(github.event.head_commit.message, '[two-accounts]') || contains(github.event.head_commit.message, '[prerelease]')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: jetbrains
-          java-version: 25
-          cache: gradle
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
-
-      - name: Compile
-        run: ./gradlew :app:compileDebugKotlin :app:mergeDebugResources --stacktrace
-
-      - name: Reversed timeline tests
-        run: ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
-
-      - name: Thread compose tests
-        run: ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --stacktrace
-
   apk:
-    name: Signed APK
-    if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator]') || contains(github.event.head_commit.message, '[two-accounts]') || contains(github.event.head_commit.message, '[prerelease]') }}
+    name: APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
       JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+      RELEASE_BUILD: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prerelease' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,14 +39,32 @@ jobs:
         with:
           distribution: jetbrains
           java-version: 25
-          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
+      - name: Build debug APK
+        if: env.RELEASE_BUILD != 'true'
+        run: |
+          ./gradlew :app:assembleDebug --stacktrace
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$(ls app/build/outputs/apk/debug/*.apk | head -n 1)" "$RUNNER_TEMP/out/debug.apk"
+
+      - name: Tests
+        if: env.RELEASE_BUILD != 'true'
+        run: |
+          ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
+          ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --stacktrace
+
       - name: Write signing config
+        if: env.RELEASE_BUILD == 'true'
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -95,6 +86,7 @@ jobs:
           } > signing.properties
 
       - name: Set version
+        if: env.RELEASE_BUILD == 'true'
         run: |
           base=$(grep '^versionName=' fdroid.properties | cut -d= -f2)
           number=$(( ${{ github.run_number }} + 100 ))
@@ -103,13 +95,13 @@ jobs:
           echo "BUILD_VERSION=$(python3 .github/kagari/next-version.py "$base" "$kind")" >> "$GITHUB_ENV"
 
       - name: Rename app in strings
+        if: env.RELEASE_BUILD == 'true'
         run: python3 .github/kagari/rename-strings.py
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --stacktrace
-
-      - name: Show signing certificate
+        if: env.RELEASE_BUILD == 'true'
         run: |
+          ./gradlew :app:assembleRelease --stacktrace
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           "$apksigner" verify --print-certs "$apk"
@@ -128,9 +120,9 @@ jobs:
         run: rm -f signing.properties "$RUNNER_TEMP/kagari.p12"
 
   emulator:
-    name: Launch on emulator
+    name: Emulator
     needs: apk
-    if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator]') || contains(github.event.head_commit.message, '[two-accounts]') }}
+    if: ${{ github.ref != 'refs/heads/prerelease' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -153,10 +145,8 @@ jobs:
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_SUB_HANDLE || secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_SUB_APP_PASSWORD || secrets.BSKY_APP_PASSWORD }}
-          BSKY_MAIN_HANDLE: ${{ secrets.BSKY_MAIN_HANDLE }}
-          BSKY_MAIN_APP_PASSWORD: ${{ secrets.BSKY_MAIN_APP_PASSWORD }}
-          KAGARI_TEST_POST: ${{ contains(github.event.head_commit.message, '[test-post]') && '1' || '' }}
-          KAGARI_TWO_ACCOUNTS: ${{ contains(github.event.head_commit.message, '[two-accounts]') && '1' || '' }}
+          KAGARI_TEST_POST: ${{ inputs.test_post && '1' || '' }}
+          KAGARI_FULL_CHECK: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
         with:
           api-level: 36
           target: google_apis
@@ -176,7 +166,7 @@ jobs:
   release:
     name: Publish release
     needs: [apk, emulator]
-    if: ${{ !cancelled() && needs.apk.result == 'success' && ((github.ref == 'refs/heads/main' && needs.emulator.result == 'success') || (github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[prerelease]'))) }}
+    if: ${{ !cancelled() && needs.apk.result == 'success' && ((github.ref == 'refs/heads/main' && needs.emulator.result == 'success') || github.ref == 'refs/heads/prerelease') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -189,7 +179,7 @@ jobs:
         id: changes
         run: |
           last=$(git tag --merged HEAD --sort=-creatordate | grep -E -- '-kagari\.([0-9]+|[0-9]+\.0)$' | head -n 1)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref }}" != "refs/heads/main" ]; then
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           elif [ -z "$last" ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"

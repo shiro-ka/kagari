@@ -30,7 +30,11 @@ jobs:
         with:
           distribution: jetbrains
           java-version: 25
-          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: Bluesky tests
         run: ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*'
