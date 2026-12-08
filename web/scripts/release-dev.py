@@ -91,14 +91,33 @@ def build(version):
     return src
 
 
-def sign(src):
+def submit(src):
     out = tempfile.mkdtemp()
     subprocess.run(['npx', '-y', 'web-ext@8', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
-                    '--approval-timeout', '900000'], check=True, env=node_env(), stdout=sys.stderr)
-    signed = [f for f in os.listdir(out) if f.endswith('.xpi')]
-    if not signed:
-        raise SystemExit('署名した xpi が見つからない')
-    return os.path.join(out, signed[0])
+                    '--approval-timeout', '0'], env=node_env(), stdout=sys.stderr)
+
+
+def amo_version(version):
+    url = 'https://addons.mozilla.org/api/v5/addons/addon/%s/versions/v%s/' % (ADDON_ID, version)
+    req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + amo_token()})
+    try:
+        with urllib.request.urlopen(req) as res:
+            return json.load(res)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def signed_xpi(version):
+    found = amo_version(version)
+    if found is None:
+        raise SystemExit('AMO に %s が無い' % version)
+    if found['file']['status'] != 'public':
+        return None
+    req = urllib.request.Request(found['file']['url'], headers={'Authorization': 'JWT ' + amo_token()})
+    with urllib.request.urlopen(req) as res:
+        return res.read()
 
 
 def release():
@@ -121,21 +140,16 @@ def rename_asset(asset, name):
     api('PATCH', API + '/releases/assets/%d' % asset['id'], json.dumps({'name': name}).encode())
 
 
-def main():
-    with open(os.path.join(WEB, 'extension', 'manifest.json')) as f:
-        version = next_version(json.load(f)['version'], amo_versions())
-    xpi = sign(build(version))
+def publish(version, data):
     name = 'kagari-%s.xpi' % version
     updates = {'addons': {ADDON_ID: {'updates': [{'version': version, 'update_link': DOWNLOAD + name}]}}}
-
     rel = release()
     for asset in rel.get('assets', []):
         if asset['name'] in ('updates.json.next', 'updates.json.old'):
             api('DELETE', API + '/releases/assets/%d' % asset['id'])
     old = [asset for asset in rel.get('assets', [])
            if asset['name'] not in (name, 'updates.json.next', 'updates.json.old')]
-    with open(xpi, 'rb') as f:
-        upload(rel, name, f.read(), 'application/x-xpinstall')
+    upload(rel, name, data, 'application/x-xpinstall')
     staged = upload(rel, 'updates.json.next', json.dumps(updates, indent=2).encode(), 'application/json')
     current = next((asset for asset in old if asset['name'] == 'updates.json'), None)
     if current:
@@ -149,6 +163,24 @@ def main():
     for asset in old:
         api('DELETE', API + '/releases/assets/%d' % asset['id'])
     print(version, DOWNLOAD + name)
+
+
+def finish(version):
+    data = signed_xpi(version)
+    if data is None:
+        print('%s は署名待ち。済んだら --resume %s' % (version, version))
+        return 2
+    publish(version, data)
+    return 0
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--resume':
+        return finish(sys.argv[2])
+    with open(os.path.join(WEB, 'extension', 'manifest.json')) as f:
+        version = next_version(json.load(f)['version'], amo_versions())
+    submit(build(version))
+    return finish(version)
 
 
 if __name__ == '__main__':

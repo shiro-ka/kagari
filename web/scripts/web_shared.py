@@ -46,4 +46,4 @@ def install_for(commit):
             if not os.path.isdir(os.path.join(BUILD, part)):
                 raise SystemExit('Actions の web-shared に %s が無い' % part)
         return run['id']
-    raise SystemExit('%s を Actions で組んだ web-shared が無い。[extension] か [prerelease] を付けたコミットを push して、kagari extension が終わってから流し直す' % commit[:9])
+    raise SystemExit('%s を Actions で組んだ web-shared が無い。dev に push して kagari extension が成功してから流し直す' % commit[:9])
