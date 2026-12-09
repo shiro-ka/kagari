@@ -1318,7 +1318,10 @@ internal fun observeAllComposeAccounts(
         .map { it.toMap() }
         .distinctUntilChanged()
 
-private val webComposeKagariOptionsJson = Json { ignoreUnknownKeys = true }
+private val webComposeKagariOptionsJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
 
 @Serializable
 private data class WebComposeKagariOptions(
