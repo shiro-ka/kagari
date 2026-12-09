@@ -6,8 +6,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import dev.dimension.flare.ui.route.KagariFrameSettingsRoute
-import dev.dimension.flare.ui.route.KagariModerationListRoute
-import dev.dimension.flare.ui.route.KagariMuteWordsRoute
+import dev.dimension.flare.ui.route.KagariModerationRoute
 import dev.dimension.flare.ui.route.KagariPostSettingsRoute
 import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
 import dev.dimension.flare.ui.route.KagariTimelineSettingsRoute
@@ -103,11 +102,8 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             toNostrRelays = {
                 navigate(Route.Settings.NostrRelays(it))
             },
-            toKagariModerationList = { accountKey, kind ->
-                navigate(KagariModerationListRoute(accountKey, kind))
-            },
-            toKagariMuteWords = { accountKey ->
-                navigate(KagariMuteWordsRoute(accountKey))
+            toKagariModeration = { accountKey ->
+                navigate(KagariModerationRoute(accountKey))
             },
             toPlugins = {
                 navigate(Route.Settings.Plugins)

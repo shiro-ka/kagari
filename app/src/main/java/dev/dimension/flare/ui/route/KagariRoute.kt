@@ -72,6 +72,11 @@ internal data class KagariProfileEditScreenRoute(
 ) : Route.Profile
 
 @Serializable
+internal data class KagariModerationRoute(
+    val accountKey: MicroBlogKey,
+) : Route.Settings
+
+@Serializable
 internal data class KagariMuteWordsRoute(
     val accountKey: MicroBlogKey,
 ) : Route.Settings

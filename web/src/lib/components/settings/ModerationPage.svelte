@@ -1,0 +1,195 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import AppBackButton from '$lib/components/AppBackButton.svelte';
+	import AppTopBar from '$lib/components/AppTopBar.svelte';
+	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { m } from '$lib/paraglide/messages.js';
+	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
+	import { parseMicroBlogKey } from '$lib/routeKeys';
+	import { appHref } from '$lib/routing';
+	import { createKagariContentFiltersPresenterController } from '@flare/web-presenters/kagariContentFilters.svelte';
+
+	const LABELS: Record<string, { title: () => string; description: () => string }> = {
+		porn: { title: () => m.kagariModerationLabelPorn(), description: () => m.kagariModerationLabelPornDesc() },
+		sexual: { title: () => m.kagariModerationLabelSexual(), description: () => m.kagariModerationLabelSexualDesc() },
+		'graphic-media': {
+			title: () => m.kagariModerationLabelGraphicMedia(),
+			description: () => m.kagariModerationLabelGraphicMediaDesc(),
+		},
+		nudity: { title: () => m.kagariModerationLabelNudity(), description: () => m.kagariModerationLabelNudityDesc() },
+	};
+
+	const VISIBILITIES = [
+		{ value: 'Show', label: () => m.kagariModerationShow() },
+		{ value: 'Warn', label: () => m.kagariModerationWarn() },
+		{ value: 'Hide', label: () => m.kagariModerationHide() },
+	];
+
+	const routeAccountKey = $derived(page.params.accountKey ?? '');
+	const accountPath = $derived(`/${encodeURIComponent(routeAccountKey)}`);
+	const contentFilters = useReactiveRetainedPresenter(
+		() => `content-filters:${routeAccountKey}`,
+		() => createKagariContentFiltersPresenterController(parseMicroBlogKey(routeAccountKey))
+	);
+	const filters = $derived(contentFilters.filters);
+
+	let failed = $state(false);
+
+	function onResult(ok: boolean) {
+		failed = !ok;
+	}
+
+	function setAdult(event: Event) {
+		failed = false;
+		contentFilters.setAdultContentEnabled((event.currentTarget as HTMLInputElement).checked, onResult);
+	}
+
+	function setVisibility(value: string, visibility: string) {
+		failed = false;
+		contentFilters.setLabelVisibility(value, visibility, onResult);
+	}
+</script>
+
+<svelte:head>
+	<title>{m.kagariModerationTitle()} | kagari</title>
+</svelte:head>
+
+<div class="moderation-page bg-base-200">
+	<AppTopBar title={m.kagariModerationTitle()}>
+		{#snippet start()}
+			<AppBackButton iconSize={14} />
+		{/snippet}
+	</AppTopBar>
+
+	<div class="moderation-content">
+		<h2 class="moderation-heading">{m.kagariModerationSectionMute()}</h2>
+		<ul class="menu w-full rounded-box border border-base-300 bg-base-100">
+			<li>
+				<a href={appHref(`${accountPath}/mute-words`)}>
+					<FaIcon name="Mute" size={14} />{m.kagariMuteWordsTitle()}
+				</a>
+			</li>
+			<li>
+				<a href={appHref(`${accountPath}/muted`)}>
+					<FaIcon name="Mute" size={14} />{m.kagariModerationMutedTitle()}
+				</a>
+			</li>
+			<li>
+				<a href={appHref(`${accountPath}/blocked`)}>
+					<FaIcon name="Block" size={14} />{m.kagariModerationBlockedTitle()}
+				</a>
+			</li>
+		</ul>
+
+		<h2 class="moderation-heading">{m.kagariModerationSectionFilters()}</h2>
+		<p class="moderation-note">{m.kagariModerationFiltersNote()}</p>
+		{#if filters.type === 'Loading'}
+			<div class="moderation-state"><span class="loading loading-spinner loading-md"></span></div>
+		{:else if filters.type === 'Error'}
+			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+		{:else}
+			<div class="list rounded-box border border-base-300 bg-base-100">
+				<label class="list-row moderation-row">
+					<span class="moderation-copy">
+						<span class="moderation-title">{m.kagariModerationAdult()}</span>
+						{#if !filters.data.adultContentEnabled}
+							<span class="moderation-description">{m.kagariModerationAdultOff()}</span>
+						{/if}
+					</span>
+					<input
+						class="toggle toggle-primary"
+						type="checkbox"
+						checked={filters.data.adultContentEnabled}
+						disabled={contentFilters.saving}
+						onchange={setAdult}
+					/>
+				</label>
+				{#each filters.data.labels as label (label.value)}
+					<div class="list-row moderation-label">
+						<span class="moderation-copy">
+							<span class="moderation-title">{LABELS[label.value]?.title() ?? label.value}</span>
+							<span class="moderation-description">{LABELS[label.value]?.description() ?? ''}</span>
+						</span>
+						<div class="join">
+							{#each VISIBILITIES as item (item.value)}
+								<button
+									class="btn btn-sm join-item"
+									class:btn-primary={label.visibility === item.value}
+									type="button"
+									aria-pressed={label.visibility === item.value}
+									disabled={label.lockedByAdult || contentFilters.saving}
+									onclick={() => setVisibility(label.value, item.value)}
+								>
+									{item.label()}
+								</button>
+							{/each}
+						</div>
+					</div>
+				{/each}
+			</div>
+			{#if failed}
+				<p class="text-error" role="alert">{m.kagariModerationFailed()}</p>
+			{/if}
+		{/if}
+	</div>
+</div>
+
+<style>
+	.moderation-page {
+		min-height: 100vh;
+	}
+
+	.moderation-content {
+		display: grid;
+		gap: 0.75rem;
+		padding: 1rem;
+	}
+
+	.moderation-heading {
+		padding-inline: 0.25rem;
+		color: var(--color-primary);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+
+	.moderation-note {
+		padding-inline: 0.25rem;
+		color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+		font-size: 0.8rem;
+	}
+
+	.moderation-state {
+		display: grid;
+		place-items: center;
+		padding: 2rem;
+	}
+
+	.moderation-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.75rem;
+		cursor: pointer;
+	}
+
+	.moderation-label {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	.moderation-copy {
+		display: grid;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+
+	.moderation-title {
+		font-weight: 600;
+	}
+
+	.moderation-description {
+		color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+		font-size: 0.8rem;
+	}
+</style>

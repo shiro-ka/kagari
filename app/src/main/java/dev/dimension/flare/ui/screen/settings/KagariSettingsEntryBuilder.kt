@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.dimension.flare.ui.route.KagariFrameSettingsRoute
 import dev.dimension.flare.ui.route.KagariModerationListRoute
+import dev.dimension.flare.ui.route.KagariModerationRoute
 import dev.dimension.flare.ui.route.KagariMuteWordsRoute
 import dev.dimension.flare.ui.route.KagariPostSettingsRoute
 import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
@@ -26,6 +27,17 @@ internal fun EntryProviderScope<NavKey>.kagariSettingsEntryBuilder(
         KagariMuteWordsScreen(
             accountKey = args.accountKey,
             onBack = onBack,
+        )
+    }
+
+    entry<KagariModerationRoute>(
+        metadata = ListDetailSceneStrategy.detailPane(sceneKey = "Settings"),
+    ) { args ->
+        KagariModerationScreen(
+            accountKey = args.accountKey,
+            onBack = onBack,
+            toModerationList = { kind -> navigate(KagariModerationListRoute(args.accountKey, kind)) },
+            toMuteWords = { navigate(KagariMuteWordsRoute(args.accountKey)) },
         )
     }
 

@@ -1,0 +1,194 @@
+package dev.dimension.flare.ui.screen.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import compose.icons.FontAwesomeIcons
+import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.UserSlash
+import compose.icons.fontawesomeicons.solid.VolumeXmark
+import dev.dimension.flare.R
+import dev.dimension.flare.data.datasource.bluesky.KagariContentLabel
+import dev.dimension.flare.data.datasource.bluesky.KagariLabelVisibility
+import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.component.BackButton
+import dev.dimension.flare.ui.component.FAIcon
+import dev.dimension.flare.ui.model.UiState
+import dev.dimension.flare.ui.presenter.invoke
+import dev.dimension.flare.ui.presenter.profile.KagariContentFiltersPresenter
+import dev.dimension.flare.ui.screen.KagariLoadingBox
+import dev.dimension.flare.ui.screen.KagariMessageBox
+import dev.dimension.flare.ui.screen.kagariToast
+import moe.tlaster.precompose.molecule.producePresenter
+
+private val KagariContentLabel.titleRes: Int
+    get() =
+        when (this) {
+            KagariContentLabel.Porn -> R.string.kagari_moderation_label_porn
+            KagariContentLabel.Sexual -> R.string.kagari_moderation_label_sexual
+            KagariContentLabel.GraphicMedia -> R.string.kagari_moderation_label_graphic_media
+            KagariContentLabel.Nudity -> R.string.kagari_moderation_label_nudity
+        }
+
+private val KagariContentLabel.descriptionRes: Int
+    get() =
+        when (this) {
+            KagariContentLabel.Porn -> R.string.kagari_moderation_label_porn_desc
+            KagariContentLabel.Sexual -> R.string.kagari_moderation_label_sexual_desc
+            KagariContentLabel.GraphicMedia -> R.string.kagari_moderation_label_graphic_media_desc
+            KagariContentLabel.Nudity -> R.string.kagari_moderation_label_nudity_desc
+        }
+
+private val KagariLabelVisibility.labelRes: Int
+    get() =
+        when (this) {
+            KagariLabelVisibility.Show -> R.string.kagari_moderation_show
+            KagariLabelVisibility.Warn -> R.string.kagari_moderation_warn
+            KagariLabelVisibility.Hide -> R.string.kagari_moderation_hide
+        }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun KagariModerationScreen(
+    accountKey: MicroBlogKey,
+    onBack: () -> Unit,
+    toModerationList: (KagariModerationListKind) -> Unit,
+    toMuteWords: () -> Unit,
+) {
+    val context = LocalContext.current
+    val state by producePresenter(key = "KagariModeration_$accountKey") {
+        remember(accountKey) { KagariContentFiltersPresenter(accountKey) }.invoke()
+    }
+    val failed = stringResource(R.string.kagari_moderation_failed)
+    val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.kagari_moderation_title)) },
+                navigationIcon = { BackButton(onBack = onBack) },
+            )
+        },
+    ) { padding ->
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+            item { KagariModerationSection(R.string.kagari_moderation_section_mute) }
+            item {
+                ListItem(
+                    headlineContent = { Text(text = stringResource(R.string.kagari_mute_words_title)) },
+                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
+                    modifier = Modifier.clickable(onClick = toMuteWords),
+                )
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(text = stringResource(R.string.kagari_moderation_muted_title)) },
+                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
+                    modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Muted) },
+                )
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(text = stringResource(R.string.kagari_moderation_blocked_title)) },
+                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.UserSlash, contentDescription = null) },
+                    modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Blocked) },
+                )
+            }
+            item { KagariModerationSection(R.string.kagari_moderation_section_filters) }
+            item {
+                Text(
+                    text = stringResource(R.string.kagari_moderation_filters_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            when (val filters = state.filters) {
+                is UiState.Loading -> {
+                    item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
+                }
+
+                is UiState.Error -> {
+                    item { KagariMessageBox(message = failed, padding = PaddingValues(16.dp)) }
+                }
+
+                is UiState.Success -> {
+                    val value = filters.data
+                    item {
+                        ListItem(
+                            headlineContent = { Text(text = stringResource(R.string.kagari_moderation_adult)) },
+                            supportingContent =
+                                if (value.adultContentEnabled) {
+                                    null
+                                } else {
+                                    { Text(text = stringResource(R.string.kagari_moderation_adult_off)) }
+                                },
+                            trailingContent = {
+                                Switch(
+                                    checked = value.adultContentEnabled,
+                                    enabled = !state.saving,
+                                    onCheckedChange = { state.setAdultContentEnabled(it, onResult) },
+                                )
+                            },
+                        )
+                    }
+                    items(KagariContentLabel.entries) { label ->
+                        val locked = label.adultOnly && !value.adultContentEnabled
+                        val current = value.visibility(label)
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(text = stringResource(label.titleRes), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                text = stringResource(label.descriptionRes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                KagariLabelVisibility.entries.forEach { visibility ->
+                                    FilterChip(
+                                        selected = current == visibility,
+                                        enabled = !locked && !state.saving,
+                                        onClick = { state.setLabelVisibility(label, visibility, onResult) },
+                                        label = { Text(text = stringResource(visibility.labelRes)) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KagariModerationSection(title: Int) {
+    Text(
+        text = stringResource(title),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+}

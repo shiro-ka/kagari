@@ -108,18 +108,8 @@
 											style="position-anchor: --{menuId};"
 										>
 											<li>
-												<a href={appHref(`${accountPath}/mute-words`)}>
-													<FaIcon name="Mute" size={14} />{m.kagariMuteWordsTitle()}
-												</a>
-											</li>
-											<li>
-												<a href={appHref(`${accountPath}/muted`)}>
-													<FaIcon name="Mute" size={14} />{m.kagariModerationMutedTitle()}
-												</a>
-											</li>
-											<li>
-												<a href={appHref(`${accountPath}/blocked`)}>
-													<FaIcon name="Block" size={14} />{m.kagariModerationBlockedTitle()}
+												<a href={appHref(`${accountPath}/moderation`)}>
+													<FaIcon name="Moderation" size={14} />{m.kagariModerationTitle()}
 												</a>
 											</li>
 										</ul>
