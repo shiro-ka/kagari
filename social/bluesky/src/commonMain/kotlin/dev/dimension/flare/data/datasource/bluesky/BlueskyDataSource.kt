@@ -269,6 +269,7 @@ internal class BlueskyDataSource(
         RelationHandler(
             dataSource = loader,
             accountType = AccountType.Specific(accountKey),
+            followingTimeline = setOf(homeTimeline().pagingKey)::contains,
         )
     }
 

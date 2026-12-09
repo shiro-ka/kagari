@@ -239,6 +239,7 @@ internal class XQTDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline = setOf(homeTimeline().pagingKey, popularTimelineLoader().pagingKey)::contains,
         )
     }
 

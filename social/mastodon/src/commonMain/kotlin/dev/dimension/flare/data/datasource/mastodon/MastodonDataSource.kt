@@ -158,6 +158,7 @@ internal open class MastodonDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline = setOf(homeTimeline().pagingKey)::contains,
         )
     }
 

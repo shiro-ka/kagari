@@ -314,6 +314,7 @@ internal class VVODataSource(
         RelationHandler(
             dataSource = loader,
             accountType = AccountType.Specific(accountKey),
+            followingTimeline = setOf(homeTimeline().pagingKey)::contains,
         )
     }
 

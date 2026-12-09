@@ -193,7 +193,23 @@ internal class MisskeyDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline = followingTimelineKeys()::contains,
         )
+    }
+
+    private fun followingTimelineKeys(): Set<String> {
+        val switches = listOf(true, false)
+        return switches
+            .flatMap { renotes ->
+                switches.flatMap { replies ->
+                    switches.map { files -> MisskeyTimelineFilters(renotes, replies, files) }
+                }
+            }.flatMapTo(mutableSetOf()) { filters ->
+                listOf(
+                    HomeTimelineRemoteMediator(accountKey, service, filters).pagingKey,
+                    HybridTimelineRemoteMediator(accountKey, service, filters).pagingKey,
+                )
+            }
     }
 
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>

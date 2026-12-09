@@ -16,6 +16,26 @@ import kotlinx.serialization.json.Json
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.time.Duration
 
+private const val MIXED_PAGE_KEY_PREFIX = "mixed:"
+
+internal fun mixedTimelineSourceKeys(pagingKey: String): List<String> {
+    val key = pagingKey.removePrefix(MIXED_REMOTE_KEY_PREFIX)
+    if (!key.startsWith(MIXED_PAGE_KEY_PREFIX)) return emptyList()
+    var index = key.indexOf(':', MIXED_PAGE_KEY_PREFIX.length) + 1
+    if (index == 0) return emptyList()
+    val sources = mutableListOf<String>()
+    while (index < key.length) {
+        val separator = key.indexOf(':', index)
+        if (separator < 0) return emptyList()
+        val length = key.substring(index, separator).toIntOrNull() ?: return emptyList()
+        val end = separator + 1 + length
+        if (length < 0 || end > key.length) return emptyList()
+        sources += key.substring(separator + 1, end)
+        index = end
+    }
+    return sources
+}
+
 /** Self-contained mixed continuations: at most one pending remote page per source. */
 internal class MixedTimelinePageLoader(
     private val sources: List<CacheableRemoteLoader<UiTimelineV2>>,
@@ -23,7 +43,7 @@ internal class MixedTimelinePageLoader(
     private val exclude: suspend (UiTimelineV2) -> Boolean = { false },
 ) : CacheableRemoteLoader<UiTimelineV2> {
     override val pagingKey =
-        "mixed:${policy.name}:" + sources.joinToString("") { "${it.pagingKey.length}:${it.pagingKey}" }
+        MIXED_PAGE_KEY_PREFIX + "${policy.name}:" + sources.joinToString("") { "${it.pagingKey.length}:${it.pagingKey}" }
     override val collapseReplyChains = false
     val ordersByTime: Boolean get() = policy == TimelineMergePolicy.Time
 

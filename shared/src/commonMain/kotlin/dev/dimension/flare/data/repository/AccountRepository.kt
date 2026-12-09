@@ -480,7 +480,7 @@ internal class AccountRepository internal constructor(
             getOrCreateDataSource(account).capabilities.compose
                 ?: error("Account does not support compose: ${account.accountKey}")
         compose.compose(data, progress)
-        KagariPostPublications.emit(account.accountKey)
+        KagariHomeRefreshes.emit(account.accountKey)
         val reply = data.referenceStatus?.composeStatus as? ComposeStatus.Reply
         if (reply != null) {
             val post = if (reply is ComposeStatus.VVOComment) reply.statusKey.copy(id = reply.rootId) else reply.statusKey
@@ -500,7 +500,7 @@ internal class AccountRepository internal constructor(
             getOrCreateDataSource(account).capabilities.compose
                 ?: error("Account does not support compose: ${account.accountKey}")
         compose.kagariComposeThread(items, start, parent, progress, onPosted)
-        KagariPostPublications.emit(account.accountKey)
+        KagariHomeRefreshes.emit(account.accountKey)
         val reply = items.firstOrNull()?.referenceStatus?.composeStatus as? ComposeStatus.Reply
         if (reply != null) {
             val post = if (reply is ComposeStatus.VVOComment) reply.statusKey.copy(id = reply.rootId) else reply.statusKey

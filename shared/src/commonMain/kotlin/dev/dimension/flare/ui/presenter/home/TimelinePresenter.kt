@@ -461,7 +461,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         LaunchedEffect(reading) { reading?.restore() }
         LaunchedEffect(items) {
             if (!isHomeTimeline) return@LaunchedEffect
-            dev.dimension.flare.data.repository.KagariPostPublications.accounts.collect { account ->
+            dev.dimension.flare.data.repository.KagariHomeRefreshes.accounts.collect { account ->
                 if (account in sourceAccounts) items.refresh()
             }
         }

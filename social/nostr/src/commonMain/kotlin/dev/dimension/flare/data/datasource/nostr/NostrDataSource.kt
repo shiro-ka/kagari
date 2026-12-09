@@ -164,6 +164,7 @@ internal class NostrDataSource(
                 dev.dimension.flare.model.AccountType
                     .Specific(accountKey),
             dataSource = loader,
+            followingTimeline = setOf((homeTimeline() as CacheableRemoteLoader<*>).pagingKey)::contains,
         )
     }
     override val supportedRelationTypes: Set<RelationActionType>

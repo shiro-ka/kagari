@@ -507,6 +507,9 @@ internal interface PagingTimelineDao {
     @Query("SELECT * FROM DbPagingTimeline WHERE pagingKey = :pagingKey AND isGap = 0 ORDER BY sortId LIMIT 1")
     suspend fun getFirstRow(pagingKey: String): DbPagingTimeline?
 
+    @Query("SELECT DISTINCT pagingKey FROM DbPagingTimeline")
+    suspend fun getCachedPagingKeys(): List<String>
+
     @Query("SELECT pagingKey FROM DbPagingKey WHERE accountKeys != '[]'")
     suspend fun getAccountTimelineKeys(): List<String>
 

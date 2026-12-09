@@ -7,6 +7,8 @@ import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
+import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
+import dev.dimension.flare.data.repository.KagariHomeRefreshes
 import dev.dimension.flare.data.repository.tryRun
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -34,6 +36,7 @@ private const val CACHE_CLEANUP_PAGE_SIZE = 100
 public class RelationHandler(
     public val accountType: AccountType,
     public val dataSource: RelationLoader,
+    private val followingTimeline: (pagingKey: String) -> Boolean = { false },
 ) {
     private val database: CacheDatabase by koinInject()
     private val coroutineScope: CoroutineScope by koinInject()
@@ -78,6 +81,8 @@ public class RelationHandler(
                         },
                     )
                 dataSource.follow(userKey)
+            }.onSuccess {
+                if (!requestFollow) tryRun { resetFollowingTimelines() }
             }.onFailure {
                 previousRelation?.let { relation ->
                     setRelation(
@@ -103,6 +108,8 @@ public class RelationHandler(
                         },
                     )
                 dataSource.unfollow(userKey)
+            }.onSuccess {
+                tryRun { deleteFollowingTimelineRows(userKey) }
             }.onFailure {
                 previousRelation?.let { relation ->
                     setRelation(
@@ -309,6 +316,63 @@ public class RelationHandler(
             observer.cancelAndJoin()
         }
     }
+
+    private fun isFollowingTimeline(pagingKey: String): Boolean =
+        followingTimeline(pagingKey) || mixedTimelineSourceKeys(pagingKey).any(::isFollowingTimeline)
+
+    private suspend fun followingTimelineKeys(): Set<String> =
+        database
+            .pagingTimelineDao()
+            .getCachedPagingKeys()
+            .filterTo(mutableSetOf(), ::isFollowingTimeline)
+
+    private fun refreshHomeTimelines() {
+        (accountType as? AccountType.Specific)?.let { KagariHomeRefreshes.emit(it.accountKey) }
+    }
+
+    private suspend fun resetFollowingTimelines() {
+        val keys = followingTimelineKeys()
+        if (keys.isNotEmpty()) {
+            database.connect {
+                keys.forEach { database.pagingTimelineDao().clearHomeTimeline(it) }
+            }
+        }
+        refreshHomeTimelines()
+    }
+
+    private suspend fun deleteFollowingTimelineRows(userKey: MicroBlogKey) {
+        val keys = followingTimelineKeys()
+        if (keys.isEmpty()) return
+        val timelines = mutableListOf<DbPagingTimeline>()
+        var afterId: String? = null
+        do {
+            val page =
+                database
+                    .pagingTimelineDao()
+                    .getByAccountTypeWithStatus(
+                        accountType = accountType as DbAccountType,
+                        afterId = afterId,
+                        limit = CACHE_CLEANUP_PAGE_SIZE,
+                    )
+            page
+                .filter { it.timeline.pagingKey in keys && it.isBroughtBy(userKey) }
+                .mapTo(timelines) { it.timeline }
+            afterId = page.lastOrNull()?.timeline?._id
+        } while (page.size == CACHE_CLEANUP_PAGE_SIZE)
+        if (timelines.isNotEmpty()) {
+            database.connect {
+                database.pagingTimelineDao().delete(timelines)
+            }
+        }
+    }
+
+    private fun DbPagingTimelineWithStatus.isBroughtBy(userKey: MicroBlogKey): Boolean =
+        timeline.message?.user?.key == userKey ||
+            when (val content = status.status.data.content) {
+                is UiTimelineV2.Post -> content.user?.key == userKey
+                is UiTimelineV2.TimelinePostItem -> content.post.user?.key == userKey
+                else -> false
+            }
 
     private suspend fun deleteUserFromLocalCaches(
         userKey: MicroBlogKey,

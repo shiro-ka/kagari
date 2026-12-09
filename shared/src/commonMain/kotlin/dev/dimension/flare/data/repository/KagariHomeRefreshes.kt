@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
-internal object KagariPostPublications {
+internal object KagariHomeRefreshes {
     private val published =
         MutableSharedFlow<MicroBlogKey>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val accounts: SharedFlow<MicroBlogKey> = published.asSharedFlow()
