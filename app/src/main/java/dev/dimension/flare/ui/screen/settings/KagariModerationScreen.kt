@@ -95,24 +95,27 @@ internal fun KagariModerationScreen(
             item { KagariModerationSection(R.string.kagari_moderation_section_mute) }
             item {
                 ListItem(
-                    headlineContent = { Text(text = stringResource(R.string.kagari_mute_words_title)) },
                     leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
                     modifier = Modifier.clickable(onClick = toMuteWords),
-                )
+                ) {
+                    Text(text = stringResource(R.string.kagari_mute_words_title))
+                }
             }
             item {
                 ListItem(
-                    headlineContent = { Text(text = stringResource(R.string.kagari_moderation_muted_title)) },
                     leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
                     modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Muted) },
-                )
+                ) {
+                    Text(text = stringResource(R.string.kagari_moderation_muted_title))
+                }
             }
             item {
                 ListItem(
-                    headlineContent = { Text(text = stringResource(R.string.kagari_moderation_blocked_title)) },
                     leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.UserSlash, contentDescription = null) },
                     modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Blocked) },
-                )
+                ) {
+                    Text(text = stringResource(R.string.kagari_moderation_blocked_title))
+                }
             }
             item { KagariModerationSection(R.string.kagari_moderation_section_filters) }
             item {
@@ -136,7 +139,6 @@ internal fun KagariModerationScreen(
                     val value = filters.data
                     item {
                         ListItem(
-                            headlineContent = { Text(text = stringResource(R.string.kagari_moderation_adult)) },
                             supportingContent =
                                 if (value.adultContentEnabled) {
                                     null
@@ -150,7 +152,9 @@ internal fun KagariModerationScreen(
                                     onCheckedChange = { state.setAdultContentEnabled(it, onResult) },
                                 )
                             },
-                        )
+                        ) {
+                            Text(text = stringResource(R.string.kagari_moderation_adult))
+                        }
                     }
                     items(KagariContentLabel.entries) { label ->
                         val locked = label.adultOnly && !value.adultContentEnabled
