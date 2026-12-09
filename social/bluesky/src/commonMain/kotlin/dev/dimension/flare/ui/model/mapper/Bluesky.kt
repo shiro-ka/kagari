@@ -66,6 +66,7 @@ import dev.dimension.flare.ui.render.RenderContent
 import dev.dimension.flare.ui.render.RenderRun
 import dev.dimension.flare.ui.render.RenderTextStyle
 import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
+import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
 import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
@@ -99,15 +100,6 @@ import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Did
 import sh.christian.ozone.api.Uri
 import sh.christian.ozone.api.model.JsonContent
-
-private val sensitiveLabels =
-    listOf(
-        "!warn",
-        "porn",
-        "sexual",
-        "graphic-media",
-        "nudity",
-    )
 
 internal val parser =
     TwitterParser(
@@ -902,10 +894,8 @@ internal fun PostView.render(
             host = accountKey.host,
         )
 
-    val sensitive =
-        this.labels.orEmpty().any {
-            it.`val` in sensitiveLabels
-        }
+    val kagariLabels = kagariDecideLabels(accountKey, this.labels.orEmpty(), isFromMe)
+    val sensitive = kagariLabels.sensitive
     val url =
         buildString {
             append("https://bsky.app/profile/")
@@ -924,6 +914,7 @@ internal fun PostView.render(
     val sourceLanguages = record.sourceLanguages()
     val quote = findQuote(accountKey, this, downloadUrls)
     return UiTimelineV2.Post(
+        kagariHiddenLabel = kagariLabels.hiddenLabel,
         kagariMutedWord =
             if (isFromMe) {
                 null
@@ -1772,8 +1763,8 @@ private fun render(
                     record.value.indexedAt
                         .toUi(),
                 sensitive =
-                    record.value.labels.orEmpty().any {
-                        it.`val` in sensitiveLabels
+                    kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false).let {
+                        it.sensitive || it.hiddenLabel != null
                     },
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),

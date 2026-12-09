@@ -11,15 +11,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.compose.ui.Res
+import dev.dimension.flare.compose.ui.kagari_label_graphic_media
+import dev.dimension.flare.compose.ui.kagari_label_hidden
+import dev.dimension.flare.compose.ui.kagari_label_moderator_hide
+import dev.dimension.flare.compose.ui.kagari_label_nudity
+import dev.dimension.flare.compose.ui.kagari_label_porn
+import dev.dimension.flare.compose.ui.kagari_label_sexual
 import dev.dimension.flare.compose.ui.kagari_muted_word_hidden
 import dev.dimension.flare.compose.ui.kagari_muted_word_show
 import dev.dimension.flare.ui.component.platform.PlatformText
+import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.theme.PlatformTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun KagariMutedWordPlaceholder(
-    word: String,
+internal fun KagariFilteredPlaceholder(
+    text: String,
     onShow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -33,7 +40,7 @@ internal fun KagariMutedWordPlaceholder(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PlatformText(
-            text = stringResource(Res.string.kagari_muted_word_hidden, word),
+            text = text,
             style = PlatformTheme.typography.caption,
             color = PlatformTheme.colorScheme.caption,
             maxLines = 1,
@@ -46,3 +53,23 @@ internal fun KagariMutedWordPlaceholder(
         )
     }
 }
+
+@Composable
+internal fun kagariFilteredText(item: UiTimelineV2.Post): String? {
+    item.kagariMutedWord?.let { return stringResource(Res.string.kagari_muted_word_hidden, it) }
+    val label = item.kagariHiddenLabel ?: return null
+    return when (label) {
+        "!hide" -> stringResource(Res.string.kagari_label_moderator_hide)
+        else -> stringResource(Res.string.kagari_label_hidden, kagariLabelName(label))
+    }
+}
+
+@Composable
+internal fun kagariLabelName(label: String): String =
+    when (label) {
+        "porn" -> stringResource(Res.string.kagari_label_porn)
+        "sexual" -> stringResource(Res.string.kagari_label_sexual)
+        "graphic-media" -> stringResource(Res.string.kagari_label_graphic_media)
+        "nudity" -> stringResource(Res.string.kagari_label_nudity)
+        else -> label
+    }

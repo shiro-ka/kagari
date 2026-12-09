@@ -200,7 +200,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     mxgaEnabled,
                                     snapshot,
                                     platformRegistry,
-                                    kagariHideMutedWords = remoteLoader !is PostContextLoader,
+                                    kagariHideFiltered = remoteLoader !is PostContextLoader,
                                 )
                             }.shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
                         viewport.value?.deactivate()

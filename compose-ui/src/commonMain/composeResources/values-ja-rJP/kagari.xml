@@ -26,6 +26,12 @@
     <string name="kagari_profile_edit">プロフィールを編集</string>
     <string name="kagari_muted_word_hidden">ミュートワード「%1$s」を含む投稿</string>
     <string name="kagari_muted_word_show">表示</string>
+    <string name="kagari_label_hidden">「%1$s」のラベルが付いた投稿</string>
+    <string name="kagari_label_porn">成人向けコンテンツ</string>
+    <string name="kagari_label_sexual">性的にきわどい</string>
+    <string name="kagari_label_graphic_media">生々しいメディア</string>
+    <string name="kagari_label_nudity">性的ではないヌード</string>
+    <string name="kagari_label_moderator_hide">モデレーターが隠した投稿</string>
     <string name="kagari_embed_feed">フィード</string>
     <string name="kagari_embed_user_list">リスト</string>
     <string name="kagari_embed_moderation_list">モデレーションリスト</string>

@@ -26,6 +26,12 @@
     <string name="kagari_profile_edit">Edit profile</string>
     <string name="kagari_muted_word_hidden">Post with your muted word “%1$s”</string>
     <string name="kagari_muted_word_show">Show</string>
+    <string name="kagari_label_hidden">Post labeled “%1$s”</string>
+    <string name="kagari_label_porn">Adult content</string>
+    <string name="kagari_label_sexual">Sexually suggestive</string>
+    <string name="kagari_label_graphic_media">Graphic media</string>
+    <string name="kagari_label_nudity">Non-sexual nudity</string>
+    <string name="kagari_label_moderator_hide">Hidden by moderators</string>
     <string name="kagari_embed_feed">Feed</string>
     <string name="kagari_embed_user_list">List</string>
     <string name="kagari_embed_moderation_list">Moderation list</string>

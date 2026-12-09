@@ -221,11 +221,11 @@ public fun CommonStatusComponent(
         PlatformTextStyle provides PlatformTheme.typography.postBody,
         PlatformContentColor provides StatusComponentDefaults.contentColor,
     ) {
-        val kagariMutedWord = item.kagariMutedWord
+        val kagariFilteredText = kagariFilteredText(item)
         var kagariRevealed by remember(item.statusKey) { mutableStateOf(false) }
-        if (kagariMutedWord != null && !kagariRevealed && !isDetail) {
-            KagariMutedWordPlaceholder(
-                word = kagariMutedWord,
+        if (kagariFilteredText != null && !kagariRevealed && !isDetail) {
+            KagariFilteredPlaceholder(
+                text = kagariFilteredText,
                 onShow = { kagariRevealed = true },
                 modifier = modifier,
             )

@@ -1360,6 +1360,7 @@ internal class BlueskyDataSource(
                 val preferences = pdsService().getPreferences().requireResponse().preferences
                 kagariRememberDefaultGate(accountKey, preferences)
                 kagariRememberMuteWords(accountKey, preferences)
+                kagariRememberContentFilters(accountKey, preferences)
             }
         }
     }
