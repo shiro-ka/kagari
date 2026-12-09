@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.bluesky.KagariContentFilters
 import dev.dimension.flare.data.datasource.bluesky.KagariContentLabel
 import dev.dimension.flare.data.datasource.bluesky.KagariLabelVisibility
+import dev.dimension.flare.data.datasource.bluesky.kagariContentFiltersFor
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadContentFilters
 import dev.dimension.flare.data.datasource.bluesky.kagariUpdateContentFilters
 import dev.dimension.flare.data.repository.AccountService
@@ -45,20 +46,18 @@ public class KagariContentFiltersPresenter(
             onResult: (Boolean) -> Unit,
         ) {
             val source = bluesky ?: return onResult(false)
-            var next: KagariContentFilters? = null
             scope.kagariSubmit(
                 busy = { saving = it },
                 onResult = { ok ->
-                    next?.takeIf { ok }?.let { filters = UiState.Success(it) }
+                    kagariContentFiltersFor(accountKey)?.let { filters = UiState.Success(it) }
                     onResult(ok)
                 },
             ) {
-                next =
-                    source.kagariService().kagariUpdateContentFilters(
-                        accountKey,
-                        adultContentEnabled = adultContentEnabled,
-                        label = label,
-                    )
+                source.kagariService().kagariUpdateContentFilters(
+                    accountKey,
+                    adultContentEnabled = adultContentEnabled,
+                    label = label,
+                )
             }
         }
         return object : KagariContentFiltersState {

@@ -9,6 +9,8 @@ import com.atproto.label.Label
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 public enum class KagariLabelVisibility {
     Show,
@@ -45,6 +47,10 @@ internal data class KagariLabelDecision(
 )
 
 private val kagariContentFilters = KagariAccountCache<KagariContentFilters>()
+
+private val kagariContentFiltersLock = Mutex()
+
+internal fun kagariContentFiltersFor(accountKey: MicroBlogKey): KagariContentFilters? = kagariContentFilters[accountKey]
 
 internal fun kagariDecideLabels(
     accountKey: MicroBlogKey,
@@ -106,6 +112,15 @@ internal suspend fun BlueskyService.kagariUpdateContentFilters(
     accountKey: MicroBlogKey,
     adultContentEnabled: Boolean? = null,
     label: Pair<KagariContentLabel, KagariLabelVisibility>? = null,
+): KagariContentFilters =
+    kagariContentFiltersLock.withLock {
+        kagariWriteContentFilters(accountKey, adultContentEnabled, label)
+    }
+
+private suspend fun BlueskyService.kagariWriteContentFilters(
+    accountKey: MicroBlogKey,
+    adultContentEnabled: Boolean?,
+    label: Pair<KagariContentLabel, KagariLabelVisibility>?,
 ): KagariContentFilters {
     val preferences = getPreferences().requireResponse().preferences
     val next =
