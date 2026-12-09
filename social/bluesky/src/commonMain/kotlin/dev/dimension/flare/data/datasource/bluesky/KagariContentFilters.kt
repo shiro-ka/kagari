@@ -62,7 +62,10 @@ internal fun kagariDecideLabels(
     val filters = kagariContentFilters[accountKey]
     val known = KagariContentLabel.entries.filter { it.value in values }
     if (filters == null) {
-        return KagariLabelDecision(hiddenLabel = null, sensitive = known.isNotEmpty() || "!warn" in values)
+        return KagariLabelDecision(
+            hiddenLabel = null,
+            sensitive = known.isNotEmpty() || "!warn" in values || "!hide" in values,
+        )
     }
     val visibilities = known.associate { it.value to filters.visibility(it) }
     val hidden =
@@ -75,8 +78,8 @@ internal fun kagariDecideLabels(
         hiddenLabel = hidden,
         sensitive =
             "!warn" in values ||
-                visibilities.values.any { it == KagariLabelVisibility.Warn } ||
-                (isFromMe && visibilities.values.any { it == KagariLabelVisibility.Hide }),
+                "!hide" in values ||
+                visibilities.values.any { it != KagariLabelVisibility.Show },
     )
 }
 
