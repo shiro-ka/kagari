@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
 import dev.dimension.flare.data.datasource.microblog.KagariNewestFirstPostsSearch
+import dev.dimension.flare.data.datasource.microblog.KagariPushSource
 import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
 import dev.dimension.flare.data.datasource.microblog.KagariSocketTarget
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
@@ -73,6 +74,7 @@ import io.ktor.http.encodeURLParameter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -95,6 +97,7 @@ internal open class MastodonDataSource(
         DefaultMastodonMaxStatusCharactersProvider,
 ) : AuthenticatedMicroblogDataSource,
     KagariRealtimeSource,
+    KagariPushSource,
     KagariNewestFirstPostsSearch,
     NotificationTimelineDataSource,
     ComposeDataSource,
@@ -115,6 +118,31 @@ internal open class MastodonDataSource(
         )
     }
     private val quoteSupport by lazy { MastodonQuoteSupport(service) }
+
+    override suspend fun kagariPushServerKey(): String? =
+        try {
+            service.instance().configuration?.vapid?.publicKey
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
+    override suspend fun kagariSubscribePush(
+        endpoint: String,
+        publicKey: String,
+        auth: String,
+    ) {
+        service.kagariSubscribePush(
+            endpoint = endpoint,
+            p256dh = publicKey,
+            auth = auth,
+        )
+    }
+
+    override suspend fun kagariUnsubscribePush() {
+        service.kagariDeletePushSubscription()
+    }
 
     override fun kagariHomeNewPosts(): Flow<Unit> =
         kagariWebSocketSignal(

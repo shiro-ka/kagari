@@ -1,6 +1,9 @@
 package dev.dimension.flare.data.network.mastodon.api
 
 import de.jensklingenberg.ktorfit.http.Body
+import de.jensklingenberg.ktorfit.http.DELETE
+import de.jensklingenberg.ktorfit.http.Field
+import de.jensklingenberg.ktorfit.http.FormUrlEncoded
 import de.jensklingenberg.ktorfit.http.GET
 import de.jensklingenberg.ktorfit.http.Header
 import de.jensklingenberg.ktorfit.http.POST
@@ -20,4 +23,26 @@ internal interface MastodonResources {
         @Body data: MarkerUpdate,
         @Header("Content-Type") contentType: String = "application/json",
     )
+
+    @POST("api/v1/push/subscription")
+    @FormUrlEncoded
+    suspend fun kagariSubscribePush(
+        @Field("subscription[endpoint]") endpoint: String,
+        @Field("subscription[keys][p256dh]") p256dh: String,
+        @Field("subscription[keys][auth]") auth: String,
+        @Field("subscription[standard]") standard: Boolean = true,
+        @Field("data[policy]") policy: String = "all",
+        @Field("data[alerts][mention]") mention: Boolean = true,
+        @Field("data[alerts][status]") status: Boolean = true,
+        @Field("data[alerts][reblog]") reblog: Boolean = true,
+        @Field("data[alerts][follow]") follow: Boolean = true,
+        @Field("data[alerts][follow_request]") followRequest: Boolean = true,
+        @Field("data[alerts][favourite]") favourite: Boolean = true,
+        @Field("data[alerts][poll]") poll: Boolean = true,
+        @Field("data[alerts][update]") update: Boolean = true,
+        @Field("data[alerts][quote]") quote: Boolean = true,
+    )
+
+    @DELETE("api/v1/push/subscription")
+    suspend fun kagariDeletePushSubscription()
 }
