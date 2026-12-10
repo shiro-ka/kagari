@@ -80,7 +80,7 @@ internal class BlueskyListMemberLoader(
                             createdAt = Clock.System.now(),
                         ).bskyJson(),
             ),
-        )
+        ).requireResponse()
         return user.render(accountKey)
     }
 
@@ -121,7 +121,7 @@ internal class BlueskyListMemberLoader(
                     collection = Nsid("app.bsky.graph.listitem"),
                     rkey = RKey(record.uri.atUri.substringAfterLast('/')),
                 ),
-            )
+            ).requireResponse()
         }
     }
 

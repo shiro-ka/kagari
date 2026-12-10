@@ -111,7 +111,7 @@ internal class BlueskyLoader(
                 collection = Nsid("app.bsky.feed.post"),
                 rkey = RKey(statusKey.id.substringAfterLast('/')),
             ),
-        )
+        ).requireResponse()
     }
 
     override suspend fun follow(userKey: MicroBlogKey) {
@@ -127,7 +127,7 @@ internal class BlueskyLoader(
                             createdAt = Clock.System.now(),
                         ).bskyJson(),
             ),
-        )
+        ).requireResponse()
     }
 
     override suspend fun unfollow(userKey: MicroBlogKey) {
@@ -145,7 +145,7 @@ internal class BlueskyLoader(
                     collection = Nsid("app.bsky.graph.follow"),
                     rkey = RKey(followRepo.substringAfterLast('/')),
                 ),
-            )
+            ).requireResponse()
         }
     }
 
@@ -162,7 +162,7 @@ internal class BlueskyLoader(
                             createdAt = Clock.System.now(),
                         ).bskyJson(),
             ),
-        )
+        ).requireResponse()
     }
 
     override suspend fun unblock(userKey: MicroBlogKey) {
@@ -180,16 +180,16 @@ internal class BlueskyLoader(
                     collection = Nsid("app.bsky.graph.block"),
                     rkey = RKey(blockRepo.substringAfterLast('/')),
                 ),
-            )
+            ).requireResponse()
         }
     }
 
     override suspend fun mute(userKey: MicroBlogKey) {
-        getService().muteActor(MuteActorRequest(actor = Did(did = userKey.id)))
+        getService().muteActor(MuteActorRequest(actor = Did(did = userKey.id))).requireResponse()
     }
 
     override suspend fun unmute(userKey: MicroBlogKey) {
-        getService().unmuteActor(UnmuteActorRequest(actor = Did(did = userKey.id)))
+        getService().unmuteActor(UnmuteActorRequest(actor = Did(did = userKey.id))).requireResponse()
     }
 
     override suspend fun notificationBadgeCount(): Int {
