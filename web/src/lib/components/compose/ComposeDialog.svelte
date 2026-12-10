@@ -167,6 +167,7 @@
 	let kagariCursor = $state(0);
 	let kagariCursorCollapsed = $state(true);
 	let kagariThreadPosts = $state<KagariThreadPost[]>([]);
+	let kagariLoadedDraftSnapshot = $state<string | null>(null);
 	let kagariThreadActive = $state(0);
 
 	const remainingLength = $derived(compose.remainingLength);
@@ -279,6 +280,9 @@
 		untrack(() => {
 			applyLoadedDraft(json);
 			compose.consumeLoadedDraft();
+		});
+		void tick().then(() => {
+			kagariLoadedDraftSnapshot = kagariComposeSnapshot();
 		});
 	});
 
@@ -946,8 +950,32 @@
 		}
 	}
 
+	function kagariComposeSnapshot(): string {
+		const media = (items: SelectedMedia[]) => items.map((item) => [item.previewUrl, item.altText]);
+		return JSON.stringify([
+			text,
+			contentWarningEnabled,
+			spoilerText,
+			selectedLanguage,
+			pollEnabled,
+			pollOptions,
+			pollSingleChoice,
+			pollExpiredAfter,
+			media(selectedMedia),
+			kagariGate,
+			kagariSelfLabels,
+			kagariTokimekiPoll,
+			kagariThreadActive,
+			kagariThreadPosts.map((post, index) =>
+				index === kagariThreadActive
+					? null
+					: [post.text, media(post.media), post.contentWarningEnabled, post.spoilerText, post.language, post.noLinkCard]
+			)
+		]);
+	}
+
 	function closeDialog(): void {
-		if (kagariHasAnyContent) {
+		if (kagariHasAnyContent && kagariComposeSnapshot() !== kagariLoadedDraftSnapshot) {
 			showCloseConfirmDialog = true;
 			return;
 		}
