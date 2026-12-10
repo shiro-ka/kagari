@@ -332,13 +332,15 @@
                 {#if showMedia && post.images.length > 0}
                     {#if shouldShowMediaGrid}
                         <div class="media-shell">
-                            <PostMediaGrid
-                                media={post.images}
-                                {appearance}
-                                quoteMedia={isQuote}
-                                aside={showPostInMediaViewer ? viewerPost : null}
-                                onOpenPost={mediaOpensPost ? openPostFromMedia : null}
-                            />
+                            {#key currentPostKey}
+                                <PostMediaGrid
+                                    media={post.images}
+                                    {appearance}
+                                    quoteMedia={isQuote}
+                                    aside={showPostInMediaViewer ? viewerPost : null}
+                                    onOpenPost={mediaOpensPost ? openPostFromMedia : null}
+                                />
+                            {/key}
                             {#if hideSensitiveMedia}
                                 <button
                                     class="sensitive-overlay"
