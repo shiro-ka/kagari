@@ -155,9 +155,12 @@ import sh.christian.ozone.api.Uri
 import sh.christian.ozone.api.model.JsonContent
 import sh.christian.ozone.api.model.JsonContent.Companion.encodeAsJsonContent
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 private const val AT_PROTO_PERSONAL_DATA_SERVER = "AtprotoPersonalDataServer"
 private const val LINK_CARD_THUMB_MAX_BYTES = 1_000_000L
+private val KAGARI_PREFERENCES_RETRY_INTERVAL = 1.minutes
 
 private val MEDIA_COMPRESSION =
     ComposeConfig.Media.Compression(
@@ -195,6 +198,9 @@ internal class BlueskyDataSource(
     private var cachedPdsService: BlueskyService? = null
 
     private val mutex = Mutex(locked = false)
+
+    private var kagariPreferencesLoaded = false
+    private var kagariPreferencesTriedAt: Instant? = null
 
     internal suspend fun kagariService(): BlueskyService = pdsService()
 
@@ -239,7 +245,25 @@ internal class BlueskyDataSource(
                     cachedPdsService = it
                 }
             }
+        }.also { kagariLoadPreferencesIfNeeded() }
+
+    private fun kagariLoadPreferencesIfNeeded() {
+        if (kagariPreferencesLoaded) return
+        val now = Clock.System.now()
+        kagariPreferencesTriedAt?.let { if (now - it < KAGARI_PREFERENCES_RETRY_INTERVAL) return }
+        kagariPreferencesTriedAt = now
+        coroutineScope.launch {
+            val preferencesLoaded =
+                runCatching {
+                    val preferences = pdsService().getPreferences().requireResponse().preferences
+                    kagariRememberDefaultGate(accountKey, preferences)
+                    kagariRememberMuteWords(accountKey, preferences)
+                    kagariRememberContentFilters(accountKey, preferences)
+                }.isSuccess
+            val labelersLoaded = runCatching { pdsService().kagariLoadLabelers(accountKey) }.isSuccess
+            kagariPreferencesLoaded = preferencesLoaded && labelersLoaded
         }
+    }
 
     val loader by lazy {
         BlueskyLoader(
@@ -1376,15 +1400,7 @@ internal class BlueskyDataSource(
         )
 
     init {
-        coroutineScope.launch {
-            runCatching {
-                val preferences = pdsService().getPreferences().requireResponse().preferences
-                kagariRememberDefaultGate(accountKey, preferences)
-                kagariRememberMuteWords(accountKey, preferences)
-                kagariRememberContentFilters(accountKey, preferences)
-            }
-            runCatching { pdsService().kagariLoadLabelers(accountKey) }
-        }
+        kagariLoadPreferencesIfNeeded()
     }
 }
 
