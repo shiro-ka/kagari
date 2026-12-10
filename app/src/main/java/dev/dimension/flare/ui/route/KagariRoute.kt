@@ -132,6 +132,16 @@ internal data class KagariPixivBookmarkSheetRoute(
     val accountType: AccountType,
 ) : Route.Status
 
+@Serializable
+internal data class KagariComposeWithTextRoute(
+    val text: String,
+) : Route.Compose
+
+@Serializable
+internal data class KagariHashtagMenuSheetRoute(
+    val tag: String,
+) : Route.Status
+
 internal fun KagariDeeplink.toKagariRoute(): Route =
     when (this) {
         is KagariHideReplyRoute -> {

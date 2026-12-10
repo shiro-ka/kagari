@@ -38,6 +38,7 @@ internal fun SearchScreen(
     accountType: AccountType,
     onAskAiClick: (String?) -> Unit,
     toSearchTabSettings: () -> Unit,
+    onPostWithTag: (String) -> Unit,
 ) {
     val state by producePresenter("search_${accountType}_$initialQuery") {
         presenter(
@@ -93,6 +94,10 @@ internal fun SearchScreen(
                         } else {
                             null
                         },
+                )
+                KagariPostWithTagButton(
+                    query = state.searchState.query,
+                    onClick = onPostWithTag,
                 )
                 KagariSearchTabRow(
                     state = state.searchState,

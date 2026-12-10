@@ -38,6 +38,8 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
         )
     }
 
+    kagariComposeEntryBuilder(navigate, onBack, fullScreen, composeMetadata)
+
     entry<Route.Compose.Draft>(
         metadata = composeMetadata
     ) { args ->

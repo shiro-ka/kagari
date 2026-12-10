@@ -74,6 +74,7 @@ import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FabCompanionRequest
 import dev.dimension.flare.ui.component.InAppNotificationComponent
 import dev.dimension.flare.ui.component.LocalFabCompanion
+import dev.dimension.flare.ui.component.LocalKagariLinkLongPress
 import dev.dimension.flare.ui.component.NavigationSuiteScaffold2
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
@@ -521,6 +522,7 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                                 }
                             },
                         LocalScrollToTopRegistry provides state.scrollToTopRegistry,
+                        LocalKagariLinkLongPress provides rememberKagariHashtagLongPress(state::navigate),
                     ) {
                         Router(
                             backStack =

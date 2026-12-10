@@ -108,6 +108,9 @@ internal fun EntryProviderScope<NavKey>.homeEntryBuilder(
             toSearchTabSettings = {
                 navigate(Route.KagariSearchTabSettings)
             },
+            onPostWithTag = { tag ->
+                navigate(kagariPostWithTagRoute(tag))
+            },
         )
     }
     entry<Route.KagariSearchTabSettings>(

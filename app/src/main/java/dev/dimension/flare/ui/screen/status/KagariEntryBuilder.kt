@@ -8,6 +8,7 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.component.BottomSheetSceneStrategy
 import dev.dimension.flare.ui.route.KagariDetachQuoteDialogRoute
 import dev.dimension.flare.ui.route.KagariFeedFeedbackDialogRoute
+import dev.dimension.flare.ui.route.KagariHashtagMenuSheetRoute
 import dev.dimension.flare.ui.route.KagariHideReplyDialogRoute
 import dev.dimension.flare.ui.route.KagariInteractionGateDialogRoute
 import dev.dimension.flare.ui.route.KagariModListScreenRoute
@@ -18,6 +19,7 @@ import dev.dimension.flare.ui.route.KagariProfileEditScreenRoute
 import dev.dimension.flare.ui.route.KagariStarterPackScreenRoute
 import dev.dimension.flare.ui.route.KagariVerificationDialogRoute
 import dev.dimension.flare.ui.route.Route
+import dev.dimension.flare.ui.screen.home.KagariHashtagMenuSheet
 import dev.dimension.flare.ui.screen.profile.KagariModListScreen
 import dev.dimension.flare.ui.screen.profile.KagariProfileEditScreen
 import dev.dimension.flare.ui.screen.profile.KagariStarterPackScreen
@@ -42,6 +44,15 @@ internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(
             statusKey = args.statusKey,
             accountType = args.accountType,
             onBack = onBack,
+        )
+    }
+    entry<KagariHashtagMenuSheetRoute>(
+        metadata = BottomSheetSceneStrategy.bottomSheet(),
+    ) { args ->
+        KagariHashtagMenuSheet(
+            tag = args.tag,
+            onBack = onBack,
+            navigate = navigate,
         )
     }
     entry<KagariInteractionGateDialogRoute>(

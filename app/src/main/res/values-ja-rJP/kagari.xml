@@ -415,4 +415,5 @@
     <string name="kagari_mod_list_create_confirm">作成</string>
     <string name="kagari_mod_list_mine">自分のリスト</string>
     <string name="kagari_mod_list_delete_confirm">このモデレーションリストを削除しますか？購読している人にも効かなくなります。</string>
+    <string name="kagari_post_with_tag">%1$s 付きで投稿</string>
 </resources>
