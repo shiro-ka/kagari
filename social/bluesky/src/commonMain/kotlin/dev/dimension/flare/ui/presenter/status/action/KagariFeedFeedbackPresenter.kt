@@ -36,7 +36,7 @@ public class KagariFeedFeedbackPresenter(
             ) {
                 val source = dataSource ?: return onResult(false)
                 scope.kagariSubmit(onResult = onResult) {
-                    source.kagariService().kagariSendFeedFeedback(
+                    source.pdsService().kagariSendFeedFeedback(
                         feedUri = feedUri,
                         feedServiceDid = feedServiceDid,
                         postUri = postUri,

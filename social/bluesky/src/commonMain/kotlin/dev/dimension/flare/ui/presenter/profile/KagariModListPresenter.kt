@@ -44,7 +44,7 @@ public class KagariModListPresenter(
         var generation by remember { mutableIntStateOf(0) }
         LaunchedEffect(bluesky, uri, generation) {
             val source = bluesky ?: return@LaunchedEffect
-            val loaded = kagariLoadState { source.kagariService().kagariLoadModList(accountKey, uri) }
+            val loaded = kagariLoadState { source.pdsService().kagariLoadModList(accountKey, uri) }
             loaded.takeSuccess()?.let { list ->
                 if (list.mine) {
                     runCatching { source.listMemberHandler.kagariReplaceMembers(uri, list.members) }
@@ -73,14 +73,14 @@ public class KagariModListPresenter(
                         onResult(ok)
                     },
                 ) {
-                    source.kagariService().kagariUpdateModList(accountKey, uri, name, description)
+                    source.pdsService().kagariUpdateModList(accountKey, uri, name, description)
                 }
             }
 
             override fun delete(onResult: (Boolean) -> Unit) {
                 val source = bluesky ?: return onResult(false)
                 scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
-                    source.kagariService().kagariDeleteModList(accountKey, uri)
+                    source.pdsService().kagariDeleteModList(accountKey, uri)
                 }
             }
 
@@ -96,7 +96,7 @@ public class KagariModListPresenter(
                         onResult(ok)
                     },
                 ) {
-                    source.kagariService().kagariSetModListMuted(uri, muted)
+                    source.pdsService().kagariSetModListMuted(uri, muted)
                 }
             }
 
@@ -112,7 +112,7 @@ public class KagariModListPresenter(
                         onResult(ok)
                     },
                 ) {
-                    source.kagariService().kagariSetModListBlocked(accountKey, uri, blocked)
+                    source.pdsService().kagariSetModListBlocked(accountKey, uri, blocked)
                 }
             }
         }

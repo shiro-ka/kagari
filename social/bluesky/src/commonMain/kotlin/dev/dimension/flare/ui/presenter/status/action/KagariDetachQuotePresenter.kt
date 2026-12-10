@@ -41,7 +41,7 @@ public class KagariDetachQuotePresenter(
                 val dataSource = bluesky ?: return onResult(false)
                 scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
                     setBlueskyQuoteDetached(
-                        service = dataSource.kagariService(),
+                        service = dataSource.pdsService(),
                         accountKey = dataSource.accountKey,
                         quotedPostUri = quotedUri,
                         quotingPostUri = statusKey.id,

@@ -108,7 +108,7 @@ public class KagariTokimekiPollPresenter(
                         )
                     },
                 ) {
-                    source.kagariService().kagariTokimekiVote(source.accountKey, target.uri, target.cid, target.options[index].index)
+                    source.pdsService().kagariTokimekiVote(source.accountKey, target.uri, target.cid, target.options[index].index)
                 }
             }
 
@@ -135,7 +135,7 @@ public class KagariTokimekiPollPresenter(
                         )
                     },
                 ) {
-                    source.kagariService().kagariTokimekiUnvote(source.accountKey, voteUri)
+                    source.pdsService().kagariTokimekiUnvote(source.accountKey, voteUri)
                 }
             }
         }

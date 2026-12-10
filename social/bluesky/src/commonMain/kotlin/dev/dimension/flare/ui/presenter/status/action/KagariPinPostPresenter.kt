@@ -2,8 +2,6 @@ package dev.dimension.flare.ui.presenter.status.action
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
-import dev.dimension.flare.data.datasource.bluesky.setBlueskyPinnedPost
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
@@ -26,22 +24,17 @@ public class KagariPinPostPresenter(
     @Composable
     override fun body(): KagariPinPostState {
         val service = accountService.rememberKagariService(accountType)
-        val dataSource = service as? BlueskyDataSource
         val moderation = service as? KagariPostModerationSource
         return object : KagariPinPostState {
-            override val ready: Boolean = dataSource != null || moderation != null
+            override val ready: Boolean = moderation != null
 
             override fun setPinned(
                 pin: Boolean,
                 onResult: (Boolean) -> Unit,
             ) {
-                if (dataSource == null && moderation == null) return onResult(false)
+                if (moderation == null) return onResult(false)
                 scope.kagariSubmit(onResult = onResult) {
-                    if (dataSource != null) {
-                        setBlueskyPinnedPost(dataSource.kagariService(), dataSource.accountKey, statusKey.id, pin)
-                    } else {
-                        moderation?.kagariSetPinned(statusKey, pin)
-                    }
+                    moderation.kagariSetPinned(statusKey, pin)
                 }
             }
         }

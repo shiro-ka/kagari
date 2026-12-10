@@ -44,13 +44,13 @@ public class KagariInteractionGatePresenter(
             val source = dataSource ?: return@LaunchedEffect
             current =
                 kagariLoadState {
-                    loadBlueskyInteractionGate(source.kagariService(), source.accountKey, statusKey.id)
+                    loadBlueskyInteractionGate(source.pdsService(), source.accountKey, statusKey.id)
                         .also { isReply = it.isReply }
                         .gate
                 }
             lists =
                 runCatching {
-                    blueskyInteractionGateConfig(source.accountKey, source::kagariService).loadLists()
+                    blueskyInteractionGateConfig(source.accountKey, source::pdsService).loadLists()
                 }.getOrDefault(emptyList())
         }
         return object : KagariInteractionGateState {
@@ -65,7 +65,7 @@ public class KagariInteractionGatePresenter(
             ) {
                 val source = dataSource ?: return onResult(false)
                 scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
-                    saveBlueskyInteractionGate(source.kagariService(), source.accountKey, statusKey.id, gate)
+                    saveBlueskyInteractionGate(source.pdsService(), source.accountKey, statusKey.id, gate)
                 }
             }
         }

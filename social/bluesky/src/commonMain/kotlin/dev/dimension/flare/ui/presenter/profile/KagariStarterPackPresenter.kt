@@ -45,7 +45,7 @@ public class KagariStarterPackPresenter(
         var saving by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky, uri, reload) {
             val source = bluesky ?: return@LaunchedEffect
-            val loaded = kagariLoadState { source.kagariService().kagariLoadStarterPack(accountKey, uri) }
+            val loaded = kagariLoadState { source.pdsService().kagariLoadStarterPack(accountKey, uri) }
             loaded.takeSuccess()?.let { pack ->
                 val listUri = pack.listUri
                 if (pack.mine && listUri != null) {
@@ -62,7 +62,7 @@ public class KagariStarterPackPresenter(
             val source = bluesky ?: return onResult(false)
             saving = true
             scope.launch {
-                val ok = runCatching { block(source.kagariService()) }.isSuccess
+                val ok = runCatching { block(source.pdsService()) }.isSuccess
                 withContext(Dispatchers.Main) {
                     saving = false
                     onResult(ok)
@@ -77,7 +77,7 @@ public class KagariStarterPackPresenter(
             val source = bluesky ?: return onResult(users.size)
             following = following + users
             scope.launch {
-                val service = source.kagariService()
+                val service = source.pdsService()
                 var failed = 0
                 users.forEach { user ->
                     val ok = runCatching { service.kagariFollow(accountKey, user) }.isSuccess
@@ -188,7 +188,7 @@ public class KagariStarterPackCreatePresenter(
                 val source = bluesky ?: return onResult(null)
                 saving = true
                 scope.launch {
-                    val uri = runCatching { source.kagariService().kagariCreateStarterPack(accountKey, name, description) }.getOrNull()
+                    val uri = runCatching { source.pdsService().kagariCreateStarterPack(accountKey, name, description) }.getOrNull()
                     withContext(Dispatchers.Main) {
                         saving = false
                         onResult(uri)

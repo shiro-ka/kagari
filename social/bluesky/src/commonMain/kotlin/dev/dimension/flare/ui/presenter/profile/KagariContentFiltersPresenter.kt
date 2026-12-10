@@ -43,8 +43,8 @@ public class KagariContentFiltersPresenter(
         var saving by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky) {
             val source = bluesky ?: return@LaunchedEffect
-            filters = kagariLoadState { source.kagariService().kagariLoadContentFilters(accountKey) }
-            runCatching { source.kagariService().kagariLoadLabelers(accountKey) }
+            filters = kagariLoadState { source.pdsService().kagariLoadContentFilters(accountKey) }
+            runCatching { source.pdsService().kagariLoadLabelers(accountKey) }
                 .onSuccess { labelers = it }
         }
 
@@ -61,9 +61,9 @@ public class KagariContentFiltersPresenter(
                     onResult(ok)
                 },
             ) {
-                source.kagariService().kagariUpdateContentFilters(accountKey, change)
+                source.pdsService().kagariUpdateContentFilters(accountKey, change)
                 if (change is KagariContentFiltersChange.Subscription && change.subscribed) {
-                    source.kagariService().kagariLoadLabelers(accountKey, listOf(change.labelerDid))
+                    source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid))
                 }
             }
         }
@@ -108,7 +108,7 @@ public class KagariContentFiltersPresenter(
                 val source = bluesky ?: return
                 if (labelers.containsKey(labelerDid)) return
                 scope.launch {
-                    runCatching { source.kagariService().kagariLoadLabelers(accountKey, listOf(labelerDid)) }
+                    runCatching { source.pdsService().kagariLoadLabelers(accountKey, listOf(labelerDid)) }
                         .onSuccess { labelers = it }
                 }
             }

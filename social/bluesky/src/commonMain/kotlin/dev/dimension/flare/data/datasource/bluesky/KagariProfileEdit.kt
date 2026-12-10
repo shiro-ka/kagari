@@ -35,13 +35,15 @@ public data class KagariProfileDraft(
     val recordCid: String? = null,
 ) : KagariProfileDraftImages
 
+private const val LINK_COLLECTION = "app.bsky.actor.link"
+
 public class KagariProfileChangedException : IllegalStateException("The profile was changed elsewhere")
 
 internal class KagariBlueskyProfileEditor(
     private val dataSource: BlueskyDataSource,
 ) : KagariProfileEditor<KagariProfileDraft> {
     override suspend fun load(): KagariProfileDraft {
-        val service = dataSource.kagariService()
+        val service = dataSource.pdsService()
         val did = Did(did = dataSource.accountKey.id)
         val stored = service.kagariProfileRecordWithCid(did)
         val record = stored.value
@@ -50,15 +52,7 @@ internal class KagariBlueskyProfileEditor(
             displayName = record.string("displayName"),
             description = record.string("description"),
             pronouns = record.string("pronouns"),
-            links =
-                view.links.orEmpty().map {
-                    KagariProfileLink(
-                        url = it.url.uri,
-                        title = it.title.orEmpty(),
-                        uri = it.uri.atUri,
-                        cid = it.cid.cid,
-                    )
-                },
+            links = service.linksOf(did, record),
             avatarUrl = view.avatar?.uri,
             bannerUrl = view.banner?.uri,
             recordCid = stored.cid?.cid,
@@ -70,7 +64,7 @@ internal class KagariBlueskyProfileEditor(
         after: KagariProfileDraft,
         images: KagariProfileImageChanges,
     ) {
-        val service = dataSource.kagariService()
+        val service = dataSource.pdsService()
         val repo = Did(did = dataSource.accountKey.id)
         val stored = service.kagariProfileRecordWithCid(repo)
         if (stored.cid?.cid != before.recordCid) throw KagariProfileChangedException()
@@ -100,10 +94,10 @@ internal class KagariBlueskyProfileEditor(
                             .createRecord(
                                 CreateRecordRequest(
                                     repo = repo,
-                                    collection = Nsid("app.bsky.actor.link"),
+                                    collection = Nsid(LINK_COLLECTION),
                                     record =
                                         buildJsonObject {
-                                            put("\$type", "app.bsky.actor.link")
+                                            put("\$type", LINK_COLLECTION)
                                             put("url", link.url)
                                             if (link.title.isNotBlank()) put("title", link.title)
                                             put("createdAt", Clock.System.now().toString())
@@ -141,6 +135,27 @@ internal class KagariBlueskyProfileEditor(
     }
 }
 
+private suspend fun BlueskyService.linksOf(
+    repo: Did,
+    record: JsonObject,
+): List<KagariProfileLink> =
+    (record["links"] as? JsonArray)
+        .orEmpty()
+        .mapNotNull { ref ->
+            val refObject = ref as? JsonObject ?: return@mapNotNull null
+            val uri = refObject.string("uri").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val link =
+                kagariGetRecordWithCid(repo, LINK_COLLECTION, RKey(uri.substringAfterLast('/')))
+                    ?: return@mapNotNull null
+            val value = link.value.decodeAs<JsonObject>()
+            KagariProfileLink(
+                url = value.string("url"),
+                title = value.string("title"),
+                uri = uri,
+                cid = link.cid?.cid ?: refObject.string("cid").takeIf { it.isNotEmpty() },
+            )
+        }
+
 private suspend fun BlueskyService.deleteLinkRecord(
     repo: Did,
     uri: String,
@@ -148,7 +163,7 @@ private suspend fun BlueskyService.deleteLinkRecord(
     deleteRecord(
         DeleteRecordRequest(
             repo = repo,
-            collection = Nsid("app.bsky.actor.link"),
+            collection = Nsid(LINK_COLLECTION),
             rkey = RKey(uri.substringAfterLast('/')),
         ),
     ).requireResponse()

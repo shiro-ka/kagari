@@ -44,7 +44,7 @@ public class KagariMadoVoicePresenter(
                         ?: dataSource?.let { source ->
                             runCatching {
                                 source
-                                    .kagariService()
+                                    .pdsService()
                                     .resolveHandle(ResolveHandleQueryParams(Handle(embed.handle)))
                                     .requireResponse()
                                     .did

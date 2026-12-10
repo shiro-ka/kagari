@@ -20,6 +20,8 @@ import app.bsky.feed.GetQuotesSort
 import app.bsky.feed.Post
 import app.bsky.feed.PostEmbedUnion
 import app.bsky.feed.PostReplyRef
+import app.bsky.graph.MuteThreadRequest
+import app.bsky.graph.UnmuteThreadRequest
 import app.bsky.richtext.FacetFeatureUnion
 import app.bsky.unspecced.GetPopularFeedGeneratorsQueryParams
 import app.bsky.unspecced.GetPostThreadV2Sort
@@ -45,6 +47,7 @@ import dev.dimension.flare.data.datasource.microblog.InteractionGate
 import dev.dimension.flare.data.datasource.microblog.KagariComposeLinks
 import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
 import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
+import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
@@ -189,6 +192,7 @@ internal class BlueskyDataSource(
     KagariProfileListSource,
     KagariMadoSource,
     KagariSortableSearch,
+    KagariPostModerationSource,
     PostEventHandler.Handler {
     private val coroutineScope: CoroutineScope by koinInject()
     private val imageCompressor: ImageCompressor by koinInject()
@@ -201,8 +205,6 @@ internal class BlueskyDataSource(
 
     private var kagariPreferencesLoaded = false
     private var kagariPreferencesTriedAt: Instant? = null
-
-    internal suspend fun kagariService(): BlueskyService = pdsService()
 
     override fun kagariHomeNewPosts(): Flow<Unit> = kagariJetstreamHomeSignal(accountKey, this::pdsService)
 
@@ -217,7 +219,32 @@ internal class BlueskyDataSource(
 
     override suspend fun kagariMadoProfile(userKey: MicroBlogKey): KagariMadoProfile = kagariLoadMadoProfile(userKey)
 
-    private suspend fun pdsService(): BlueskyService =
+    override suspend fun kagariSetReplyHidden(
+        statusKey: MicroBlogKey,
+        hide: Boolean,
+    ) {
+        setBlueskyReplyHidden(pdsService(), accountKey, statusKey.id, hide)
+    }
+
+    override suspend fun kagariSetPinned(
+        statusKey: MicroBlogKey,
+        pin: Boolean,
+    ) {
+        setBlueskyPinnedPost(pdsService(), accountKey, statusKey.id, pin)
+    }
+
+    override suspend fun kagariSetThreadMuted(
+        rootId: String,
+        mute: Boolean,
+    ) {
+        if (mute) {
+            pdsService().muteThread(MuteThreadRequest(root = AtUri(rootId))).requireResponse()
+        } else {
+            pdsService().unmuteThread(UnmuteThreadRequest(root = AtUri(rootId))).requireResponse()
+        }
+    }
+
+    internal suspend fun pdsService(): BlueskyService =
         mutex.withLock {
             cachedPdsService ?: run {
                 val service =

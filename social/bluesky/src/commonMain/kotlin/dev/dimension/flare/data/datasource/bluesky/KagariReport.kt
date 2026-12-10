@@ -20,7 +20,7 @@ import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Did
 
 internal suspend fun BlueskyDataSource.kagariReportLabelers(): List<KagariReportLabeler> {
-    val service = kagariService()
+    val service = pdsService()
     val subscribed =
         runCatching {
             service
@@ -84,7 +84,7 @@ internal suspend fun BlueskyDataSource.kagariSendReport(
     statusKey: MicroBlogKey?,
     userKey: MicroBlogKey?,
 ) {
-    val service = kagariService()
+    val service = pdsService()
     val subject =
         if (statusKey != null) {
             val post =

@@ -7,10 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.KagariTooManyHiddenRepliesException
 import dev.dimension.flare.data.datasource.bluesky.loadBlueskyReplyVisibility
-import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
-import dev.dimension.flare.data.datasource.bluesky.setBlueskyReplyHidden
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
@@ -47,7 +46,7 @@ public class KagariHideReplyPresenter(
             val source = dataSource ?: return@LaunchedEffect
             hidden =
                 kagariLoadState {
-                    loadBlueskyReplyVisibility(source.kagariService(), source.accountKey, statusKey.id).hidden
+                    loadBlueskyReplyVisibility(source.pdsService(), source.accountKey, statusKey.id).hidden
                 }
         }
         return object : KagariHideReplyState {
@@ -58,7 +57,7 @@ public class KagariHideReplyPresenter(
                 hide: Boolean,
                 onResult: (KagariHideReplyState.Result) -> Unit,
             ) {
-                if (dataSource == null && moderation == null) return onResult(KagariHideReplyState.Result.Failed)
+                if (moderation == null) return onResult(KagariHideReplyState.Result.Failed)
                 scope.kagariLaunch<Unit>(
                     busy = { saving = it },
                     onDone = { result ->
@@ -76,11 +75,7 @@ public class KagariHideReplyPresenter(
                         )
                     },
                 ) {
-                    if (dataSource != null) {
-                        setBlueskyReplyHidden(dataSource.kagariService(), dataSource.accountKey, statusKey.id, hide)
-                    } else {
-                        moderation?.kagariSetReplyHidden(statusKey, hide)
-                    }
+                    moderation.kagariSetReplyHidden(statusKey, hide)
                 }
             }
         }

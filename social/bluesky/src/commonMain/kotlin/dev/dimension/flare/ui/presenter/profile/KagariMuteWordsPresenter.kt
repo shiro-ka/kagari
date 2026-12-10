@@ -34,7 +34,7 @@ public class KagariMuteWordsPresenter(
         var saving by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky) {
             val source = bluesky ?: return@LaunchedEffect
-            words = kagariLoadState { source.kagariService().kagariLoadMuteWords(accountKey) }
+            words = kagariLoadState { source.pdsService().kagariLoadMuteWords(accountKey) }
         }
 
         fun update(
@@ -51,7 +51,7 @@ public class KagariMuteWordsPresenter(
                     onResult(ok)
                 },
             ) {
-                next = source.kagariService().kagariUpdateMuteWords(accountKey, add = add, remove = remove)
+                next = source.pdsService().kagariUpdateMuteWords(accountKey, add = add, remove = remove)
             }
         }
         return object : KagariMuteWordsState {

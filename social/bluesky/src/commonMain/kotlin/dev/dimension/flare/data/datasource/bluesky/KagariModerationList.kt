@@ -30,7 +30,7 @@ private class KagariModerationListPagingSource(
                 PagingRequest.Refresh -> null
                 is PagingRequest.Append -> request.nextKey
             }
-        val service = dataSource.kagariService()
+        val service = dataSource.pdsService()
         return if (blocked) {
             val response =
                 service

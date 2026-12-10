@@ -8,7 +8,7 @@ internal suspend fun BlueskyDataSource.kagariLoadMadoHasBoxes(userKey: MicroBlog
 
 internal suspend fun BlueskyDataSource.kagariLoadMadoProfile(userKey: MicroBlogKey): KagariMadoProfile {
     val handle =
-        kagariService()
+        pdsService()
             .kagariProfileView(accountKey, userKey.id, reuseLoaded = true)
             .handle
             .handle

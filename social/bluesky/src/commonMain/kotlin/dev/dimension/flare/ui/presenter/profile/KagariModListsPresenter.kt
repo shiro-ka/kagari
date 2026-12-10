@@ -38,7 +38,7 @@ public class KagariModListsPresenter(
         var saving by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky, generation) {
             val source = bluesky ?: return@LaunchedEffect
-            lists = kagariLoadState { source.kagariService().kagariLoadSubscribedModLists(accountKey) }
+            lists = kagariLoadState { source.pdsService().kagariLoadSubscribedModLists(accountKey) }
         }
         return object : KagariModListsState {
             override val lists: UiState<List<KagariModListSummary>> = lists
@@ -62,7 +62,7 @@ public class KagariModListsPresenter(
                         onResult(created.takeIf { ok })
                     },
                 ) {
-                    created = source.kagariService().kagariCreateModList(accountKey, name, description)
+                    created = source.pdsService().kagariCreateModList(accountKey, name, description)
                 }
             }
         }

@@ -64,7 +64,7 @@ public data class KagariVerifier(
 )
 
 internal suspend fun BlueskyDataSource.kagariVerifiers(userKey: MicroBlogKey): ImmutableList<KagariVerifier> {
-    val service = kagariService()
+    val service = pdsService()
     val target = service.kagariProfileView(accountKey, userKey.id, reuseLoaded = true)
     val views =
         target.verification
