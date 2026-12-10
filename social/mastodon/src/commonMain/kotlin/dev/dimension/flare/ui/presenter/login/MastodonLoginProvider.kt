@@ -147,15 +147,15 @@ private class MastodonOAuthLoginHandler(
         if (actionId != LOGIN_ACTION) return
         _state.value = oauthState(loading = true)
         runCatching {
-            val baseUrl =
+            val host =
                 if (context.host.startsWith("http://", ignoreCase = true) ||
                     context.host.startsWith("https://", ignoreCase = true)
                 ) {
-                    Url(context.host)
+                    Url(context.host).host
                 } else {
-                    Url("https://${context.host}/")
+                    Url("https://${context.host}/").host
                 }
-            val host = baseUrl.host
+            val baseUrl = Url("https://$host/")
             val service =
                 MastodonOAuthService(
                 proxy = context.proxy,                    baseUrl = baseUrl.toString(),
