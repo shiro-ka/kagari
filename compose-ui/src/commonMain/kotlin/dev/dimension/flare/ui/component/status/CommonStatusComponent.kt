@@ -532,6 +532,12 @@ public fun CommonStatusComponent(
                             modifier = Modifier.padding(top = topSpacing, bottom = bottomSpacing),
                         )
                     }
+                    if (item.kagariLabelBadges.isNotEmpty() && !isQuote) {
+                        KagariLabelBadges(
+                            badges = item.kagariLabelBadges,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                     val body = @Composable {
                         StatusContentComponent(
                             visibleContent = visibleContent,

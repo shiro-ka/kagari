@@ -69,6 +69,7 @@ internal data class KagariLabelDecision(
     val mediaLabelBy: String? = null,
     val sensitive: Boolean = false,
     val sensitiveByLabelSettings: Boolean = false,
+    val badges: List<String> = emptyList(),
 )
 
 private data class KagariLabelHit(
@@ -143,6 +144,11 @@ internal fun kagariDecideLabels(
         mediaLabelBy = media?.by,
         sensitive = media != null,
         sensitiveByLabelSettings = media != null,
+        badges =
+            hits
+                .filter { !it.blursContent && !it.blursMedia && it.visibility == KagariLabelVisibility.Warn }
+                .map { hit -> hit.by?.takeIf { it.isNotBlank() }?.let { "${hit.name} · $it" } ?: hit.name }
+                .distinct(),
     )
 }
 

@@ -921,6 +921,7 @@ internal fun PostView.render(
         kagariMediaLabel = kagariLabels.mediaLabel,
         kagariMediaLabelBy = kagariLabels.mediaLabelBy,
         kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
+        kagariLabelBadges = kagariLabels.badges.toPersistentList(),
         kagariMutedWord =
             if (isFromMe) {
                 null

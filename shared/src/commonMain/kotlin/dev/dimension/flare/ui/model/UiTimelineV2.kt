@@ -344,6 +344,7 @@ public sealed class UiTimelineV2 {
         public val kagariMediaLabel: String? = null,
         public val kagariMediaLabelBy: String? = null,
         public val kagariLabelSensitive: Boolean = false,
+        public val kagariLabelBadges: SerializableImmutableList<String> = persistentListOf(),
         public val kagariEmbed: KagariEmbed? = null,
         public val kagariCardWithQuote: Boolean = false,
         public val kagariFiles: SerializableImmutableList<KagariFile> = persistentListOf(),
