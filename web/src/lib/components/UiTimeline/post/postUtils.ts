@@ -13,7 +13,7 @@ import type {
 
 export const defaultTimelineAppearance = {
 	absoluteTimestamp: false,
-	aiConfig: { tldr: false, translation: true },
+	aiConfig: { tldr: false, translation: false },
 	avatarShape: 'CIRCLE',
 	compatLinkPreview: false,
 	expandContentWarning: false,
@@ -30,7 +30,7 @@ export const defaultTimelineAppearance = {
 	showSensitiveContent: true,
 	showTranslateButton: true,
 	timelineDisplayMode: 'Card',
-	videoAutoplay: 'NEVER',
+	videoAutoplay: 'WIFI',
 } as TimelineAppearance;
 
 type ActionDisplayItem = Extract<ActionMenu, { type: 'Item' }> | ActionMenuItem;
