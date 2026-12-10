@@ -7,6 +7,7 @@ import app.bsky.graph.Listitem
 import com.atproto.repo.CreateRecordRequest
 import com.atproto.repo.DeleteRecordRequest
 import com.atproto.repo.ListRecordsQueryParams
+import com.atproto.repo.ListRecordsRecord
 import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
@@ -67,6 +68,9 @@ internal class BlueskyListMemberLoader(
             service
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
                 .requireResponse()
+        if (service.kagariListItems(listId, userKey).isNotEmpty()) {
+            return user.render(accountKey)
+        }
 
         service.createRecord(
             CreateRecordRequest(
@@ -89,32 +93,7 @@ internal class BlueskyListMemberLoader(
         userKey: MicroBlogKey,
     ) {
         val service = getService()
-        var record: com.atproto.repo.ListRecordsRecord? = null
-        var cursor: String? = null
-        while (record == null) {
-            val response =
-                service
-                    .listRecords(
-                        params =
-                            ListRecordsQueryParams(
-                                repo = Did(did = accountKey.id),
-                                collection = Nsid("app.bsky.graph.listitem"),
-                                limit = 100,
-                                cursor = cursor,
-                            ),
-                    ).requireResponse()
-            if (response.cursor == null || response.records.isEmpty()) {
-                break
-            }
-            cursor = response.cursor
-            record =
-                response.records
-                    .firstOrNull {
-                        val item: Listitem = it.value.decodeAs()
-                        item.list.atUri == listId && item.subject.did == userKey.id
-                    }
-        }
-        if (record != null) {
+        service.kagariListItems(listId, userKey).forEach { record ->
             service.deleteRecord(
                 DeleteRecordRequest(
                     repo = Did(did = accountKey.id),
@@ -123,6 +102,33 @@ internal class BlueskyListMemberLoader(
                 ),
             ).requireResponse()
         }
+    }
+
+    private suspend fun BlueskyService.kagariListItems(
+        listId: String,
+        userKey: MicroBlogKey,
+    ): List<ListRecordsRecord> {
+        val found = mutableListOf<ListRecordsRecord>()
+        var cursor: String? = null
+        do {
+            val response =
+                listRecords(
+                    params =
+                        ListRecordsQueryParams(
+                            repo = Did(did = accountKey.id),
+                            collection = Nsid("app.bsky.graph.listitem"),
+                            limit = 100,
+                            cursor = cursor,
+                        ),
+                ).requireResponse()
+            found +=
+                response.records.filter {
+                    val item: Listitem = it.value.decodeAs()
+                    item.list.atUri == listId && item.subject.did == userKey.id
+                }
+            cursor = response.cursor
+        } while (cursor != null && response.records.isNotEmpty())
+        return found
     }
 
     override suspend fun loadUserLists(
