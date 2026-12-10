@@ -178,7 +178,13 @@
 	const savingDraft = $derived(compose.kagariDraftSavePhase === 'Saving');
 	const composeBusy = $derived(sending || mediaPreparing || savingDraft);
 	const kagariTokimekiActive = $derived(compose.kagariTokimekiPollEnabled && kagariTokimekiPoll !== null);
-	const kagariTokimekiMediaConflict = $derived(kagariTokimekiActive && selectedMedia.length > 0);
+	const kagariFirstHasMedia = $derived(
+		kagariThreadActive === 0 ? selectedMedia.length > 0 : (kagariThreadPosts[0]?.media.length ?? 0) > 0
+	);
+	const kagariOthersHaveMedia = $derived(
+		kagariThreadPosts.some((post, index) => index !== kagariThreadActive && post.media.length > 0)
+	);
+	const kagariTokimekiMediaConflict = $derived(kagariTokimekiActive && kagariFirstHasMedia);
 	const kagariThreadMode = $derived(kagariThreadPosts.length > 1);
 	const kagariThreadActiveHasContent = $derived(text.trim().length > 0 || selectedMedia.length > 0);
 	const kagariThreadSendCount = $derived(
@@ -222,7 +228,7 @@
 		kagariLinkCardRequestUrl ? compose.kagariLinkCardPreview : null
 	);
 	const kagariSelfLabelsVisible = $derived(
-		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 || kagariLinkCardAttaches)
+		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 || kagariOthersHaveMedia || kagariLinkCardAttaches)
 	);
 	const kagariMentionQuery = $derived(
 		compose.kagariMentionSearchEnabled && kagariCursorCollapsed
