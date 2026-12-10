@@ -147,6 +147,7 @@ import dev.dimension.flare.ui.component.KagariActingAccountAvatar
 import dev.dimension.flare.ui.component.FlareDividerDefaults
 import dev.dimension.flare.ui.component.HorizontalDivider
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
+import dev.dimension.flare.ui.component.LocalKagariLinkLongPress
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
@@ -549,7 +550,9 @@ public fun CommonStatusComponent(
                         )
                     }
                     if (isDetail) {
-                        SelectionContainer(content = body)
+                        SelectionContainer {
+                            CompositionLocalProvider(LocalKagariLinkLongPress provides null, content = body)
+                        }
                     } else {
                         body()
                     }
