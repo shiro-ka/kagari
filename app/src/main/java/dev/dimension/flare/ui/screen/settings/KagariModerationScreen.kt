@@ -18,10 +18,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import compose.icons.FontAwesomeIcons
@@ -37,8 +39,12 @@ import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.model.UiState
+import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariContentFiltersPresenter
+import dev.dimension.flare.ui.presenter.profile.KagariModListsPresenter
+import dev.dimension.flare.ui.route.KagariModListRoute
+import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.screen.KagariLoadingBox
 import dev.dimension.flare.ui.screen.KagariMessageBox
 import dev.dimension.flare.ui.screen.kagariToast
@@ -83,6 +89,11 @@ internal fun KagariModerationScreen(
     val state by producePresenter(key = "KagariModeration_$accountKey") {
         remember(accountKey) { KagariContentFiltersPresenter(accountKey) }.invoke()
     }
+    val modLists by producePresenter(key = "KagariModLists_$accountKey") {
+        remember(accountKey) { KagariModListsPresenter(accountKey) }.invoke()
+    }
+    LaunchedEffect(Unit) { modLists.refresh() }
+    val uriHandler = LocalUriHandler.current
     val failed = stringResource(R.string.kagari_moderation_failed)
     val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
 
@@ -120,6 +131,40 @@ internal fun KagariModerationScreen(
                     Text(text = stringResource(R.string.kagari_moderation_blocked_title))
                 }
             }
+            item { KagariModerationSection(R.string.kagari_moderation_section_mod_lists) }
+            when (val lists = modLists.lists) {
+                is UiState.Loading -> item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
+                is UiState.Error -> item { KagariMessageBox(message = failed, padding = PaddingValues(16.dp)) }
+                is UiState.Success ->
+                    if (lists.data.isEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.kagari_moderation_mod_lists_empty),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
+                    } else {
+                        items(lists.data, key = { "modlist_${it.uri}" }) { list ->
+                            val status =
+                                listOfNotNull(
+                                    stringResource(R.string.kagari_mod_list_muted).takeIf { list.muted },
+                                    stringResource(R.string.kagari_mod_list_blocked).takeIf { list.blocked },
+                                ).joinToString(" · ")
+                            ListItem(
+                                leadingContent = { AvatarComponent(data = list.avatar.toUiImage()) },
+                                supportingContent = { Text(text = "@${list.creatorHandle} · $status") },
+                                modifier =
+                                    Modifier.clickable {
+                                        uriHandler.openUri(KagariModListRoute(accountKey = accountKey, uri = list.uri).toUri())
+                                    },
+                            ) {
+                                Text(text = list.name)
+                            }
+                        }
+                    }
+            }
             item { KagariModerationSection(R.string.kagari_moderation_section_labelers) }
             item {
                 Text(
@@ -136,7 +181,7 @@ internal fun KagariModerationScreen(
                 }.orEmpty()
             items(subscribedLabelers, key = { "labeler_${it.did}" }) { labeler ->
                 ListItem(
-                    leadingContent = { AvatarComponent(data = labeler.avatar) },
+                    leadingContent = { AvatarComponent(data = labeler.avatar.toUiImage()) },
                     supportingContent = { Text(text = "@${labeler.handle}") },
                     modifier = Modifier.clickable { toLabeler(labeler.did) },
                 ) {

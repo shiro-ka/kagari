@@ -15,6 +15,7 @@
 		description?: string | null;
 		avatar?: string | null;
 		creator?: { handle: { display: string } } | null;
+		kagariModeration?: boolean;
 	};
 
 	let {
@@ -46,8 +47,15 @@
 				: m.kagariProfileListEmptyLists()
 	);
 
-	function itemHref(id: string): string {
-		const segment = list.kind === 'Feeds' ? 'feeds' : list.kind === 'StarterPacks' ? 'starter-pack' : 'lists';
+	function itemHref(id: string, moderation: boolean): string {
+		const segment =
+			list.kind === 'Feeds'
+				? 'feeds'
+				: list.kind === 'StarterPacks'
+					? 'starter-pack'
+					: moderation
+						? 'modlist'
+						: 'lists';
 		return appHref(`/${encodeURIComponent(routeAccountKey)}/${segment}/${encodeURIComponent(id)}`);
 	}
 
@@ -59,6 +67,7 @@
 			description: item.description ?? null,
 			avatar: item.avatar ?? null,
 			creator: item.creator ?? null,
+			kagariModeration: item.kagariModeration ?? false,
 		};
 	}
 </script>
@@ -86,7 +95,7 @@
 								avatar: item.avatar ?? null,
 								creator: item.creator ?? null,
 							}}
-							href={itemHref(item.id)}
+							href={itemHref(item.id, item.kagariModeration ?? false)}
 						/>
 					{:else}
 						<div class="skeleton profile-list-placeholder"></div>

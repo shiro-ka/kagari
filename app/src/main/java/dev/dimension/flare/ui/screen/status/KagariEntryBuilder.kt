@@ -1,5 +1,7 @@
 package dev.dimension.flare.ui.screen.status
 
+import dev.dimension.flare.ui.screen.profile.KagariModListScreen
+import dev.dimension.flare.ui.route.KagariModListScreenRoute
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -115,6 +117,13 @@ internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(onBack: () -> Unit) {
         KagariProfileEditScreen(
             accountKey = args.accountKey,
             platform = args.platform,
+            onBack = onBack,
+        )
+    }
+    entry<KagariModListScreenRoute> { args ->
+        KagariModListScreen(
+            accountKey = args.accountKey,
+            uri = args.uri,
             onBack = onBack,
         )
     }

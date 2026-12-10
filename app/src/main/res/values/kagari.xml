@@ -375,4 +375,17 @@
     <string name="kagari_labeler_subscribe_first">Subscribe to choose how each label is shown</string>
     <string name="kagari_labeler_adult_locked">Turn on adult content to change this</string>
     <string name="kagari_labeler_open">Labeler settings</string>
+    <string name="kagari_mod_list_title">Moderation list</string>
+    <string name="kagari_mod_list_failed">Couldn’t load the moderation list</string>
+    <string name="kagari_mod_list_by">Moderation list by %1$s</string>
+    <string name="kagari_mod_list_mute">Mute accounts</string>
+    <string name="kagari_mod_list_unmute">Unmute list</string>
+    <string name="kagari_mod_list_block">Block accounts</string>
+    <string name="kagari_mod_list_unblock">Unblock list</string>
+    <string name="kagari_mod_list_block_confirm">Block every account on this list. You and blocked accounts can’t see each other’s posts.</string>
+    <string name="kagari_mod_list_members">People %1$d</string>
+    <string name="kagari_mod_list_muted">Muted</string>
+    <string name="kagari_mod_list_blocked">Blocked</string>
+    <string name="kagari_moderation_section_mod_lists">Moderation lists</string>
+    <string name="kagari_moderation_mod_lists_empty">You haven’t subscribed to any moderation lists</string>
 </resources>

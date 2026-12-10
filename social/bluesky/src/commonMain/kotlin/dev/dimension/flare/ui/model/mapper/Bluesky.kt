@@ -1818,6 +1818,7 @@ internal fun ListView.render(accountKey: MicroBlogKey) =
         description = description,
         avatar = avatar?.uri,
         creator = creator.render(accountKey),
+        kagariModeration = purpose == app.bsky.graph.Token.Modlist,
     )
 
 internal fun DeletedMessageView.render(): UiDMItem.Message = UiDMItem.Message.Deleted

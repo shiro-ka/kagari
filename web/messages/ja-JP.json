@@ -1198,5 +1198,18 @@
   "kagariLabelWarn": "「{label}」の警告",
   "kagariLabelModeratorWarn": "モデレーターの警告",
   "kagariLabelHidden": "「{label}」のラベルが付いた投稿",
-  "kagariLabelModeratorHidden": "モデレーターが隠した投稿"
+  "kagariLabelModeratorHidden": "モデレーターが隠した投稿",
+  "kagariModListTitle": "モデレーションリスト",
+  "kagariModListFailed": "モデレーションリストを読み込めませんでした",
+  "kagariModListBy": "{name} によるモデレーションリスト",
+  "kagariModListMute": "アカウントをミュート",
+  "kagariModListUnmute": "ミュートをやめる",
+  "kagariModListBlock": "アカウントをブロック",
+  "kagariModListUnblock": "ブロックをやめる",
+  "kagariModListBlockConfirm": "このリストに入っているアカウントをすべてブロックします。ブロックした相手とは、お互いの投稿が見えなくなります。",
+  "kagariModListMembers": "入っている人 {count}",
+  "kagariModListMuted": "ミュート中",
+  "kagariModListBlocked": "ブロック中",
+  "kagariModerationSectionModLists": "モデレーションリスト",
+  "kagariModerationModListsEmpty": "購読しているモデレーションリストはありません"
 }

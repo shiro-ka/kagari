@@ -15,6 +15,7 @@ import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.route.KagariFeedRoute
 import dev.dimension.flare.ui.route.KagariListRoute
+import dev.dimension.flare.ui.route.KagariModListRoute
 import dev.dimension.flare.ui.route.KagariStarterPackRoute
 import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.web.shared.WebPresenter
@@ -59,6 +60,11 @@ public interface KagariProfileListState {
 public fun KagariProfileListPresenter.kagariItemUrl(item: UiList): String =
     when (kind) {
         KagariProfileListKind.Feeds -> KagariFeedRoute(accountKey = accountKey, uri = item.id)
-        KagariProfileListKind.Lists -> KagariListRoute(accountKey = accountKey, uri = item.id, title = item.title)
+        KagariProfileListKind.Lists ->
+            if ((item as? UiList.List)?.kagariModeration == true) {
+                KagariModListRoute(accountKey = accountKey, uri = item.id)
+            } else {
+                KagariListRoute(accountKey = accountKey, uri = item.id, title = item.title)
+            }
         KagariProfileListKind.StarterPacks -> KagariStarterPackRoute(accountKey = accountKey, uri = item.id)
     }.toUri()

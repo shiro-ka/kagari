@@ -8,6 +8,8 @@
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref } from '$lib/routing';
 	import { createKagariContentFiltersPresenterController } from '@flare/web-presenters/kagariContentFilters.svelte';
+	import { createKagariModListsPresenterController } from '@flare/web-presenters/kagariModLists.svelte';
+	import { onMount } from 'svelte';
 
 	const LABELS: Record<string, { title: () => string; description: () => string }> = {
 		porn: { title: () => m.kagariModerationLabelPorn(), description: () => m.kagariModerationLabelPornDesc() },
@@ -32,6 +34,12 @@
 		() => createKagariContentFiltersPresenterController(parseMicroBlogKey(routeAccountKey))
 	);
 	const filters = $derived(contentFilters.filters);
+	const modLists = useReactiveRetainedPresenter(
+		() => `mod-lists:${routeAccountKey}`,
+		() => createKagariModListsPresenterController(parseMicroBlogKey(routeAccountKey))
+	);
+
+	onMount(() => modLists.refresh());
 
 	let failed = $state(false);
 
@@ -80,6 +88,37 @@
 				</a>
 			</li>
 		</ul>
+
+		<h2 class="moderation-heading">{m.kagariModerationSectionModLists()}</h2>
+		{#if modLists.lists.type === 'Loading'}
+			<div class="moderation-state"><span class="loading loading-spinner loading-md"></span></div>
+		{:else if modLists.lists.type === 'Error'}
+			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+		{:else if modLists.lists.data.length === 0}
+			<p class="moderation-note">{m.kagariModerationModListsEmpty()}</p>
+		{:else}
+			<ul class="list rounded-box border border-base-300 bg-base-100">
+				{#each modLists.lists.data as list (list.uri)}
+					<li>
+						<a class="list-row moderation-labeler" href={appHref(`${accountPath}/modlist/${encodeURIComponent(list.uri)}`)}>
+							{#if list.avatar}
+								<img class="moderation-avatar" src={list.avatar} alt="" loading="lazy" />
+							{:else}
+								<span class="moderation-avatar bg-base-300"></span>
+							{/if}
+							<span class="moderation-copy">
+								<span class="moderation-title">{list.name}</span>
+								<span class="moderation-description">
+									@{list.creatorHandle}
+									{#if list.muted}· {m.kagariModListMuted()}{/if}
+									{#if list.blocked}· {m.kagariModListBlocked()}{/if}
+								</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 
 		{#if filters.type === 'Success'}
 			<h2 class="moderation-heading">{m.kagariModerationSectionLabelers()}</h2>

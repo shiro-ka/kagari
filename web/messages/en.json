@@ -1198,5 +1198,18 @@
   "kagariLabelWarn": "Warning: “{label}”",
   "kagariLabelModeratorWarn": "Warning from moderators",
   "kagariLabelHidden": "Post labeled “{label}”",
-  "kagariLabelModeratorHidden": "Hidden by moderators"
+  "kagariLabelModeratorHidden": "Hidden by moderators",
+  "kagariModListTitle": "Moderation list",
+  "kagariModListFailed": "Couldn’t load the moderation list",
+  "kagariModListBy": "Moderation list by {name}",
+  "kagariModListMute": "Mute accounts",
+  "kagariModListUnmute": "Unmute list",
+  "kagariModListBlock": "Block accounts",
+  "kagariModListUnblock": "Unblock list",
+  "kagariModListBlockConfirm": "Block every account on this list. You and blocked accounts can’t see each other’s posts.",
+  "kagariModListMembers": "People {count}",
+  "kagariModListMuted": "Muted",
+  "kagariModListBlocked": "Blocked",
+  "kagariModerationSectionModLists": "Moderation lists",
+  "kagariModerationModListsEmpty": "You haven’t subscribed to any moderation lists"
 }

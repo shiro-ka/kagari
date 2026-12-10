@@ -11,9 +11,10 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariEmbed
 import dev.dimension.flare.ui.model.UiCard
 import dev.dimension.flare.ui.model.UiMedia
-import dev.dimension.flare.ui.route.DeeplinkRoute
 import dev.dimension.flare.ui.route.KagariFeedRoute
+import dev.dimension.flare.ui.route.KagariLabelerRoute
 import dev.dimension.flare.ui.route.KagariListRoute
+import dev.dimension.flare.ui.route.KagariModListRoute
 import dev.dimension.flare.ui.route.KagariStarterPackRoute
 import dev.dimension.flare.ui.route.toUri
 import io.ktor.http.decodeURLPart
@@ -75,7 +76,12 @@ internal fun kagariFindEmbed(
                 creatorHandle = list.creator.handle.handle,
                 avatar = list.avatar?.uri.toUiImage(),
                 likeCount = null,
-                url = KagariListRoute(accountKey = accountKey, uri = list.uri.atUri, title = list.name).toUri(),
+                url =
+                    if (list.purpose == Token.Modlist) {
+                        KagariModListRoute(accountKey = accountKey, uri = list.uri.atUri)
+                    } else {
+                        KagariListRoute(accountKey = accountKey, uri = list.uri.atUri, title = list.name)
+                    }.toUri(),
             )
         }
 
@@ -101,7 +107,7 @@ internal fun kagariFindEmbed(
                 creatorHandle = handle,
                 avatar = labeler.creator.avatar?.uri.toUiImage(),
                 likeCount = labeler.likeCount,
-                url = DeeplinkRoute.OpenLinkDirectly("https://bsky.app/profile/$handle").toUri(),
+                url = KagariLabelerRoute(accountKey = accountKey, labelerDid = labeler.creator.did.did).toUri(),
             )
         }
 

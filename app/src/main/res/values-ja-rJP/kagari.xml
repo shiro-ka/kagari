@@ -374,4 +374,17 @@
     <string name="kagari_labeler_subscribe_first">購読すると、ラベルごとに見え方を選べます</string>
     <string name="kagari_labeler_adult_locked">成人向けコンテンツを有効にすると変えられます</string>
     <string name="kagari_labeler_open">ラベラーの設定</string>
+    <string name="kagari_mod_list_title">モデレーションリスト</string>
+    <string name="kagari_mod_list_failed">モデレーションリストを読み込めませんでした</string>
+    <string name="kagari_mod_list_by">%1$s によるモデレーションリスト</string>
+    <string name="kagari_mod_list_mute">アカウントをミュート</string>
+    <string name="kagari_mod_list_unmute">ミュートをやめる</string>
+    <string name="kagari_mod_list_block">アカウントをブロック</string>
+    <string name="kagari_mod_list_unblock">ブロックをやめる</string>
+    <string name="kagari_mod_list_block_confirm">このリストに入っているアカウントをすべてブロックします。ブロックした相手とは、お互いの投稿が見えなくなります。</string>
+    <string name="kagari_mod_list_members">入っている人 %1$d</string>
+    <string name="kagari_mod_list_muted">ミュート中</string>
+    <string name="kagari_mod_list_blocked">ブロック中</string>
+    <string name="kagari_moderation_section_mod_lists">モデレーションリスト</string>
+    <string name="kagari_moderation_mod_lists_empty">購読しているモデレーションリストはありません</string>
 </resources>
