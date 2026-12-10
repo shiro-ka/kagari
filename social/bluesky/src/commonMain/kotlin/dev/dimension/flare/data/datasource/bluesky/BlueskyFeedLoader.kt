@@ -1,7 +1,6 @@
 package dev.dimension.flare.data.datasource.bluesky
 
 import app.bsky.actor.PreferencesUnion
-import app.bsky.actor.PutPreferencesRequest
 import app.bsky.actor.SavedFeed
 import app.bsky.actor.SavedFeedType
 import app.bsky.feed.GetFeedGeneratorQueryParams
@@ -115,92 +114,91 @@ internal class BlueskyFeedLoader(
 
     override suspend fun delete(listId: String) {
         val service = getService()
-        val currentPreferences = service.getPreferences().requireResponse()
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(listId)))
                 .requireResponse()
-        val newPreferences = currentPreferences.preferences.toMutableList()
-        val prefIndex = newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPref }
-        if (prefIndex != -1) {
-            val pref = newPreferences[prefIndex] as PreferencesUnion.SavedFeedsPref
-            val newPref =
-                pref.value.copy(
-                    saved =
-                        pref.value.saved
-                            .filterNot { it == feedInfo.view.uri }
-                            .toImmutableList(),
-                    pinned =
-                        pref.value.pinned
-                            .filterNot { it == feedInfo.view.uri }
-                            .toImmutableList(),
-                )
-            newPreferences[prefIndex] = PreferencesUnion.SavedFeedsPref(newPref)
-        }
-        val prefV2Index =
-            newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPrefV2 }
-        if (prefV2Index != -1) {
-            val pref = newPreferences[prefV2Index] as PreferencesUnion.SavedFeedsPrefV2
-            val newPref =
-                pref.value.copy(
-                    items =
-                        pref.value.items
-                            .filterNot { it.value == feedInfo.view.uri.atUri }
-                            .toImmutableList(),
-                )
-            newPreferences[prefV2Index] = PreferencesUnion.SavedFeedsPrefV2(newPref)
-        }
-        service.putPreferences(
-            request =
-                PutPreferencesRequest(
-                    preferences = newPreferences.toImmutableList(),
-                ),
+        service.kagariEditPreferences(
+            accountKey,
+            edit = { preferences ->
+                val newPreferences = preferences.toMutableList()
+                val prefIndex = newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPref }
+                if (prefIndex != -1) {
+                    val pref = newPreferences[prefIndex] as PreferencesUnion.SavedFeedsPref
+                    val newPref =
+                        pref.value.copy(
+                            saved =
+                                pref.value.saved
+                                    .filterNot { it == feedInfo.view.uri }
+                                    .toImmutableList(),
+                            pinned =
+                                pref.value.pinned
+                                    .filterNot { it == feedInfo.view.uri }
+                                    .toImmutableList(),
+                        )
+                    newPreferences[prefIndex] = PreferencesUnion.SavedFeedsPref(newPref)
+                }
+                val prefV2Index =
+                    newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPrefV2 }
+                if (prefV2Index != -1) {
+                    val pref = newPreferences[prefV2Index] as PreferencesUnion.SavedFeedsPrefV2
+                    val newPref =
+                        pref.value.copy(
+                            items =
+                                pref.value.items
+                                    .filterNot { it.value == feedInfo.view.uri.atUri }
+                                    .toImmutableList(),
+                        )
+                    newPreferences[prefV2Index] = PreferencesUnion.SavedFeedsPrefV2(newPref)
+                }
+                newPreferences
+            },
+            saved = {},
         )
     }
 
     suspend fun subscribe(feedUri: String) {
         val service = getService()
-        val currentPreferences = service.getPreferences().requireResponse()
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(feedUri)))
                 .requireResponse()
-        val newPreferences = currentPreferences.preferences.toMutableList()
-        val prefIndex = newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPref }
-        if (prefIndex != -1) {
-            val pref = newPreferences[prefIndex] as PreferencesUnion.SavedFeedsPref
-            val newPref =
-                pref.value.copy(
-                    saved = (pref.value.saved + feedInfo.view.uri).toImmutableList(),
-                    pinned = (pref.value.pinned + feedInfo.view.uri).toImmutableList(),
-                )
-            newPreferences[prefIndex] = PreferencesUnion.SavedFeedsPref(newPref)
-        }
-        val prefV2Index =
-            newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPrefV2 }
-        if (prefV2Index != -1) {
-            val pref = newPreferences[prefV2Index] as PreferencesUnion.SavedFeedsPrefV2
-            val newPref =
-                pref.value.copy(
-                    items =
-                        (
-                            pref.value.items +
-                                SavedFeed(
-                                    type = SavedFeedType.Feed,
-                                    value = feedInfo.view.uri.atUri,
-                                    pinned = true,
-                                    id = Uuid.random().toString(),
-                                )
-                        ).toImmutableList(),
-                )
-            newPreferences[prefV2Index] = PreferencesUnion.SavedFeedsPrefV2(newPref)
-        }
-
-        service.putPreferences(
-            request =
-                PutPreferencesRequest(
-                    preferences = newPreferences.toImmutableList(),
-                ),
+        service.kagariEditPreferences(
+            accountKey,
+            edit = { preferences ->
+                val newPreferences = preferences.toMutableList()
+                val prefIndex = newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPref }
+                if (prefIndex != -1) {
+                    val pref = newPreferences[prefIndex] as PreferencesUnion.SavedFeedsPref
+                    val newPref =
+                        pref.value.copy(
+                            saved = (pref.value.saved + feedInfo.view.uri).toImmutableList(),
+                            pinned = (pref.value.pinned + feedInfo.view.uri).toImmutableList(),
+                        )
+                    newPreferences[prefIndex] = PreferencesUnion.SavedFeedsPref(newPref)
+                }
+                val prefV2Index =
+                    newPreferences.indexOfFirst { it is PreferencesUnion.SavedFeedsPrefV2 }
+                if (prefV2Index != -1) {
+                    val pref = newPreferences[prefV2Index] as PreferencesUnion.SavedFeedsPrefV2
+                    val newPref =
+                        pref.value.copy(
+                            items =
+                                (
+                                    pref.value.items +
+                                        SavedFeed(
+                                            type = SavedFeedType.Feed,
+                                            value = feedInfo.view.uri.atUri,
+                                            pinned = true,
+                                            id = Uuid.random().toString(),
+                                        )
+                                ).toImmutableList(),
+                        )
+                    newPreferences[prefV2Index] = PreferencesUnion.SavedFeedsPrefV2(newPref)
+                }
+                newPreferences
+            },
+            saved = {},
         )
     }
 

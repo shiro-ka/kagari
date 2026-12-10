@@ -5,7 +5,6 @@ import app.bsky.actor.MutedWordActorTarget
 import app.bsky.actor.MutedWordTarget
 import app.bsky.actor.MutedWordsPref
 import app.bsky.actor.PreferencesUnion
-import app.bsky.actor.PutPreferencesRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
@@ -60,19 +59,21 @@ internal suspend fun BlueskyService.kagariUpdateMuteWords(
     add: List<KagariMuteWord> = emptyList(),
     remove: List<KagariMuteWord> = emptyList(),
 ): List<KagariMuteWord> {
-    val preferences = getPreferences().requireResponse().preferences
     val removedIds = remove.mapNotNull { it.id }.toSet()
     val removedValues = remove.filter { it.id == null }.map { it.value }.toSet()
-    val kept =
-        preferences
-            .filterIsInstance<PreferencesUnion.MutedWordsPref>()
-            .flatMap { it.value.items }
-            .filterNot { word -> if (word.id != null) word.id in removedIds else word.value in removedValues }
-    val next =
-        preferences.filterNot { it is PreferencesUnion.MutedWordsPref } +
-            PreferencesUnion.MutedWordsPref(MutedWordsPref(items = (kept + add.map { it.toMutedWord() }).toImmutableList()))
-    putPreferences(PutPreferencesRequest(preferences = next.toImmutableList()))
-    return kagariRememberMuteWords(accountKey, next)
+    return kagariEditPreferences(
+        accountKey,
+        edit = { preferences ->
+            val kept =
+                preferences
+                    .filterIsInstance<PreferencesUnion.MutedWordsPref>()
+                    .flatMap { it.value.items }
+                    .filterNot { word -> if (word.id != null) word.id in removedIds else word.value in removedValues }
+            preferences.filterNot { it is PreferencesUnion.MutedWordsPref } +
+                PreferencesUnion.MutedWordsPref(MutedWordsPref(items = (kept + add.map { it.toMutedWord() }).toImmutableList()))
+        },
+        saved = { kagariRememberMuteWords(accountKey, it) },
+    )
 }
 
 private fun KagariMuteWord.toMutedWord(): MutedWord =

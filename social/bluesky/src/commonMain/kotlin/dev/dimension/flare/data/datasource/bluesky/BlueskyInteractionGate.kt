@@ -60,7 +60,7 @@ internal fun blueskyInteractionGateConfig(
         },
         cachedDefault = { kagariGateDefaults[accountKey] },
         saveDefault = { gate ->
-            getService().kagariReplacePreference(PreferencesUnion.PostInteractionSettingsPref(gate.toPref()))
+            getService().kagariReplacePreference(accountKey, PreferencesUnion.PostInteractionSettingsPref(gate.toPref()))
             kagariGateDefaults.put(accountKey, gate)
         },
         loadLists = {

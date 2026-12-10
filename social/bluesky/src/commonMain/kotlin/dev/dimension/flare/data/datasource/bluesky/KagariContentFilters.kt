@@ -6,14 +6,11 @@ import app.bsky.actor.ContentLabelPrefVisibility
 import app.bsky.actor.LabelerPrefItem
 import app.bsky.actor.LabelersPref
 import app.bsky.actor.PreferencesUnion
-import app.bsky.actor.PutPreferencesRequest
 import com.atproto.label.Label
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import sh.christian.ozone.api.Did
 
 public enum class KagariLabelVisibility {
@@ -81,8 +78,6 @@ private data class KagariLabelHit(
 )
 
 private val kagariContentFilters = KagariAccountCache<KagariContentFilters>()
-
-private val kagariContentFiltersLock = Mutex()
 
 internal fun kagariContentFiltersFor(accountKey: MicroBlogKey): KagariContentFilters? = kagariContentFilters[accountKey]
 
@@ -228,12 +223,11 @@ internal suspend fun BlueskyService.kagariUpdateContentFilters(
     accountKey: MicroBlogKey,
     change: KagariContentFiltersChange,
 ): KagariContentFilters =
-    kagariContentFiltersLock.withLock {
-        val preferences = getPreferences().requireResponse().preferences
-        val next = kagariApplyChange(preferences, change)
-        putPreferences(PutPreferencesRequest(preferences = next.toImmutableList()))
-        kagariRememberContentFilters(accountKey, next)
-    }
+    kagariEditPreferences(
+        accountKey,
+        edit = { kagariApplyChange(it, change) },
+        saved = { kagariRememberContentFilters(accountKey, it) },
+    )
 
 private fun kagariApplyChange(
     preferences: List<PreferencesUnion>,

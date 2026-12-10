@@ -11,6 +11,9 @@ import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -45,13 +48,31 @@ internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagari
         .preferences
         .filterIsInstance<T>()
 
-internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagariReplacePreference(pref: T) {
-    val others =
-        getPreferences()
-            .requireResponse()
-            .preferences
-            .filterNot { it is T }
-    putPreferences(PutPreferencesRequest(preferences = (others + pref).toImmutableList()))
+private val kagariPreferencesLocks = MutableStateFlow<Map<MicroBlogKey, Mutex>>(emptyMap())
+
+internal suspend fun <R> BlueskyService.kagariEditPreferences(
+    accountKey: MicroBlogKey,
+    edit: (List<PreferencesUnion>) -> List<PreferencesUnion>,
+    saved: (List<PreferencesUnion>) -> R,
+): R =
+    kagariPreferencesLocks
+        .updateAndGet { if (accountKey in it) it else it + (accountKey to Mutex()) }
+        .getValue(accountKey)
+        .withLock {
+            val next = edit(getPreferences().requireResponse().preferences)
+            putPreferences(PutPreferencesRequest(preferences = next.toImmutableList())).requireResponse()
+            saved(next)
+        }
+
+internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagariReplacePreference(
+    accountKey: MicroBlogKey,
+    pref: T,
+) {
+    kagariEditPreferences(
+        accountKey,
+        edit = { preferences -> preferences.filterNot { it is T } + pref },
+        saved = {},
+    )
 }
 
 internal class KagariRecord<T>(
