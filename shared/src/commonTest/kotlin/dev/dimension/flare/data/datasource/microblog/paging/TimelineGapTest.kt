@@ -2381,6 +2381,48 @@ class TimelineGapTest : RobolectricTest() {
         }
 
     @Test
+    fun refreshWaitsForAGapPageOnTheSameSession() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val requests = mutableListOf<PagingRequest>()
+            var response = PagingResult<UiTimelineV2>(listOf(post(10)), nextKey = "tail")
+            val home =
+                TimelineRemoteMediator(
+                    object : CacheableRemoteLoader<UiTimelineV2> {
+                        override val pagingKey = "home"
+
+                        override suspend fun load(
+                            pageSize: Int,
+                            request: PagingRequest,
+                        ): PagingResult<UiTimelineV2> {
+                            requests += request
+                            if (request is PagingRequest.Append) gate.await()
+                            return response
+                        }
+                    },
+                    database,
+                    false,
+                    retainHistory = true,
+                    refreshSession = HomeTimelineRefreshSessions().forTimeline("home", "home"),
+                )
+            home.load(LoadType.REFRESH, state)
+            response = PagingResult(listOf(post(0)), nextKey = "gap")
+            home.load(LoadType.REFRESH, state)
+            val gap = contents().filterIsInstance<UiTimelineV2.Gap>().single()
+            requests.clear()
+            response = PagingResult(listOf(post(1)))
+            val filling = launch { home.loadGap(gap) }
+            runCurrent()
+            val refresh = async { home.load(LoadType.REFRESH, state) }
+            runCurrent()
+            assertEquals(listOf<PagingRequest>(PagingRequest.Append("gap")), requests)
+            gate.complete(Unit)
+            filling.join()
+            assertIs<RemoteMediator.MediatorResult.Success>(refresh.await())
+            assertEquals(PagingRequest.Refresh, requests.last())
+        }
+
+    @Test
     fun deletingAnAccountRemovesItsOpaqueGapContinuationAndRejectsTheOldMediator() =
         runTest {
             val account = MicroBlogKey("reader", "example.com")

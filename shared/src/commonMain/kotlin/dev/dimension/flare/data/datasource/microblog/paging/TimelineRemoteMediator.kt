@@ -373,7 +373,7 @@ internal open class TimelineRemoteMediator(
             }
             val page =
                 try {
-                    loadGapPage(current, pageSize, insist = !waits)
+                    withRefreshLock(held = continuing) { loadGapPage(current, pageSize, insist = !waits) }
                 } catch (error: Exception) {
                     if (error is kotlinx.coroutines.CancellationException || current === gap) throw error
                     return GapLoadResult(insertedKeys.distinct(), error)
@@ -389,6 +389,14 @@ internal open class TimelineRemoteMediator(
             current = next
             waits = true
         }
+    }
+
+    private suspend fun <T> withRefreshLock(
+        held: Boolean,
+        block: suspend () -> T,
+    ): T {
+        val mutex = refreshSession?.mutex
+        return if (held || mutex == null) block() else mutex.withLock { block() }
     }
 
     private fun canContinueGapFill(gap: UiTimelineV2.Gap): Boolean =
