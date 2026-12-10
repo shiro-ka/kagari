@@ -724,17 +724,34 @@ class SendDraftUseCaseTest : RobolectricTest() {
 
             val draft = assertNotNull(repository.draft("resend-missing-account").first())
             assertEquals(DraftTargetStatus.FAILED, draft.targets.single().status)
-            assertEquals(
-                listOf(
-                    ComposeProgressState.Progress(0, 0),
-                    ComposeProgressState.Success,
-                ),
-                progresses,
-            )
+            assertTrue(progresses.isEmpty())
         }
 
     @Test
-    fun resendAllSendingTargetsOnlyEmitsProgressAndSuccess() =
+    fun concurrentResendsSendEachTargetOnce() =
+        runTest {
+            val account = mastodonAccount("alice", "mastodon.social")
+            saveDraftGroup(
+                groupId = "resend-twice",
+                content = sampleContent("twice"),
+                targets =
+                    listOf(
+                        SaveDraftTarget(accountKey = account.accountKey, status = DraftTargetStatus.FAILED),
+                    ),
+            )
+            val release = CompletableDeferred<Unit>()
+            val sent = mutableListOf<SentCompose>()
+            val useCase = testUseCase(sent = sent, findAccount = { account }) { _, _, _ -> release.await() }
+            val first = launch { useCase("resend-twice") {} }
+            val second = launch { useCase("resend-twice") {} }
+            second.join()
+            release.complete(Unit)
+            first.join()
+            assertEquals(1, sent.size)
+        }
+
+    @Test
+    fun resendAllSendingTargetsEmitsNothing() =
         runTest {
             val account = mastodonAccount("alice", "mastodon.social")
             saveDraftGroup(
@@ -753,13 +770,7 @@ class SendDraftUseCaseTest : RobolectricTest() {
             advanceUntilIdle()
 
             assertTrue(sent.isEmpty())
-            assertEquals(
-                listOf(
-                    ComposeProgressState.Progress(0, 0),
-                    ComposeProgressState.Success,
-                ),
-                progresses,
-            )
+            assertTrue(progresses.isEmpty())
             assertEquals(
                 DraftTargetStatus.SENDING,
                 repository

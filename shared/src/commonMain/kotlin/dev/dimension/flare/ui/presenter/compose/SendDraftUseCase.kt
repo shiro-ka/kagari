@@ -23,6 +23,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -51,6 +53,8 @@ internal class SendDraftUseCase(
         composeDraft = accountRepository::publish,
         composeThread = accountRepository::kagariPublishThread,
     )
+
+    private val claimMutex = Mutex()
 
     suspend operator fun invoke(
         bundle: ComposeDraftBundle,
@@ -101,20 +105,35 @@ internal class SendDraftUseCase(
         onUpload: (ComposeUploadProgress) -> Unit = {},
         progress: suspend (ComposeProgressState) -> Unit,
     ) {
-        val draft = draftRepository.draft(groupId).firstOrNull() ?: return
-        val medias = draftMediaStore.restore(draft.medias)
         val datas =
-            draft.targets
-                .filter { it.status != DraftTargetStatus.SENDING }
-                .mapNotNull { target ->
-                    findAccount(target.accountKey)?.let { account ->
-                        ComposeTargetData(
-                            account = account,
-                            data = draft.content.toComposeData(medias = medias),
-                            threadResume = draft.content.kagariThreadPosted[target.accountKey.toString()],
+            claimMutex.withLock {
+                val draft = draftRepository.draft(groupId).firstOrNull() ?: return
+                val targets =
+                    draft.targets
+                        .filter { it.status != DraftTargetStatus.SENDING }
+                        .mapNotNull { target -> findAccount(target.accountKey)?.let { target to it } }
+                if (targets.isEmpty()) return
+                val medias = draftMediaStore.restore(draft.medias)
+                val now = Clock.System.now().toEpochMilliseconds()
+                withContext(NonCancellable) {
+                    targets.forEach { (target, _) ->
+                        draftRepository.updateTargetStatus(
+                            groupId = groupId,
+                            accountKey = target.accountKey,
+                            status = DraftTargetStatus.SENDING,
+                            attemptCount = 1,
+                            lastAttemptAt = now,
                         )
                     }
                 }
+                targets.map { (target, account) ->
+                    ComposeTargetData(
+                        account = account,
+                        data = draft.content.toComposeData(medias = medias),
+                        threadResume = draft.content.kagariThreadPosted[target.accountKey.toString()],
+                    )
+                }
+            }
         withCancellationRecovery(groupId, datas.map { it.account.accountKey }) { pendingTargets ->
             sendDatas(
                 targets = datas,
