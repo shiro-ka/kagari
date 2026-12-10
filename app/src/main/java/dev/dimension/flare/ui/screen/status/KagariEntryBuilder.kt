@@ -5,6 +5,8 @@ import dev.dimension.flare.ui.route.KagariModListScreenRoute
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.dimension.flare.model.AccountType
+import dev.dimension.flare.ui.route.Route
 import androidx.navigation3.scene.DialogSceneStrategy
 import dev.dimension.flare.ui.component.BottomSheetSceneStrategy
 import dev.dimension.flare.ui.route.KagariDetachQuoteDialogRoute
@@ -29,7 +31,10 @@ import dev.dimension.flare.ui.screen.status.action.KagariPixivBookmarkSheet
 import dev.dimension.flare.ui.screen.status.action.KagariInteractionGateDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
-internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(onBack: () -> Unit) {
+internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(
+    navigate: (Route) -> Unit,
+    onBack: () -> Unit,
+) {
     entry<KagariPixivBookmarkSheetRoute>(
         metadata = BottomSheetSceneStrategy.bottomSheet(expandFully = true),
     ) { args ->
@@ -132,6 +137,9 @@ internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(onBack: () -> Unit) {
             accountKey = args.accountKey,
             uri = args.uri,
             onBack = onBack,
+            onEditMembers = { listUri ->
+                navigate(Route.Lists.EditMember(AccountType.Specific(args.accountKey), listUri))
+            },
         )
     }
 }

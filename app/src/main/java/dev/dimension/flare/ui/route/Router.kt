@@ -108,7 +108,7 @@ internal fun Router(
                 serviceSelectEntryBuilder(stableNavigate, stableOnBack)
                 settingsSelectEntryBuilder(stableNavigate, stableOnBack)
                 statusEntryBuilder(stableNavigate, stableOnBack)
-                kagariEntryBuilder(stableOnBack)
+                kagariEntryBuilder(stableNavigate, stableOnBack)
                 kagariSettingsEntryBuilder(stableNavigate, stableOnBack)
                 misskeyEntryBuilder(stableNavigate, stableOnBack)
             }

@@ -164,6 +164,16 @@
     <string name="kagari_starter_pack_follow_failed">Some follows failed</string>
     <string name="kagari_starter_pack_members">People %1$d</string>
     <string name="kagari_starter_pack_feeds">Feeds %1$d</string>
+    <string name="kagari_starter_pack_name">Name</string>
+    <string name="kagari_starter_pack_description">Description</string>
+    <string name="kagari_starter_pack_create">Create a starter pack</string>
+    <string name="kagari_starter_pack_create_confirm">Create</string>
+    <string name="kagari_starter_pack_edit">Edit</string>
+    <string name="kagari_starter_pack_edit_members">Edit people</string>
+    <string name="kagari_starter_pack_delete">Delete</string>
+    <string name="kagari_starter_pack_delete_confirm">Delete this starter pack? The list of people in it is deleted too.</string>
+    <string name="kagari_starter_pack_save">Save</string>
+    <string name="kagari_starter_pack_save_failed">Could not save the starter pack</string>
     <string name="kagari_dm_copy">Copy message text</string>
     <string name="kagari_dm_delete_for_me">Delete for me</string>
     <string name="kagari_dm_reaction_input">React with an emoji</string>

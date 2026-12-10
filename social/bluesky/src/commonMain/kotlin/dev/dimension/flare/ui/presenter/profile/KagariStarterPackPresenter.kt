@@ -8,8 +8,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.bluesky.KagariStarterPackDetail
+import dev.dimension.flare.data.datasource.bluesky.kagariCreateStarterPack
+import dev.dimension.flare.data.datasource.bluesky.kagariDeleteStarterPack
 import dev.dimension.flare.data.datasource.bluesky.kagariFollow
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadStarterPack
+import dev.dimension.flare.data.datasource.bluesky.kagariUpdateStarterPack
+import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -37,9 +41,33 @@ public class KagariStarterPackPresenter(
         var detail by remember { mutableStateOf<UiState<KagariStarterPackDetail>>(UiState.Loading()) }
         var followed by remember { mutableStateOf(emptySet<MicroBlogKey>()) }
         var following by remember { mutableStateOf(emptySet<MicroBlogKey>()) }
-        LaunchedEffect(bluesky, uri) {
+        var reload by remember { mutableStateOf(0) }
+        var saving by remember { mutableStateOf(false) }
+        LaunchedEffect(bluesky, uri, reload) {
             val source = bluesky ?: return@LaunchedEffect
-            detail = kagariLoadState { source.kagariService().kagariLoadStarterPack(accountKey, uri) }
+            val loaded = kagariLoadState { source.kagariService().kagariLoadStarterPack(accountKey, uri) }
+            loaded.takeSuccess()?.let { pack ->
+                val listUri = pack.listUri
+                if (pack.mine && listUri != null) {
+                    runCatching { source.listMemberHandler.kagariReplaceMembers(listUri, pack.listProfiles) }
+                }
+            }
+            detail = loaded
+        }
+
+        fun edit(
+            onResult: (Boolean) -> Unit,
+            block: suspend (BlueskyService) -> Unit,
+        ) {
+            val source = bluesky ?: return onResult(false)
+            saving = true
+            scope.launch {
+                val ok = runCatching { block(source.kagariService()) }.isSuccess
+                withContext(Dispatchers.Main) {
+                    saving = false
+                    onResult(ok)
+                }
+            }
         }
 
         fun followUsers(
@@ -77,6 +105,26 @@ public class KagariStarterPackPresenter(
             override val followed: Set<MicroBlogKey> = followed
             override val following: Set<MicroBlogKey> = following
             override val notFollowingCount: Int = notFollowing.size
+            override val saving: Boolean = saving
+
+            override fun refresh() {
+                reload++
+            }
+
+            override fun update(
+                name: String,
+                description: String?,
+                onResult: (Boolean) -> Unit,
+            ) {
+                edit({ ok ->
+                    if (ok) reload++
+                    onResult(ok)
+                }) { it.kagariUpdateStarterPack(accountKey, uri, name, description) }
+            }
+
+            override fun delete(onResult: (Boolean) -> Unit) {
+                edit(onResult) { it.kagariDeleteStarterPack(accountKey, uri) }
+            }
 
             override fun follow(
                 userKey: MicroBlogKey,
@@ -98,6 +146,17 @@ public interface KagariStarterPackState {
     public val followed: Set<MicroBlogKey>
     public val following: Set<MicroBlogKey>
     public val notFollowingCount: Int
+    public val saving: Boolean
+
+    public fun refresh()
+
+    public fun update(
+        name: String,
+        description: String?,
+        onResult: (Boolean) -> Unit,
+    )
+
+    public fun delete(onResult: (Boolean) -> Unit)
 
     public fun follow(
         userKey: MicroBlogKey,
@@ -105,4 +164,49 @@ public interface KagariStarterPackState {
     )
 
     public fun followAll(onResult: (Int) -> Unit)
+}
+
+public class KagariStarterPackCreatePresenter(
+    private val accountKey: MicroBlogKey,
+) : PresenterBase<KagariStarterPackCreateState>() {
+    private val scope by koinInject<CoroutineScope>()
+    private val accountService: AccountService by koinInject()
+
+    @Composable
+    override fun body(): KagariStarterPackCreateState {
+        val bluesky = accountService.rememberKagariBluesky(AccountType.Specific(accountKey))
+        var saving by remember { mutableStateOf(false) }
+        return object : KagariStarterPackCreateState {
+            override val available: Boolean = bluesky != null
+            override val saving: Boolean = saving
+
+            override fun create(
+                name: String,
+                description: String?,
+                onResult: (String?) -> Unit,
+            ) {
+                val source = bluesky ?: return onResult(null)
+                saving = true
+                scope.launch {
+                    val uri = runCatching { source.kagariService().kagariCreateStarterPack(accountKey, name, description) }.getOrNull()
+                    withContext(Dispatchers.Main) {
+                        saving = false
+                        onResult(uri)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Immutable
+public interface KagariStarterPackCreateState {
+    public val available: Boolean
+    public val saving: Boolean
+
+    public fun create(
+        name: String,
+        description: String?,
+        onResult: (String?) -> Unit,
+    )
 }

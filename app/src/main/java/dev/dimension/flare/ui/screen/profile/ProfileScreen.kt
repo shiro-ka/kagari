@@ -112,6 +112,7 @@ import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.model.onError
 import dev.dimension.flare.ui.model.onLoading
 import dev.dimension.flare.ui.model.onSuccess
+import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.model.takeSuccessOr
 import dev.dimension.flare.ui.presenter.home.TimelinePresenter
 import dev.dimension.flare.ui.presenter.home.TimelineState
@@ -588,6 +589,7 @@ internal fun ProfileScreen(
                                                         id = tab.id,
                                                         presenter = tab.presenter,
                                                         bottomPadding = it.calculateBottomPadding(),
+                                                        mine = state.state.isMe.takeSuccess() == true,
                                                     )
                                                 }
 

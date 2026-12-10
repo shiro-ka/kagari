@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.dimension.flare.R
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
@@ -52,6 +54,7 @@ internal fun KagariStarterPackScreen(
     accountKey: MicroBlogKey,
     uri: String,
     onBack: () -> Unit,
+    onEditMembers: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -59,6 +62,16 @@ internal fun KagariStarterPackScreen(
         remember(accountKey, uri) { KagariStarterPackPresenter(accountKey, uri) }.invoke()
     }
     var confirmFollowAll by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var membersOpened by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (membersOpened) {
+            membersOpened = false
+            state.refresh()
+        }
+    }
+    val saveFailed = stringResource(R.string.kagari_starter_pack_save_failed)
     val failedText = stringResource(R.string.kagari_starter_pack_follow_failed)
     val onFollowResult: (Int) -> Unit = { failed ->
         if (failed > 0) kagariToast(context, failedText)
@@ -108,11 +121,33 @@ internal fun KagariStarterPackScreen(
                             pack.description?.takeIf { it.isNotBlank() }?.let {
                                 Text(text = it)
                             }
-                            Button(
-                                enabled = state.notFollowingCount > 0 && state.following.isEmpty(),
-                                onClick = { confirmFollowAll = true },
-                            ) {
-                                Text(text = stringResource(R.string.kagari_starter_pack_follow_all))
+                            if (pack.mine) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(enabled = !state.saving, onClick = { editing = true }) {
+                                        Text(text = stringResource(R.string.kagari_starter_pack_edit))
+                                    }
+                                    pack.listUri?.let { listUri ->
+                                        OutlinedButton(
+                                            enabled = !state.saving,
+                                            onClick = {
+                                                membersOpened = true
+                                                onEditMembers(listUri)
+                                            },
+                                        ) {
+                                            Text(text = stringResource(R.string.kagari_starter_pack_edit_members))
+                                        }
+                                    }
+                                    OutlinedButton(enabled = !state.saving, onClick = { confirmDelete = true }) {
+                                        Text(text = stringResource(R.string.kagari_starter_pack_delete))
+                                    }
+                                }
+                            } else {
+                                Button(
+                                    enabled = state.notFollowingCount > 0 && state.following.isEmpty(),
+                                    onClick = { confirmFollowAll = true },
+                                ) {
+                                    Text(text = stringResource(R.string.kagari_starter_pack_follow_all))
+                                }
                             }
                         }
                         HorizontalDivider()
@@ -205,6 +240,38 @@ internal fun KagariStarterPackScreen(
                 }
             }
         }
+    }
+
+    val loaded = (state.detail as? UiState.Success)?.data
+    if (editing && loaded != null) {
+        KagariStarterPackEditDialog(
+            title = stringResource(R.string.kagari_starter_pack_edit),
+            confirmText = stringResource(R.string.kagari_starter_pack_save),
+            saving = state.saving,
+            initialName = loaded.name,
+            initialDescription = loaded.description.orEmpty(),
+            onConfirm = { name, description ->
+                state.update(name, description) { ok ->
+                    if (ok) editing = false else kagariToast(context, saveFailed)
+                }
+            },
+            onDismissRequest = { editing = false },
+        )
+    }
+
+    if (confirmDelete) {
+        KagariConfirmDialog(
+            text = stringResource(R.string.kagari_starter_pack_delete_confirm),
+            confirmText = stringResource(R.string.kagari_starter_pack_delete),
+            confirmEnabled = !state.saving,
+            onConfirm = {
+                state.delete { ok ->
+                    confirmDelete = false
+                    if (ok) onBack() else kagariToast(context, saveFailed)
+                }
+            },
+            onDismissRequest = { confirmDelete = false },
+        )
     }
 
     if (confirmFollowAll) {

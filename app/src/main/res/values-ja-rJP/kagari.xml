@@ -163,6 +163,16 @@
     <string name="kagari_starter_pack_follow_failed">フォローできなかった人がいます</string>
     <string name="kagari_starter_pack_members">入っている人 %1$d</string>
     <string name="kagari_starter_pack_feeds">フィード %1$d</string>
+    <string name="kagari_starter_pack_name">名前</string>
+    <string name="kagari_starter_pack_description">説明</string>
+    <string name="kagari_starter_pack_create">スターターパックを作る</string>
+    <string name="kagari_starter_pack_create_confirm">作る</string>
+    <string name="kagari_starter_pack_edit">編集</string>
+    <string name="kagari_starter_pack_edit_members">メンバーを編集</string>
+    <string name="kagari_starter_pack_delete">削除</string>
+    <string name="kagari_starter_pack_delete_confirm">このスターターパックを削除しますか？中のメンバーのリストも消えます。</string>
+    <string name="kagari_starter_pack_save">保存</string>
+    <string name="kagari_starter_pack_save_failed">スターターパックを保存できませんでした</string>
     <string name="kagari_dm_copy">メッセージのテキストをコピー</string>
     <string name="kagari_dm_delete_for_me">自分宛を削除</string>
     <string name="kagari_dm_reaction_input">絵文字でリアクション</string>
