@@ -13,6 +13,8 @@ import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
 import dev.dimension.flare.data.datasource.microblog.KagariNewestFirstPostsSearch
+import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
+import dev.dimension.flare.data.datasource.microblog.KagariSocketTarget
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
 import dev.dimension.flare.data.datasource.microblog.NotificationTimelineDataSource
 import dev.dimension.flare.data.datasource.microblog.PostDetailFilter
@@ -36,6 +38,7 @@ import dev.dimension.flare.data.datasource.microblog.handler.PostEventHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostHandler
 import dev.dimension.flare.data.datasource.microblog.handler.RelationHandler
 import dev.dimension.flare.data.datasource.microblog.handler.UserHandler
+import dev.dimension.flare.data.datasource.microblog.kagariWebSocketSignal
 import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
@@ -82,6 +85,7 @@ import dev.dimension.flare.ui.model.asText
 import dev.dimension.flare.ui.model.mapper.render
 import dev.dimension.flare.ui.presenter.compose.ComposeStatus
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import io.ktor.http.encodeURLParameter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -90,6 +94,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -107,7 +113,9 @@ private val MEDIA_COMPRESSION =
 internal class MisskeyDataSource(
     override val accountKey: MicroBlogKey,
     serviceProvider: Lazy<MisskeyService>,
+    private val kagariCredentialFlow: Flow<MisskeyCredential>? = null,
 ) : AuthenticatedMicroblogDataSource,
+    KagariRealtimeSource,
     KagariNewestFirstPostsSearch,
     NotificationTimelineDataSource,
     ComposeDataSource,
@@ -132,7 +140,23 @@ internal class MisskeyDataSource(
                 accessTokenFlow = credentialFlow.map { it.accessToken },
             )
         },
+        credentialFlow,
     )
+
+    override fun kagariHomeNewPosts(): Flow<Unit> {
+        val credentials = kagariCredentialFlow ?: return emptyFlow()
+        return kagariWebSocketSignal(
+            proxy = ProxyRef.forAccount(accountKey),
+            target = {
+                val credential = credentials.first()
+                KagariSocketTarget(
+                    url = "wss://${credential.host}/streaming?i=${credential.accessToken.encodeURLParameter()}",
+                    messages = listOf(KAGARI_MISSKEY_HOME_CONNECT),
+                )
+            },
+            matches = { it.contains("\"type\":\"note\"") },
+        )
+    }
 
     private val imageCompressor: ImageCompressor by koinInject()
     private val service by serviceProvider
@@ -1081,3 +1105,6 @@ internal class MisskeyDataSource(
             id = id,
         )
 }
+
+private const val KAGARI_MISSKEY_HOME_CONNECT =
+    "{\"type\":\"connect\",\"body\":{\"channel\":\"homeTimeline\",\"id\":\"kagari-home\"}}"

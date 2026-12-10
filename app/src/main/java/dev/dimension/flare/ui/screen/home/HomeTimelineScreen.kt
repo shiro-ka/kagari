@@ -99,14 +99,14 @@ import compose.icons.fontawesomeicons.solid.CaretDown
 import compose.icons.fontawesomeicons.solid.Check
 import compose.icons.fontawesomeicons.solid.Sliders
 import compose.icons.fontawesomeicons.solid.TableList
-import dev.dimension.flare.data.model.tab.kagariHasMultipleAccounts
-import dev.dimension.flare.ui.component.LocalKagariMixedTimeline
 import dev.dimension.flare.R
 import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.TimelineDisplayMode
 import dev.dimension.flare.data.model.tab.UiTimelineTabItem
+import dev.dimension.flare.data.model.tab.kagariHasMultipleAccounts
+import dev.dimension.flare.data.model.tab.kagariRealtimeSignal
 import dev.dimension.flare.data.model.tab.resolveTimelineAppearance
 import dev.dimension.flare.ui.common.plus
 import dev.dimension.flare.ui.component.AvatarComponent
@@ -120,9 +120,11 @@ import dev.dimension.flare.ui.component.LocalBottomBarCoverage
 import dev.dimension.flare.ui.component.LocalBottomBarShowing
 import dev.dimension.flare.ui.component.LocalFabCompanion
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
+import dev.dimension.flare.ui.component.LocalKagariMixedTimeline
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RefreshContainer
 import dev.dimension.flare.ui.component.TabIcon
+import dev.dimension.flare.ui.component.Text as FlareText
 import dev.dimension.flare.ui.component.fitBottomBarCoverage
 import dev.dimension.flare.ui.component.platform.LocalWindowSizeClass
 import dev.dimension.flare.ui.component.platform.WindowSizeClass
@@ -150,9 +152,9 @@ import dev.dimension.flare.ui.route.Router
 import dev.dimension.flare.ui.theme.isLightTheme
 import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import moe.tlaster.precompose.molecule.producePresenter
-import dev.dimension.flare.ui.component.Text as FlareText
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -599,6 +601,8 @@ private fun HomeTabDropdown(
 
 private const val MAX_SCROLLABLE_HOME_TABS = 10
 
+private const val KAGARI_REALTIME_REFRESH_GAP_MS = 15_000L
+
 @Composable
 internal fun TimelineItemContent(
     item: UiTimelineTabItem,
@@ -684,11 +688,21 @@ private fun KagariTimelineItemContentBody(
     LaunchedEffect(isCurrentlyVisible) {
         if (!isCurrentlyVisible) latestState.reading?.savePosition()
     }
-    LaunchedEffect(isHomeTimeline, autoRefreshInterval, isCurrentlyVisible, lifecycleOwner) {
+    LaunchedEffect(item, isHomeTimeline, autoRefreshInterval, isCurrentlyVisible, lifecycleOwner) {
         if (!isHomeTimeline || !isCurrentlyVisible || autoRefreshInterval == TimelineAutoRefreshInterval.DISABLED) {
             return@LaunchedEffect
         }
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (autoRefreshInterval == TimelineAutoRefreshInterval.REALTIME) {
+                launch {
+                    item.kagariRealtimeSignal().conflate().collect {
+                        if (!latestState.isRefreshing) {
+                            latestState.refreshSuspend()
+                        }
+                        delay(KAGARI_REALTIME_REFRESH_GAP_MS)
+                    }
+                }
+            }
             while (true) {
                 delay(autoRefreshInterval.minutes * 60_000L)
                 if (!latestState.isRefreshing) {

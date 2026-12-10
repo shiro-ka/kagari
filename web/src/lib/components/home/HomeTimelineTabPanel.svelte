@@ -95,6 +95,7 @@
 			case 'ONE_MINUTE':
 				return 60_000;
 			case 'FIVE_MINUTES':
+			case 'REALTIME':
 				return 5 * 60_000;
 			case 'FIFTEEN_MINUTES':
 				return 15 * 60_000;

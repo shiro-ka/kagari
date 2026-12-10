@@ -267,6 +267,7 @@ internal fun KagariTimelineSettingsScreen(onBack: () -> Unit) {
                 items =
                     persistentMapOf(
                         TimelineAutoRefreshInterval.DISABLED to stringResource(id = R.string.settings_auto_refresh_disabled),
+                        TimelineAutoRefreshInterval.REALTIME to stringResource(id = R.string.kagari_settings_auto_refresh_realtime),
                         TimelineAutoRefreshInterval.ONE_MINUTE to stringResource(id = R.string.settings_auto_refresh_one_minute),
                         TimelineAutoRefreshInterval.FIVE_MINUTES to stringResource(id = R.string.settings_auto_refresh_five_minutes),
                         TimelineAutoRefreshInterval.FIFTEEN_MINUTES to

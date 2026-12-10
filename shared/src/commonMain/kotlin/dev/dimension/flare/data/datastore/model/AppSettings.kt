@@ -157,4 +157,5 @@ public enum class TimelineAutoRefreshInterval(
     THIRTY_MINUTES(30),
     ONE_HOUR(60),
     ONE_MINUTE(1),
+    REALTIME(5),
 }

@@ -400,4 +400,5 @@
     <string name="kagari_mod_list_blocked">Blocked</string>
     <string name="kagari_moderation_section_mod_lists">Moderation lists</string>
     <string name="kagari_moderation_mod_lists_empty">You haven’t subscribed to any moderation lists</string>
+    <string name="kagari_settings_auto_refresh_realtime">When new posts arrive (Bluesky, Misskey, Mastodon)</string>
 </resources>

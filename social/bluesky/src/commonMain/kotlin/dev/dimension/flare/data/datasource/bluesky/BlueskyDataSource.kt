@@ -1,10 +1,5 @@
 package dev.dimension.flare.data.datasource.bluesky
 
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
-import dev.dimension.flare.ui.model.mapper.kagariShortenBlueskyLinkText
-import app.bsky.actor.SearchActorsTypeaheadQueryParams
-
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingData
@@ -13,10 +8,12 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import app.bsky.actor.GetProfileQueryParams
+import app.bsky.actor.SearchActorsTypeaheadQueryParams
 import app.bsky.bookmark.CreateBookmarkRequest
 import app.bsky.bookmark.DeleteBookmarkRequest
-import app.bsky.embed.ImagesImage
+import app.bsky.embed.External as ExternalEmbed
 import app.bsky.embed.ExternalExternal
+import app.bsky.embed.ImagesImage
 import app.bsky.embed.Record
 import app.bsky.feed.GetPostsQueryParams
 import app.bsky.feed.GetQuotesSort
@@ -39,15 +36,20 @@ import dev.dimension.flare.common.graphemeCount
 import dev.dimension.flare.data.datasource.microblog.ActionMenu
 import dev.dimension.flare.data.datasource.microblog.AuthenticatedMicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
-import dev.dimension.flare.data.datasource.microblog.KagariComposeLinks
-import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
-import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
-import dev.dimension.flare.data.datasource.microblog.InteractionGate
 import dev.dimension.flare.data.datasource.microblog.DirectMessageDataSource
+import dev.dimension.flare.data.datasource.microblog.InteractionGate
+import dev.dimension.flare.data.datasource.microblog.KagariComposeLinks
+import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
+import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
+import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
+import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
+import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
+import dev.dimension.flare.data.datasource.microblog.KagariSortableSearch
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
 import dev.dimension.flare.data.datasource.microblog.NotificationTimelineDataSource
 import dev.dimension.flare.data.datasource.microblog.PostDetailFilter
@@ -57,6 +59,7 @@ import dev.dimension.flare.data.datasource.microblog.PostDetailTabs
 import dev.dimension.flare.data.datasource.microblog.PostEvent
 import dev.dimension.flare.data.datasource.microblog.ProfileTab
 import dev.dimension.flare.data.datasource.microblog.SearchOperation
+import dev.dimension.flare.data.datasource.microblog.composeMediaProgress
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariAddableTimelineTabSection
 import dev.dimension.flare.data.datasource.microblog.datasource.ListDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.NotificationDataSource
@@ -79,11 +82,6 @@ import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.notSupported
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
-import dev.dimension.flare.data.datasource.microblog.composeMediaProgress
-import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
-import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
-import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
-import dev.dimension.flare.data.datasource.microblog.KagariSortableSearch
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
@@ -123,6 +121,7 @@ import dev.dimension.flare.ui.model.mapper.blueskyReblog
 import dev.dimension.flare.ui.model.mapper.bskyJson
 import dev.dimension.flare.ui.model.mapper.kagariBlueskyFirstLink
 import dev.dimension.flare.ui.model.mapper.kagariBlueskyHighlights
+import dev.dimension.flare.ui.model.mapper.kagariShortenBlueskyLinkText
 import dev.dimension.flare.ui.model.mapper.kagariShortenBlueskyLinks
 import dev.dimension.flare.ui.model.mapper.parseBskyFacets
 import dev.dimension.flare.ui.model.mapper.render
@@ -135,14 +134,16 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
@@ -153,7 +154,6 @@ import sh.christian.ozone.api.RKey
 import sh.christian.ozone.api.Uri
 import sh.christian.ozone.api.model.JsonContent
 import sh.christian.ozone.api.model.JsonContent.Companion.encodeAsJsonContent
-import app.bsky.embed.External as ExternalEmbed
 import kotlin.time.Clock
 
 private const val AT_PROTO_PERSONAL_DATA_SERVER = "AtprotoPersonalDataServer"
@@ -172,6 +172,7 @@ internal class BlueskyDataSource(
     private val credentialFlow: Flow<BlueskyCredential>,
     private val updateCredential: suspend (BlueskyCredential) -> Unit,
 ) : AuthenticatedMicroblogDataSource,
+    KagariRealtimeSource,
     NotificationTimelineDataSource,
     ComposeDataSource,
     NotificationDataSource,
@@ -196,6 +197,8 @@ internal class BlueskyDataSource(
     private val mutex = Mutex(locked = false)
 
     internal suspend fun kagariService(): BlueskyService = pdsService()
+
+    override fun kagariHomeNewPosts(): Flow<Unit> = kagariJetstreamHomeSignal(accountKey, this::pdsService)
 
     override suspend fun kagariProfileListKinds(userKey: MicroBlogKey): List<KagariProfileListKind> = kagariLoadProfileListKinds(userKey)
 
