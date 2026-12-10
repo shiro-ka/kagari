@@ -44,6 +44,7 @@ public interface ComposeDataSource : AuthenticatedMicroblogDataSource {
         onPosted: suspend (index: Int, posted: KagariPostedRef) -> Unit,
     ) {
         require(kagariSupportsThread) { "This account does not support threads." }
+        if (items.isNotEmpty() && start == items.size && parent != null) return
         require(start in items.indices) { "Nothing left to post in this thread." }
         require(start == 0 || parent != null) { "The previous post of this thread is missing." }
         val validated = items.drop(start).map { kagariValidateCompose(it) }

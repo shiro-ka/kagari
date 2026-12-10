@@ -54,6 +54,20 @@ class KagariThreadComposeTest {
         }
 
     @Test
+    fun resumingAfterTheLastPostSucceedsWithoutSending() =
+        runTest {
+            val source = ThreadComposeSource()
+            val items = listOf(ComposeData("a"), ComposeData("b"))
+            var last: Pair<Int, KagariPostedRef>? = null
+            source.kagariComposeThread(items, 0, null, {}) { index, posted -> last = index + 1 to posted }
+            val resume = requireNotNull(last)
+
+            source.kagariComposeThread(items, resume.first, resume.second, {}) { _, _ -> error("nothing is left to post") }
+
+            assertEquals(2, source.sent.size)
+        }
+
+    @Test
     fun resumingWithoutThePreviousPostIsRejected() =
         runTest {
             val source = ThreadComposeSource()

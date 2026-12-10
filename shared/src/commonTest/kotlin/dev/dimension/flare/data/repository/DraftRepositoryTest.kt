@@ -14,6 +14,7 @@ import dev.dimension.flare.data.database.app.model.DraftReferenceType
 import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.database.createDatabaseDriver
 import dev.dimension.flare.data.datasource.microblog.ComposeData
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.io.OkioFileStorage
 import dev.dimension.flare.deleteTestRootPath
 import dev.dimension.flare.memoryDatabaseBuilder
@@ -257,6 +258,48 @@ class DraftRepositoryTest : RobolectricTest() {
                     .groupId,
             )
         }
+
+    @Test
+    fun editingAPostedPartOfAThreadDropsTheProgress() =
+        runTest {
+            val account = MicroBlogKey("alice", "example.com")
+            val thread = threadContent("first", "second", "third")
+            repository.saveDraft(SaveDraftInput("thread-edit", thread, listOf(SaveDraftTarget(account))))
+            repository.kagariUpdateThreadPosted("thread-edit", account, 2, KagariPostedRef(id = "post-1"))
+
+            val appended = threadContent("first", "second", "third", "fourth")
+            repository.saveDraft(SaveDraftInput("thread-edit", appended, listOf(SaveDraftTarget(account))))
+            assertEquals(2, repository.draft("thread-edit").first()?.content?.kagariThreadPosted?.get(account.toString())?.next)
+
+            val inserted = threadContent("first", "inserted", "second", "third")
+            repository.saveDraft(SaveDraftInput("thread-edit", inserted, listOf(SaveDraftTarget(account))))
+            assertEquals(emptyMap(), repository.draft("thread-edit").first()?.content?.kagariThreadPosted)
+        }
+
+    @Test
+    fun aFullyPostedThreadIsNotMarkedFailedOnStartup() =
+        runTest {
+            val account = MicroBlogKey("alice", "example.com")
+            repository.saveDraft(
+                SaveDraftInput(
+                    "thread-done",
+                    threadContent("first", "second"),
+                    listOf(SaveDraftTarget(account, status = DraftTargetStatus.SENDING)),
+                ),
+            )
+            repository.kagariUpdateThreadPosted("thread-done", account, 2, KagariPostedRef(id = "post-1"))
+
+            repository.markSendingAsFailed()
+
+            assertNull(repository.draft("thread-done").first())
+        }
+
+    private fun threadContent(
+        first: String,
+        vararg rest: String,
+    ) = sampleContent(first).copy(
+        kagariThread = rest.map { DraftContent.DraftKagariThreadPost(text = it, language = listOf("en")) },
+    )
 
     private fun sampleContent(text: String) =
         DraftContent(
