@@ -25,6 +25,7 @@ import dev.dimension.flare.data.datasource.microblog.PostEvent
 import dev.dimension.flare.data.datasource.microblog.ProfileTab
 import dev.dimension.flare.data.datasource.microblog.ReactionDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.ListDataSource
+import dev.dimension.flare.data.datasource.microblog.datasource.NotificationDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.PinnableTimelineTabDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.PinnableTimelineTabSection
 import dev.dimension.flare.data.datasource.microblog.datasource.PostDataSource
@@ -34,6 +35,7 @@ import dev.dimension.flare.data.datasource.microblog.datasource.UserDataSource
 import dev.dimension.flare.data.datasource.microblog.handler.EmojiHandler
 import dev.dimension.flare.data.datasource.microblog.handler.ListHandler
 import dev.dimension.flare.data.datasource.microblog.handler.ListMemberHandler
+import dev.dimension.flare.data.datasource.microblog.handler.NotificationHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostEventHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostHandler
 import dev.dimension.flare.data.datasource.microblog.handler.RelationHandler
@@ -41,6 +43,7 @@ import dev.dimension.flare.data.datasource.microblog.handler.UserHandler
 import dev.dimension.flare.data.datasource.microblog.kagariWebSocketSignal
 import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
+import dev.dimension.flare.data.datasource.microblog.loader.NotificationLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
@@ -118,6 +121,7 @@ internal class MisskeyDataSource(
     KagariRealtimeSource,
     KagariNewestFirstPostsSearch,
     NotificationTimelineDataSource,
+    NotificationDataSource,
     ComposeDataSource,
     UserDataSource,
     PostDataSource,
@@ -487,12 +491,29 @@ internal class MisskeyDataSource(
                 }
             }.cachedIn(scope)
 
+    override val notificationHandler by lazy {
+        NotificationHandler(
+            accountKey = accountKey,
+            loader =
+                object : NotificationLoader {
+                    override suspend fun notificationBadgeCount(): Int {
+                        val unread = service.kagariUnreadNotifications()
+                        return unread.unreadNotificationsCount
+                            ?: if (unread.hasUnreadNotification == true) 1 else 0
+                    }
+                },
+        )
+    }
+
     override fun notification(type: NotificationFilter): RemoteLoader<UiTimelineV2> =
         when (type) {
             NotificationFilter.All -> {
                 NotificationRemoteMediator(
                     accountKey,
                     service,
+                    onRefresh = {
+                        notificationHandler.clear()
+                    },
                 )
             }
 
