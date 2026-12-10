@@ -839,8 +839,38 @@ public class ComposePresenter(
                                 current = current,
                                 max = max,
                             )
+                        kagariKeepUnsentAsDraft(
+                            accounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts },
+                            data = data,
+                            kagariOptionsJson = kagariOptionsJson,
+                            threadProgress = directThreadProgress.toMap(),
+                        )
                     }
                 }
+            }
+
+            private fun kagariKeepUnsentAsDraft(
+                accounts: List<UiAccount>,
+                data: ComposeData,
+                kagariOptionsJson: String,
+                threadProgress: Map<MicroBlogKey, Pair<Int, KagariPostedRef>>,
+            ) {
+                if (accounts.isEmpty()) return
+                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull() ?: return
+                val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
+                composeUseCase.saveDraft(
+                    accounts = accounts,
+                    data = draftData,
+                    groupId = groupId,
+                    onSaved = {
+                        accounts.forEach { account ->
+                            threadProgress[account.accountKey]?.let { (next, posted) ->
+                                draftRepository.kagariUpdateThreadPosted(groupId, account.accountKey, next, posted)
+                            }
+                        }
+                        withContext(Dispatchers.Main) { editingDraftGroupIdFlow.value = groupId }
+                    },
+                )
             }
 
             override val kagariDraftSavePhase = webDraftSavePhase
