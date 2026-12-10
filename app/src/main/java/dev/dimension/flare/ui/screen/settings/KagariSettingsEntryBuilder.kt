@@ -10,6 +10,7 @@ import dev.dimension.flare.ui.route.KagariModerationListRoute
 import dev.dimension.flare.ui.route.KagariModerationRoute
 import dev.dimension.flare.ui.route.KagariMuteWordsRoute
 import dev.dimension.flare.ui.route.KagariPostSettingsRoute
+import dev.dimension.flare.ui.route.KagariNotificationSettingsRoute
 import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
 import dev.dimension.flare.ui.route.KagariTimelineSettingsRoute
 import dev.dimension.flare.ui.route.Route
@@ -91,5 +92,11 @@ internal fun EntryProviderScope<NavKey>.kagariSettingsEntryBuilder(
         metadata = ListDetailSceneStrategy.detailPane(sceneKey = "Settings"),
     ) {
         KagariReactionSettingsScreen(onBack = onBack)
+    }
+
+    entry<KagariNotificationSettingsRoute>(
+        metadata = ListDetailSceneStrategy.detailPane(sceneKey = "Settings"),
+    ) {
+        KagariNotificationSettingsScreen(onBack = onBack)
     }
 }

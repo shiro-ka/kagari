@@ -400,4 +400,10 @@
     <string name="kagari_moderation_section_mod_lists">モデレーションリスト</string>
     <string name="kagari_moderation_mod_lists_empty">購読しているモデレーションリストはありません</string>
     <string name="kagari_settings_auto_refresh_realtime">新着が届いたとき(Bluesky・Misskey・Mastodon)</string>
+    <string name="kagari_settings_group_notification">通知</string>
+    <string name="kagari_settings_group_notification_subtitle">アプリを閉じているあいだの通知</string>
+    <string name="kagari_settings_notification_polling">15分おきに確かめる</string>
+    <string name="kagari_settings_notification_polling_description">未読の通知が増えたら、Android の通知で知らせます。Misskey には対応していません。</string>
+    <string name="kagari_notification_polling_channel">新しい通知</string>
+    <string name="kagari_notification_polling_title">未読の通知が %1$d 件あります</string>
 </resources>

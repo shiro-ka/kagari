@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.Bell
 import compose.icons.fontawesomeicons.solid.CircleInfo
 import compose.icons.fontawesomeicons.solid.CircleUser
 import compose.icons.fontawesomeicons.solid.Database
@@ -93,6 +94,7 @@ internal fun SettingsScreen(
     toTimelineSettings: () -> Unit,
     toPostSettings: () -> Unit,
     toReactionSettings: () -> Unit,
+    toNotificationSettings: () -> Unit,
     toAppearanceMedia: () -> Unit,
     toBehavior: () -> Unit,
     toStorage: () -> Unit,
@@ -234,6 +236,23 @@ internal fun SettingsScreen(
                     },
                     supportingContent = {
                         Text(text = stringResource(id = R.string.kagari_settings_group_reactions_subtitle))
+                    },
+                )
+                SegmentedListItem(
+                    onClick = toNotificationSettings,
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_notification))
+                    },
+                    leadingContent = {
+                        ThemedIcon(
+                            imageVector = FontAwesomeIcons.Solid.Bell,
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_notification),
+                            color = ThemeIconData.Color.SapphireBlue,
+                        )
+                    },
+                    supportingContent = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_notification_subtitle))
                     },
                 )
                 SegmentedListItem(

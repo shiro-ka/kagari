@@ -8,6 +8,7 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import dev.dimension.flare.ui.route.KagariFrameSettingsRoute
 import dev.dimension.flare.ui.route.KagariModerationRoute
 import dev.dimension.flare.ui.route.KagariPostSettingsRoute
+import dev.dimension.flare.ui.route.KagariNotificationSettingsRoute
 import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
 import dev.dimension.flare.ui.route.KagariTimelineSettingsRoute
 import dev.dimension.flare.ui.route.Route
@@ -50,6 +51,9 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             },
             toReactionSettings = {
                 navigate(KagariReactionSettingsRoute)
+            },
+            toNotificationSettings = {
+                navigate(KagariNotificationSettingsRoute)
             },
             toAppearanceMedia = {
                 navigate(Route.Settings.AppearanceMedia)

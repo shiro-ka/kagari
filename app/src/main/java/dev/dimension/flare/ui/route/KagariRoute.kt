@@ -100,6 +100,9 @@ internal data object KagariPostSettingsRoute : Route.Settings
 internal data object KagariReactionSettingsRoute : Route.Settings
 
 @Serializable
+internal data object KagariNotificationSettingsRoute : Route.Settings
+
+@Serializable
 internal data class KagariStarterPackScreenRoute(
     val accountKey: MicroBlogKey,
     val uri: String,

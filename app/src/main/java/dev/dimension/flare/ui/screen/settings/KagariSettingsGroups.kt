@@ -1,5 +1,9 @@
 package dev.dimension.flare.ui.screen.settings
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,12 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
+import dev.dimension.flare.common.KagariNotificationPolling
 import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
@@ -466,6 +474,44 @@ internal fun KagariReactionSettingsScreen(onBack: () -> Unit) {
                 checked = globalAppearance.kagariAvailableReactionsFirst,
                 onCheckedChange = { state.update(AppearanceKeys.KagariAvailableReactionsFirst, it) },
                 shapes = ListItemDefaults.last(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var polling by remember { mutableStateOf(KagariNotificationPolling.enabled(context)) }
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                KagariNotificationPolling.setEnabled(context, true)
+                polling = true
+            }
+        }
+    KagariSettingsPage(
+        title = stringResource(id = R.string.kagari_settings_group_notification),
+        onBack = onBack,
+    ) {
+        KagariSettingsGroup {
+            KagariSwitchItem(
+                title = R.string.kagari_settings_notification_polling,
+                description = R.string.kagari_settings_notification_polling_description,
+                checked = polling,
+                onCheckedChange = { checked ->
+                    if (checked &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !KagariNotificationPolling.canPost(context)
+                    ) {
+                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        KagariNotificationPolling.setEnabled(context, checked)
+                        polling = checked
+                    }
+                },
+                shapes = ListItemDefaults.single(),
             )
         }
     }

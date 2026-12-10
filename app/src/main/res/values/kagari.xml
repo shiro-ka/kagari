@@ -401,4 +401,10 @@
     <string name="kagari_moderation_section_mod_lists">Moderation lists</string>
     <string name="kagari_moderation_mod_lists_empty">You haven’t subscribed to any moderation lists</string>
     <string name="kagari_settings_auto_refresh_realtime">When new posts arrive (Bluesky, Misskey, Mastodon)</string>
+    <string name="kagari_settings_group_notification">Notifications</string>
+    <string name="kagari_settings_group_notification_subtitle">Notifications while the app is closed</string>
+    <string name="kagari_settings_notification_polling">Check every 15 minutes</string>
+    <string name="kagari_settings_notification_polling_description">Shows an Android notification when unread notifications increase. Misskey is not supported.</string>
+    <string name="kagari_notification_polling_channel">New notifications</string>
+    <string name="kagari_notification_polling_title">%1$d unread notifications</string>
 </resources>
