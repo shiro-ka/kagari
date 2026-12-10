@@ -22,11 +22,11 @@ WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = 'https://api.github.com/repos/' + REPO
 DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/' + TAG + '/'
 NODE_BIN = os.path.expanduser('~/App/node/bin')
+SECRETS = ('GH_TOKEN', 'WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET')
 
 
 def api(method, url, data=None, content_type='application/json'):
-    req = urllib.request.Request(url, data=data, method=method, headers={
-        'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+    req = authorized(url, 'Bearer ' + os.environ['GH_TOKEN'], data=data, method=method, headers={
         'Accept': 'application/vnd.github+json',
         'Content-Type': content_type,
     })
@@ -35,8 +35,15 @@ def api(method, url, data=None, content_type='application/json'):
         return json.loads(body) if body else None
 
 
-def node_env():
-    return dict(os.environ, NODE_USE_ENV_PROXY='1', PATH=NODE_BIN + ':' + os.environ.get('PATH', ''))
+def authorized(url, authorization, **kwargs):
+    req = urllib.request.Request(url, **kwargs)
+    req.add_unredirected_header('Authorization', authorization)
+    return req
+
+
+def node_env(*keep):
+    env = {k: v for k, v in os.environ.items() if k not in SECRETS or k in keep}
+    return dict(env, NODE_USE_ENV_PROXY='1', PATH=NODE_BIN + ':' + os.environ.get('PATH', ''))
 
 
 def amo_token():
@@ -54,7 +61,7 @@ def amo_versions():
     url = 'https://addons.mozilla.org/api/v5/addons/addon/%s/versions/?filter=all_with_unlisted&page_size=50' % ADDON_ID
     versions = []
     while url:
-        req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + amo_token()})
+        req = authorized(url, 'JWT ' + amo_token())
         with urllib.request.urlopen(req) as res:
             page = json.load(res)
         versions += [v['version'] for v in page['results']]
@@ -93,13 +100,13 @@ def build(version):
 
 def submit(src):
     out = tempfile.mkdtemp()
-    subprocess.run(['npx', '-y', 'web-ext@8', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
-                    '--approval-timeout', '0'], env=node_env(), stdout=sys.stderr)
+    subprocess.run(['npx', '-y', 'web-ext@8.10.0', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
+                    '--approval-timeout', '0'], env=node_env('WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET'), stdout=sys.stderr)
 
 
 def amo_version(version):
     url = 'https://addons.mozilla.org/api/v5/addons/addon/%s/versions/v%s/' % (ADDON_ID, version)
-    req = urllib.request.Request(url, headers={'Authorization': 'JWT ' + amo_token()})
+    req = authorized(url, 'JWT ' + amo_token())
     try:
         with urllib.request.urlopen(req) as res:
             return json.load(res)
@@ -115,7 +122,7 @@ def signed_xpi(version):
         raise SystemExit('AMO に %s が無い' % version)
     if found['file']['status'] != 'public':
         return None
-    req = urllib.request.Request(found['file']['url'], headers={'Authorization': 'JWT ' + amo_token()})
+    req = authorized(found['file']['url'], 'JWT ' + amo_token())
     with urllib.request.urlopen(req) as res:
         return res.read()
 
