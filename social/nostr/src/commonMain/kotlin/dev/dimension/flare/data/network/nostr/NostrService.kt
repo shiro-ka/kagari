@@ -397,6 +397,41 @@ internal class NostrService(
         return loadTimeline(events)
     }
 
+    internal suspend fun loadUserReactions(
+        targetPubkey: String,
+        pageSize: Int,
+        until: Long?,
+    ): Pair<List<UiTimelineV2>, Long?> {
+        val reactions =
+            queryAllRelays(
+                filters =
+                    listOf(
+                        Filter(
+                            authors = listOf(targetPubkey),
+                            kinds = listOf(ReactionEvent.KIND),
+                            until = until,
+                            limit = pageSize,
+                        ),
+                    ),
+            ).filterIsInstance<ReactionEvent>()
+                .sortedByDescending { it.createdAt }
+        if (reactions.isEmpty()) {
+            return emptyList<UiTimelineV2>() to null
+        }
+        val nextUntil = reactions.minOf { it.createdAt } - 1
+        val targetIds =
+            reactions
+                .filterNot { it.content == "-" }
+                .mapNotNull { it.originalPost().lastOrNull() }
+                .distinct()
+        val events = fetchEventsByIds(targetIds).filterIsInstance<TextNoteEvent>().associateBy { it.id }
+        val ordered = targetIds.mapNotNull(events::get)
+        if (ordered.isEmpty()) {
+            return emptyList<UiTimelineV2>() to nextUntil
+        }
+        return loadTimeline(ordered) to nextUntil
+    }
+
     internal suspend fun searchStatus(
         query: String,
         pageSize: Int,

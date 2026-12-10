@@ -59,6 +59,7 @@ import dev.dimension.flare.data.network.misskey.api.model.NotesCreateRequest
 import dev.dimension.flare.data.network.misskey.api.model.NotesCreateRequestPoll
 import dev.dimension.flare.data.network.misskey.api.model.NotesPollsVoteRequest
 import dev.dimension.flare.data.network.misskey.api.model.NotesReactionsCreateRequest
+import dev.dimension.flare.data.network.misskey.api.model.UsersShowRequest
 import dev.dimension.flare.data.platform.CommonTimelineSpecs
 import dev.dimension.flare.data.platform.MisskeyCredential
 import dev.dimension.flare.data.platform.MisskeyPlatformSpec
@@ -801,7 +802,25 @@ internal class MisskeyDataSource(
                 displayType = ProfileTab.DisplayType.Gallery,
                 loader = userTimeline(userKey, mediaOnly = true),
             ),
+            if (userKey == accountKey || kagariReactionsArePublic(userKey)) {
+                ProfileTab(
+                    name = UiStrings.Reactions,
+                    loader =
+                        UserReactionsTimelineRemoteMediator(
+                            accountKey = accountKey,
+                            service = service,
+                            userKey = userKey,
+                        ),
+                )
+            } else {
+                null
+            },
         ).toPersistentList()
+
+    private suspend fun kagariReactionsArePublic(userKey: MicroBlogKey): Boolean =
+        tryRun {
+            service.usersShow(UsersShowRequest(userId = userKey.id)).publicReactions
+        }.getOrDefault(false)
 
     fun favouriteTimelineLoader() =
         FavouriteTimelineRemoteMediator(

@@ -367,7 +367,41 @@ internal class NostrDataSource(
                 name = UiStrings.Posts,
                 loader = userTimeline(userKey = userKey, mediaOnly = false),
             ),
+            ProfileTab(
+                name = UiStrings.Reactions,
+                loader = userReactions(userKey),
+            ),
         )
+
+    private fun userReactions(userKey: MicroBlogKey): RemoteLoader<UiTimelineV2> =
+        object : CacheableRemoteLoader<UiTimelineV2> {
+            override val pagingKey: String = "user_reactions_${userKey}_$accountKey"
+
+            override suspend fun load(
+                pageSize: Int,
+                request: PagingRequest,
+            ): PagingResult<UiTimelineV2> {
+                val until =
+                    when (request) {
+                        PagingRequest.Refresh -> null
+                        is PagingRequest.Prepend -> return PagingResult(endOfPaginationReached = true)
+                        is PagingRequest.Append -> request.nextKey.toLongOrNull()
+                    }
+                val (data, nextUntil) =
+                    serviceManager.withService {
+                        it.loadUserReactions(
+                            targetPubkey = userKey.id,
+                            pageSize = pageSize,
+                            until = until,
+                        )
+                    }
+                return PagingResult(
+                    endOfPaginationReached = nextUntil == null,
+                    data = data,
+                    nextKey = nextUntil?.toString(),
+                )
+            }
+        }
 
     override fun notification(type: NotificationFilter): RemoteLoader<UiTimelineV2> =
         object : NotificationTimelineLoader {
