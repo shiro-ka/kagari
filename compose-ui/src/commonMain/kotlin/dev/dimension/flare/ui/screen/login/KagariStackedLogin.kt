@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -22,6 +24,7 @@ import dev.dimension.flare.ui.component.platform.KagariPrimaryButton
 import dev.dimension.flare.ui.component.platform.PlatformFilledTonalButton
 import dev.dimension.flare.ui.component.platform.PlatformLinearProgressIndicator
 import dev.dimension.flare.ui.component.platform.PlatformText
+import dev.dimension.flare.ui.component.platformMediaActive
 import dev.dimension.flare.ui.component.resolveText
 import dev.dimension.flare.ui.presenter.login.LoginCookieSnapshot
 import dev.dimension.flare.ui.presenter.login.LoginEffect
@@ -67,9 +70,24 @@ internal fun KagariStackedLoginContent(
     val passwordState by producePresenter("kagari_login_password_${platformId}_$host") {
         remember(passwordHandler) { LoginFlowPresenter(passwordHandler) }.body()
     }
+    var awaitingBrowser by remember { mutableStateOf(false) }
+    var leftForBrowser by remember { mutableStateOf(false) }
+    val active = platformMediaActive()
+    LaunchedEffect(active) {
+        if (!awaitingBrowser) return@LaunchedEffect
+        if (!active) {
+            leftForBrowser = true
+        } else if (leftForBrowser) {
+            awaitingBrowser = false
+            leftForBrowser = false
+            if (oauthState.flowState.loading) oauthState.onExternalAuthenticationDismissed(null)
+        }
+    }
     registerDeeplinkCallback { url ->
         when {
             oauthState.canResume(url) -> {
+                awaitingBrowser = false
+                leftForBrowser = false
                 oauthState.resume(url)
                 true
             }
@@ -82,7 +100,15 @@ internal fun KagariStackedLoginContent(
             else -> false
         }
     }
-    KagariLoginEffects(oauthState, openUri, onWebViewLogin)
+    KagariLoginEffects(
+        oauthState,
+        { url ->
+            awaitingBrowser = true
+            leftForBrowser = false
+            openUri(url)
+        },
+        onWebViewLogin,
+    )
     KagariLoginEffects(passwordState, openUri, onWebViewLogin)
     Column(
         modifier = Modifier.fillMaxWidth(),
