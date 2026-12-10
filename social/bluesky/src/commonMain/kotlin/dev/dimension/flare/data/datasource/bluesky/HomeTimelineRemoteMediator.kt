@@ -41,7 +41,7 @@ internal class HomeTimelineRemoteMediator(
                             GetTimelineQueryParams(
                                 limit = pageSize.toLong(),
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
 
                 is PagingRequest.Append -> {
@@ -51,11 +51,9 @@ internal class HomeTimelineRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
-            } ?: return PagingResult(
-                endOfPaginationReached = true,
-            )
+            }
         return PagingResult(
             endOfPaginationReached = response.cursor == null,
             data =

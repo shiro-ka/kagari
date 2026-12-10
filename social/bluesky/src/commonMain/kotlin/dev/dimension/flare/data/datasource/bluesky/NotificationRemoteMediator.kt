@@ -50,7 +50,7 @@ internal class NotificationRemoteMediator(
                                 reasons = reasons,
                                 limit = pageSize.toLong(),
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                         .also {
                             if (reasons.isEmpty()) {
                                 service.updateSeen(
@@ -72,7 +72,7 @@ internal class NotificationRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
 
                 else -> {
@@ -80,9 +80,7 @@ internal class NotificationRemoteMediator(
                         endOfPaginationReached = true,
                     )
                 }
-            } ?: return PagingResult(
-                endOfPaginationReached = true,
-            )
+            }
 
         val referencesUri =
             response.notifications

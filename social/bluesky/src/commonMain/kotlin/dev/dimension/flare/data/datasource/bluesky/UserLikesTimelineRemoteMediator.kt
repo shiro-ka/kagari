@@ -59,8 +59,7 @@ internal class UserLikesTimelineRemoteMediator(
                         limit = pageSize.toLong(),
                         cursor = cursor,
                     ),
-                ).maybeResponse()
-                ?: return PagingResult(endOfPaginationReached = true)
+                ).requireResponse()
         return PagingResult(
             endOfPaginationReached = response.cursor == null,
             data = response.feed.renderWithDownloadUrls(accountKey),

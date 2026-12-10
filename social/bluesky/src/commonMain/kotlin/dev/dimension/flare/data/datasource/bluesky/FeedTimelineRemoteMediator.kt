@@ -47,7 +47,7 @@ internal class FeedTimelineRemoteMediator(
                                 feed = AtUri(atUri = uri),
                                 limit = pageSize.toLong(),
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
 
                 is PagingRequest.Prepend -> {
@@ -64,11 +64,9 @@ internal class FeedTimelineRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
-            } ?: return PagingResult(
-                endOfPaginationReached = true,
-            )
+            }
 
         return PagingResult(
             endOfPaginationReached = response.cursor == null,

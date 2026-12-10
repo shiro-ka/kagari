@@ -60,7 +60,7 @@ internal class UserTimelineRemoteMediator(
                                 filter = filter,
                                 includePins = includePins,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
 
                 is PagingRequest.Prepend -> {
@@ -79,11 +79,9 @@ internal class UserTimelineRemoteMediator(
                                 filter = filter,
                                 includePins = includePins,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
-            } ?: return PagingResult(
-                endOfPaginationReached = true,
-            )
+            }
 
         return PagingResult(
             endOfPaginationReached = response.cursor == null,
