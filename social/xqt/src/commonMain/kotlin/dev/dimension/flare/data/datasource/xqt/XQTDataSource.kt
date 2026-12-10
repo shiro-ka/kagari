@@ -45,6 +45,8 @@ import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.notSupported
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.ProxyRef
+import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
+import dev.dimension.flare.data.model.tab.KagariTimelineSwitch
 import dev.dimension.flare.data.model.tab.ShortcutSpec
 import dev.dimension.flare.data.model.tab.TimelineSpec
 import dev.dimension.flare.data.network.xqt.XQTMediaUploader
@@ -239,7 +241,9 @@ internal class XQTDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
-            followingTimeline = setOf(homeTimeline().pagingKey, popularTimelineLoader().pagingKey)::contains,
+            followingTimeline =
+                (KagariHomeTimelineFilter.entries.map { homeTimeline(it.value).pagingKey } + popularTimelineLoader().pagingKey)
+                    .toSet()::contains,
         )
     }
 
@@ -481,10 +485,16 @@ internal class XQTDataSource(
             loader = listMemberLoader,
         )
 
-    override fun homeTimeline() =
+    override fun homeTimeline() = homeTimeline(KagariHomeTimelineFilter.All.value)
+
+    override val homeTimelineSwitch: KagariTimelineSwitch
+        get() = KagariHomeTimelineFilter.switch
+
+    override fun homeTimeline(switchValue: String) =
         HomeTimelineRemoteMediator(
             service,
             accountKey,
+            filter = KagariHomeTimelineFilter.of(switchValue),
         )
 
     fun featuredTimelineLoader() =

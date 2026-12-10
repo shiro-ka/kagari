@@ -7,6 +7,7 @@ import app.bsky.feed.ReplyRefParentUnion
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
+import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -15,10 +16,11 @@ import dev.dimension.flare.ui.model.UiTimelineV2
 internal class HomeTimelineRemoteMediator(
     private val getService: suspend () -> BlueskyService,
     private val accountKey: MicroBlogKey,
+    private val filter: KagariHomeTimelineFilter = KagariHomeTimelineFilter.All,
 ) : CacheableRemoteLoader<UiTimelineV2> {
     override val canJoinTimeline: Boolean = true
     override val remotePageSize: Int = 100
-    override val pagingKey: String = "home_$accountKey"
+    override val pagingKey: String = filter.pagingKey("home", accountKey)
 
     override suspend fun load(
         pageSize: Int,
@@ -56,7 +58,11 @@ internal class HomeTimelineRemoteMediator(
             )
         return PagingResult(
             endOfPaginationReached = response.cursor == null,
-            data = response.feed.filterNot { it.isReplyToUnfollowedAccount(accountKey) }.renderWithDownloadUrls(accountKey),
+            data =
+                response.feed
+                    .filterNot { it.isReplyToUnfollowedAccount(accountKey) }
+                    .renderWithDownloadUrls(accountKey)
+                    .filter(filter::keep),
             nextKey = response.cursor,
         )
     }

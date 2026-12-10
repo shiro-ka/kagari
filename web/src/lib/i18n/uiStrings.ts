@@ -201,6 +201,10 @@ export function localizedUiString(value: UiStrings): string {
 			return m.kagariTimelineSwitchPublic();
 		case 'KagariTimelineSwitchPrivate':
 			return m.kagariTimelineSwitchPrivate();
+		case 'KagariTimelineSwitchNoReposts':
+			return m.kagariTimelineSwitchNoReposts();
+		case 'KagariTimelineSwitchMediaOnly':
+			return m.kagariTimelineSwitchMediaOnly();
 		case 'KagariMisskeyWithRenotes':
 			return m.kagariMisskeyWithRenotes();
 		case 'KagariMisskeyWithReplies':

@@ -86,6 +86,8 @@ import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
 import dev.dimension.flare.data.datasource.microblog.KagariSortableSearch
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.ProxyRef
+import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
+import dev.dimension.flare.data.model.tab.KagariTimelineSwitch
 import dev.dimension.flare.data.model.tab.ShortcutSpec
 import dev.dimension.flare.data.model.tab.TimelineCandidate
 import dev.dimension.flare.data.model.tab.TimelineFilterConfig
@@ -269,7 +271,9 @@ internal class BlueskyDataSource(
         RelationHandler(
             dataSource = loader,
             accountType = AccountType.Specific(accountKey),
-            followingTimeline = setOf(homeTimeline().pagingKey)::contains,
+            followingTimeline =
+                KagariHomeTimelineFilter.entries
+                    .mapTo(mutableSetOf()) { homeTimeline(it.value).pagingKey }::contains,
         )
     }
 
@@ -303,10 +307,16 @@ internal class BlueskyDataSource(
         }
     }
 
-    override fun homeTimeline() =
+    override fun homeTimeline() = homeTimeline(KagariHomeTimelineFilter.All.value)
+
+    override val homeTimelineSwitch: KagariTimelineSwitch
+        get() = KagariHomeTimelineFilter.switch
+
+    override fun homeTimeline(switchValue: String) =
         HomeTimelineRemoteMediator(
             getService = this::pdsService,
             accountKey,
+            KagariHomeTimelineFilter.of(switchValue),
         )
 
     override fun notification(type: NotificationFilter): RemoteLoader<UiTimelineV2> =

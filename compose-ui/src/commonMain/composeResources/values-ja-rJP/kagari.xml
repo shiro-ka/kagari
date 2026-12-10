@@ -87,6 +87,8 @@
     <string name="kagari_timeline_switch_all">すべて</string>
     <string name="kagari_timeline_switch_public">公開</string>
     <string name="kagari_timeline_switch_private">非公開</string>
+    <string name="kagari_timeline_switch_no_reposts">リポストなし</string>
+    <string name="kagari_timeline_switch_media_only">メディアだけ</string>
     <string name="kagari_misskey_with_renotes">リノートを表示</string>
     <string name="kagari_misskey_with_replies">返信を表示</string>
     <string name="kagari_misskey_with_files">ファイル付きのみ</string>

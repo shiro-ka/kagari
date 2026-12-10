@@ -7,6 +7,7 @@ import dev.dimension.flare.data.database.cache.mapper.tweets
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
+import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
 import dev.dimension.flare.data.network.xqt.XQTService
 import dev.dimension.flare.data.network.xqt.rateLimitRemaining
 import dev.dimension.flare.model.MicroBlogKey
@@ -27,9 +28,10 @@ internal class HomeTimelineRemoteMediator(
     private val service: XQTService,
     private val accountKey: MicroBlogKey,
     private val enableRanking: Boolean = false,
+    private val filter: KagariHomeTimelineFilter = KagariHomeTimelineFilter.All,
 ) : CacheableRemoteLoader<UiTimelineV2> {
     override val canJoinTimeline: Boolean get() = !enableRanking
-    override val pagingKey: String = if (enableRanking) "popular_$accountKey" else "home_$accountKey"
+    override val pagingKey: String = filter.pagingKey(if (enableRanking) "popular" else "home", accountKey)
     override val gapFillInterval: Duration = homeGapFillInterval
 
     @Volatile
@@ -83,7 +85,7 @@ internal class HomeTimelineRemoteMediator(
 
         return PagingResult(
             endOfPaginationReached = tweet.isEmpty(),
-            data = tweet.mapNotNull { it.render(accountKey) },
+            data = tweet.mapNotNull { it.render(accountKey) }.filter(filter::keep),
             nextKey = cursor,
         )
     }

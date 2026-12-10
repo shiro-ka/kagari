@@ -884,6 +884,8 @@
   "kagariTimelineSwitchAll": "All",
   "kagariTimelineSwitchPublic": "Public",
   "kagariTimelineSwitchPrivate": "Private",
+  "kagariTimelineSwitchNoReposts": "Without reposts",
+  "kagariTimelineSwitchMediaOnly": "Media only",
   "kagariMisskeyWithRenotes": "Renotes",
   "kagariMisskeyWithReplies": "Replies",
   "kagariMisskeyWithFiles": "With files only",

@@ -884,6 +884,8 @@
   "kagariTimelineSwitchAll": "すべて",
   "kagariTimelineSwitchPublic": "公開",
   "kagariTimelineSwitchPrivate": "非公開",
+  "kagariTimelineSwitchNoReposts": "リポストなし",
+  "kagariTimelineSwitchMediaOnly": "メディアだけ",
   "kagariMisskeyWithRenotes": "リノートを表示",
   "kagariMisskeyWithReplies": "返信を表示",
   "kagariMisskeyWithFiles": "ファイル付きのみ",
