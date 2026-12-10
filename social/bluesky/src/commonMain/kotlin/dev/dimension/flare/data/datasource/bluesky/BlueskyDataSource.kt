@@ -197,6 +197,8 @@ internal class BlueskyDataSource(
     private val coroutineScope: CoroutineScope by koinInject()
     private val imageCompressor: ImageCompressor by koinInject()
     private val kagariSettingsRepository: SettingsRepository by koinInject()
+    private val kagariPendingReposts = KagariPendingRecords()
+    private val kagariPendingLikes = KagariPendingRecords()
 
     private val linkCardResolver = BlueskyLinkCardResolver(ProxyRef.forAccount(accountKey))
     private var cachedPdsService: BlueskyService? = null
@@ -871,50 +873,53 @@ internal class BlueskyDataSource(
         val uri = event.uri
         val repostUri = event.repostUri
         if (repostUri != null) {
+            val created = repostUri.ifEmpty { kagariPendingReposts.awaitCreated(uri) ?: return }
+            service.deleteRecord(
+                DeleteRecordRequest(
+                    repo = Did(did = accountKey.id),
+                    collection = Nsid("app.bsky.feed.repost"),
+                    rkey = RKey(created.substringAfterLast('/')),
+                ),
+            )
             if (repostUri.isEmpty()) {
-                // pending event, do nothing
-            } else {
-                service.deleteRecord(
-                    DeleteRecordRequest(
-                        repo = Did(did = accountKey.id),
-                        collection = Nsid("app.bsky.feed.repost"),
-                        rkey = RKey(repostUri.substringAfterLast('/')),
-                    ),
-                )
+                updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
             }
         } else {
-            val response =
-                service
-                    .createRecord(
-                        CreateRecordRequest(
-                            repo = Did(did = accountKey.id),
-                            collection = Nsid("app.bsky.feed.repost"),
-                            record =
-                                app.bsky.feed
-                                    .Repost(
-                                        subject =
-                                            StrongRef(
-                                                uri = AtUri(uri),
-                                                cid = Cid(cid),
-                                            ),
-                                        createdAt =
-                                            Clock.System
-                                                .now(),
-                                    ).bskyJson(),
+            kagariPendingReposts.create(uri) {
+                val response =
+                    service
+                        .createRecord(
+                            CreateRecordRequest(
+                                repo = Did(did = accountKey.id),
+                                collection = Nsid("app.bsky.feed.repost"),
+                                record =
+                                    app.bsky.feed
+                                        .Repost(
+                                            subject =
+                                                StrongRef(
+                                                    uri = AtUri(uri),
+                                                    cid = Cid(cid),
+                                                ),
+                                            createdAt =
+                                                Clock.System
+                                                    .now(),
+                                        ).bskyJson(),
+                            ),
+                        ).requireResponse()
+                updater.updateActionMenu(
+                    postKey = event.postKey,
+                    newActionMenu =
+                        ActionMenu.blueskyReblog(
+                            accountKey = accountKey,
+                            postKey = event.postKey,
+                            cid = cid,
+                            uri = uri,
+                            count = event.count + 1,
+                            repostUri = response.uri.atUri,
                         ),
-                    ).requireResponse()
-            updater.updateActionMenu(
-                postKey = event.postKey,
-                newActionMenu =
-                    ActionMenu.blueskyReblog(
-                        accountKey = accountKey,
-                        postKey = event.postKey,
-                        cid = cid,
-                        uri = uri,
-                        count = event.count + 1,
-                        repostUri = response.uri.atUri,
-                    ),
-            )
+                )
+                response.uri.atUri
+            }
         }
     }
 
@@ -926,25 +931,28 @@ internal class BlueskyDataSource(
         val uri = event.uri
         val likedUri = event.likedUri
         if (likedUri != null) {
+            val created = likedUri.ifEmpty { kagariPendingLikes.awaitCreated(uri) ?: return }
+            deleteLikeRecord(created)
             if (likedUri.isEmpty()) {
-                // pending event, do nothing
-            } else {
-                deleteLikeRecord(likedUri)
+                updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
             }
         } else {
-            val response = createLikeRecord(cid, uri)
-            updater.updateActionMenu(
-                postKey = event.postKey,
-                newActionMenu =
-                    ActionMenu.blueskyLike(
-                        accountKey = accountKey,
-                        postKey = event.postKey,
-                        cid = cid,
-                        uri = uri,
-                        count = event.count + 1,
-                        likedUri = response.uri.atUri,
-                    ),
-            )
+            kagariPendingLikes.create(uri) {
+                val response = createLikeRecord(cid, uri)
+                updater.updateActionMenu(
+                    postKey = event.postKey,
+                    newActionMenu =
+                        ActionMenu.blueskyLike(
+                            accountKey = accountKey,
+                            postKey = event.postKey,
+                            cid = cid,
+                            uri = uri,
+                            count = event.count + 1,
+                            likedUri = response.uri.atUri,
+                        ),
+                )
+                response.uri.atUri
+            }
         }
     }
 
