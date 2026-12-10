@@ -92,6 +92,12 @@ def account_menu(item, name):
         return False
     time.sleep(2)
     record(f"{name}-menu")
+    if not e.tap("モデレーション", timeout=5, exact=True):
+        return False
+    time.sleep(6)
+    record(f"{name}-moderation")
+    if item is None:
+        return True
     if not e.tap(item, timeout=5, exact=True):
         return False
     time.sleep(6)
@@ -131,6 +137,14 @@ def muted_words():
                     e.adb("shell", "input", "tap", str(x), str(y))
                     time.sleep(6)
                     record("muted-words-removed")
+
+
+def moderation():
+    if not account_menu(None, "moderation"):
+        return
+    e.adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+    time.sleep(2)
+    record("moderation-scrolled")
 
 
 def moderation_lists():
@@ -197,7 +211,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, muted_words, moderation_lists, direct_messages):
+    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages):
         try:
             step()
         except Exception as error:

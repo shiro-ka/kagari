@@ -204,34 +204,6 @@ def open_post_detail():
         time.sleep(3)
 
 
-def open_moderation():
-    for _ in range(3):
-        if find("Open navigation menu", timeout=3):
-            break
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        time.sleep(2)
-        if find("Discard", timeout=2):
-            tap("Discard")
-            time.sleep(2)
-    for label in ("Open navigation menu", "Settings", "Accounts"):
-        if not tap(label, exact=True):
-            return
-        time.sleep(3)
-    shot("accounts")
-    if not tap("More", exact=True):
-        return
-    time.sleep(1)
-    if not tap("Moderation", exact=True):
-        return
-    time.sleep(6)
-    shot("moderation")
-    dump("moderation")
-    adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
-    time.sleep(2)
-    shot("moderation-scrolled")
-    dump("moderation-scrolled")
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not HANDLE or not APP_PASSWORD:
@@ -348,7 +320,6 @@ def main():
     if tap("Quote posts", timeout=5):
         time.sleep(1)
         shot("quote-toggled")
-    open_moderation()
     return 0
 
 
