@@ -11,6 +11,9 @@ internal object LogSanitizer {
             "accessToken",
             "refresh_token",
             "refreshToken",
+            "accessJwt",
+            "refreshJwt",
+            "i",
             "id_token",
             "idToken",
             "client_id",
@@ -114,6 +117,7 @@ internal object LogSanitizer {
 
         return when (key.lowercase()) {
             "code" -> value.length >= MIN_SECRET_LENGTH || value.any { !it.isDigit() }
+            "i" -> value.length >= MIN_SECRET_LENGTH
             else -> true
         }
     }

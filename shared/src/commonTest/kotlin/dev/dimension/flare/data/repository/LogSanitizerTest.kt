@@ -66,6 +66,25 @@ class LogSanitizerTest {
     }
 
     @Test
+    fun sanitizeRedactsBlueskySessionAndMisskeyToken() {
+        val log =
+            """
+            {"accessJwt":"eyJhbGciOiJIUzI1NiJ9.access","refreshJwt":"eyJhbGciOiJIUzI1NiJ9.refresh","handle":"alice.bsky.social"}
+            {"i":"misskey-token-value","limit":20}
+            """.trimIndent()
+
+        val sanitized = LogSanitizer.sanitize(log)
+
+        assertContains(sanitized, "\"accessJwt\":\"[REDACTED]\"")
+        assertContains(sanitized, "\"refreshJwt\":\"[REDACTED]\"")
+        assertContains(sanitized, "\"i\":\"[REDACTED]\"")
+        assertContains(sanitized, "\"handle\":\"alice.bsky.social\"")
+        assertContains(sanitized, "\"limit\":20")
+        assertFalse(sanitized.contains("misskey-token-value"))
+        assertFalse(sanitized.contains("eyJhbGciOiJIUzI1NiJ9"))
+    }
+
+    @Test
     fun sanitizeDoesNotHideShortNumericErrorCode() {
         val log = """{"error":"invalid_grant","code":1508}"""
 
