@@ -38,7 +38,7 @@ public class KagariReportPresenter(
         val service = accountService.rememberKagariService(accountType)
         val bluesky = service as? BlueskyDataSource
         var labelers by remember { mutableStateOf<UiState<List<KagariReportLabeler>>>(UiState.Loading()) }
-        var sending by remember { mutableStateOf(false) }
+        var inFlight by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky) {
             val source = bluesky ?: return@LaunchedEffect
             labelers = kagariLoadState { source.kagariReportLabelers() }
@@ -48,7 +48,7 @@ public class KagariReportPresenter(
             override val ready: Boolean = service != null
             override val supported: Boolean = bluesky != null
             override val isAccount: Boolean = isAccount
-            override val sending: Boolean = sending
+            override val sending: Boolean = inFlight
             override val loading: Boolean = labelers is UiState.Loading
 
             override fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>> =
@@ -60,8 +60,9 @@ public class KagariReportPresenter(
                 details: String,
                 onResult: (Boolean) -> Unit,
             ) {
+                if (inFlight) return
                 val source = bluesky ?: return onResult(false)
-                scope.kagariSubmit(busy = { sending = it }, onResult = onResult) {
+                scope.kagariSubmit(busy = { inFlight = it }, onResult = onResult) {
                     source.kagariSendReport(
                         labeler = labeler,
                         reason = reason,
