@@ -19,7 +19,7 @@ internal class KagariTrendsPagingSource(
         }
         val trends =
             getService()
-                .getTrends(GetTrendsQueryParams(limit = KAGARI_TRENDS_LIMIT))
+                .getTrendsUnspecced(GetTrendsQueryParams(limit = KAGARI_TRENDS_LIMIT))
                 .requireResponse()
                 .trends
         return PagingResult(
