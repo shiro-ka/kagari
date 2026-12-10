@@ -22,6 +22,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.dimension.flare.MainActivity
 import dev.dimension.flare.R
+import dev.dimension.flare.data.datasource.microblog.capabilities
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinGet
 import kotlinx.coroutines.CancellationException
