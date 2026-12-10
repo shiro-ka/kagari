@@ -35,6 +35,7 @@
 	const room = $derived(conversation.kagariRoom);
 
 	let draft = $state('');
+	const canSend = $derived(conversation.users.type === 'Success');
 	let menuOpen = $state(false);
 	let leaveDialog = $state<HTMLDialogElement | null>(null);
 	let roomActionPending = $state(false);
@@ -42,7 +43,7 @@
 	function send(event: SubmitEvent) {
 		event.preventDefault();
 		const text = draft.trim();
-		if (!text) return;
+		if (!text || !canSend) return;
 		conversation.send(text);
 		draft = '';
 	}
@@ -181,7 +182,7 @@
 			bind:value={draft}
 			onkeydown={onDraftKeydown}
 		></textarea>
-		<button class="btn btn-primary" type="submit" disabled={!draft.trim()}>{m.kagariDmSend()}</button>
+		<button class="btn btn-primary" type="submit" disabled={!draft.trim() || !canSend}>{m.kagariDmSend()}</button>
 	</form>
 </div>
 

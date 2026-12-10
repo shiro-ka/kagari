@@ -70,22 +70,24 @@
 			{/if}
 		</div>
 
-		<div class="dm-message-menu">
-			<button
-				class="btn btn-ghost btn-xs btn-square"
-				type="button"
-				aria-label={m.kagariDmMessageMenu()}
-				aria-expanded={menuOpen}
-				onclick={() => (menuOpen = !menuOpen)}
-			>
-				<FaIcon name="More" size={12} />
-			</button>
-			{#if menuOpen}
-				<ul class="menu menu-sm dm-message-menu-list rounded-box border border-base-300 bg-base-100 shadow">
-					<li><button type="button" onclick={deleteForMe}>{m.kagariDmDeleteForMe()}</button></li>
-				</ul>
-			{/if}
-		</div>
+		{#if !item.sendState}
+			<div class="dm-message-menu">
+				<button
+					class="btn btn-ghost btn-xs btn-square"
+					type="button"
+					aria-label={m.kagariDmMessageMenu()}
+					aria-expanded={menuOpen}
+					onclick={() => (menuOpen = !menuOpen)}
+				>
+					<FaIcon name="More" size={12} />
+				</button>
+				{#if menuOpen}
+					<ul class="menu menu-sm dm-message-menu-list rounded-box border border-base-300 bg-base-100 shadow">
+						<li><button type="button" onclick={deleteForMe}>{m.kagariDmDeleteForMe()}</button></li>
+					</ul>
+				{/if}
+			</div>
+		{/if}
 	</div>
 
 	{#if item.kagariReactions.length > 0}
