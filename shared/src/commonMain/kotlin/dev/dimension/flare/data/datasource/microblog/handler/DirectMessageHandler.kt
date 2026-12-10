@@ -41,6 +41,7 @@ import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.withProxy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.native.HiddenFromObjC
 
 @OptIn(ExperimentalPagingApi::class)
@@ -62,6 +66,11 @@ public class DirectMessageHandler(
     private val database: CacheDatabase by koinInject()
     private val accountType = AccountType.Specific(accountKey)
     private val inMemoryBadgeCount = MutableStateFlow<Int?>(null)
+
+    private companion object {
+        private val retryingLock = Mutex()
+        private val retrying = mutableSetOf<MicroBlogKey>()
+    }
 
     public fun list(scope: CoroutineScope): Flow<PagingData<UiDMRoom>> =
         Pager(
@@ -193,33 +202,44 @@ public class DirectMessageHandler(
 
     public fun retry(messageKey: MicroBlogKey) {
         coroutineScope.launch {
-            val current = database.messageDao().getMessage(messageKey)
-            val text = (current?.content?.content as? UiDMItem.Message.Text)?.text?.raw
-            if (current?.content?.sendState != null && text != null) {
+            if (!retryingLock.withLock { retrying.add(messageKey) }) return@launch
+            try {
+                retryMessage(messageKey)
+            } finally {
+                withContext(NonCancellable) {
+                    retryingLock.withLock { retrying.remove(messageKey) }
+                }
+            }
+        }
+    }
+
+    private suspend fun retryMessage(messageKey: MicroBlogKey) {
+        val current = database.messageDao().getMessage(messageKey)
+        val text = (current?.content?.content as? UiDMItem.Message.Text)?.text?.raw
+        if (current?.content?.sendState != null && text != null) {
+            database.messageDao().insertMessages(
+                listOf(
+                    current.copy(
+                        content = current.content.copy(sendState = UiDMItem.SendState.Sending),
+                    ),
+                ),
+            )
+            tryRun {
+                loader.sendMessage(
+                    roomKey = current.roomKey,
+                    message = text,
+                )
+            }.onSuccess { sentMessage ->
+                saveMessagesAndUpdateRoom(current.roomKey, listOf(sentMessage))
+                database.messageDao().deleteMessage(current.messageKey)
+            }.onFailure {
                 database.messageDao().insertMessages(
                     listOf(
                         current.copy(
-                            content = current.content.copy(sendState = UiDMItem.SendState.Sending),
+                            content = current.content.copy(sendState = UiDMItem.SendState.Failed),
                         ),
                     ),
                 )
-                tryRun {
-                    loader.sendMessage(
-                        roomKey = current.roomKey,
-                        message = text,
-                    )
-                }.onSuccess { sentMessage ->
-                    saveMessagesAndUpdateRoom(current.roomKey, listOf(sentMessage))
-                    database.messageDao().deleteMessage(current.messageKey)
-                }.onFailure {
-                    database.messageDao().insertMessages(
-                        listOf(
-                            current.copy(
-                                content = current.content.copy(sendState = UiDMItem.SendState.Failed),
-                            ),
-                        ),
-                    )
-                }
             }
         }
     }
