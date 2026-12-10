@@ -22,7 +22,7 @@ public object KagariLoginExpiredReasons {
         val key = accountKey.toString()
         val line = reason.replace('\n', ' ').replace('\t', ' ')
         mutex.withLock {
-            val current = loadedLocked()
+            val current = loadedLocked() ?: return
             val history = current[key].orEmpty()
             if (history.lastOrNull()?.detail() == line.detail()) return
             val next = current + (key to (history + line).takeLast(MAX_PER_ACCOUNT))
@@ -33,14 +33,15 @@ public object KagariLoginExpiredReasons {
 
     public suspend fun get(accountKey: MicroBlogKey): String? =
         mutex.withLock {
-            loadedLocked()[accountKey.toString()]
+            loadedLocked()
+                ?.get(accountKey.toString())
                 ?.takeIf { it.isNotEmpty() }
                 ?.joinToString("\n")
         }
 
     private fun String.detail(): String = substringBefore(" (")
 
-    private suspend fun loadedLocked(): Map<String, List<String>> = reasons ?: read().also { reasons = it }
+    private suspend fun loadedLocked(): Map<String, List<String>>? = reasons ?: read()?.also { reasons = it }
 
     private fun fileStorage(): FileStorage? =
         KoinPlatformTools
@@ -48,9 +49,9 @@ public object KagariLoginExpiredReasons {
             .getOrNull()
             ?.getOrNull<FileStorage>()
 
-    private suspend fun read(): Map<String, List<String>> =
+    private suspend fun read(): Map<String, List<String>>? =
         try {
-            val storage = fileStorage() ?: return emptyMap()
+            val storage = fileStorage() ?: return null
             val path = storage.dataStoreFile(FILE_NAME)
             if (!storage.exists(path)) return emptyMap()
             storage
@@ -64,7 +65,7 @@ public object KagariLoginExpiredReasons {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            emptyMap()
+            null
         }
 
     private suspend fun save(value: Map<String, List<String>>) {
