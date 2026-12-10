@@ -268,6 +268,32 @@ internal class MisskeyDataSource(
                         current.emojiReactions
                             .toMutableList()
                             .let { reactions ->
+                                val previous = if (reacted) reactions.indexOfFirst { it.me && it.name != event.reaction } else -1
+                                val actionCount = if (previous >= 0) event.count else nextActionCount
+                                if (previous >= 0) {
+                                    val replaced = reactions[previous]
+                                    val replacedCount = (replaced.count.value - 1).coerceAtLeast(0)
+                                    if (replacedCount == 0L) {
+                                        reactions.removeAt(previous)
+                                    } else {
+                                        reactions[previous] =
+                                            replaced.copy(
+                                                count = UiNumber(replacedCount),
+                                                me = false,
+                                                clickEvent =
+                                                    ClickEvent.event(
+                                                        accountKey,
+                                                        PostEvent.Misskey.React(
+                                                            postKey = event.postKey,
+                                                            hasReacted = false,
+                                                            reaction = replaced.name,
+                                                            count = actionCount,
+                                                            accountKey = accountKey,
+                                                        ),
+                                                    ),
+                                            )
+                                    }
+                                }
                                 val index = reactions.indexOfFirst { it.name == event.reaction }
                                 if (reacted) {
                                     if (index >= 0) {
@@ -283,7 +309,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = true,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
@@ -301,7 +327,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = true,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
@@ -331,7 +357,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = false,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
