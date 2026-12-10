@@ -27,6 +27,7 @@ import compose.icons.fontawesomeicons.solid.EllipsisVertical
 import compose.icons.fontawesomeicons.solid.Eye
 import compose.icons.fontawesomeicons.solid.FaceFrown
 import compose.icons.fontawesomeicons.solid.FaceSmile
+import compose.icons.fontawesomeicons.solid.Film
 import compose.icons.fontawesomeicons.solid.Fire
 import compose.icons.fontawesomeicons.solid.Gear
 import compose.icons.fontawesomeicons.solid.Globe
@@ -143,4 +144,5 @@ public fun UiIcon.toImageVector(): ImageVector =
         UiIcon.KagariTrophy -> FontAwesomeIcons.Solid.Trophy
         UiIcon.KagariFaceSmile -> FontAwesomeIcons.Solid.FaceSmile
         UiIcon.KagariFaceFrown -> FontAwesomeIcons.Solid.FaceFrown
+        UiIcon.KagariFilm -> FontAwesomeIcons.Solid.Film
     }

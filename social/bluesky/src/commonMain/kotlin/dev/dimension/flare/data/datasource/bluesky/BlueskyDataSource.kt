@@ -955,7 +955,7 @@ internal class BlueskyDataSource(
         )
 
     override val searchOperations: Set<SearchOperation> =
-        SearchOperation.entries.toSet() - setOf(SearchOperation.DiscoverPosts, SearchOperation.DiscoverHashtags)
+        SearchOperation.entries.toSet() - SearchOperation.DiscoverPosts
 
     override fun searchStatus(query: String) =
         SearchStatusRemoteMediator(
@@ -987,7 +987,7 @@ internal class BlueskyDataSource(
             accountKey,
         )
 
-    override fun discoverHashtags(): RemoteLoader<UiHashtag> = notSupported()
+    override fun discoverHashtags(): RemoteLoader<UiHashtag> = KagariTrendsPagingSource(getService = this::pdsService)
 
     override fun discoverStatuses(): RemoteLoader<UiTimelineV2> = notSupported()
 
@@ -1201,6 +1201,15 @@ internal class BlueskyDataSource(
             )
     }
 
+    private val videoTimelineTab: TimelineCandidate<*> by lazy {
+        BlueskyPlatformSpec.feedTimelineSpec
+            .candidate(
+                data = TimelineSpec.AccountResourceData(accountKey, KAGARI_VIDEO_FEED_URI),
+                icon = UiIcon.KagariFilm.withBlueskyLogo(),
+                title = UiStrings.KagariVideos.asText(),
+            )
+    }
+
     private val bookmarkTimelineTab: TimelineCandidate<*> by lazy {
         BlueskyPlatformSpec.bookmarkTimelineSpec.candidate(
             data = TimelineSpec.AccountBasedData(accountKey),
@@ -1219,6 +1228,7 @@ internal class BlueskyDataSource(
         persistentListOf(
             followingTimelineTab,
             discoverTimelineTab,
+            videoTimelineTab,
             bookmarkTimelineTab,
         )
     }
@@ -1378,6 +1388,7 @@ internal class BlueskyDataSource(
 internal inline fun <reified T : Any> T.bskyJson(): JsonContent = bskyJson.encodeAsJsonContent(this)
 
 private const val KAGARI_DISCOVER_FEED_URI = "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot"
+private const val KAGARI_VIDEO_FEED_URI = "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/thevids"
 
 private val blueskyLogo: IconType = IconType.Logo(UiIcon.Bluesky)
 
