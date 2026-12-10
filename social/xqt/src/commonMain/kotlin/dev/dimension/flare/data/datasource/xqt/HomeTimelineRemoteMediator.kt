@@ -74,7 +74,7 @@ internal class HomeTimelineRemoteMediator(
                 }
             }
         raw.rateLimitRemaining?.let { remaining = it }
-        val response = raw.body()
+        val response = raw.requireSuccess().body()
         val timeline =
             response
                 ?.data
@@ -129,7 +129,7 @@ internal class FeaturedTimelineRemoteMediator(
                             ).encodeJson(),
                     )
                 }
-            }.body()
+            }.requireSuccess().body()
         val timeline =
             response
                 ?.data
@@ -182,7 +182,7 @@ internal class BookmarkTimelineRemoteMediator(
                             ).encodeJson(),
                     )
                 }
-            }.body()
+            }.requireSuccess().body()
         val timeline =
             response
                 ?.data

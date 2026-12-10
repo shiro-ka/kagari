@@ -78,7 +78,7 @@ internal class UserProfileTimelineRemoteMediator(
                             count = pageSize.toLong(),
                             cursor = cursor,
                         ).encodeJson(),
-                ).body()
+                ).requireSuccess().body()
                 ?.data
                 ?.user
                 ?.result
