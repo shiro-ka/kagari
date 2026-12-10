@@ -32,6 +32,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.model.UiState
+import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariContentFiltersPresenter
 import dev.dimension.flare.ui.screen.KagariLoadingBox
@@ -76,7 +77,7 @@ internal fun KagariLabelerScreen(
                 LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                     item {
                         ListItem(
-                            leadingContent = { AvatarComponent(data = labeler.avatar) },
+                            leadingContent = { AvatarComponent(data = labeler.avatar.toUiImage()) },
                             supportingContent = { Text(text = "@${labeler.handle}") },
                         ) {
                             Text(text = labeler.name)
