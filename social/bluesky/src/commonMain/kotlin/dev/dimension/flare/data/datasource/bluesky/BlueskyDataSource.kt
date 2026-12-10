@@ -1335,18 +1335,15 @@ internal class BlueskyDataSource(
                         kagariOnlyVideo = true,
                     ),
             ),
-            if (userKey == accountKey) {
-                ProfileTab(
-                    name = UiStrings.Liked,
-                    loader =
-                        UserLikesTimelineRemoteMediator(
-                            getService = this::pdsService,
-                            accountKey,
-                        ),
-                )
-            } else {
-                null
-            },
+            ProfileTab(
+                name = UiStrings.Liked,
+                loader =
+                    UserLikesTimelineRemoteMediator(
+                        getService = this::pdsService,
+                        accountKey = accountKey,
+                        userKey = userKey,
+                    ),
+            ),
         ).toPersistentList()
 
     fun bookmarkTimeline(): RemoteLoader<UiTimelineV2> =

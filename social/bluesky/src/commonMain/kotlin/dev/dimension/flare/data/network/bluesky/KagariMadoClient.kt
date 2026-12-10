@@ -11,7 +11,6 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
-import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.appendPathSegments
 import io.ktor.http.encodeURLPathPart
@@ -43,7 +42,6 @@ internal object KagariMadoClient {
     private val cacheTtl = 10.minutes
 
     private val clients = KagariAccountHttpClients()
-    private val pdsCache = MutableStateFlow<Map<String, Pair<String?, Instant>>>(emptyMap())
     private val voiceCache = MutableStateFlow<Map<String, Pair<KagariMadoVoice, Instant>>>(emptyMap())
     private val recordsCache = MutableStateFlow<Map<String, Pair<List<Record>, Instant>>>(emptyMap())
     private val recordsLoading = MutableStateFlow<Map<String, CompletableDeferred<List<Record>>>>(emptyMap())
@@ -230,40 +228,6 @@ internal object KagariMadoClient {
         return Triple(parts[0], parts[1], parts[2])
     }
 
-    private suspend fun pds(
-        accountKey: MicroBlogKey?,
-        did: String,
-    ): String? {
-        val now = Clock.System.now()
-        pdsCache.value[did]
-            ?.takeIf { now - it.second < cacheTtl }
-            ?.let { return it.first }
-        val endpoint = resolvePds(accountKey, did)
-        pdsCache.update { current -> current.filterValues { now - it.second < cacheTtl } + (did to (endpoint to now)) }
-        return endpoint
-    }
-
-    private suspend fun resolvePds(
-        accountKey: MicroBlogKey?,
-        did: String,
-    ): String? {
-        val document = getJson(accountKey, didDocumentUrl(did)) as? JsonObject ?: return null
-        val endpoint =
-            (document["service"] as? JsonArray)
-                ?.mapNotNull { it as? JsonObject }
-                ?.firstOrNull { service ->
-                    val id = service.kagariMadoString("id")
-                    id == "#atproto_pds" || id == "$did#atproto_pds"
-                }?.kagariMadoString("serviceEndpoint")
-                ?.trimEnd('/')
-                ?: return null
-        val url = runCatching { Url(endpoint) }.getOrNull() ?: return null
-        if (url.protocol != URLProtocol.HTTPS) {
-            return null
-        }
-        return endpoint
-    }
-
     private suspend fun records(
         accountKey: MicroBlogKey?,
         did: String,
@@ -314,7 +278,7 @@ internal object KagariMadoClient {
         did: String,
         collection: String,
     ): List<Record> {
-        val pds = pds(accountKey, did) ?: return emptyList()
+        val pds = KagariAtprotoRepos.pds(accountKey, did) ?: return emptyList()
         val records = mutableListOf<Record>()
         var cursor: String? = null
         repeat(MAX_PAGES) {
@@ -348,7 +312,7 @@ internal object KagariMadoClient {
         collection: String,
         rkey: String,
     ): Record? {
-        val pds = pds(accountKey, did) ?: return null
+        val pds = KagariAtprotoRepos.pds(accountKey, did) ?: return null
         val url =
             URLBuilder(pds)
                 .apply {
