@@ -173,6 +173,8 @@
 
 		tabItems = [...tabSettings.homeTimelineTabs.data];
 		enableMixedTimeline = tabItems.some(isSystemHomeMixedTimeline);
+		const mixedTab = tabItems.find(isSystemHomeMixedTimeline);
+		if (mixedTab) mergePolicy = tabSettings.groupMergePolicy(mixedTab);
 		loadedTabs = true;
 		dirty = false;
 	});
