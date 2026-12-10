@@ -107,6 +107,7 @@
 	const routeComposeType = $derived(composeRouteUrl.searchParams.get('type'));
 	const routeRootId = $derived(composeRouteUrl.searchParams.get('rootId'));
 	const routeDraft = $derived(composeRouteUrl.searchParams.get('draft'));
+	const kagariRouteText = $derived(composeRouteUrl.searchParams.get('text'));
 	const composeAccountType = $derived(routeAccount ? specificAccountType(parseMicroBlogKey(routeAccount)) : null);
 	const composeStatus = $derived(parseComposeStatus(routeComposeType, routeStatus));
 	const composePresenterKey = $derived(
@@ -272,6 +273,19 @@
 		compose.setText(text);
 		compose.setSpoilerText(contentWarningEnabled ? spoilerText.trim() || null : null);
 		compose.setMediaMimeTypesJson(JSON.stringify(selectedMedia.map((item) => item.file.type)));
+	});
+
+	$effect(() => {
+		const initial = kagariRouteText;
+		if (!initial) return;
+		untrack(() => {
+			if (text.length > 0) return;
+			text = initial;
+			void tick().then(() => {
+				textAreaElement?.focus();
+				textAreaElement?.setSelectionRange(initial.length, initial.length);
+			});
+		});
 	});
 
 	$effect(() => {

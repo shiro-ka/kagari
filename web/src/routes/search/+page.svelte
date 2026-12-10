@@ -12,6 +12,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { kagariSearchKindLabel } from '$lib/search/searchKind';
+	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
 	import { createKagariSearchTabsPresenterController } from '@flare/web-presenters/kagariSearchTabs.svelte';
 	import type {
@@ -36,6 +37,8 @@
 
 	let query = $state(appUrl(page.url).searchParams.get('q') ?? '');
 	const hasQuery = $derived(searchQuerySegment.trim().length > 0);
+	const deepLink = useDeepLink();
+	const kagariSingleHashtag = $derived(/^[#＃][^\s#＃]+$/u.test(searchQuerySegment.trim()) ? searchQuerySegment.trim() : null);
 	const selectedTab = $derived(search.tabs[search.selectedIndex] ?? null);
 	const showsUsers = $derived(selectedTab?.kind === 'Users');
 	const refreshing = $derived(
@@ -62,6 +65,12 @@
 			reset: false,
 			replace: true,
 		});
+	}
+
+	function kagariPostWithTag(tag: string): void {
+		const params = new URLSearchParams();
+		params.set('text', `${tag} `);
+		deepLink.openRoute(`/compose?${params.toString()}`);
 	}
 
 	function selectTab(index: number): void {
@@ -135,6 +144,12 @@
 		{#if search.tabs.length === 0}
 			<p class="py-8 text-center text-base-content/60">{m.kagariSearchTabsEmpty()}</p>
 		{:else if hasQuery}
+			{#if kagariSingleHashtag}
+				<button class="btn btn-sm btn-soft btn-primary rounded-box kagari-post-with-tag" type="button" onclick={() => kagariPostWithTag(kagariSingleHashtag)}>
+					<FaIcon name="Edit" size={13} />
+					<span>{m.kagariPostWithTag({ tag: kagariSingleHashtag })}</span>
+				</button>
+			{/if}
 			{#if search.hasNoResults}
 				<p class="py-8 text-center text-base-content/60">{m.searchNoResults()}</p>
 			{/if}
@@ -268,6 +283,10 @@
 		min-width: 0;
 		gap: 0.75rem;
 		padding: 0.75rem;
+	}
+
+	.kagari-post-with-tag {
+		justify-self: start;
 	}
 
 	.user-list {

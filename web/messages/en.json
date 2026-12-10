@@ -1213,5 +1213,6 @@
   "kagariModListMuted": "Muted",
   "kagariModListBlocked": "Blocked",
   "kagariModerationSectionModLists": "Moderation lists",
-  "kagariModerationModListsEmpty": "You haven’t subscribed to any moderation lists"
+  "kagariModerationModListsEmpty": "You haven’t subscribed to any moderation lists",
+  "kagariPostWithTag": "Post with {tag}"
 }

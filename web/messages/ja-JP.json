@@ -1213,5 +1213,6 @@
   "kagariModListMuted": "ミュート中",
   "kagariModListBlocked": "ブロック中",
   "kagariModerationSectionModLists": "モデレーションリスト",
-  "kagariModerationModListsEmpty": "購読しているモデレーションリストはありません"
+  "kagariModerationModListsEmpty": "購読しているモデレーションリストはありません",
+  "kagariPostWithTag": "{tag} 付きで投稿"
 }
