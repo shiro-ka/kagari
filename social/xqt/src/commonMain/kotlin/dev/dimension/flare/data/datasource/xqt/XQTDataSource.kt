@@ -269,22 +269,30 @@ internal class XQTDataSource(
 
             is PostEvent.XQT.Like -> {
                 if (event.liked) {
-                    service.postUnfavoriteTweet(
-                        postUnfavoriteTweetRequest =
-                            PostUnfavoriteTweetRequest(
-                                variables = PostCreateRetweetRequestVariables(tweetId = event.postKey.id),
-                            ),
-                    )
+                    service
+                        .postUnfavoriteTweet(
+                            postUnfavoriteTweetRequest =
+                                PostUnfavoriteTweetRequest(
+                                    variables = PostCreateRetweetRequestVariables(tweetId = event.postKey.id),
+                                ),
+                        ).requireSuccess()
+                        .body()
+                        ?.errors
+                        .requireNone("UnfavoriteTweet")
                 } else {
-                    service.postFavoriteTweet(
-                        postFavoriteTweetRequest =
-                            PostFavoriteTweetRequest(
-                                variables =
-                                    PostCreateRetweetRequestVariables(
-                                        tweetId = event.postKey.id,
-                                    ),
-                            ),
-                    )
+                    service
+                        .postFavoriteTweet(
+                            postFavoriteTweetRequest =
+                                PostFavoriteTweetRequest(
+                                    variables =
+                                        PostCreateRetweetRequestVariables(
+                                            tweetId = event.postKey.id,
+                                        ),
+                                ),
+                        ).requireSuccess()
+                        .body()
+                        ?.errors
+                        .requireNone("FavoriteTweet") { it.message.contains("already favorited", ignoreCase = true) }
                 }
             }
 
@@ -298,7 +306,7 @@ internal class XQTDataSource(
                                         tweetId = event.postKey.id,
                                     ),
                             ),
-                    )
+                    ).requireSuccess()
                 } else {
                     service.postCreateBookmark(
                         postCreateBookmarkRequest =
@@ -308,7 +316,7 @@ internal class XQTDataSource(
                                         tweetId = event.postKey.id,
                                     ),
                             ),
-                    )
+                    ).requireSuccess()
                 }
             }
 
