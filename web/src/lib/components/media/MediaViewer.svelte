@@ -132,11 +132,15 @@
 	function fileName(url: string, type: string): string {
 		let name = 'media';
 		try {
-			name = decodeURIComponent(new URL(url).pathname.split('/').pop() || name).replace('@', '.');
+			name = decodeURIComponent(new URL(url).pathname.split('/').pop() || name)
+				.replace('@', '.')
+				.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+				.replace(/^\.+/, '');
 		} catch {
 			name = 'media';
 		}
-		if (!/\.[a-z0-9]{2,5}$/i.test(name)) {
+		if (!name) name = 'media';
+		if (!/\.(jpe?g|png|gif|webp|avif|bmp|heic|mp4|webm|mov|m4v|mp3|m4a|ogg|wav)$/i.test(name)) {
 			const extension =
 				type.split('/')[1]?.split('+')[0]?.replace('jpeg', 'jpg') || (item ? fallbackExtension(item) : '');
 			if (extension) name = `${name}.${extension}`;

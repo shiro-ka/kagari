@@ -10,12 +10,14 @@
 		card: UiCard;
 		appearance: TimelineAppearance;
 	} = $props();
+
+	const href = $derived(/^https?:/i.test(card.url) ? card.url : undefined);
 </script>
 
 <a
 	class:compat={appearance.compatLinkPreview}
 	class="card rounded-box border border-base-300 link-card"
-	href={card.url}
+	{href}
 	target="_blank"
 	rel="noreferrer"
 >

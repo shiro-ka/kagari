@@ -41,6 +41,7 @@
 	}
 
 	function openExternalLink(url: string): void {
+		if (!/^https?:/i.test(url)) return;
 		const link = document.createElement('a');
 		link.href = url;
 		link.target = '_blank';
