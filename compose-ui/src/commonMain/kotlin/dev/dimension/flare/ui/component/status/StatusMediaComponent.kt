@@ -357,7 +357,10 @@ internal fun StatusMediaComponent(
                                         .mediaBadgePadding(horizontal = 16.dp, vertical = 16.dp),
                             ) {
                                 PlatformText(
-                                    text = stringResource(Res.string.status_sensitive_media),
+                                    text =
+                                        post.kagariMediaLabel?.let {
+                                            kagariWithLabeler(kagariLabelWarningText(it), post.kagariMediaLabelBy)
+                                        } ?: stringResource(Res.string.status_sensitive_media),
                                 )
                             }
                         } else {

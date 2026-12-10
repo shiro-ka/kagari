@@ -37,6 +37,7 @@ public data class UiProfile public constructor(
     public val pluginId: String? = null,
     internal val clearedMarks: SerializableImmutableList<Mark> = persistentListOf(),
     public val kagariPronouns: String? = null,
+    public val kagariIsLabeler: Boolean = false,
 ) {
     public constructor(
         key: MicroBlogKey,
@@ -104,6 +105,7 @@ public data class UiProfile public constructor(
             pluginId = pluginId,
             clearedMarks = clearedMarks,
             kagariPronouns = kagariPronouns ?: existing.kagariPronouns,
+            kagariIsLabeler = kagariIsLabeler || existing.kagariIsLabeler,
         )
     }
 

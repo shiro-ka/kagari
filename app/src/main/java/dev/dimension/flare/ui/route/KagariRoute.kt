@@ -72,6 +72,12 @@ internal data class KagariProfileEditScreenRoute(
 ) : Route.Profile
 
 @Serializable
+internal data class KagariLabelerScreenRoute(
+    val accountKey: MicroBlogKey,
+    val labelerDid: String,
+) : Route.Settings
+
+@Serializable
 internal data class KagariModerationRoute(
     val accountKey: MicroBlogKey,
 ) : Route.Settings
@@ -153,6 +159,13 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
                 accountKey = accountKey,
                 uri = uri,
                 cid = cid,
+            )
+        }
+
+        is KagariLabelerRoute -> {
+            KagariLabelerScreenRoute(
+                accountKey = accountKey,
+                labelerDid = labelerDid,
             )
         }
 

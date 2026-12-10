@@ -47,6 +47,7 @@ import dev.dimension.flare.ui.presenter.home.TimelinePresenter
 import dev.dimension.flare.ui.presenter.home.UserState
 import dev.dimension.flare.ui.presenter.status.LogUserHistoryPresenter
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import dev.dimension.flare.ui.route.KagariLabelerRoute
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -372,6 +373,21 @@ private fun buildProfileMenus(
                             DeeplinkRoute.EditUserList(
                                 accountKey = myAccountKey,
                                 userKey = userKey,
+                            ),
+                        ),
+                )
+            } else {
+                null
+            },
+            if (user.kagariIsLabeler && myAccountKey != null && userKey != null) {
+                ActionMenu.Item(
+                    icon = UiIcon.Settings,
+                    text = ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.KagariLabelerSettings),
+                    clickEvent =
+                        ClickEvent.Deeplink(
+                            KagariLabelerRoute(
+                                accountKey = myAccountKey,
+                                labelerDid = userKey.id,
                             ),
                         ),
                 )

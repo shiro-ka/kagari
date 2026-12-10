@@ -31,7 +31,9 @@ import compose.icons.fontawesomeicons.solid.VolumeXmark
 import dev.dimension.flare.R
 import dev.dimension.flare.data.datasource.bluesky.KagariContentLabel
 import dev.dimension.flare.data.datasource.bluesky.KagariLabelVisibility
+import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.model.UiState
@@ -60,7 +62,7 @@ private val KagariContentLabel.descriptionRes: Int
             KagariContentLabel.Nudity -> R.string.kagari_moderation_label_nudity_desc
         }
 
-private val KagariLabelVisibility.labelRes: Int
+internal val KagariLabelVisibility.labelRes: Int
     get() =
         when (this) {
             KagariLabelVisibility.Show -> R.string.kagari_moderation_show
@@ -75,6 +77,7 @@ internal fun KagariModerationScreen(
     onBack: () -> Unit,
     toModerationList: (KagariModerationListKind) -> Unit,
     toMuteWords: () -> Unit,
+    toLabeler: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val state by producePresenter(key = "KagariModeration_$accountKey") {
@@ -115,6 +118,29 @@ internal fun KagariModerationScreen(
                     modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Blocked) },
                 ) {
                     Text(text = stringResource(R.string.kagari_moderation_blocked_title))
+                }
+            }
+            item { KagariModerationSection(R.string.kagari_moderation_section_labelers) }
+            item {
+                Text(
+                    text = stringResource(R.string.kagari_moderation_labelers_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            val subscribedLabelers =
+                (state.filters as? UiState.Success)?.data?.let { value ->
+                    val order = listOf(KAGARI_BLUESKY_MODERATION_DID) + value.subscribedLabelers
+                    order.mapNotNull { state.labelers[it] }
+                }.orEmpty()
+            items(subscribedLabelers, key = { "labeler_${it.did}" }) { labeler ->
+                ListItem(
+                    leadingContent = { AvatarComponent(data = labeler.avatar) },
+                    supportingContent = { Text(text = "@${labeler.handle}") },
+                    modifier = Modifier.clickable { toLabeler(labeler.did) },
+                ) {
+                    Text(text = labeler.name)
                 }
             }
             item { KagariModerationSection(R.string.kagari_moderation_section_filters) }
@@ -188,7 +214,7 @@ internal fun KagariModerationScreen(
 }
 
 @Composable
-private fun KagariModerationSection(title: Int) {
+internal fun KagariModerationSection(title: Int) {
     Text(
         text = stringResource(title),
         style = MaterialTheme.typography.labelLarge,

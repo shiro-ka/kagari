@@ -365,4 +365,14 @@
     <string name="kagari_thread_remove">Remove this post</string>
     <string name="kagari_thread_next_hint">Continue the thread</string>
     <string name="kagari_thread_media_count">%1$d media</string>
+    <string name="kagari_moderation_section_labelers">Labelers</string>
+    <string name="kagari_moderation_labelers_note">Labelers add labels to posts and accounts. Subscribe to one from its profile to hide or warn on its labels.</string>
+    <string name="kagari_labeler_subscribe">Subscribe</string>
+    <string name="kagari_labeler_unsubscribe">Unsubscribe</string>
+    <string name="kagari_labeler_labels">Labels</string>
+    <string name="kagari_labeler_no_labels">This labeler has no labels to configure</string>
+    <string name="kagari_labeler_fixed">The Bluesky moderation service is always on</string>
+    <string name="kagari_labeler_subscribe_first">Subscribe to choose how each label is shown</string>
+    <string name="kagari_labeler_adult_locked">Turn on adult content to change this</string>
+    <string name="kagari_labeler_open">Labeler settings</string>
 </resources>

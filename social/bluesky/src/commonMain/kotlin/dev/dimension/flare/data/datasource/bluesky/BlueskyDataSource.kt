@@ -1360,6 +1360,7 @@ internal class BlueskyDataSource(
                 kagariRememberMuteWords(accountKey, preferences)
                 kagariRememberContentFilters(accountKey, preferences)
             }
+            runCatching { pdsService().kagariLoadLabelers(accountKey) }
         }
     }
 }

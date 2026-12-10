@@ -25,6 +25,7 @@ import dev.dimension.flare.compose.ui.kagari_menu_send_via_chat
 import dev.dimension.flare.compose.ui.kagari_menu_unhide_reply
 import dev.dimension.flare.compose.ui.kagari_menu_unpin_post
 import dev.dimension.flare.compose.ui.kagari_menu_open_in_browser
+import dev.dimension.flare.compose.ui.kagari_menu_labeler_settings
 import dev.dimension.flare.compose.ui.kagari_menu_pixiv_bookmark_private
 import dev.dimension.flare.compose.ui.kagari_menu_pixiv_bookmark_public
 import dev.dimension.flare.compose.ui.kagari_menu_pixiv_follow
@@ -133,6 +134,7 @@ private fun kagariPixivMenuText(type: ActionMenu.Item.Text.Localized.Type): Stri
         ActionMenu.Item.Text.Localized.Type.KagariPixivFollowPrivate -> Res.string.kagari_menu_pixiv_follow_private
         ActionMenu.Item.Text.Localized.Type.KagariPixivUnfollow -> Res.string.kagari_menu_pixiv_unfollow
         ActionMenu.Item.Text.Localized.Type.KagariOpenInBrowser -> Res.string.kagari_menu_open_in_browser
+        ActionMenu.Item.Text.Localized.Type.KagariLabelerSettings -> Res.string.kagari_menu_labeler_settings
         ActionMenu.Item.Text.Localized.Type.KagariViewCount -> Res.string.kagari_menu_view_count
         ActionMenu.Item.Text.Localized.Type.KagariShowMoreLikeThis -> Res.string.kagari_menu_show_more_like_this
         ActionMenu.Item.Text.Localized.Type.KagariShowLessLikeThis -> Res.string.kagari_menu_show_less_like_this

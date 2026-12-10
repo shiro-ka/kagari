@@ -110,3 +110,10 @@ public data class KagariFeedFeedbackRoute(
     val more: Boolean,
 ) : DeeplinkRoute.Status(),
     KagariDeeplink
+
+@Serializable
+public data class KagariLabelerRoute(
+    val accountKey: MicroBlogKey,
+    val labelerDid: String,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink

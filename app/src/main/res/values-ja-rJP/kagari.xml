@@ -364,4 +364,14 @@
     <string name="kagari_thread_remove">この投稿を消す</string>
     <string name="kagari_thread_next_hint">続きを書く</string>
     <string name="kagari_thread_media_count">画像 %1$d枚</string>
+    <string name="kagari_moderation_section_labelers">ラベラー</string>
+    <string name="kagari_moderation_labelers_note">ラベラーは投稿やアカウントにラベルを付けます。ラベラーのプロフィールから購読すると、そのラベルで投稿を隠したり警告を出したりできます。</string>
+    <string name="kagari_labeler_subscribe">購読する</string>
+    <string name="kagari_labeler_unsubscribe">購読をやめる</string>
+    <string name="kagari_labeler_labels">ラベル</string>
+    <string name="kagari_labeler_no_labels">このラベラーには設定できるラベルがありません</string>
+    <string name="kagari_labeler_fixed">Bluesky 公式のモデレーションは常に有効です</string>
+    <string name="kagari_labeler_subscribe_first">購読すると、ラベルごとに見え方を選べます</string>
+    <string name="kagari_labeler_adult_locked">成人向けコンテンツを有効にすると変えられます</string>
+    <string name="kagari_labeler_open">ラベラーの設定</string>
 </resources>

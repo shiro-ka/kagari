@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import dev.dimension.flare.data.datasource.bluesky.KagariContentLabel
 import dev.dimension.flare.data.datasource.bluesky.KagariLabelVisibility
+import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.map
@@ -20,8 +21,9 @@ public class KagariWebContentFiltersPresenter(
         val inner = remember(accountKey) { KagariContentFiltersPresenter(accountKey) }
         val state = inner.body()
         val filters =
-            remember(state.filters) {
+            remember(state.filters, state.labelers) {
                 state.filters.map { filters ->
+                    val order = listOf(KAGARI_BLUESKY_MODERATION_DID) + filters.subscribedLabelers
                     KagariWebContentFilters(
                         adultContentEnabled = filters.adultContentEnabled,
                         labels =
@@ -32,6 +34,30 @@ public class KagariWebContentFiltersPresenter(
                                     lockedByAdult = it.adultOnly && !filters.adultContentEnabled,
                                 )
                             },
+                        labelers =
+                            state.labelers.values
+                                .sortedBy { labeler -> order.indexOf(labeler.did).takeIf { it >= 0 } ?: Int.MAX_VALUE }
+                                .map { labeler ->
+                                    KagariWebLabeler(
+                                        did = labeler.did,
+                                        name = labeler.name,
+                                        handle = labeler.handle,
+                                        avatar = labeler.avatar,
+                                        description = labeler.description,
+                                        subscribed = filters.isSubscribed(labeler.did),
+                                        fixed = labeler.did == KAGARI_BLUESKY_MODERATION_DID,
+                                        labels =
+                                            labeler.definitions.map { definition ->
+                                                KagariWebLabelerLabel(
+                                                    identifier = definition.identifier,
+                                                    name = definition.name,
+                                                    description = definition.description,
+                                                    visibility = filters.visibility(labeler.did, definition).name,
+                                                    lockedByAdult = definition.adultOnly && !filters.adultContentEnabled,
+                                                )
+                                            },
+                                    )
+                                },
                     )
                 }
             }
@@ -55,6 +81,28 @@ public class KagariWebContentFiltersPresenter(
                 val next = KagariLabelVisibility.entries.firstOrNull { it.name == visibility } ?: return onResult(false)
                 state.setLabelVisibility(label, next, onResult)
             }
+
+            override fun setLabelerLabelVisibility(
+                labelerDid: String,
+                identifier: String,
+                visibility: String,
+                onResult: (Boolean) -> Unit,
+            ) {
+                val next = KagariLabelVisibility.entries.firstOrNull { it.name == visibility } ?: return onResult(false)
+                state.setLabelerLabelVisibility(labelerDid, identifier, next, onResult)
+            }
+
+            override fun setLabelerSubscribed(
+                labelerDid: String,
+                subscribed: Boolean,
+                onResult: (Boolean) -> Unit,
+            ) {
+                state.setLabelerSubscribed(labelerDid, subscribed, onResult)
+            }
+
+            override fun loadLabeler(labelerDid: String) {
+                state.loadLabeler(labelerDid)
+            }
         }
     }
 }
@@ -63,11 +111,33 @@ public class KagariWebContentFiltersPresenter(
 public data class KagariWebContentFilters(
     val adultContentEnabled: Boolean,
     val labels: List<KagariWebContentLabel>,
+    val labelers: List<KagariWebLabeler>,
 )
 
 @Immutable
 public data class KagariWebContentLabel(
     val value: String,
+    val visibility: String,
+    val lockedByAdult: Boolean,
+)
+
+@Immutable
+public data class KagariWebLabeler(
+    val did: String,
+    val name: String,
+    val handle: String,
+    val avatar: String?,
+    val description: String?,
+    val subscribed: Boolean,
+    val fixed: Boolean,
+    val labels: List<KagariWebLabelerLabel>,
+)
+
+@Immutable
+public data class KagariWebLabelerLabel(
+    val identifier: String,
+    val name: String,
+    val description: String,
     val visibility: String,
     val lockedByAdult: Boolean,
 )
@@ -87,4 +157,19 @@ public interface KagariWebContentFiltersState {
         visibility: String,
         onResult: (Boolean) -> Unit,
     )
+
+    public fun setLabelerLabelVisibility(
+        labelerDid: String,
+        identifier: String,
+        visibility: String,
+        onResult: (Boolean) -> Unit,
+    )
+
+    public fun setLabelerSubscribed(
+        labelerDid: String,
+        subscribed: Boolean,
+        onResult: (Boolean) -> Unit,
+    )
+
+    public fun loadLabeler(labelerDid: String)
 }

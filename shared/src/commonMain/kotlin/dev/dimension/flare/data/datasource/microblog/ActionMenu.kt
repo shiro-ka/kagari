@@ -200,6 +200,7 @@ public sealed class ActionMenu {
                     KagariPixivFollowPrivate,
                     KagariPixivUnfollow,
                     KagariOpenInBrowser,
+                    KagariLabelerSettings,
                     KagariViewCount,
                     KagariShowMoreLikeThis,
                     KagariShowLessLikeThis,

@@ -14,9 +14,11 @@ import dev.dimension.flare.compose.ui.Res
 import dev.dimension.flare.compose.ui.kagari_label_graphic_media
 import dev.dimension.flare.compose.ui.kagari_label_hidden
 import dev.dimension.flare.compose.ui.kagari_label_moderator_hide
+import dev.dimension.flare.compose.ui.kagari_label_moderator_warn
 import dev.dimension.flare.compose.ui.kagari_label_nudity
 import dev.dimension.flare.compose.ui.kagari_label_porn
 import dev.dimension.flare.compose.ui.kagari_label_sexual
+import dev.dimension.flare.compose.ui.kagari_label_warn
 import dev.dimension.flare.compose.ui.kagari_muted_word_hidden
 import dev.dimension.flare.compose.ui.kagari_muted_word_show
 import dev.dimension.flare.ui.component.platform.PlatformText
@@ -57,12 +59,29 @@ internal fun KagariFilteredPlaceholder(
 @Composable
 internal fun kagariFilteredText(item: UiTimelineV2.Post): String? {
     item.kagariMutedWord?.let { return stringResource(Res.string.kagari_muted_word_hidden, it) }
-    val label = item.kagariHiddenLabel ?: return null
-    return when (label) {
-        "!hide" -> stringResource(Res.string.kagari_label_moderator_hide)
-        else -> stringResource(Res.string.kagari_label_hidden, kagariLabelName(label))
+    item.kagariHiddenLabel?.let { label ->
+        val text =
+            when (label) {
+                "!hide" -> stringResource(Res.string.kagari_label_moderator_hide)
+                else -> stringResource(Res.string.kagari_label_hidden, kagariLabelName(label))
+            }
+        return kagariWithLabeler(text, item.kagariHiddenLabelBy)
     }
+    val warn = item.kagariWarnLabel ?: return null
+    return kagariWithLabeler(kagariLabelWarningText(warn), item.kagariWarnLabelBy)
 }
+
+@Composable
+internal fun kagariLabelWarningText(label: String): String =
+    when (label) {
+        "!warn" -> stringResource(Res.string.kagari_label_moderator_warn)
+        else -> stringResource(Res.string.kagari_label_warn, kagariLabelName(label))
+    }
+
+internal fun kagariWithLabeler(
+    text: String,
+    labeler: String?,
+): String = if (labeler.isNullOrBlank()) text else "$text · $labeler"
 
 @Composable
 internal fun kagariLabelName(label: String): String =

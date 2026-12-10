@@ -915,6 +915,11 @@ internal fun PostView.render(
     val quote = findQuote(accountKey, this, downloadUrls)
     return UiTimelineV2.Post(
         kagariHiddenLabel = kagariLabels.hiddenLabel,
+        kagariHiddenLabelBy = kagariLabels.hiddenLabelBy,
+        kagariWarnLabel = kagariLabels.warnLabel,
+        kagariWarnLabelBy = kagariLabels.warnLabelBy,
+        kagariMediaLabel = kagariLabels.mediaLabel,
+        kagariMediaLabelBy = kagariLabels.mediaLabelBy,
         kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
         kagariMutedWord =
             if (isFromMe) {
@@ -1273,6 +1278,7 @@ internal fun ProfileViewDetailed.render(accountKey: MicroBlogKey): UiProfile {
         mark = kagariBlueskyVerifiedMarks(verification?.verifiedStatus?.value, verification?.trustedVerifierStatus?.value),
         bottomContent = kagariBlueskyLinks(links.orEmpty().map { it.url.uri to it.title }),
         kagariPronouns = pronouns?.takeIf { it.isNotBlank() },
+        kagariIsLabeler = associated?.labeler == true,
         platformId = BLUESKY_PLATFORM_ID,
         platformIcon = UiIcon.Bluesky.asType(),
         clickEvent =
@@ -1764,8 +1770,16 @@ private fun render(
                 createdAt =
                     record.value.indexedAt
                         .toUi(),
-                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null,
-                kagariLabelSensitive = embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null,
+                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
+                kagariLabelSensitive =
+                    embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
+                kagariMediaLabel = embedLabels.hiddenLabel ?: embedLabels.warnLabel ?: embedLabels.mediaLabel,
+                kagariMediaLabelBy =
+                    when {
+                        embedLabels.hiddenLabel != null -> embedLabels.hiddenLabelBy
+                        embedLabels.warnLabel != null -> embedLabels.warnLabelBy
+                        else -> embedLabels.mediaLabelBy
+                    },
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),
                 clickEvent =

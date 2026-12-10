@@ -2,6 +2,7 @@ package dev.dimension.flare.data.network.bluesky
 
 import com.atproto.server.GetServiceAuthQueryParams
 import dev.dimension.flare.common.UploadMedia
+import dev.dimension.flare.data.datasource.bluesky.kagariAcceptLabelers
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.network.ktorClient
 import dev.dimension.flare.data.platform.BlueskyCredential
@@ -65,6 +66,7 @@ internal data class BlueskyService private constructor(
             install(KagariServiceProxyPlugin) {
                 labelerProxy = kagariLabelerProxy
                 feedGeneratorProxy = kagariFeedGeneratorProxy
+                acceptLabelers = accountKey?.let { key -> { kagariAcceptLabelers(key) } }
             }
             install(BlueskyAuthPlugin) {
                 this.baseUrlFlow = baseUrlFlow

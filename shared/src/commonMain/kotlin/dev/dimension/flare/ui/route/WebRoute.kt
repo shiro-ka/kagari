@@ -47,6 +47,10 @@ public fun DeeplinkRoute.toWebPath(): String? =
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/feeds/${uri.toWebPathSegment()}"
         }
 
+        is KagariLabelerRoute -> {
+            "/${AccountType.Specific(accountKey).toWebAccountSegment()}/labeler/${labelerDid.toWebPathSegment()}"
+        }
+
         is KagariStarterPackRoute -> {
             "/${AccountType.Specific(accountKey).toWebAccountSegment()}/starter-pack/${uri.toWebPathSegment()}"
         }

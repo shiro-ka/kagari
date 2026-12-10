@@ -1603,6 +1603,7 @@ private fun ActionMenu.Item.Text.asString(): String =
                     ActionMenu.Item.Text.Localized.Type.KagariPixivFollowPrivate,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivUnfollow,
                     ActionMenu.Item.Text.Localized.Type.KagariOpenInBrowser,
+                    ActionMenu.Item.Text.Localized.Type.KagariLabelerSettings,
                     ActionMenu.Item.Text.Localized.Type.KagariViewCount,
                     ActionMenu.Item.Text.Localized.Type.KagariShowMoreLikeThis,
                     ActionMenu.Item.Text.Localized.Type.KagariShowLessLikeThis,
