@@ -173,22 +173,25 @@ internal class KagariNotificationWorker(
         val accounts = koinGet<AccountService>().allAccountServicesFlow().first()
         var added = 0
         var total = 0
+        var failed = false
         accounts.forEach { account ->
             val loader =
                 account.dataSource.capabilities.notification
                     ?.events
                     ?.notificationHandler
                     ?.loader ?: return@forEach
+            val key = "count_${account.accountKey}"
+            val previous = prefs.getInt(key, 0)
             val count =
                 try {
                     loader.notificationBadgeCount()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
+                    failed = true
+                    total += previous
                     return@forEach
                 }
-            val key = "count_${account.accountKey}"
-            val previous = prefs.getInt(key, 0)
             if (count > previous) {
                 added += count - previous
             }
@@ -197,7 +200,7 @@ internal class KagariNotificationWorker(
         }
         when {
             added > 0 -> KagariNotificationPolling.show(context, total)
-            total == 0 -> KagariNotificationPolling.cancel(context)
+            total == 0 && !failed -> KagariNotificationPolling.cancel(context)
         }
         return Result.success()
     }
