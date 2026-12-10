@@ -81,6 +81,28 @@
 			</li>
 		</ul>
 
+		{#if filters.type === 'Success'}
+			<h2 class="moderation-heading">{m.kagariModerationSectionLabelers()}</h2>
+			<p class="moderation-note">{m.kagariModerationLabelersNote()}</p>
+			<ul class="list rounded-box border border-base-300 bg-base-100">
+				{#each filters.data.labelers.filter((labeler) => labeler.subscribed) as labeler (labeler.did)}
+					<li>
+						<a class="list-row moderation-labeler" href={appHref(`${accountPath}/labeler/${encodeURIComponent(labeler.did)}`)}>
+							{#if labeler.avatar}
+								<img class="moderation-avatar" src={labeler.avatar} alt="" loading="lazy" />
+							{:else}
+								<span class="moderation-avatar bg-base-300"></span>
+							{/if}
+							<span class="moderation-copy">
+								<span class="moderation-title">{labeler.name}</span>
+								<span class="moderation-description">@{labeler.handle}</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
 		<h2 class="moderation-heading">{m.kagariModerationSectionFilters()}</h2>
 		<p class="moderation-note">{m.kagariModerationFiltersNote()}</p>
 		{#if filters.type === 'Loading'}
@@ -182,6 +204,20 @@
 		display: grid;
 		gap: 0.15rem;
 		min-width: 0;
+	}
+
+	.moderation-labeler {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.moderation-avatar {
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 9999px;
+		object-fit: cover;
 	}
 
 	.moderation-title {

@@ -296,6 +296,8 @@ function localizedActionText(type: ActionMenuItemTextLocalizedType): string {
 			return m.kagariMenuPixivFollowPrivate();
 		case 'KagariPixivUnfollow':
 			return m.kagariMenuPixivUnfollow();
+		case 'KagariLabelerSettings':
+			return m.kagariMenuLabelerSettings();
 		case 'KagariOpenInBrowser':
 			return m.kagariMenuOpenInBrowser();
 		case 'KagariViewCount':
@@ -379,4 +381,42 @@ function localizedMessageText(id: string, args: string[] = []): string {
 		default:
 			return id;
 	}
+}
+
+const KAGARI_LABEL_NAMES: Record<string, () => string> = {
+	porn: () => m.kagariModerationLabelPorn(),
+	sexual: () => m.kagariModerationLabelSexual(),
+	'graphic-media': () => m.kagariModerationLabelGraphicMedia(),
+	nudity: () => m.kagariModerationLabelNudity(),
+};
+
+function kagariLabelName(label: string): string {
+	return KAGARI_LABEL_NAMES[label]?.() ?? label;
+}
+
+function kagariWithLabeler(text: string, labeler: string | null | undefined): string {
+	return labeler ? `${text} · ${labeler}` : text;
+}
+
+export function kagariLabelWarningText(label: string, labeler: string | null | undefined): string {
+	const text = label === '!warn' ? m.kagariLabelModeratorWarn() : m.kagariLabelWarn({ label: kagariLabelName(label) });
+	return kagariWithLabeler(text, labeler);
+}
+
+export function kagariFilteredText(post: UiTimelineV2Post): string | null {
+	if (post.kagariHiddenLabel) {
+		const text =
+			post.kagariHiddenLabel === '!hide'
+				? m.kagariLabelModeratorHidden()
+				: m.kagariLabelHidden({ label: kagariLabelName(post.kagariHiddenLabel) });
+		return kagariWithLabeler(text, post.kagariHiddenLabelBy);
+	}
+	if (post.kagariWarnLabel) {
+		return kagariLabelWarningText(post.kagariWarnLabel, post.kagariWarnLabelBy);
+	}
+	return null;
+}
+
+export function kagariMediaCoverText(post: UiTimelineV2Post): string {
+	return post.kagariMediaLabel ? kagariLabelWarningText(post.kagariMediaLabel, post.kagariMediaLabelBy) : m.postSensitiveMedia();
 }

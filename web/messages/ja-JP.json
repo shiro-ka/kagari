@@ -849,6 +849,7 @@
   "kagariMenuPixivFollowPrivate": "非公開でフォロー",
   "kagariMenuPixivUnfollow": "フォロー解除",
   "kagariMenuOpenInBrowser": "ブラウザで開く",
+  "kagariMenuLabelerSettings": "ラベラーの設定",
   "kagariMenuViewCount": "閲覧数",
   "kagariMenuShowMoreLikeThis": "このような投稿を増やす",
   "kagariMenuShowLessLikeThis": "このような投稿を減らす",
@@ -1183,5 +1184,19 @@
   "composeKagariThreadAdd": "スレッドに投稿を足す",
   "composeKagariThreadRemove": "この投稿を消す",
   "composeKagariThreadNextHint": "続きを書く",
-  "composeKagariThreadCount": "{count}件"
+  "composeKagariThreadCount": "{count}件",
+  "kagariModerationSectionLabelers": "ラベラー",
+  "kagariModerationLabelersNote": "ラベラーは投稿やアカウントにラベルを付けます。ラベラーのプロフィールから購読すると、そのラベルで投稿を隠したり警告を出したりできます。",
+  "kagariLabelerTitle": "ラベラーの設定",
+  "kagariLabelerSubscribe": "購読する",
+  "kagariLabelerUnsubscribe": "購読をやめる",
+  "kagariLabelerLabels": "ラベル",
+  "kagariLabelerNoLabels": "このラベラーには設定できるラベルがありません",
+  "kagariLabelerFixed": "Bluesky 公式のモデレーションは常に有効です",
+  "kagariLabelerSubscribeFirst": "購読すると、ラベルごとに見え方を選べます",
+  "kagariLabelerAdultLocked": "成人向けコンテンツを有効にすると変えられます",
+  "kagariLabelWarn": "「{label}」の警告",
+  "kagariLabelModeratorWarn": "モデレーターの警告",
+  "kagariLabelHidden": "「{label}」のラベルが付いた投稿",
+  "kagariLabelModeratorHidden": "モデレーターが隠した投稿"
 }

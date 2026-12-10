@@ -6,7 +6,14 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import PostAvatar from './post/PostAvatar.svelte';
-	import { defaultTimelineAppearance, mediaAlt, mediaAspect, mediaPreview, postKey } from './post/postUtils';
+	import {
+		defaultTimelineAppearance,
+		kagariMediaCoverText,
+		mediaAlt,
+		mediaAspect,
+		mediaPreview,
+		postKey,
+	} from './post/postUtils';
 	import TimelineItem from './TimelineItem.svelte';
 
 	let { item }: { item: UiTimelineV2 } = $props();
@@ -79,7 +86,7 @@
 				{#if hideSensitive}
 					<button class="gallery-sensitive" type="button" onclick={reveal}>
 						<FaIcon name="Image" size={16} />
-						<span>{m.postSensitiveMedia()}</span>
+						<span>{kagariMediaCoverText(post)}</span>
 					</button>
 				{/if}
 			</div>

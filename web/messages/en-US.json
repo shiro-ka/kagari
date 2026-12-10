@@ -849,6 +849,7 @@
   "kagariMenuPixivFollowPrivate": "Follow privately",
   "kagariMenuPixivUnfollow": "Unfollow",
   "kagariMenuOpenInBrowser": "Open in browser",
+  "kagariMenuLabelerSettings": "Labeler settings",
   "kagariMenuViewCount": "Views",
   "kagariMenuShowMoreLikeThis": "Show more like this",
   "kagariMenuShowLessLikeThis": "Show less like this",
@@ -1183,5 +1184,19 @@
   "composeKagariThreadAdd": "Add a post to the thread",
   "composeKagariThreadRemove": "Remove this post",
   "composeKagariThreadNextHint": "Continue the thread",
-  "composeKagariThreadCount": "{count} posts"
+  "composeKagariThreadCount": "{count} posts",
+  "kagariModerationSectionLabelers": "Labelers",
+  "kagariModerationLabelersNote": "Labelers add labels to posts and accounts. Subscribe to one from its profile to hide or warn on its labels.",
+  "kagariLabelerTitle": "Labeler settings",
+  "kagariLabelerSubscribe": "Subscribe",
+  "kagariLabelerUnsubscribe": "Unsubscribe",
+  "kagariLabelerLabels": "Labels",
+  "kagariLabelerNoLabels": "This labeler has no labels to configure",
+  "kagariLabelerFixed": "The Bluesky moderation service is always on",
+  "kagariLabelerSubscribeFirst": "Subscribe to choose how each label is shown",
+  "kagariLabelerAdultLocked": "Turn on adult content to change this",
+  "kagariLabelWarn": "Warning: “{label}”",
+  "kagariLabelModeratorWarn": "Warning from moderators",
+  "kagariLabelHidden": "Post labeled “{label}”",
+  "kagariLabelModeratorHidden": "Hidden by moderators"
 }

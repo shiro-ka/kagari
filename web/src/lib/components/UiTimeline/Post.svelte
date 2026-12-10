@@ -21,6 +21,8 @@
     import {
         defaultTimelineAppearance,
         hasActionControls,
+        kagariFilteredText,
+        kagariMediaCoverText,
         KAGARI_PIXIV_PLATFORM_ID,
         postKey,
         shouldIgnorePostContainerClick,
@@ -87,6 +89,7 @@
     let bodyExpanded = $state(false);
     let mediaExpanded = $state(false);
     let sensitiveRevealed = $state(false);
+    let kagariRevealed = $state(false);
     let selectedPollOptions = $state<number[]>([]);
 
     $effect(() => {
@@ -97,6 +100,7 @@
             bodyExpanded = false;
             mediaExpanded = false;
             sensitiveRevealed = false;
+            kagariRevealed = false;
             selectedPollOptions = [];
             embedReplacesCard = false;
         }
@@ -134,6 +138,7 @@
     const shouldShowMediaGrid = $derived(
         showMedia && post.images.length > 0 && (appearance.showMedia || mediaExpanded),
     );
+    const kagariFoldText = $derived(isDetail ? null : kagariFilteredText(post));
     const coverSensitive = $derived(
         post.sensitive && (!appearance.showSensitiveContent || post.kagariLabelSensitive),
     );
@@ -214,6 +219,12 @@
     <UiTimelinePost post={quote} showMedia={false} isDetail={true} showParents={false} />
 {/snippet}
 
+{#if kagariFoldText && !kagariRevealed}
+    <button class="kagari-fold" type="button" onclick={() => (kagariRevealed = true)}>
+        <span class="kagari-fold-text">{kagariFoldText}</span>
+        <span class="kagari-fold-action">{m.postShow()}</span>
+    </button>
+{:else}
 <div
     class:quote={isQuote}
     class:parent={isParent}
@@ -335,7 +346,7 @@
                                     onclick={() => (sensitiveRevealed = true)}
                                 >
                                     <FaIcon name="Image" size={18} />
-                                    <span>{m.postSensitiveMedia()}</span>
+                                    <span>{kagariMediaCoverText(post)}</span>
                                     <span class="btn btn-primary btn-xs rounded-box sensitive-overlay-action">
                                         {m.postShow()}
                                     </span>
@@ -430,6 +441,7 @@
         </div>
     </div>
 </div>
+{/if}
 
 <style>
     .timeline-post {
@@ -645,6 +657,26 @@
         overflow: hidden;
         border-radius: var(--post-embedded-radius);
         background: var(--post-bg-soft);
+    }
+
+    .kagari-fold {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        text-align: start;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .kagari-fold-text {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
     }
 
     .sensitive-overlay {
