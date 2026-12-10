@@ -26,6 +26,7 @@ import dev.dimension.flare.ui.model.postEventOrNull
 import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -170,6 +171,61 @@ class PostEventHandlerTest : RobolectricTest() {
             val like = reverted.actions.filterIsInstance<ActionMenu.Item>().first { it.updateKey == "like" }
             assertEquals(1, like.count?.value)
             assertEquals(1, fakeRemoteHandler.callCount)
+        }
+
+    @Test
+    fun lateFailureOnlyRevertsTheFailedAction() =
+        runTest {
+            startKoin {
+                modules(
+                    module {
+                        testSingle { db }
+                        testSingle<CoroutineScope> { this@runTest }
+                        testSingle<PlatformFormatter> { TestFormatter() }
+                    },
+                )
+            }
+
+            insertPost(
+                createPost(
+                    actions =
+                        persistentListOf(
+                            createMenuItem(updateKey = "like", count = 1),
+                            createMenuItem(updateKey = "repost", count = 1),
+                        ),
+                ),
+            )
+            val likeResponse = CompletableDeferred<Unit>()
+            handler =
+                PostEventHandler(
+                    accountType = AccountType.Specific(accountKey),
+                    handler =
+                        object : PostEventHandler.Handler {
+                            override suspend fun handle(
+                                event: PostEvent,
+                                updater: DatabaseUpdater,
+                            ) {
+                                if (event is TestUpdateMenuEvent && event.updateKey == "like") {
+                                    likeResponse.await()
+                                    error("remote failed")
+                                }
+                            }
+                        },
+                )
+            handler.handleEvent(TestUpdateMenuEvent(postKey = postKey, updateKey = "like", nextCount = 2))
+            advanceUntilIdle()
+            handler.handleEvent(TestUpdateMenuEvent(postKey = postKey, updateKey = "repost", nextCount = 2))
+            advanceUntilIdle()
+            likeResponse.complete(Unit)
+            advanceUntilIdle()
+
+            val actions =
+                assertNotNull(readPost())
+                    .actions
+                    .filterIsInstance<ActionMenu.Item>()
+                    .associateBy { it.updateKey }
+            assertEquals(1, actions.getValue("like").count?.value)
+            assertEquals(2, actions.getValue("repost").count?.value)
         }
 
     @Test
