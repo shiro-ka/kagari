@@ -18,7 +18,6 @@
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
-	import { initializeFirebaseAnalytics } from '$lib/firebase/firebase';
 	import kagariIcon from '$lib/assets/kagari.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
 	import ActionHost from '$lib/components/action/ActionHost.svelte';
@@ -108,10 +107,6 @@
 	});
 
 	onMount(() => {
-		void initializeFirebaseAnalytics().catch((error: unknown) => {
-			console.warn('Failed to initialize Firebase Analytics.', error);
-		});
-
 		const handlePopState = () => {
 			composeOverlayOpen = false;
 			backgroundSnapshotElement = null;
