@@ -95,6 +95,7 @@ import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.settings.AiAgentEnabledPresenter
 import dev.dimension.flare.ui.route.Route
 import dev.dimension.flare.ui.route.Router
+import dev.dimension.flare.ui.route.isKagariInAppOnlyDeeplink
 import dev.dimension.flare.ui.screen.splash.SplashScreen
 import kotlinx.coroutines.launch
 import moe.tlaster.precompose.molecule.producePresenter
@@ -136,7 +137,7 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                             }
                         }
 
-                        !url.isLoginCallbackDeepLink() -> {
+                        !url.isLoginCallbackDeepLink() && !url.isKagariInAppOnlyDeeplink() -> {
                             state.deeplinkPresenter.handle(url)
                         }
                     }

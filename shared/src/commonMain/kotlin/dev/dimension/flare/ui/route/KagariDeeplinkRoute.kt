@@ -124,3 +124,10 @@ public data class KagariModListRoute(
     val uri: String,
 ) : DeeplinkRoute.Status(),
     KagariDeeplink
+
+public fun String.isKagariInAppOnlyDeeplink(): Boolean =
+    DeeplinkRoute.isDeeplink(this) &&
+        when (DeeplinkRoute.parse(this)) {
+            is KagariPinPostRoute, is KagariMuteThreadRoute, is KagariFeedFeedbackRoute -> true
+            else -> false
+        }
