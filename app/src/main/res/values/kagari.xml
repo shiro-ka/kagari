@@ -407,4 +407,8 @@
     <string name="kagari_settings_notification_polling_description">Shows an Android notification when unread notifications increase. Misskey is not supported.</string>
     <string name="kagari_notification_polling_channel">New notifications</string>
     <string name="kagari_notification_polling_title">%1$d unread notifications</string>
+    <string name="kagari_mod_list_create">New moderation list</string>
+    <string name="kagari_mod_list_create_confirm">Create</string>
+    <string name="kagari_mod_list_mine">Yours</string>
+    <string name="kagari_mod_list_delete_confirm">Delete this moderation list? People who subscribed to it will no longer have it applied.</string>
 </resources>

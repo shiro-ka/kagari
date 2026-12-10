@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.dimension.flare.R
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
@@ -53,6 +55,7 @@ internal fun KagariModListScreen(
     accountKey: MicroBlogKey,
     uri: String,
     onBack: () -> Unit,
+    onEditMembers: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -60,6 +63,15 @@ internal fun KagariModListScreen(
         remember(accountKey, uri) { KagariModListPresenter(accountKey, uri) }.invoke()
     }
     var confirmBlock by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var membersOpened by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (membersOpened) {
+            membersOpened = false
+            state.refresh()
+        }
+    }
     val failed = stringResource(R.string.kagari_moderation_failed)
     val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
     val openProfile: (MicroBlogKey) -> Unit = { userKey ->
@@ -131,6 +143,25 @@ internal fun KagariModListScreen(
                                     }
                                 }
                             }
+                            if (list.mine) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(enabled = !state.saving, onClick = { editing = true }) {
+                                        Text(text = stringResource(R.string.kagari_starter_pack_edit))
+                                    }
+                                    OutlinedButton(
+                                        enabled = !state.saving,
+                                        onClick = {
+                                            membersOpened = true
+                                            onEditMembers(list.uri)
+                                        },
+                                    ) {
+                                        Text(text = stringResource(R.string.kagari_starter_pack_edit_members))
+                                    }
+                                    OutlinedButton(enabled = !state.saving, onClick = { confirmDelete = true }) {
+                                        Text(text = stringResource(R.string.kagari_starter_pack_delete))
+                                    }
+                                }
+                            }
                         }
                         HorizontalDivider()
                         Text(
@@ -171,6 +202,36 @@ internal fun KagariModListScreen(
                 }
             }
         }
+    }
+    val loaded = (state.detail as? UiState.Success)?.data
+    if (editing && loaded != null) {
+        KagariStarterPackEditDialog(
+            title = stringResource(R.string.kagari_starter_pack_edit),
+            confirmText = stringResource(R.string.kagari_starter_pack_save),
+            saving = state.saving,
+            initialName = loaded.name,
+            initialDescription = loaded.description.orEmpty(),
+            onConfirm = { name, description ->
+                state.update(name, description) { ok ->
+                    if (ok) editing = false else kagariToast(context, failed)
+                }
+            },
+            onDismissRequest = { editing = false },
+        )
+    }
+    if (confirmDelete) {
+        KagariConfirmDialog(
+            text = stringResource(R.string.kagari_mod_list_delete_confirm),
+            confirmText = stringResource(R.string.kagari_starter_pack_delete),
+            confirmEnabled = !state.saving,
+            onConfirm = {
+                state.delete { ok ->
+                    confirmDelete = false
+                    if (ok) onBack() else kagariToast(context, failed)
+                }
+            },
+            onDismissRequest = { confirmDelete = false },
+        )
     }
     if (confirmBlock) {
         KagariConfirmDialog(

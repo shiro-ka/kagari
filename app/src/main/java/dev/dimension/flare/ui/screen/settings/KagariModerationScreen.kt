@@ -18,16 +18,20 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.Plus
 import compose.icons.fontawesomeicons.solid.UserSlash
 import compose.icons.fontawesomeicons.solid.VolumeXmark
 import dev.dimension.flare.R
@@ -48,6 +52,7 @@ import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.screen.KagariLoadingBox
 import dev.dimension.flare.ui.screen.KagariMessageBox
 import dev.dimension.flare.ui.screen.kagariToast
+import dev.dimension.flare.ui.screen.profile.KagariStarterPackEditDialog
 import moe.tlaster.precompose.molecule.producePresenter
 
 private val KagariContentLabel.titleRes: Int
@@ -92,10 +97,30 @@ internal fun KagariModerationScreen(
     val modLists by producePresenter(key = "KagariModLists_$accountKey") {
         remember(accountKey) { KagariModListsPresenter(accountKey) }.invoke()
     }
-    LaunchedEffect(Unit) { modLists.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { modLists.refresh() }
+    var creating by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val failed = stringResource(R.string.kagari_moderation_failed)
     val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
+
+    if (creating) {
+        KagariStarterPackEditDialog(
+            title = stringResource(R.string.kagari_mod_list_create),
+            confirmText = stringResource(R.string.kagari_mod_list_create_confirm),
+            saving = modLists.saving,
+            onConfirm = { name, description ->
+                modLists.create(name, description) { uri ->
+                    if (uri == null) {
+                        kagariToast(context, failed)
+                    } else {
+                        creating = false
+                        uriHandler.openUri(KagariModListRoute(accountKey = accountKey, uri = uri).toUri())
+                    }
+                }
+            },
+            onDismissRequest = { creating = false },
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -132,6 +157,14 @@ internal fun KagariModerationScreen(
                 }
             }
             item { KagariModerationSection(R.string.kagari_moderation_section_mod_lists) }
+            item {
+                ListItem(
+                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.Plus, contentDescription = null) },
+                    modifier = Modifier.clickable { creating = true },
+                ) {
+                    Text(text = stringResource(R.string.kagari_mod_list_create))
+                }
+            }
             when (val lists = modLists.lists) {
                 is UiState.Loading -> item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
                 is UiState.Error -> item { KagariMessageBox(message = failed, padding = PaddingValues(16.dp)) }
@@ -149,12 +182,14 @@ internal fun KagariModerationScreen(
                         items(lists.data, key = { "modlist_${it.uri}" }) { list ->
                             val status =
                                 listOfNotNull(
+                                    "@${list.creatorHandle}",
+                                    stringResource(R.string.kagari_mod_list_mine).takeIf { list.mine },
                                     stringResource(R.string.kagari_mod_list_muted).takeIf { list.muted },
                                     stringResource(R.string.kagari_mod_list_blocked).takeIf { list.blocked },
                                 ).joinToString(" · ")
                             ListItem(
                                 leadingContent = { AvatarComponent(data = list.avatar.toUiImage()) },
-                                supportingContent = { Text(text = "@${list.creatorHandle} · $status") },
+                                supportingContent = { Text(text = status) },
                                 modifier =
                                     Modifier.clickable {
                                         uriHandler.openUri(KagariModListRoute(accountKey = accountKey, uri = list.uri).toUri())

@@ -130,6 +130,9 @@ internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(
             accountKey = args.accountKey,
             uri = args.uri,
             onBack = onBack,
+            onEditMembers = { listUri ->
+                navigate(Route.Lists.EditMember(AccountType.Specific(args.accountKey), listUri))
+            },
         )
     }
     entry<KagariStarterPackScreenRoute> { args ->
