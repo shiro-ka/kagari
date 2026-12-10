@@ -2,6 +2,8 @@ package dev.dimension.flare.ui.screen.compose
 
 import android.net.Uri
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
+import dev.dimension.flare.ui.model.UiDraftMedia
+import dev.dimension.flare.ui.model.UiDraftMediaType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -115,6 +117,54 @@ class ComposeMediaStateTest {
             }) {}
             advanceUntilIdle()
             assertEquals(1, dispatches)
+            state.close()
+        }
+
+    @Test
+    fun failureBeforeSubmissionDoesNotBlockTheRemainingMedia() =
+        runTest {
+            var dispatches = 0
+            var errors = 0
+            val state =
+                ComposeMediaState(
+                    RuntimeEnvironment.getApplication(),
+                    { config(2) },
+                    scope = this,
+                    onError = { errors++ },
+                    importImage = { error("Unreadable image") },
+                )
+            state.addMedia(listOf(Uri.parse("content://images/b.png")))
+            state.importImages(listOf(Uri.parse("content://images/a.png")))
+            advanceUntilIdle()
+            assertEquals(1, errors)
+            assertEquals(listOf(Uri.parse("content://images/b.png")), state.medias.map { it.uri })
+            var result: Boolean? = null
+            state.dispatchWhenReady({
+                dispatches++
+                it(true)
+            }) { result = it }
+            advanceUntilIdle()
+            assertEquals(1, dispatches)
+            assertEquals(true, result)
+            state.close()
+        }
+
+    @Test
+    fun draftMediaPathsBecomeFileUris() =
+        runTest {
+            val state = ComposeMediaState(RuntimeEnvironment.getApplication(), { config(4) }, scope = this)
+            val path = File.createTempFile("draft", ".png").absolutePath
+            state.replaceMedias(
+                listOf(
+                    UiDraftMedia(
+                        cachePath = path,
+                        fileName = "draft.png",
+                        type = UiDraftMediaType.IMAGE,
+                        altText = null,
+                    ),
+                ),
+            )
+            assertEquals(listOf(Uri.fromFile(File(path))), state.medias.map { it.uri })
             state.close()
         }
 

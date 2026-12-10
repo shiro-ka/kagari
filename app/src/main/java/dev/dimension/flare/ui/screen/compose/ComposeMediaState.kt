@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import dev.dimension.flare.common.MimeTypes
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.ui.model.UiDraftMedia
+import dev.dimension.flare.ui.model.UiDraftMediaType
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -126,6 +127,7 @@ internal class ComposeMediaState(
     ) {
         if (closed || submitting) return
         submitting = true
+        importError = null
         val generation = this.generation
         submission =
             scope.launch {
@@ -169,7 +171,7 @@ internal class ComposeMediaState(
 
     fun replaceMedias(medias: List<UiDraftMedia>) {
         clear()
-        entries = medias.map { Entry(createMedia(Uri.parse(it.cachePath), TextFieldState(it.altText.orEmpty()))) }
+        entries = medias.map(::draftEntry)
     }
 
     fun park(): Parked? {
@@ -186,7 +188,7 @@ internal class ComposeMediaState(
         sensitive: Boolean,
     ): Parked =
         Parked(
-            medias.map { Entry(createMedia(Uri.parse(it.cachePath), TextFieldState(it.altText.orEmpty()))) },
+            medias.map(::draftEntry),
             sensitive,
         ).also { parked = parked + it }
 
@@ -235,6 +237,18 @@ internal class ComposeMediaState(
 
     private fun release(file: File?) {
         if (file !in retainedFiles) file?.delete()
+    }
+
+    private fun draftEntry(media: UiDraftMedia): Entry {
+        val parsed = Uri.parse(media.cachePath)
+        val uri = if (parsed.scheme == null) Uri.fromFile(File(media.cachePath)) else parsed
+        return Entry(
+            MediaData(
+                uri = uri,
+                textState = TextFieldState(media.altText.orEmpty()),
+                isVideo = media.type == UiDraftMediaType.VIDEO || context.contentResolver.getType(uri)?.startsWith("video/") == true,
+            ),
+        )
     }
 
     private fun createMedia(
