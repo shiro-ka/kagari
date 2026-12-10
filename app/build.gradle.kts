@@ -111,6 +111,7 @@ android {
 dependencies {
     implementation(libs.core.ktx)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.unifiedpush.connector)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.activity.compose)

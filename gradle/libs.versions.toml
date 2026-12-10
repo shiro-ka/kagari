@@ -20,6 +20,7 @@ androidx-test-runner = "1.7.0"
 espresso-core = "3.7.0"
 lifecycle-runtime-ktx = "2.11.0"
 androidx-work = "2.11.2"
+unifiedpush = "3.3.5"
 activity-compose = "1.13.0"
 compose-bom = "2026.09.00"
 ksp = "2.3.13"
@@ -84,6 +85,7 @@ composewebview = { module = "io.github.kdroidfilter:composewebview", version.ref
 crashkios-crashlytics = { module = "co.touchlab.crashkios:crashlytics", version.ref = "crashkios" }
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
 androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidx-work" }
+unifiedpush-connector = { group = "org.unifiedpush.android", name = "connector", version.ref = "unifiedpush" }
 cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptography-provider-optimal", version.ref = "cryptographyProviderOptimal" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

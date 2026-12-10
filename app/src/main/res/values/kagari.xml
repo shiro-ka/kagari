@@ -404,9 +404,14 @@
     <string name="kagari_settings_group_notification">Notifications</string>
     <string name="kagari_settings_group_notification_subtitle">Notifications while the app is closed</string>
     <string name="kagari_settings_notification_polling">Check every 15 minutes</string>
-    <string name="kagari_settings_notification_polling_description">Shows an Android notification when unread notifications increase. Misskey is not supported.</string>
+    <string name="kagari_settings_notification_polling_description">Shows an Android notification when unread notifications increase.</string>
     <string name="kagari_notification_polling_channel">New notifications</string>
     <string name="kagari_notification_polling_title">%1$d unread notifications</string>
+    <string name="kagari_settings_notification_push">Receive Mastodon by push</string>
+    <string name="kagari_settings_notification_push_description">Uses a UnifiedPush distributor app (such as ntfy) to notify Mastodon notifications right away.</string>
+    <string name="kagari_settings_notification_push_none">No UnifiedPush distributor app (such as ntfy) was found</string>
+    <string name="kagari_notification_check_channel">Checking notifications</string>
+    <string name="kagari_notification_check_title">Checking notifications</string>
     <string name="kagari_mod_list_create">New moderation list</string>
     <string name="kagari_mod_list_create_confirm">Create</string>
     <string name="kagari_mod_list_mine">Yours</string>

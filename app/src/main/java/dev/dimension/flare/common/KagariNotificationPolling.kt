@@ -16,7 +16,11 @@ import androidx.core.content.edit
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -47,18 +51,35 @@ internal object KagariNotificationPolling {
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<KagariNotificationWorker>(INTERVAL_MINUTES, TimeUnit.MINUTES)
-                    .setConstraints(
-                        Constraints
-                            .Builder()
-                            .setRequiredNetworkType(NetworkType.CONNECTED)
-                            .build(),
-                    ).build(),
+                    .setConstraints(networkConstraints())
+                    .build(),
             )
         } else {
             workManager.cancelUniqueWork(WORK_NAME)
-            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            if (!KagariPush.enabled(context)) {
+                NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            }
         }
     }
+
+    fun checkNow(context: Context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            NOW_WORK_NAME,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            OneTimeWorkRequestBuilder<KagariNotificationWorker>()
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setConstraints(networkConstraints())
+                .build(),
+        )
+    }
+
+    internal fun active(context: Context): Boolean = enabled(context) || KagariPush.enabled(context)
+
+    private fun networkConstraints(): Constraints =
+        Constraints
+            .Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
 
     internal fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -107,11 +128,33 @@ internal object KagariNotificationPolling {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
     }
 
+    internal fun foregroundInfo(context: Context): ForegroundInfo {
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannel(
+                CHECK_CHANNEL_ID,
+                context.getString(R.string.kagari_notification_check_channel),
+                NotificationManager.IMPORTANCE_MIN,
+            ),
+        )
+        return ForegroundInfo(
+            CHECK_NOTIFICATION_ID,
+            NotificationCompat
+                .Builder(context, CHECK_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle(context.getString(R.string.kagari_notification_check_title))
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .build(),
+        )
+    }
+
     private const val PREFS_NAME = "kagari_notification_polling"
     private const val KEY_ENABLED = "enabled"
     private const val WORK_NAME = "kagari_notification_polling"
+    private const val NOW_WORK_NAME = "kagari_notification_now"
     private const val CHANNEL_ID = "kagari_notifications"
     private const val NOTIFICATION_ID = 7301
+    private const val CHECK_CHANNEL_ID = "kagari_notification_check"
+    private const val CHECK_NOTIFICATION_ID = 7302
     private const val INTERVAL_MINUTES = 15L
 }
 
@@ -119,9 +162,11 @@ internal class KagariNotificationWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
+    override suspend fun getForegroundInfo(): ForegroundInfo = KagariNotificationPolling.foregroundInfo(applicationContext)
+
     override suspend fun doWork(): Result {
         val context = applicationContext
-        if (!KagariNotificationPolling.enabled(context)) {
+        if (!KagariNotificationPolling.active(context)) {
             return Result.success()
         }
         val prefs = KagariNotificationPolling.prefs(context)

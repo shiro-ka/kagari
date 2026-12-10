@@ -2,6 +2,8 @@ package dev.dimension.flare.ui.screen.settings
 
 import android.Manifest
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -34,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
 import dev.dimension.flare.common.KagariNotificationPolling
+import dev.dimension.flare.common.KagariPush
 import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
@@ -65,6 +68,7 @@ import dev.dimension.flare.ui.theme.single
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import moe.tlaster.precompose.molecule.producePresenter
+import org.unifiedpush.android.connector.UnifiedPush
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -483,14 +487,27 @@ internal fun KagariReactionSettingsScreen(onBack: () -> Unit) {
 @Composable
 internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     var polling by remember { mutableStateOf(KagariNotificationPolling.enabled(context)) }
+    var push by remember { mutableStateOf(KagariPush.enabled(context)) }
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
-                KagariNotificationPolling.setEnabled(context, true)
-                polling = true
+                pending?.invoke()
             }
+            pending = null
         }
+    val withPermission: (() -> Unit) -> Unit = { action ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !KagariNotificationPolling.canPost(context)
+        ) {
+            pending = action
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            action()
+        }
+    }
     KagariSettingsPage(
         title = stringResource(id = R.string.kagari_settings_group_notification),
         onBack = onBack,
@@ -501,17 +518,47 @@ internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
                 description = R.string.kagari_settings_notification_polling_description,
                 checked = polling,
                 onCheckedChange = { checked ->
-                    if (checked &&
-                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        !KagariNotificationPolling.canPost(context)
-                    ) {
-                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    if (checked) {
+                        withPermission {
+                            KagariNotificationPolling.setEnabled(context, true)
+                            polling = true
+                        }
                     } else {
-                        KagariNotificationPolling.setEnabled(context, checked)
-                        polling = checked
+                        KagariNotificationPolling.setEnabled(context, false)
+                        polling = false
                     }
                 },
-                shapes = ListItemDefaults.single(),
+                shapes = ListItemDefaults.first(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_settings_notification_push,
+                description = R.string.kagari_settings_notification_push_description,
+                checked = push,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        withPermission {
+                            activity?.let { host ->
+                                UnifiedPush.tryUseCurrentOrDefaultDistributor(host) { found ->
+                                    if (found) {
+                                        KagariPush.setEnabled(context, true)
+                                        push = true
+                                    } else {
+                                        Toast
+                                            .makeText(
+                                                context,
+                                                R.string.kagari_settings_notification_push_none,
+                                                Toast.LENGTH_LONG,
+                                            ).show()
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        KagariPush.setEnabled(context, false)
+                        push = false
+                    }
+                },
+                shapes = ListItemDefaults.last(),
             )
         }
     }
