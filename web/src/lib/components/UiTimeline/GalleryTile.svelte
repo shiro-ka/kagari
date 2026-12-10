@@ -34,7 +34,10 @@
 	let revealedKey = $state<string | null>(null);
 	const firstMedia = $derived(post && appearance.showMedia && post.images.length > 0 ? post.images[0] : null);
 	const hideSensitive = $derived(
-		post !== null && post.sensitive && !appearance.showSensitiveContent && revealedKey !== postKey(post)
+		post !== null &&
+			post.sensitive &&
+			(!appearance.showSensitiveContent || post.kagariLabelSensitive) &&
+			revealedKey !== postKey(post)
 	);
 	const visibleContents = $derived(
 		post === null

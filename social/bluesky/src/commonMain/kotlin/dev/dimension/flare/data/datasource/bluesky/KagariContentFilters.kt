@@ -44,6 +44,7 @@ public data class KagariContentFilters(
 internal data class KagariLabelDecision(
     val hiddenLabel: String?,
     val sensitive: Boolean,
+    val sensitiveByLabelSettings: Boolean,
 )
 
 private val kagariContentFilters = KagariAccountCache<KagariContentFilters>()
@@ -58,13 +59,17 @@ internal fun kagariDecideLabels(
     isFromMe: Boolean,
 ): KagariLabelDecision {
     val values = labels.filterNot { it.neg == true }.map { it.`val` }.toSet()
-    if (values.isEmpty()) return KagariLabelDecision(hiddenLabel = null, sensitive = false)
+    if (values.isEmpty()) {
+        return KagariLabelDecision(hiddenLabel = null, sensitive = false, sensitiveByLabelSettings = false)
+    }
+    val moderated = "!warn" in values || "!hide" in values
     val filters = kagariContentFilters[accountKey]
     val known = KagariContentLabel.entries.filter { it.value in values }
     if (filters == null) {
         return KagariLabelDecision(
             hiddenLabel = null,
-            sensitive = known.isNotEmpty() || "!warn" in values || "!hide" in values,
+            sensitive = known.isNotEmpty() || moderated,
+            sensitiveByLabelSettings = moderated,
         )
     }
     val visibilities = known.associate { it.value to filters.visibility(it) }
@@ -74,12 +79,11 @@ internal fun kagariDecideLabels(
             "!hide" in values -> "!hide"
             else -> visibilities.entries.firstOrNull { it.value == KagariLabelVisibility.Hide }?.key
         }
+    val byLabelSettings = moderated || visibilities.values.any { it != KagariLabelVisibility.Show }
     return KagariLabelDecision(
         hiddenLabel = hidden,
-        sensitive =
-            "!warn" in values ||
-                "!hide" in values ||
-                visibilities.values.any { it != KagariLabelVisibility.Show },
+        sensitive = byLabelSettings,
+        sensitiveByLabelSettings = byLabelSettings,
     )
 }
 

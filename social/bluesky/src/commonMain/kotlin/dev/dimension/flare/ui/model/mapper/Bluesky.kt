@@ -915,6 +915,7 @@ internal fun PostView.render(
     val quote = findQuote(accountKey, this, downloadUrls)
     return UiTimelineV2.Post(
         kagariHiddenLabel = kagariLabels.hiddenLabel,
+        kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
         kagariMutedWord =
             if (isFromMe) {
                 null
@@ -1511,6 +1512,7 @@ private fun render(
                     host = accountKey.host,
                 )
             val sourceLanguages = record.value.value.sourceLanguages()
+            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false)
             val url =
                 buildString {
                     append("https://bsky.app/profile/")
@@ -1762,10 +1764,8 @@ private fun render(
                 createdAt =
                     record.value.indexedAt
                         .toUi(),
-                sensitive =
-                    kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false).let {
-                        it.sensitive || it.hiddenLabel != null
-                    },
+                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null,
+                kagariLabelSensitive = embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null,
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),
                 clickEvent =

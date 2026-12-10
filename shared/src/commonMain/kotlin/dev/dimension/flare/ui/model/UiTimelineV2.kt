@@ -338,6 +338,7 @@ public sealed class UiTimelineV2 {
         internal val authorSubtitleInternal: String? = null,
         public val kagariMutedWord: String? = null,
         public val kagariHiddenLabel: String? = null,
+        public val kagariLabelSensitive: Boolean = false,
         public val kagariEmbed: KagariEmbed? = null,
         public val kagariCardWithQuote: Boolean = false,
         public val kagariFiles: SerializableImmutableList<KagariFile> = persistentListOf(),

@@ -134,10 +134,12 @@
     const shouldShowMediaGrid = $derived(
         showMedia && post.images.length > 0 && (appearance.showMedia || mediaExpanded),
     );
+    const coverSensitive = $derived(
+        post.sensitive && (!appearance.showSensitiveContent || post.kagariLabelSensitive),
+    );
     const hideSensitiveMedia = $derived(
         shouldShowMediaGrid &&
-            post.sensitive &&
-            !appearance.showSensitiveContent &&
+            coverSensitive &&
             !sensitiveRevealed,
     );
     let embedReplacesCard = $state(false);
@@ -338,7 +340,7 @@
                                         {m.postShow()}
                                     </span>
                                 </button>
-                            {:else if post.sensitive && !appearance.showSensitiveContent}
+                            {:else if coverSensitive}
                                 <button
                                     class="btn btn-neutral btn-square btn-xs rounded-box hide-sensitive-button"
                                     type="button"

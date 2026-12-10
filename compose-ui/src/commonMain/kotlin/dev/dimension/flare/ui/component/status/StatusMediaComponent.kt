@@ -142,10 +142,11 @@ internal fun StatusMediaComponent(
         } else {
             null
         }
-    var hideSensitive by remember(appearanceSettings.showSensitiveContent) {
-        mutableStateOf(sensitive && !appearanceSettings.showSensitiveContent)
+    val coverSensitive = sensitive && (!appearanceSettings.showSensitiveContent || post.kagariLabelSensitive)
+    var hideSensitive by remember(coverSensitive) {
+        mutableStateOf(coverSensitive)
     }
-    val showSensitiveButton = sensitive && !appearanceSettings.showSensitiveContent
+    val showSensitiveButton = coverSensitive
     val usesCarousel =
         allowCarousel &&
             appearanceSettings.mediaLayout == TimelineMediaLayout.Carousel &&
