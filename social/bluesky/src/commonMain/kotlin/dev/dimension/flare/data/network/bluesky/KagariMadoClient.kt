@@ -278,7 +278,7 @@ internal object KagariMadoClient {
         did: String,
         collection: String,
     ): List<Record> {
-        val pds = KagariAtprotoRepos.pds(accountKey, did) ?: return emptyList()
+        val pds = checkNotNull(KagariAtprotoRepos.pds(accountKey, did)) { "PDS of $did could not be resolved" }
         val records = mutableListOf<Record>()
         var cursor: String? = null
         repeat(MAX_PAGES) {
