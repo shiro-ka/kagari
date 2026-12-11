@@ -119,7 +119,7 @@
 			if (!(event.target instanceof Element)) return;
 
 			const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
-			const href = anchor?.getAttribute('href');
+			const href = anchor?.getAttribute('href')?.replace(/^#(?=\/)/, '');
 			if (!href || anchor?.target) return;
 			if (isComposeRouteUrl(href)) {
 				event.preventDefault();

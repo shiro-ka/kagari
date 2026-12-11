@@ -154,13 +154,15 @@ private fun String.safeHref(): String? {
         lower.startsWith("https://") -> value
         lower.startsWith("mailto:") -> value
         lower.startsWith("acct:") -> value
-        lower.startsWith("kagari://") -> value.toWebHref()
+        lower.startsWith("kagari://") -> value.toWebHref()?.kagariAppHref()
         lower.startsWith("nostr:") -> value
         lower.matches(Regex("""web\+[a-z0-9.+-]+:.*""")) -> value
-        value.startsWith("/") && !value.startsWith("//") -> value
+        value.startsWith("/") && !value.startsWith("//") -> value.kagariAppHref()
         else -> null
     }
 }
+
+private fun String.kagariAppHref(): String = if (startsWith("/")) "#$this" else this
 
 private fun String.toWebHref(): String? {
     val route = DeeplinkRoute.parse(this) ?: return null
