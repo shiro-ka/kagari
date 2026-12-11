@@ -119,7 +119,7 @@ private fun StringBuilder.appendAnchorStart(href: String) {
     append(">")
 }
 
-private fun String.isExternalHref(): Boolean = !startsWith("/")
+private fun String.isExternalHref(): Boolean = !startsWith("/") && !startsWith("#/")
 
 private fun RenderBlockStyle.htmlTag(): String =
     when {
