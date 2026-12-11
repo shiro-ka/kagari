@@ -295,10 +295,15 @@ internal fun KagariModerationScreen(
 
 @Composable
 internal fun KagariModerationSection(title: Int) {
+    KagariSectionHeading(stringResource(title))
+}
+
+@Composable
+internal fun KagariSectionHeading(text: String) {
     Text(
-        text = stringResource(title),
+        text = text,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
     )
 }

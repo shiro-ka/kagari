@@ -210,9 +210,11 @@
 
 	.labeler-heading {
 		padding-inline: 0.25rem;
-		color: var(--color-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
+		color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0;
+		text-transform: uppercase;
 	}
 
 	.labeler-note {

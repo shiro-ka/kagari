@@ -46,6 +46,7 @@ import dev.dimension.flare.ui.screen.KagariConfirmDialog
 import dev.dimension.flare.ui.screen.KagariLoadingBox
 import dev.dimension.flare.ui.screen.KagariMessageBox
 import dev.dimension.flare.ui.screen.kagariToast
+import dev.dimension.flare.ui.screen.settings.KagariSectionHeading
 import moe.tlaster.precompose.molecule.producePresenter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,12 +152,7 @@ internal fun KagariStarterPackScreen(
                             }
                         }
                         HorizontalDivider()
-                        Text(
-                            text = stringResource(R.string.kagari_starter_pack_members, pack.members.size),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                        )
+                        KagariSectionHeading(stringResource(R.string.kagari_starter_pack_members, pack.members.size))
                     }
                     items(pack.members, key = { it.profile.key.toString() }) { member ->
                         val profile = member.profile
