@@ -13,7 +13,13 @@ internal class KagariPendingRecords {
         block: suspend () -> String,
     ) {
         val deferred = CompletableDeferred<String>()
-        records.update { it + (subjectUri to deferred) }
+        var started = false
+        records.update { current ->
+            val existing = current[subjectUri]
+            started = existing == null || existing.isCompleted
+            if (started) current + (subjectUri to deferred) else current
+        }
+        if (!started) return
         try {
             deferred.complete(block())
         } catch (e: Exception) {
