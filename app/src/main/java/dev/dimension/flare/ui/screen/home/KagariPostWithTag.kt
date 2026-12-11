@@ -4,14 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -85,21 +83,18 @@ internal fun KagariHashtagMenuSheet(
     modifier: Modifier = Modifier,
 ) {
     ListItem(
-        headlineContent = {
-            Text(text = stringResource(R.string.kagari_post_with_tag, tag))
-        },
-        leadingContent = {
-            FAIcon(
-                imageVector = FontAwesomeIcons.Solid.Pen,
-                contentDescription = null,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier =
             modifier
                 .clickable {
                     onBack()
                     navigate(kagariPostWithTagRoute(tag))
                 }.padding(bottom = 8.dp),
+        leadingContent = {
+            FAIcon(
+                imageVector = FontAwesomeIcons.Solid.Pen,
+                contentDescription = null,
+            )
+        },
+        content = { Text(text = stringResource(R.string.kagari_post_with_tag, tag)) },
     )
 }
