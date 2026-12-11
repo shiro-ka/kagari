@@ -220,9 +220,15 @@
 {/snippet}
 
 {#if kagariFoldText && !kagariRevealed}
-    <button class="kagari-fold" type="button" onclick={() => (kagariRevealed = true)}>
+    <button
+        class="timeline-post kagari-fold"
+        class:quote={isQuote}
+        class:parent={isParent}
+        type="button"
+        onclick={() => (kagariRevealed = true)}
+    >
         <span class="kagari-fold-text">{kagariFoldText}</span>
-        <span class="kagari-fold-action">{m.postShow()}</span>
+        <span class="kagari-fold-action text-button">{m.postShow()}</span>
     </button>
 {:else}
 <div
@@ -666,7 +672,7 @@
         width: 100%;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.75rem 1rem;
+        padding: var(--post-padding-y) var(--post-padding-x);
         text-align: start;
         font-size: 0.8rem;
         cursor: pointer;
@@ -678,7 +684,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+        color: var(--post-text-muted);
     }
 
     .sensitive-overlay {

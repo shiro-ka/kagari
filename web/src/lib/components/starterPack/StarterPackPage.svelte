@@ -220,7 +220,7 @@
 		flex: none;
 		width: 2.75rem;
 		height: 2.75rem;
-		border-radius: 9999px;
+		border-radius: 999px;
 		object-fit: cover;
 	}
 

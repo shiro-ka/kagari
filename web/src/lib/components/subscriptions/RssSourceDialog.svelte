@@ -393,7 +393,11 @@
 		border-radius: var(--radius-box);
 	}
 
-	.field-icon,
+	.field-icon {
+		flex-shrink: 0;
+		object-fit: cover;
+	}
+
 	.source-icon img {
 		width: 100%;
 		height: 100%;

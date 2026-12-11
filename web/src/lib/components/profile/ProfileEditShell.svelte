@@ -240,7 +240,7 @@
 		height: 5rem;
 		overflow: hidden;
 		border: 3px solid var(--color-base-100);
-		border-radius: 9999px;
+		border-radius: 999px;
 	}
 
 	.profile-edit-avatar img {

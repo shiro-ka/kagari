@@ -155,7 +155,7 @@
 		place-items: center;
 		overflow: visible;
 		border: 2px solid transparent;
-		border-radius: 9999px;
+		border-radius: 999px;
 		background: var(--color-base-200);
 		padding: 0;
 		cursor: pointer;
@@ -170,7 +170,7 @@
 	.sidebar-account img {
 		width: 100%;
 		height: 100%;
-		border-radius: 9999px;
+		border-radius: 999px;
 		object-fit: cover;
 	}
 

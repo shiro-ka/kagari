@@ -203,7 +203,7 @@
 	.dm-page {
 		display: flex;
 		flex-direction: column;
-		height: 100vh;
+		height: calc(100vh - var(--app-bottom-bar-height, 0px));
 	}
 
 	.dm-menu {
@@ -265,11 +265,5 @@
 
 	.dm-dialog-title {
 		font-weight: 700;
-	}
-
-	@media (max-width: 760px) {
-		.dm-page {
-			height: calc(100vh - 4rem);
-		}
 	}
 </style>

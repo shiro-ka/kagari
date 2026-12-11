@@ -255,7 +255,7 @@
 	.moderation-avatar {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: 9999px;
+		border-radius: 999px;
 		object-fit: cover;
 	}
 

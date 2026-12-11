@@ -456,7 +456,7 @@
 
 	.rich-test-text {
 		padding: 0.75rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		border-radius: var(--radius-box);
 		background: var(--color-base-200);
 		line-height: 1.45;

@@ -26,6 +26,7 @@ html.pure-color[data-theme='dark'] {
 html.pure-color[data-theme='light'] {
     --color-base-100: #ffffff;
     --color-base-200: #f5f5f5;
+    --color-base-300: #f5f5f5;
     --color-base-content: #000000;
 }
 

@@ -171,7 +171,7 @@
 	.labeler-avatar {
 		width: 3.5rem;
 		height: 3.5rem;
-		border-radius: 9999px;
+		border-radius: 999px;
 		object-fit: cover;
 	}
 

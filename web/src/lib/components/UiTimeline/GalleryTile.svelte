@@ -79,7 +79,7 @@
 				<img src={mediaPreview(firstMedia)} alt={mediaAlt(firstMedia) ?? ''} loading="lazy" />
 				{#if post.images.length > 1}
 					<span class="gallery-count">
-						<FaIcon name="Image" size={11} />
+						<FaIcon name="Image" size={12} />
 						{post.images.length}
 					</span>
 				{/if}
@@ -131,7 +131,7 @@
 		display: grid;
 		min-width: 0;
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		color: var(--color-base-content);
 	}
 
@@ -157,16 +157,18 @@
 
 	.gallery-count {
 		position: absolute;
-		top: 0.4rem;
-		right: 0.4rem;
-		display: inline-flex;
+		top: 0.5rem;
+		right: 0.5rem;
+		display: flex;
 		align-items: center;
 		gap: 0.25rem;
-		padding: 0.1rem 0.4rem;
-		border-radius: 999px;
-		background: color-mix(in oklab, var(--color-base-100) 82%, transparent);
-		font-size: 0.72rem;
-		font-weight: 700;
+		padding: 0.28rem 0.4rem;
+		border-radius: var(--radius-box);
+		background: hsl(0 0% 0% / 0.68);
+		color: white;
+		font-size: 0.7rem;
+		font-weight: 800;
+		line-height: 1;
 	}
 
 	.gallery-sensitive {

@@ -675,6 +675,27 @@
 			display: block;
 		}
 
+		.app-shell {
+			--app-bottom-bar-height: calc(4rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='Floating']) .app-shell {
+			--app-bottom-bar-height: calc(5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .app-shell {
+			--app-bottom-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .app-shell {
+			padding-bottom: var(--app-bottom-bar-height);
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .app-content,
+		:global(html[data-bottom-bar-style^='Floating']) .content-stage {
+			min-height: calc(100vh - var(--app-bottom-bar-height));
+		}
+
 		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock {
 			inset-inline: calc(1rem + env(safe-area-inset-left, 0px)) auto;
 			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
@@ -684,7 +705,7 @@
 			gap: 0.25rem;
 			padding: 0.25rem 0.75rem;
 			border: 0;
-			border-radius: 9999px;
+			border-radius: 999px;
 			box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
 		}
 
@@ -709,7 +730,7 @@
 			width: 3.5rem;
 			min-height: 0;
 			height: 2rem;
-			border-radius: 9999px;
+			border-radius: 999px;
 		}
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a.dock-active,

@@ -2352,7 +2352,7 @@
 		height: 1.75rem;
 		place-items: center;
 		overflow: hidden;
-		border-radius: 50%;
+		border-radius: 999px;
 		background: var(--color-base-300);
 		font-size: 0.75rem;
 		font-weight: 700;
@@ -2469,8 +2469,8 @@
 	.kagari-mention-list {
 		display: grid;
 		margin: 0;
-		border-top: 1px solid var(--color-base-300);
-		border-bottom: 1px solid var(--color-base-300);
+		border-top: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		padding: 0;
 		list-style: none;
 	}
@@ -2518,7 +2518,7 @@
 		position: relative;
 		display: grid;
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		border-radius: var(--radius-box);
 	}
 
@@ -2567,7 +2567,7 @@
 	.kagari-tokimeki-box {
 		display: grid;
 		gap: 0.4rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		border-radius: var(--radius-box);
 		padding: 0.25rem 0.5rem 0.75rem 0.75rem;
 	}
@@ -2586,7 +2586,7 @@
 
 	.kagari-tokimeki-option {
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 		border-radius: var(--radius-field);
 		padding: 0.4rem 0.6rem;
 		font-size: 0.875rem;

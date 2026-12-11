@@ -157,7 +157,7 @@
 		flex: none;
 		width: 3rem;
 		height: 3rem;
-		border-radius: 0.5rem;
+		border-radius: var(--radius-box);
 		object-fit: cover;
 	}
 
@@ -202,7 +202,7 @@
 	.mod-list-member-avatar {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: 9999px;
+		border-radius: 999px;
 		object-fit: cover;
 	}
 

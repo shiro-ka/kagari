@@ -534,8 +534,8 @@
 		max-width: min(40rem, calc(100% - 2rem));
 		max-height: 25vh;
 		overflow: auto;
-		border-radius: var(--radius-box, 0.5rem);
-		background: hsl(0 0% 0% / 0.7);
+		border-radius: var(--radius-box);
+		background: hsl(0 0% 0% / 0.68);
 		padding: 0.5rem 0.75rem;
 		font-size: 0.85rem;
 		line-height: 1.5;
@@ -581,8 +581,8 @@
 		top: 4.25rem;
 		left: 0.75rem;
 		max-width: min(24rem, calc(100% - 1.5rem));
-		border-radius: var(--radius-box, 0.5rem);
-		background: hsl(0 0% 0% / 0.7);
+		border-radius: var(--radius-box);
+		background: hsl(0 0% 0% / 0.68);
 		padding: 0.25rem 0.75rem;
 		color: white;
 		font-size: 0.85rem;
@@ -592,8 +592,8 @@
 		position: absolute;
 		top: 4.25rem;
 		right: 0.75rem;
-		border-radius: var(--radius-box, 0.5rem);
-		background: hsl(0 0% 0% / 0.7);
+		border-radius: var(--radius-box);
+		background: hsl(0 0% 0% / 0.68);
 		padding: 0.25rem 0.75rem;
 		font-size: 0.85rem;
 	}
