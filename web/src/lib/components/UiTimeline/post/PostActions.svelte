@@ -168,7 +168,7 @@
 			{/if}
 		</button>
 		<ul
-			class="dropdown dropdown-end menu bg-base-100 rounded-box w-52 shadow-sm"
+			class="dropdown dropdown-end menu bg-base-100 rounded-box w-max min-w-52 max-w-xs shadow-sm"
 			popover="auto"
 			id={popoverId}
 			style={`position-anchor: ${anchorName};`}
