@@ -1,10 +1,12 @@
 package dev.dimension.flare.ui.screen.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +20,7 @@ import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Robot
 import dev.dimension.flare.R
 import dev.dimension.flare.common.isRefreshing
+import dev.dimension.flare.data.model.TimelineDisplayMode
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FlareScaffold
@@ -25,10 +28,12 @@ import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RefreshContainer
 import dev.dimension.flare.ui.component.SearchBar
 import dev.dimension.flare.ui.component.SearchBarState
+import dev.dimension.flare.ui.component.platform.isCompatScreen
 import dev.dimension.flare.ui.component.searchBarPresenter
 import dev.dimension.flare.ui.component.status.LazyStatusVerticalStaggeredGrid
 import dev.dimension.flare.ui.presenter.home.KagariSearchTabsPresenter
 import dev.dimension.flare.ui.presenter.invoke
+import dev.dimension.flare.ui.theme.isLightTheme
 import kotlinx.coroutines.launch
 import moe.tlaster.precompose.molecule.producePresenter
 
@@ -48,6 +53,16 @@ internal fun SearchScreen(
     }
     val lazyListState = rememberLazyStaggeredGridState()
     val showAskAi = LocalTimelineAppearance.current.aiConfig.agent
+    val topBarColor =
+        if (
+            LocalTimelineAppearance.current.timelineDisplayMode == TimelineDisplayMode.Plain &&
+            isLightTheme() &&
+            isCompatScreen()
+        ) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            MaterialTheme.colorScheme.background
+        }
     RegisterTabCallback(
         lazyListState = lazyListState,
         onRefresh = {
@@ -59,7 +74,8 @@ internal fun SearchScreen(
             Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .background(topBarColor),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 SearchBar(
