@@ -69,8 +69,14 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	const viewBottom = () =>
 		scroller ? scroller.getBoundingClientRect().top + scroller.clientHeight : window.innerHeight;
 
+	let rowCache: HTMLElement[] | null = null;
+	const rowWatcher = new MutationObserver(() => {
+		rowCache = null;
+	});
+	rowWatcher.observe(node, { childList: true, subtree: true });
+
 	function rows(): HTMLElement[] {
-		return Array.from(node.querySelectorAll<HTMLElement>('[data-timeline-index]'));
+		return (rowCache ??= Array.from(node.querySelectorAll<HTMLElement>('[data-timeline-index]')));
 	}
 
 	function rowOffset(rect: DOMRect): number {
@@ -123,11 +129,9 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 		frame = requestAnimationFrame(() => {
 			const track = trackingFrame;
 			trackingFrame = false;
-			let cached: HTMLElement[] | null = null;
-			const list = () => (cached ??= rows());
-			measure(list);
+			measure(rows);
 			if (!track) return;
-			const position = firstVisible(list());
+			const position = firstVisible();
 			if (position) params.reading?.viewportChanged(position[0], position[1]);
 		});
 		if (!tracking) return;
@@ -186,6 +190,7 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 			scheduleRestore();
 		},
 		destroy() {
+			rowWatcher.disconnect();
 			scrollTarget.removeEventListener('scroll', onScroll);
 			document.removeEventListener('visibilitychange', onVisibilityChange);
 			cancelAnimationFrame(frame);
