@@ -154,9 +154,16 @@
 	let languagePopoverTop = $state(0);
 	let languagePopoverWidth = $state(240);
 	let languagePopoverMaxHeight = $state(220);
-	let kagariGate = $state<KagariGate>(kagariDefaultGate());
+	let kagariGate = $state<KagariGate>({ reply: { type: 'anyone' }, allowQuote: true });
 	let kagariGateDialogOpen = $state(false);
 	let kagariGateDraft = $state<KagariGateReply>({ type: 'anyone' });
+	let kagariGateSaveDefault = $state(false);
+	let kagariGateUserChanged = $state(false);
+	const kagariAccountGate = $derived(kagariParseGate(compose.kagariDefaultGateJson));
+	$effect(() => {
+		const gate = kagariAccountGate;
+		if (gate && !untrack(() => kagariGateUserChanged)) kagariGate = gate;
+	});
 	let kagariSelfLabels = $state<string[]>([]);
 	let kagariSelfLabelDialogOpen = $state(false);
 	let kagariTokimekiPoll = $state<KagariTokimekiPoll | null>(null);
@@ -348,6 +355,7 @@
 		pollSingleChoice = true;
 		pollExpiredAfter = 5 * 60 * 1000;
 		kagariGate = kagariDefaultGate();
+		kagariGateUserChanged = false;
 		kagariSelfLabels = [];
 		kagariTokimekiPoll = null;
 		kagariDismissedLinkUrl = null;
@@ -527,8 +535,17 @@
 		}
 	}
 
+	function kagariParseGate(json: string | null): KagariGate | null {
+		if (!json) return null;
+		try {
+			return JSON.parse(json) as KagariGate;
+		} catch {
+			return null;
+		}
+	}
+
 	function kagariDefaultGate(): KagariGate {
-		return { reply: { type: 'anyone' }, allowQuote: true };
+		return kagariAccountGate ?? { reply: { type: 'anyone' }, allowQuote: true };
 	}
 
 	function kagariGateSomeIsEmpty(reply: KagariGateSome): boolean {
@@ -570,16 +587,20 @@
 		if (composeBusy) return;
 		const reply = kagariGate.reply;
 		kagariGateDraft = reply.type === 'some' ? { ...reply, lists: [...reply.lists] } : { type: reply.type };
+		kagariGateSaveDefault = false;
 		kagariGateDialogOpen = true;
 	}
 
 	function saveKagariGate(): void {
 		kagariGate = { ...kagariGate, reply: kagariGateDraft };
+		kagariGateUserChanged = true;
 		kagariGateDialogOpen = false;
+		if (kagariGateSaveDefault) compose.kagariSaveDefaultGate(JSON.stringify(kagariGate));
 	}
 
 	function toggleKagariQuote(): void {
 		kagariGate = { ...kagariGate, allowQuote: !kagariGate.allowQuote };
+		kagariGateUserChanged = true;
 	}
 
 	function kagariSelfLabelName(label: string): string {
@@ -1076,6 +1097,7 @@
 		selectedMedia = loadedDraftMedia(draft.medias);
 		const gate = draft.kagariOptions.interactionGate;
 		kagariGate = gate ? { ...kagariDefaultGate(), ...gate } : kagariDefaultGate();
+		kagariGateUserChanged = gate != null;
 		kagariSelfLabels = draft.kagariOptions.selfLabels ?? [];
 		kagariDismissedLinkUrl = null;
 		kagariDraftNoLinkCardText = draft.kagariOptions.noLinkCard ? draft.content : null;
@@ -1794,7 +1816,15 @@
 						{#key kagariGateIcon(kagariGate.reply)}
 							<FaIcon name={kagariGateIcon(kagariGate.reply)} size={14} />
 						{/key}
-						<span>{m.composeKagariGateReplyLabel({ summary: kagariGateSummary(kagariGate.reply) })}</span>
+						<span>
+							{#if compose.kagariDefaultGateLoading && !kagariGateUserChanged}
+								{m.composeKagariGateDefaultLoading()}
+							{:else if compose.kagariDefaultGateFailed && !kagariGateUserChanged}
+								{m.composeKagariGateDefaultLoadFailed({ summary: kagariGateSummary(kagariGate.reply) })}
+							{:else}
+								{m.composeKagariGateReplyLabel({ summary: kagariGateSummary(kagariGate.reply) })}
+							{/if}
+						</span>
 					</button>
 				{/if}
 			</div>
@@ -2132,6 +2162,10 @@
 					onchange={(event) => updateKagariGateDraft({ mentioned: event.currentTarget.checked })}
 				/>
 				<span>{m.composeKagariGateMentioned()}</span>
+			</label>
+			<label class="kagari-check-row">
+				<input class="checkbox checkbox-sm" type="checkbox" bind:checked={kagariGateSaveDefault} />
+				<span>{m.composeKagariGateSaveDefault()}</span>
 			</label>
 			<div class="modal-action">
 				<button class="btn btn-ghost btn-sm" type="button" onclick={() => (kagariGateDialogOpen = false)}>

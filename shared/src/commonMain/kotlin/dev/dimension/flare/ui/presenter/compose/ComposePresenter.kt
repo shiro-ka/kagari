@@ -69,6 +69,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -481,6 +482,28 @@ public class ComposePresenter(
             mutableStateOf<KagariLinkCardPreview?>(null)
         }
         val kagariComposeConfig = composeConfig.takeSuccess()
+        val kagariGateConfig = kagariComposeConfig?.interactionGate
+        var kagariDefaultGate by remember(kagariGateConfig) {
+            mutableStateOf(kagariGateConfig?.cachedDefault())
+        }
+        var kagariDefaultGateLoading by remember(kagariGateConfig) {
+            mutableStateOf(kagariGateConfig != null && kagariDefaultGate == null)
+        }
+        var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        LaunchedEffect(kagariGateConfig) {
+            val config = kagariGateConfig ?: return@LaunchedEffect
+            for (attempt in 0 until 3) {
+                val loaded = runCatching { config.loadDefault() }.getOrNull()
+                if (loaded != null) {
+                    kagariDefaultGate = loaded
+                    kagariDefaultGateLoading = false
+                    return@LaunchedEffect
+                }
+                delay(1500L * (attempt + 1))
+            }
+            kagariDefaultGateLoading = false
+            if (kagariDefaultGate == null) kagariDefaultGateFailed = true
+        }
         val kagariText by textFlow.collectAsState()
         val kagariComposeLinks = kagariComposeConfig?.kagariComposeLinks
         val kagariLinkHighlights =
@@ -668,7 +691,10 @@ public class ComposePresenter(
             visibility = visibilityState.takeSuccess()?.visibility,
             allVisibilities = visibilityState.takeSuccess()?.allVisibilities ?: persistentListOf(),
             replyRestriction = replyRestriction.takeIf { composeConfig.takeSuccess()?.canRestrictReplies == true },
-            kagariInteractionGateEnabled = kagariComposeConfig?.interactionGate != null,
+            kagariInteractionGateEnabled = kagariGateConfig != null,
+            kagariDefaultGateJson = kagariDefaultGate?.let { webComposeKagariOptionsJson.encodeToString(it) },
+            kagariDefaultGateLoading = kagariDefaultGateLoading,
+            kagariDefaultGateFailed = kagariDefaultGateFailed,
             kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
             kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
             kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
@@ -946,6 +972,18 @@ public class ComposePresenter(
             override fun clearDirectSendState() {
                 if (directSendState.phase != ComposeDirectSendPhase.Sending) {
                     directSendState = ComposeDirectSendState.idle()
+                }
+            }
+
+            override fun kagariSaveDefaultGate(gateJson: String) {
+                val config = kagariGateConfig ?: return
+                val gate =
+                    runCatching { webComposeKagariOptionsJson.decodeFromString<InteractionGate>(gateJson) }
+                        .getOrNull() ?: return
+                kagariDefaultGate = gate
+                kagariDefaultGateFailed = false
+                scope.launch {
+                    runCatching { config.saveDefault(gate) }
                 }
             }
 
@@ -1523,6 +1561,9 @@ public abstract class ComposeState(
     @WebIgnore
     public val replyRestriction: ComposeReplyRestriction?,
     public val kagariInteractionGateEnabled: Boolean,
+    public val kagariDefaultGateJson: String?,
+    public val kagariDefaultGateLoading: Boolean,
+    public val kagariDefaultGateFailed: Boolean,
     public val kagariSelfLabelsEnabled: Boolean,
     public val kagariTokimekiPollEnabled: Boolean,
     public val kagariThreadEnabled: Boolean,
@@ -1585,6 +1626,8 @@ public abstract class ComposeState(
     )
 
     public abstract fun kagariClearDraftSavePhase()
+
+    public abstract fun kagariSaveDefaultGate(gateJson: String)
 
     public abstract fun kagariSearchMention(query: String)
 
