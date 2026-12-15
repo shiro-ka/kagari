@@ -401,6 +401,7 @@ public fun ReloginScreenContent(
                         },
                     )
                 }
+                KagariBlueskyLoginMethodHint(target.platformId, selectedSpec.type)
                 LoginFlowContent(
                     state = loginState,
                     qrContent = qrContent,

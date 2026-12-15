@@ -106,4 +106,6 @@
     <string name="kagari_reaction_others">%1$d more</string>
     <string name="kagari_label_warn">Warning: “%1$s”</string>
     <string name="kagari_label_moderator_warn">Warning from moderators</string>
+    <string name="kagari_login_oauth_lifetime_hint">With OAuth, you need to log in again every 2 weeks.</string>
+    <string name="kagari_login_app_password_hint">An app password login stays signed in as long as you keep opening kagari. If you use DMs, turn on “Allow access to your direct messages” when you create it.</string>
 </resources>

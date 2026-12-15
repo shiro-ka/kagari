@@ -106,4 +106,6 @@
     <string name="kagari_reaction_others">ほか%1$d個</string>
     <string name="kagari_label_warn">「%1$s」の警告</string>
     <string name="kagari_label_moderator_warn">モデレーターの警告</string>
+    <string name="kagari_login_oauth_lifetime_hint">OAuth では2週間ごとにログインし直す必要があります。</string>
+    <string name="kagari_login_app_password_hint">アプリパスワードは、kagari を開いていれば切れません。DM を使うなら、作るときに「DM へのアクセスを許可」を付けてください。</string>
 </resources>

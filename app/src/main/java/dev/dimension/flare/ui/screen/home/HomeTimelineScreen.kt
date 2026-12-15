@@ -146,6 +146,9 @@ import dev.dimension.flare.ui.presenter.home.KagariTimelineSwitchPresenter
 import dev.dimension.flare.ui.presenter.home.LoggedInPresenter
 import dev.dimension.flare.ui.presenter.home.LoggedInState
 import dev.dimension.flare.ui.presenter.invoke
+import dev.dimension.flare.ui.presenter.login.BlueskyLoginExtendAccount
+import dev.dimension.flare.ui.presenter.login.BlueskyLoginExtendPresenter
+import dev.dimension.flare.ui.presenter.login.ReloginTarget
 import dev.dimension.flare.ui.presenter.rememberTimelineItemPresenterWithLazyListState
 import dev.dimension.flare.ui.route.Route
 import dev.dimension.flare.ui.route.Router
@@ -164,6 +167,7 @@ internal fun HomeTimelineScreen(
     toTabSettings: () -> Unit,
     uriHandler: UriHandler,
     toSettings: () -> Unit = {},
+    toRelogin: (ReloginTarget) -> Unit = {},
 ) {
     val state by producePresenter(key = "home_timeline") {
         timelinePresenter()
@@ -505,6 +509,8 @@ internal fun HomeTimelineScreen(
                                     contentPadding = contentPadding,
                                     modifier = Modifier.fillMaxWidth(),
                                     changeLogState = state,
+                                    loginExtendAccounts = state.loginExtend.accounts,
+                                    onExtendLogin = toRelogin,
                                     isHomeTimeline = true,
                                     isCurrentlyVisible = pagerState.currentPage == index,
                                     autoRefreshInterval =
@@ -609,6 +615,8 @@ internal fun TimelineItemContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     changeLogState: ChangeLogState? = null,
+    loginExtendAccounts: List<BlueskyLoginExtendAccount> = emptyList(),
+    onExtendLogin: (ReloginTarget) -> Unit = {},
     isHomeTimeline: Boolean = false,
     isCurrentlyVisible: Boolean = true,
     autoRefreshInterval: TimelineAutoRefreshInterval = TimelineAutoRefreshInterval.DISABLED,
@@ -621,6 +629,8 @@ internal fun TimelineItemContent(
             modifier = modifier,
             contentPadding = contentPadding,
             changeLogState = changeLogState,
+            loginExtendAccounts = loginExtendAccounts,
+            onExtendLogin = onExtendLogin,
             isHomeTimeline = isHomeTimeline,
             isCurrentlyVisible = isCurrentlyVisible,
             autoRefreshInterval = autoRefreshInterval,
@@ -635,6 +645,8 @@ private fun KagariTimelineItemContentBody(
     modifier: Modifier,
     contentPadding: PaddingValues,
     changeLogState: ChangeLogState?,
+    loginExtendAccounts: List<BlueskyLoginExtendAccount>,
+    onExtendLogin: (ReloginTarget) -> Unit,
     isHomeTimeline: Boolean,
     isCurrentlyVisible: Boolean,
     autoRefreshInterval: TimelineAutoRefreshInterval,
@@ -660,7 +672,8 @@ private fun KagariTimelineItemContentBody(
             lazyStaggeredGridState = lazyStaggeredGridState,
             leadingItemCount =
                 (if (changeLogState?.changeLog != null && changeLogState.shouldShowChangeLog.takeSuccessOr(false)) 1 else 0) +
-                    (if (showSwitch) 1 else 0),
+                    (if (showSwitch) 1 else 0) +
+                    (if (loginExtendAccounts.isNotEmpty()) 1 else 0),
         )
     val latestState by rememberUpdatedState(state)
     if (newestEdge.reverseLayout) {
@@ -774,6 +787,18 @@ private fun KagariTimelineItemContentBody(
                         span = StaggeredGridItemSpan.FullLine,
                     ) {
                         KagariTimelineSwitchBar(switchState)
+                    }
+                }
+                if (loginExtendAccounts.isNotEmpty()) {
+                    item(
+                        key = "kagari_login_extend",
+                        span = StaggeredGridItemSpan.FullLine,
+                    ) {
+                        KagariLoginExtendCard(
+                            accounts = loginExtendAccounts,
+                            onExtend = onExtendLogin,
+                            bottomSpacing = !isBigScreen,
+                        )
                     }
                 }
                 changeLogState?.shouldShowChangeLog?.onSuccess {
@@ -943,11 +968,13 @@ private fun timelinePresenter() =
             }
 
         val changeLogState = changeLogPresenter()
+        val loginExtendState = remember { BlueskyLoginExtendPresenter() }.invoke()
 
         object :
             HomeTimelineWithTabsPresenter.State by state,
             LoggedInState by loginState,
             ChangeLogState by changeLogState {
             val pagerState = pagerState
+            val loginExtend = loginExtendState
         }
     }

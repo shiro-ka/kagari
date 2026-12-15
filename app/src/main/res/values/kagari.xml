@@ -417,4 +417,7 @@
     <string name="kagari_mod_list_mine">Yours</string>
     <string name="kagari_mod_list_delete_confirm">Delete this moderation list? People who subscribed to it will no longer have it applied.</string>
     <string name="kagari_post_with_tag">Post with %1$s</string>
+    <string name="kagari_login_extend_days_left">Login for %1$s expires soon (%2$dd left)</string>
+    <string name="kagari_login_extend_expired">Login for %1$s has expired</string>
+    <string name="kagari_login_extend_button">Extend</string>
 </resources>

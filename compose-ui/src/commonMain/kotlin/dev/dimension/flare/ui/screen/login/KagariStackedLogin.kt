@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import dev.dimension.flare.compose.ui.Res
 import dev.dimension.flare.compose.ui.kagari_login_app_password
+import dev.dimension.flare.compose.ui.kagari_login_app_password_hint
 import dev.dimension.flare.compose.ui.kagari_login_oauth
+import dev.dimension.flare.compose.ui.kagari_login_oauth_lifetime_hint
 import dev.dimension.flare.compose.ui.mastodon_login_verify_message
 import dev.dimension.flare.data.datasource.bluesky.kagariIsBluesky
 import dev.dimension.flare.ui.component.platform.KagariPrimaryButton
@@ -31,6 +33,7 @@ import dev.dimension.flare.ui.presenter.login.LoginEffect
 import dev.dimension.flare.ui.presenter.login.LoginFlowPresenter
 import dev.dimension.flare.ui.presenter.login.LoginMethodSpec
 import dev.dimension.flare.ui.presenter.login.LoginMethodType
+import dev.dimension.flare.ui.theme.PlatformTheme
 import moe.tlaster.precompose.molecule.producePresenter
 import org.jetbrains.compose.resources.stringResource
 
@@ -137,7 +140,11 @@ internal fun KagariStackedLoginContent(
             }
         }
         KagariLoginStatus(oauthState)
+        Spacer(modifier = Modifier.height(8.dp))
+        KagariBlueskyLoginMethodHint(platformId, LoginMethodType.OAuth)
         Spacer(modifier = Modifier.height(28.dp))
+        KagariBlueskyLoginMethodHint(platformId, LoginMethodType.Password)
+        Spacer(modifier = Modifier.height(12.dp))
         val passwordFlow = passwordState.flowState
         passwordFlow.fields.fastForEach { field ->
             LoginFieldInput(
@@ -169,6 +176,26 @@ internal fun KagariStackedLoginContent(
         }
         KagariLoginStatus(passwordState)
     }
+}
+
+@Composable
+internal fun KagariBlueskyLoginMethodHint(
+    platformId: String,
+    methodType: LoginMethodType,
+) {
+    if (!kagariIsBluesky(platformId)) return
+    val text =
+        when (methodType) {
+            LoginMethodType.OAuth -> Res.string.kagari_login_oauth_lifetime_hint
+            LoginMethodType.Password -> Res.string.kagari_login_app_password_hint
+            else -> return
+        }
+    PlatformText(
+        text = stringResource(text),
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center,
+        style = PlatformTheme.typography.caption,
+    )
 }
 
 @Composable
