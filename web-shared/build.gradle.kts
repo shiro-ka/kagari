@@ -82,6 +82,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.compose.WebEmojiHistoryPresenter",
             "dev.dimension.flare.ui.presenter.login.NodeInfoPresenter",
             "dev.dimension.flare.ui.presenter.login.WebLoginFlowPresenter",
+            "dev.dimension.flare.ui.presenter.login.BlueskyLoginExtendPresenter",
             "dev.dimension.flare.ui.presenter.HomeTabsPresenter",
             "dev.dimension.flare.ui.presenter.HomeTimelineWithTabsPresenter",
             "dev.dimension.flare.ui.presenter.WebTimelineItemPresenter",
