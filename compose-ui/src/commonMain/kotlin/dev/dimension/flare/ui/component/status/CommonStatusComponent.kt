@@ -1604,6 +1604,7 @@ private fun ActionMenu.Item.Text.asString(): String =
                     ActionMenu.Item.Text.Localized.Type.KagariDetachQuote,
                     ActionMenu.Item.Text.Localized.Type.KagariReattachQuote,
                     ActionMenu.Item.Text.Localized.Type.KagariSendViaChat,
+                    ActionMenu.Item.Text.Localized.Type.KagariEditPost,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivBookmarkPublic,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivBookmarkPrivate,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivRemoveBookmark,

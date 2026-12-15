@@ -93,6 +93,13 @@ public data class KagariSendViaChatRoute(
     KagariDeeplink
 
 @Serializable
+public data class KagariPostEditRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink
+
+@Serializable
 public data class KagariPixivBookmarkRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,

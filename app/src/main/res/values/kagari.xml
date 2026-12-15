@@ -321,6 +321,16 @@
     <string name="kagari_pixiv_bookmark_save">Save</string>
     <string name="kagari_pixiv_bookmark_remove">Remove bookmark</string>
     <string name="kagari_pixiv_bookmark_failed">Couldn\'t update the bookmark</string>
+    <string name="kagari_post_edit_title">Edit post</string>
+    <string name="kagari_post_edit_note">You can edit within 5 minutes of posting, once. Links, mentions, tags and media can\'t be changed. Anyone can see the edit history.</string>
+    <string name="kagari_post_edit_image_alt">Image %1$d alt text</string>
+    <string name="kagari_post_edit_video_alt">Video alt text</string>
+    <string name="kagari_post_edit_save">Save</string>
+    <string name="kagari_post_edit_load_failed">Couldn\'t load the post</string>
+    <string name="kagari_post_edit_expired">More than 5 minutes have passed since posting, so it can\'t be edited</string>
+    <string name="kagari_post_edit_link_changed">The link, mention and tag parts can\'t be changed</string>
+    <string name="kagari_post_edit_rejected">Bluesky didn\'t accept the edit. The post is unchanged</string>
+    <string name="kagari_post_edit_failed">Couldn\'t save the edit</string>
     <string name="kagari_pixiv_bookmark_load_failed">Couldn\'t load the bookmark</string>
     <string name="kagari_pixiv_bookmark_retry">Retry</string>
     <string name="kagari_pixiv_ranking_day_title">Daily</string>

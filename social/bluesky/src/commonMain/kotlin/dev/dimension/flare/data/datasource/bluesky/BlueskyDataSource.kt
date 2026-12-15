@@ -48,6 +48,9 @@ import dev.dimension.flare.data.datasource.microblog.KagariComposeLinks
 import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
 import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
+import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDataSource
+import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDetail
+import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditFailure
 import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListSource
@@ -193,6 +196,7 @@ internal class BlueskyDataSource(
     KagariMadoSource,
     KagariSortableSearch,
     KagariPostModerationSource,
+    KagariPostEditDataSource,
     PostEventHandler.Handler {
     private val coroutineScope: CoroutineScope by koinInject()
     private val imageCompressor: ImageCompressor by koinInject()
@@ -227,6 +231,14 @@ internal class BlueskyDataSource(
     ) {
         setBlueskyReplyHidden(pdsService(), accountKey, statusKey.id, hide)
     }
+
+    override suspend fun kagariPostEditDetail(statusKey: MicroBlogKey): KagariPostEditDetail = kagariLoadPostEdit(statusKey)
+
+    override suspend fun kagariSavePostEdit(
+        statusKey: MicroBlogKey,
+        text: String,
+        alts: List<String>,
+    ): KagariPostEditFailure? = kagariSavePostEditRecord(statusKey, text, alts)
 
     override suspend fun kagariSetPinned(
         statusKey: MicroBlogKey,

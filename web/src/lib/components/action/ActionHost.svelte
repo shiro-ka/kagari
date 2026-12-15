@@ -8,6 +8,7 @@
 	import KagariConfirmDialog from './KagariConfirmDialog.svelte';
 	import KagariGateDialog from './KagariGateDialog.svelte';
 	import KagariPixivBookmarkDialog from './KagariPixivBookmarkDialog.svelte';
+	import KagariPostEditDialog from './KagariPostEditDialog.svelte';
 	import KagariReportDialog from './KagariReportDialog.svelte';
 	import KagariSendViaChatDialog from './KagariSendViaChatDialog.svelte';
 	import LinkPickerDialog from './LinkPickerDialog.svelte';
@@ -72,6 +73,8 @@
 			<KagariReportDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else if kind === 'pixiv-bookmark'}
 			<KagariPixivBookmarkDialog {routeUrl} onClose={close} onNotice={showNotice} />
+		{:else if kind === 'post-edit'}
+			<KagariPostEditDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else if kind === 'send-via-chat'}
 			<KagariSendViaChatDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else if kind === 'link-picker'}

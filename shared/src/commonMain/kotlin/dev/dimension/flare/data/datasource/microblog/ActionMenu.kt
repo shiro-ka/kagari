@@ -192,6 +192,7 @@ public sealed class ActionMenu {
                     KagariDetachQuote,
                     KagariReattachQuote,
                     KagariSendViaChat,
+                    KagariEditPost,
                     KagariPixivBookmarkPublic,
                     KagariPixivBookmarkPrivate,
                     KagariPixivRemoveBookmark,

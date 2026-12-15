@@ -282,6 +282,8 @@ function localizedActionText(type: ActionMenuItemTextLocalizedType): string {
 			return m.kagariMenuReattachQuote();
 		case 'KagariSendViaChat':
 			return m.kagariMenuSendViaChat();
+		case 'KagariEditPost':
+			return m.kagariMenuEditPost();
 		case 'KagariPixivBookmarkPublic':
 			return m.kagariMenuPixivBookmarkPublic();
 		case 'KagariPixivBookmarkPrivate':

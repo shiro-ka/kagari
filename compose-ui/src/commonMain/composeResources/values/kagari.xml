@@ -47,6 +47,7 @@
     <string name="kagari_tab_bluesky_discover">Discover</string>
     <string name="kagari_profile_tab_starter_packs">Starter packs</string>
     <string name="kagari_menu_send_via_chat">Send via chat</string>
+    <string name="kagari_menu_edit_post">Edit</string>
     <string name="kagari_mado_boxes">Boxes</string>
     <string name="kagari_mado_answered_voices">Answered voices</string>
     <string name="kagari_mado_voice">Voice</string>

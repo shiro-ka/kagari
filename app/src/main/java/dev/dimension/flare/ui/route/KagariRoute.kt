@@ -127,6 +127,12 @@ internal data class KagariSendViaChatScreenRoute(
 ) : Route.DM
 
 @Serializable
+internal data class KagariPostEditSheetRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : Route.Status
+
+@Serializable
 internal data class KagariPixivBookmarkSheetRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
@@ -235,6 +241,13 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
 
         is KagariInteractionGateRoute -> {
             KagariInteractionGateDialogRoute(
+                statusKey = statusKey,
+                accountType = accountType,
+            )
+        }
+
+        is KagariPostEditRoute -> {
+            KagariPostEditSheetRoute(
                 statusKey = statusKey,
                 accountType = accountType,
             )

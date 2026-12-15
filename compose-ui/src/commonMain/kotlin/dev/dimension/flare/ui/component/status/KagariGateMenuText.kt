@@ -20,6 +20,7 @@ import dev.dimension.flare.compose.ui.kagari_menu_mute_thread
 import dev.dimension.flare.compose.ui.kagari_menu_pin_post
 import dev.dimension.flare.compose.ui.kagari_menu_unmute_thread
 import dev.dimension.flare.compose.ui.kagari_menu_detach_quote
+import dev.dimension.flare.compose.ui.kagari_menu_edit_post
 import dev.dimension.flare.compose.ui.kagari_menu_reattach_quote
 import dev.dimension.flare.compose.ui.kagari_menu_send_via_chat
 import dev.dimension.flare.compose.ui.kagari_menu_unhide_reply
@@ -97,6 +98,9 @@ internal fun kagariGateMenuText(
     }
     if (type == ActionMenu.Item.Text.Localized.Type.KagariSendViaChat) {
         return stringResource(Res.string.kagari_menu_send_via_chat)
+    }
+    if (type == ActionMenu.Item.Text.Localized.Type.KagariEditPost) {
+        return stringResource(Res.string.kagari_menu_edit_post)
     }
     kagariPixivMenuText(type)?.let { return stringResource(it) }
     val title = stringResource(Res.string.kagari_menu_gate_title)

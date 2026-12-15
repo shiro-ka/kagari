@@ -60,6 +60,7 @@ import dev.dimension.flare.ui.model.asTimelinePostItem
 import dev.dimension.flare.ui.model.asType
 import dev.dimension.flare.ui.model.bindMediaProxy
 import dev.dimension.flare.ui.model.toUiImage
+import dev.dimension.flare.ui.route.KagariPostEditRoute
 import dev.dimension.flare.ui.route.KagariSendViaChatRoute
 import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.render.RenderContent
@@ -68,6 +69,7 @@ import dev.dimension.flare.ui.render.RenderTextStyle
 import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
 import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
 import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
+import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
@@ -1057,6 +1059,21 @@ internal fun PostView.render(
                                 ),
                             )
 
+                            if (isFromMe && kagariPostEditable(indexedAt.toEpochMilliseconds())) {
+                                add(
+                                    ActionMenu.Item(
+                                        icon = UiIcon.Edit,
+                                        text = ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.KagariEditPost),
+                                        clickEvent =
+                                            ClickEvent.Deeplink(
+                                                KagariPostEditRoute(
+                                                    statusKey = statusKey,
+                                                    accountType = AccountType.Specific(accountKey),
+                                                ),
+                                            ),
+                                    ),
+                                )
+                            }
                             if (isFromMe) {
                                 add(
                                     ActionMenu.Item(

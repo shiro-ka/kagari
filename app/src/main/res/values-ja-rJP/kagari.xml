@@ -320,6 +320,16 @@
     <string name="kagari_pixiv_bookmark_save">保存</string>
     <string name="kagari_pixiv_bookmark_remove">ブックマークを外す</string>
     <string name="kagari_pixiv_bookmark_failed">ブックマークを更新できませんでした</string>
+    <string name="kagari_post_edit_title">投稿を編集</string>
+    <string name="kagari_post_edit_note">投稿から5分以内に、1回だけ直せます。リンク・メンション・タグの部分と、画像・動画は変えられません。編集の履歴は誰でも見られます。</string>
+    <string name="kagari_post_edit_image_alt">画像%1$dの ALT</string>
+    <string name="kagari_post_edit_video_alt">動画の ALT</string>
+    <string name="kagari_post_edit_save">保存</string>
+    <string name="kagari_post_edit_load_failed">投稿を読み込めませんでした</string>
+    <string name="kagari_post_edit_expired">投稿から5分を過ぎたので、編集できません</string>
+    <string name="kagari_post_edit_link_changed">リンク・メンション・タグの部分は変えられません</string>
+    <string name="kagari_post_edit_rejected">Bluesky が編集を受け付けませんでした。投稿は元のままです</string>
+    <string name="kagari_post_edit_failed">編集を保存できませんでした</string>
     <string name="kagari_pixiv_bookmark_load_failed">ブックマークを読み込めませんでした</string>
     <string name="kagari_pixiv_bookmark_retry">再読み込み</string>
     <string name="kagari_pixiv_ranking_day_title">デイリー</string>
