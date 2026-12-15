@@ -82,7 +82,7 @@ public class KagariPostEditPresenter(
                         runCatching { editSource.kagariSavePostEdit(statusKey, text, alts) }
                             .getOrElse { KagariPostEditFailure.Failed }
                     if (result == null) {
-                        runCatching { source?.capabilities?.post?.postHandler?.kagariReload(statusKey) }
+                        runCatching { source.capabilities.post?.postHandler?.kagariReload(statusKey) }
                     }
                     withContext(Dispatchers.Main) {
                         saving = false
