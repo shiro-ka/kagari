@@ -61,6 +61,7 @@
 		if (!failure) return;
 		onNotice(failureMessage(String(failure)));
 		presenter.clearFailure();
+		if (String(failure) === 'Expired') onClose();
 	});
 
 	function save(): void {

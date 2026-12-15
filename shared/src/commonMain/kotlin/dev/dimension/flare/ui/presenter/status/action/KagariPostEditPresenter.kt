@@ -26,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 @WebPresenter(name = "kagariPostEdit")
 public class KagariPostEditPresenter(
@@ -54,6 +55,10 @@ public class KagariPostEditPresenter(
                         onSuccess = { UiState.Success(it) },
                         onFailure = { UiState.Error(it) },
                     )
+            val loaded = detail.takeSuccess()
+            if (loaded != null && Clock.System.now().toEpochMilliseconds() >= loaded.deadlineEpochMillis) {
+                failure = KagariPostEditFailure.Expired
+            }
         }
 
         return object : KagariPostEditState {

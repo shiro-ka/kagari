@@ -108,7 +108,10 @@ internal fun KagariPostEditSheet(
                         KagariPostEditFailure.Failed -> R.string.kagari_post_edit_failed
                     },
                 ),
-            onDismissRequest = state::clearFailure,
+            onDismissRequest = {
+                state.clearFailure()
+                if (failure == KagariPostEditFailure.Expired) onBack()
+            },
         )
     }
 }
