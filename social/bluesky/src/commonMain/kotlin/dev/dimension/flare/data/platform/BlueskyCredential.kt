@@ -28,6 +28,7 @@ internal sealed interface BlueskyCredential {
         val pdsUrlVerified: Boolean = false,
         // OAuthToken.nonce belongs to the authorization server; resource requests use this nonce.
         val pdsNonce: String? = null,
+        val loggedInAtMillis: Long? = null,
     ) : BlueskyCredential {
         override val accessToken: String
             get() = oAuthToken.accessToken
@@ -47,6 +48,7 @@ internal sealed interface BlueskyCredential {
             if (oAuthToken.pdsUrl != other.oAuthToken.pdsUrl) return false
             if (pdsUrlVerified != other.pdsUrlVerified) return false
             if (pdsNonce != other.pdsNonce) return false
+            if (loggedInAtMillis != other.loggedInAtMillis) return false
 
             return true
         }
@@ -60,6 +62,7 @@ internal sealed interface BlueskyCredential {
             result = 31 * result + oAuthToken.pdsUrl.hashCode()
             result = 31 * result + pdsUrlVerified.hashCode()
             result = 31 * result + pdsNonce.hashCode()
+            result = 31 * result + loggedInAtMillis.hashCode()
             return result
         }
     }

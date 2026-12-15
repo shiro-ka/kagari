@@ -322,6 +322,7 @@ class BlueskyAuthPluginTest {
                                 pdsUrl = resolvedPds,
                             ),
                         pdsUrlVerified = true,
+                        loggedInAtMillis = 1_700_000_000_000L,
                     ),
                 )
             var refreshCalls = 0
@@ -427,6 +428,10 @@ class BlueskyAuthPluginTest {
                 assertEquals(
                     resolvedPds,
                     (credentialFlow.value as BlueskyCredential.OAuthCredential).oAuthToken.pdsUrl,
+                )
+                assertEquals(
+                    1_700_000_000_000L,
+                    (credentialFlow.value as BlueskyCredential.OAuthCredential).loggedInAtMillis,
                 )
             } finally {
                 apiClient.close()

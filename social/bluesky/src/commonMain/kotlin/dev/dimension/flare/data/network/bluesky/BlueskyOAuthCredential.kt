@@ -5,6 +5,7 @@ import dev.dimension.flare.data.platform.BlueskyCredential
 import dev.dimension.flare.data.platform.toStored
 import sh.christian.ozone.oauth.OAuthApi
 import sh.christian.ozone.oauth.OAuthClient
+import kotlin.time.Clock
 
 internal suspend fun OAuthApi.requestBlueskyOAuthCredential(
     issuer: String,
@@ -13,6 +14,7 @@ internal suspend fun OAuthApi.requestBlueskyOAuthCredential(
     nonce: String,
     codeVerifier: String,
     proxy: ProxyRef,
+    loggedInAtMillis: Long = Clock.System.now().toEpochMilliseconds(),
 ): BlueskyCredential.OAuthCredential {
     val token =
         requestToken(
@@ -26,5 +28,6 @@ internal suspend fun OAuthApi.requestBlueskyOAuthCredential(
         baseUrl = issuer,
         oAuthToken = token,
         pdsUrlVerified = true,
+        loggedInAtMillis = loggedInAtMillis,
     )
 }
