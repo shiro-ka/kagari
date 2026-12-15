@@ -1217,5 +1217,10 @@
   "kagariModListBlocked": "ブロック中",
   "kagariModerationSectionModLists": "モデレーションリスト",
   "kagariModerationModListsEmpty": "購読しているモデレーションリストはありません",
-  "kagariPostWithTag": "{tag} 付きで投稿"
+  "kagariPostWithTag": "{tag} 付きで投稿",
+  "kagariLoginOauthLifetimeHint": "OAuth では2週間ごとにログインし直す必要があります。",
+  "kagariLoginAppPasswordHint": "アプリパスワードは、kagari を開いていれば切れません。DM を使うなら、作るときに「DM へのアクセスを許可」を付けてください。",
+  "kagariLoginExtendDaysLeft": "{label} のログインはあと {count} 日で切れます",
+  "kagariLoginExtendExpired": "{label} のログインの期限が切れました",
+  "kagariLoginExtendButton": "延ばす"
 }

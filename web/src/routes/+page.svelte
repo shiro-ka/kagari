@@ -7,6 +7,7 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import HomeDeck from '$lib/components/home/HomeDeck.svelte';
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
+	import LoginExtendBanner from '$lib/components/login/LoginExtendBanner.svelte';
 	import { tabIconName, tabImageSource } from '$lib/components/home/homeTabIcon';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { localizedUiText } from '$lib/i18n/uiStrings';
@@ -112,6 +113,7 @@
 
 {#if deckLayout.active}
 	<div class="home-deck-page">
+		<LoginExtendBanner />
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
 				<div class="alert alert-error">
@@ -220,6 +222,8 @@
 		{/snippet}
 	</AppTopBar>
 
+	<LoginExtendBanner />
+
 	<section class="home-content">
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
@@ -251,13 +255,15 @@
 
 <style>
 	.home-deck-page {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
 		height: 100vh;
 		min-width: 0;
 	}
 
 	.home-page {
 		display: grid;
-		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-rows: auto auto minmax(0, 1fr);
 		min-height: 100vh;
 		min-width: 0;
 	}

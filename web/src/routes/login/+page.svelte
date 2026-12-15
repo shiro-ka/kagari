@@ -5,6 +5,9 @@
     import PlatformIcon from "$lib/components/PlatformIcon.svelte";
     import LoginFlowPanel from "$lib/components/login/LoginFlowPanel.svelte";
     import { webCookieLoginAvailable } from "$lib/login/webCookie";
+    import { appUrl } from "$lib/routing";
+    import { page } from "$app/state";
+    import { untrack } from "svelte";
     import { m } from "$lib/paraglide/messages.js";
     import {
         createLoginServiceSelectPresenter,
@@ -29,8 +32,15 @@
         ...(webCookieLoginAvailable() ? (["WebCookie"] as const) : []),
     ];
 
-    let instanceInput = $state("");
-    let selectedMethod = $state<LoginMethodType | null>(null);
+    const requestedParams = untrack(() => appUrl(page.url).searchParams);
+    const requestedHost = requestedParams.get("host") ?? "";
+    const requestedMethod = supportedMethods.find(
+        (method) => method === requestedParams.get("method"),
+    );
+
+    let instanceInput = $state(requestedHost);
+    let selectedMethod = $state<LoginMethodType | null>(requestedMethod ?? null);
+    if (requestedHost) serviceSelect.setFilter(requestedHost);
 
     const detectedPlatform = $derived(serviceSelect.detectedPlatformId);
     const detectedNode = $derived(

@@ -1217,5 +1217,10 @@
   "kagariModListBlocked": "Blocked",
   "kagariModerationSectionModLists": "Moderation lists",
   "kagariModerationModListsEmpty": "You haven’t subscribed to any moderation lists",
-  "kagariPostWithTag": "Post with {tag}"
+  "kagariPostWithTag": "Post with {tag}",
+  "kagariLoginOauthLifetimeHint": "With OAuth, you need to log in again every 2 weeks.",
+  "kagariLoginAppPasswordHint": "An app password login stays signed in as long as you keep opening kagari. If you use DMs, turn on “Allow access to your direct messages” when you create it.",
+  "kagariLoginExtendDaysLeft": "Login for {label} expires soon ({count}d left)",
+  "kagariLoginExtendExpired": "Login for {label} has expired",
+  "kagariLoginExtendButton": "Extend"
 }
