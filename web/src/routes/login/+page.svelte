@@ -34,6 +34,7 @@
 
     const requestedParams = untrack(() => appUrl(page.url).searchParams);
     const requestedHost = requestedParams.get("host") ?? "";
+    const requestedAccountId = requestedParams.get("account");
     const requestedMethod = supportedMethods.find(
         (method) => method === requestedParams.get("method"),
     );
@@ -243,6 +244,9 @@
                     platformId={node.platformId}
                     host={node.host}
                     methodType={activeMethod}
+                    reloginAccountId={node.host === requestedHost
+                        ? requestedAccountId
+                        : null}
                 />
             {/key}
         {/if}

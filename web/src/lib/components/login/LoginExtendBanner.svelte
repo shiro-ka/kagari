@@ -20,7 +20,11 @@
 	}
 
 	function extendHref(account: BlueskyLoginExtendAccount): string {
-		const params = new URLSearchParams({ host: account.accountKey.host, method: 'OAuth' });
+		const params = new URLSearchParams({
+			host: account.accountKey.host,
+			method: 'OAuth',
+			account: account.accountKey.id
+		});
 		return appHref(`/login?${params.toString()}`);
 	}
 </script>

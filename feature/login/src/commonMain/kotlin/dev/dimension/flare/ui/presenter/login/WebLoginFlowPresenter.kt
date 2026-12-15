@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.dimension.flare.di.koinInject
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiStrings
 import dev.dimension.flare.ui.model.UiText
 import dev.dimension.flare.ui.presenter.PresenterBase
@@ -21,6 +22,7 @@ public class WebLoginFlowPresenter(
     private val host: String,
     private val methodType: LoginMethodType,
     private val redirectUri: String?,
+    private val reloginAccountId: String?,
     private val onOpenUrl: (String) -> Unit,
     private val onOpenWebCookieLogin: (String) -> Unit,
     private val onShowQr: (String) -> Unit,
@@ -53,7 +55,7 @@ public class WebLoginFlowPresenter(
     override fun body(): State {
         val scope = rememberCoroutineScope()
         val handler =
-            remember(platformId, host, methodType, redirectUri) {
+            remember(platformId, host, methodType, redirectUri, reloginAccountId) {
                 loginPlatformRegistry.require(platformId).createHandler(
                     LoginContext(
                         host = host,
@@ -62,6 +64,13 @@ public class WebLoginFlowPresenter(
                         onSuccess = {
                             onSuccess()
                         },
+                        reloginTarget =
+                            reloginAccountId?.takeIf { it.isNotBlank() }?.let {
+                                ReloginTarget(
+                                    accountKey = MicroBlogKey(id = it, host = host),
+                                    platformId = platformId,
+                                )
+                            },
                     ),
                 )
             }

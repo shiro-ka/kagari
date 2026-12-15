@@ -19,15 +19,18 @@
         platformId,
         host,
         methodType,
+        reloginAccountId = null,
     }: {
         platformId: string;
         host: string;
         methodType: LoginMethodType;
+        reloginAccountId?: string | null;
     } = $props();
 
     const initialPlatformId = untrack(() => platformId);
     const initialHost = untrack(() => host);
     const initialMethodType = untrack(() => methodType);
+    const initialReloginAccountId = untrack(() => reloginAccountId);
     const redirectUri = LOGIN_REDIRECT_URI;
     let qrContent = $state<string | null>(null);
     const loginFlow = createLoginFlowPresenter(
@@ -35,6 +38,7 @@
         initialHost,
         initialMethodType,
         redirectUri,
+        initialReloginAccountId,
         (url) => {
             saveLoginOAuthContext({
                 platformId: initialPlatformId,

@@ -453,7 +453,12 @@ private class BlueskyOAuthLoginHandler(
         createOAuthApi(host, context.proxy).buildAuthorizationRequest(
             oauthClient = oauthClient(redirectUri),
             scopes = FLARE_BLUESKY_OAUTH_SCOPES,
-            loginHandleHint = userName.takeIf { !it.contains('@') && it.contains('.') },
+            loginHandleHint =
+                userName.takeIf { !it.contains('@') && it.contains('.') }
+                    ?: context.reloginTarget
+                        ?.accountKey
+                        ?.id
+                        ?.takeIf { it.startsWith("did:") },
         )
 
     private suspend fun resumeOAuth(
