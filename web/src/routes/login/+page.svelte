@@ -7,7 +7,7 @@
     import { webCookieLoginAvailable } from "$lib/login/webCookie";
     import { appUrl } from "$lib/routing";
     import { page } from "$app/state";
-    import { untrack } from "svelte";
+    import { onMount, untrack } from "svelte";
     import { m } from "$lib/paraglide/messages.js";
     import {
         createLoginServiceSelectPresenter,
@@ -40,7 +40,9 @@
 
     let instanceInput = $state(requestedHost);
     let selectedMethod = $state<LoginMethodType | null>(requestedMethod ?? null);
-    if (requestedHost) serviceSelect.setFilter(requestedHost);
+    onMount(() => {
+        if (requestedHost) serviceSelect.setFilter(requestedHost);
+    });
 
     const detectedPlatform = $derived(serviceSelect.detectedPlatformId);
     const detectedNode = $derived(
