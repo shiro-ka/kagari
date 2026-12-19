@@ -23,8 +23,9 @@
 			},
 			{
 				title: 'Firefox Add-ons',
-				subtitle: m.settingsAboutComingSoon(),
+				subtitle: 'https://addons.mozilla.org/firefox/addon/kagari/',
 				icon: 'Firefox',
+				href: 'https://addons.mozilla.org/firefox/addon/kagari/',
 			},
 			{
 				title: 'Mado',

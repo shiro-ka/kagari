@@ -40,6 +40,7 @@ import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.theme.segmentedShapes2
 
 private const val KAGARI_SOURCE_URL = "https://github.com/shiro-ka/kagari"
+private const val KAGARI_AMO_URL = "https://addons.mozilla.org/firefox/addon/kagari/"
 private const val FLARE_SOURCE_URL = "https://github.com/flaresocialapp/Flare"
 private const val KAGARI_FEEDBACK_URL = "https://mado.blue/@shiro-ka.bsky.social/lab49"
 private val KagariPink = Color(0xFFDC94AF)
@@ -116,10 +117,11 @@ internal fun KagariAboutScreen(onBack: () -> Unit) {
                         Text(text = "Firefox Add-ons")
                     },
                     supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_about_coming_soon))
+                        Text(text = KAGARI_AMO_URL)
                     },
-                    onClick = {},
-                    enabled = false,
+                    onClick = {
+                        uriHandler.openUri(KAGARI_AMO_URL)
+                    },
                     shapes = ListItemDefaults.segmentedShapes2(1, 3),
                     leadingContent = {
                         Icon(
