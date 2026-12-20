@@ -26,13 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.Bell
 import compose.icons.fontawesomeicons.solid.CircleInfo
 import compose.icons.fontawesomeicons.solid.CircleUser
 import compose.icons.fontawesomeicons.solid.Database
+import compose.icons.fontawesomeicons.solid.FaceSmile
 import compose.icons.fontawesomeicons.solid.Filter
 import compose.icons.fontawesomeicons.solid.Gear
 import compose.icons.fontawesomeicons.solid.Globe
 import compose.icons.fontawesomeicons.solid.Language
+import compose.icons.fontawesomeicons.solid.List
 import compose.icons.fontawesomeicons.solid.Newspaper
 import compose.icons.fontawesomeicons.solid.Palette
 import compose.icons.fontawesomeicons.solid.PhotoFilm
@@ -87,8 +90,11 @@ internal fun SettingsScreen(
     toProxy: () -> Unit,
     toPlugins: () -> Unit,
     toAppearanceTheme: () -> Unit,
-    toAppearanceLayout: () -> Unit,
-    toAppearanceDisplay: () -> Unit,
+    toFrameSettings: () -> Unit,
+    toTimelineSettings: () -> Unit,
+    toPostSettings: () -> Unit,
+    toReactionSettings: () -> Unit,
+    toNotificationSettings: () -> Unit,
     toAppearanceMedia: () -> Unit,
     toBehavior: () -> Unit,
     toStorage: () -> Unit,
@@ -165,37 +171,88 @@ internal fun SettingsScreen(
                     },
                 )
                 SegmentedListItem(
-                    onClick = { toAppearanceLayout.invoke() },
+                    onClick = toFrameSettings,
                     shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_layout_group_title))
+                        Text(text = stringResource(id = R.string.kagari_settings_group_frame))
                     },
                     leadingContent = {
                         ThemedIcon(
                             imageVector = FontAwesomeIcons.Solid.TableList,
-                            contentDescription = stringResource(id = R.string.settings_appearance_layout_group_title),
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_frame),
                             color = ThemeIconData.Color.SapphireBlue,
                         )
                     },
                     supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_layout_group_subtitle))
+                        Text(text = stringResource(id = R.string.kagari_settings_group_frame_subtitle))
                     },
                 )
                 SegmentedListItem(
-                    onClick = { toAppearanceDisplay.invoke() },
+                    onClick = toTimelineSettings,
                     shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_display_group_title))
+                        Text(text = stringResource(id = R.string.kagari_settings_group_timeline))
+                    },
+                    leadingContent = {
+                        ThemedIcon(
+                            imageVector = FontAwesomeIcons.Solid.List,
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_timeline),
+                            color = ThemeIconData.Color.ImperialMagenta,
+                        )
+                    },
+                    supportingContent = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_timeline_subtitle))
+                    },
+                )
+                SegmentedListItem(
+                    onClick = toPostSettings,
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_post))
                     },
                     leadingContent = {
                         ThemedIcon(
                             imageVector = FontAwesomeIcons.Solid.Newspaper,
-                            contentDescription = stringResource(id = R.string.settings_appearance_display_group_title),
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_post),
                             color = ThemeIconData.Color.ForestGreen,
                         )
                     },
                     supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_display_group_subtitle))
+                        Text(text = stringResource(id = R.string.kagari_settings_group_post_subtitle))
+                    },
+                )
+                SegmentedListItem(
+                    onClick = toReactionSettings,
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_reactions))
+                    },
+                    leadingContent = {
+                        ThemedIcon(
+                            imageVector = FontAwesomeIcons.Solid.FaceSmile,
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_reactions),
+                            color = ThemeIconData.Color.DarkAmber,
+                        )
+                    },
+                    supportingContent = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_reactions_subtitle))
+                    },
+                )
+                SegmentedListItem(
+                    onClick = toNotificationSettings,
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_notification))
+                    },
+                    leadingContent = {
+                        ThemedIcon(
+                            imageVector = FontAwesomeIcons.Solid.Bell,
+                            contentDescription = stringResource(id = R.string.kagari_settings_group_notification),
+                            color = ThemeIconData.Color.SapphireBlue,
+                        )
+                    },
+                    supportingContent = {
+                        Text(text = stringResource(id = R.string.kagari_settings_group_notification_subtitle))
                     },
                 )
                 SegmentedListItem(

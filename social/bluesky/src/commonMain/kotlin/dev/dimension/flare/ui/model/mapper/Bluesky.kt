@@ -60,13 +60,16 @@ import dev.dimension.flare.ui.model.asTimelinePostItem
 import dev.dimension.flare.ui.model.asType
 import dev.dimension.flare.ui.model.bindMediaProxy
 import dev.dimension.flare.ui.model.toUiImage
+import dev.dimension.flare.ui.route.KagariPostEditRoute
 import dev.dimension.flare.ui.route.KagariSendViaChatRoute
 import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.render.RenderContent
 import dev.dimension.flare.ui.render.RenderRun
 import dev.dimension.flare.ui.render.RenderTextStyle
 import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
+import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
 import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
+import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
@@ -99,15 +102,6 @@ import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Did
 import sh.christian.ozone.api.Uri
 import sh.christian.ozone.api.model.JsonContent
-
-private val sensitiveLabels =
-    listOf(
-        "!warn",
-        "porn",
-        "sexual",
-        "graphic-media",
-        "nudity",
-    )
 
 internal val parser =
     TwitterParser(
@@ -741,7 +735,6 @@ private fun FeedViewPost.render(
         post.render(
             accountKey = accountKey,
             downloadUrls = downloadUrls,
-            kagariFeedItem = kagariFeed?.let { KagariFeedItem(feed = it, feedContext = feedContext, reqId = reqId) },
         )
     val feedReason = reason
     val message =
@@ -823,6 +816,12 @@ private fun FeedViewPost.render(
                 } else {
                     null
                 },
+            kagariRowActions =
+                kagariFeedFeedbackMenu(
+                    accountKey = accountKey,
+                    statusKey = renderedPost.statusKey,
+                    item = kagariFeed?.let { KagariFeedItem(feed = it, feedContext = feedContext, reqId = reqId) },
+                ).toImmutableList(),
         )
     val rootPost =
         if (feedReason is FeedViewPostReasonUnion.ReasonRepost) {
@@ -851,7 +850,8 @@ private fun FeedViewPost.render(
         presentation.message != null ||
         presentation.inlineParents.isNotEmpty() ||
         presentation.quotes.isNotEmpty() ||
-        presentation.repost != null
+        presentation.repost != null ||
+        presentation.kagariRowActions.isNotEmpty()
     ) {
         UiTimelineV2.TimelinePostItem(
             post = rootPost,
@@ -887,7 +887,6 @@ private fun PostView.renderTimelineItem(
 internal fun PostView.render(
     accountKey: MicroBlogKey,
     downloadUrls: Map<String, String> = emptyMap(),
-    kagariFeedItem: KagariFeedItem? = null,
 ): UiTimelineV2.Post {
     val user = author.render(accountKey)
     val isFromMe = user.key == accountKey
@@ -897,10 +896,8 @@ internal fun PostView.render(
             host = accountKey.host,
         )
 
-    val sensitive =
-        this.labels.orEmpty().any {
-            it.`val` in sensitiveLabels
-        }
+    val kagariLabels = kagariDecideLabels(accountKey, this.labels.orEmpty(), isFromMe)
+    val sensitive = kagariLabels.sensitive
     val url =
         buildString {
             append("https://bsky.app/profile/")
@@ -919,6 +916,14 @@ internal fun PostView.render(
     val sourceLanguages = record.sourceLanguages()
     val quote = findQuote(accountKey, this, downloadUrls)
     return UiTimelineV2.Post(
+        kagariHiddenLabel = kagariLabels.hiddenLabel,
+        kagariHiddenLabelBy = kagariLabels.hiddenLabelBy,
+        kagariWarnLabel = kagariLabels.warnLabel,
+        kagariWarnLabelBy = kagariLabels.warnLabelBy,
+        kagariMediaLabel = kagariLabels.mediaLabel,
+        kagariMediaLabelBy = kagariLabels.mediaLabelBy,
+        kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
+        kagariLabelBadges = kagariLabels.badges.toPersistentList(),
         kagariMutedWord =
             if (isFromMe) {
                 null
@@ -963,20 +968,13 @@ internal fun PostView.render(
                 ),
                 ActionMenu.Group(
                     displayItem =
-                        ActionMenu.Item(
-                            icon = if (viewer?.repost?.atUri != null) UiIcon.Unretweet else UiIcon.Retweet,
-                            text =
-                                ActionMenu.Item.Text.Localized(
-                                    if (viewer?.repost?.atUri !=
-                                        null
-                                    ) {
-                                        ActionMenu.Item.Text.Localized.Type.Unretweet
-                                    } else {
-                                        ActionMenu.Item.Text.Localized.Type.Retweet
-                                    },
-                                ),
-                            count = UiNumber(repostCount ?: 0),
-                            color = if (viewer?.repost?.atUri != null) ActionMenu.Item.Color.PrimaryColor else null,
+                        ActionMenu.blueskyReblog(
+                            accountKey = accountKey,
+                            postKey = statusKey,
+                            cid = cid.cid,
+                            uri = uri.atUri,
+                            count = repostCount ?: 0,
+                            repostUri = viewer?.repost?.atUri,
                         ),
                     actions =
                         listOfNotNull(
@@ -1060,8 +1058,22 @@ internal fun PostView.render(
                                         ),
                                 ),
                             )
-                            addAll(kagariFeedFeedbackMenu(accountKey, statusKey, kagariFeedItem))
 
+                            if (isFromMe && kagariPostEditable(indexedAt.toEpochMilliseconds())) {
+                                add(
+                                    ActionMenu.Item(
+                                        icon = UiIcon.Edit,
+                                        text = ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.KagariEditPost),
+                                        clickEvent =
+                                            ClickEvent.Deeplink(
+                                                KagariPostEditRoute(
+                                                    statusKey = statusKey,
+                                                    accountType = AccountType.Specific(accountKey),
+                                                ),
+                                            ),
+                                    ),
+                                )
+                            }
                             if (isFromMe) {
                                 add(
                                     ActionMenu.Item(
@@ -1284,6 +1296,7 @@ internal fun ProfileViewDetailed.render(accountKey: MicroBlogKey): UiProfile {
         mark = kagariBlueskyVerifiedMarks(verification?.verifiedStatus?.value, verification?.trustedVerifierStatus?.value),
         bottomContent = kagariBlueskyLinks(links.orEmpty().map { it.url.uri to it.title }),
         kagariPronouns = pronouns?.takeIf { it.isNotBlank() },
+        kagariIsLabeler = associated?.labeler == true,
         platformId = BLUESKY_PLATFORM_ID,
         platformIcon = UiIcon.Bluesky.asType(),
         clickEvent =
@@ -1523,6 +1536,7 @@ private fun render(
                     host = accountKey.host,
                 )
             val sourceLanguages = record.value.value.sourceLanguages()
+            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false)
             val url =
                 buildString {
                     append("https://bsky.app/profile/")
@@ -1666,10 +1680,13 @@ private fun render(
                         ),
                         ActionMenu.Group(
                             displayItem =
-                                ActionMenu.Item(
-                                    icon = UiIcon.Retweet,
-                                    text = ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.Retweet),
-                                    count = UiNumber(record.value.repostCount ?: 0),
+                                ActionMenu.blueskyReblog(
+                                    accountKey = accountKey,
+                                    postKey = statusKey,
+                                    cid = record.value.cid.cid,
+                                    uri = record.value.uri.atUri,
+                                    count = record.value.repostCount ?: 0,
+                                    repostUri = null,
                                 ),
                             actions =
                                 listOfNotNull(
@@ -1771,9 +1788,15 @@ private fun render(
                 createdAt =
                     record.value.indexedAt
                         .toUi(),
-                sensitive =
-                    record.value.labels.orEmpty().any {
-                        it.`val` in sensitiveLabels
+                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
+                kagariLabelSensitive =
+                    embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
+                kagariMediaLabel = embedLabels.hiddenLabel ?: embedLabels.warnLabel ?: embedLabels.mediaLabel,
+                kagariMediaLabelBy =
+                    when {
+                        embedLabels.hiddenLabel != null -> embedLabels.hiddenLabelBy
+                        embedLabels.warnLabel != null -> embedLabels.warnLabelBy
+                        else -> embedLabels.mediaLabelBy
                     },
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),
@@ -1813,6 +1836,7 @@ internal fun ListView.render(accountKey: MicroBlogKey) =
         description = description,
         avatar = avatar?.uri,
         creator = creator.render(accountKey),
+        kagariModeration = purpose == app.bsky.graph.Token.Modlist,
     )
 
 internal fun DeletedMessageView.render(): UiDMItem.Message = UiDMItem.Message.Deleted

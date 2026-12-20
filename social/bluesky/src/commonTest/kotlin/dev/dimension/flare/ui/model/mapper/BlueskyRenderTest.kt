@@ -216,7 +216,7 @@ class BlueskyRenderTest {
         val item = FeedViewPost(post = post, feedContext = "context", reqId = "request")
         val statusKey = MicroBlogKey(id = post.uri.atUri, host = accountKey.host)
 
-        val offered = assertIs<UiTimelineV2.Post>(listOf(item).render(accountKey, kagariFeed = feed).single())
+        val offered = timelinePostItemOf(listOf(item).render(accountKey, kagariFeed = feed).single())
         assertEquals(
             listOf(true, false).map { more ->
                 ClickEvent.Deeplink(
@@ -231,17 +231,16 @@ class BlueskyRenderTest {
                     ),
                 )
             },
-            offered.feedbackClickEvents(),
+            offered.presentation.kagariRowActions.feedbackClickEvents(),
         )
+        assertEquals(emptyList<ClickEvent>(), offered.post.actions.feedbackClickEvents())
 
         val plain = assertIs<UiTimelineV2.Post>(listOf(item).render(accountKey).single())
-        assertEquals(emptyList<ClickEvent>(), plain.feedbackClickEvents())
+        assertEquals(emptyList<ClickEvent>(), plain.actions.feedbackClickEvents())
     }
 
-    private fun UiTimelineV2.Post.feedbackClickEvents(): List<ClickEvent> =
-        actions
-            .filterIsInstance<ActionMenu.Group>()
-            .flatMap { it.actions }
+    private fun List<ActionMenu>.feedbackClickEvents(): List<ClickEvent> =
+        flatMap { if (it is ActionMenu.Group) it.actions else listOf(it) }
             .filterIsInstance<ActionMenu.Item>()
             .filter {
                 val text = it.text as? ActionMenu.Item.Text.Localized

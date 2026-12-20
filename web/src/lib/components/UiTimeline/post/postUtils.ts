@@ -13,7 +13,7 @@ import type {
 
 export const defaultTimelineAppearance = {
 	absoluteTimestamp: false,
-	aiConfig: { tldr: false, translation: true },
+	aiConfig: { tldr: false, translation: false },
 	avatarShape: 'CIRCLE',
 	compatLinkPreview: false,
 	expandContentWarning: false,
@@ -27,10 +27,10 @@ export const defaultTimelineAppearance = {
 	showMedia: true,
 	showNumbers: true,
 	showPlatformLogo: true,
-	showSensitiveContent: false,
+	showSensitiveContent: true,
 	showTranslateButton: true,
 	timelineDisplayMode: 'Card',
-	videoAutoplay: 'NEVER',
+	videoAutoplay: 'WIFI',
 } as TimelineAppearance;
 
 type ActionDisplayItem = Extract<ActionMenu, { type: 'Item' }> | ActionMenuItem;
@@ -47,6 +47,8 @@ const postClickIgnoreSelector = [
 	'[role="link"]',
 	'[data-post-click-ignore]',
 ].join(',');
+
+export const KAGARI_PIXIV_PLATFORM_ID = 'Pixiv';
 
 export function postKey(post: UiTimelineV2Post): string {
 	return post.itemKey ?? `${post.statusKey.host}:${post.statusKey.id}`;
@@ -186,6 +188,10 @@ export function actionLabel(action: ActionDisplayItem): string {
 	if (action.text?.type === 'Raw') return action.text.text;
 	if (action.text?.type === 'Localized') {
 		const text = localizedActionText(action.text.type_);
+		if (action.text.type_ === 'KagariReplyGate') {
+			const summary = kagariGateSummary(action.text.parameters);
+			return summary ? `${text} ${summary}` : text;
+		}
 		const parameters = action.text.parameters.filter(Boolean).join(' ');
 		return parameters ? `${text} ${parameters}` : text;
 	}
@@ -256,7 +262,68 @@ function localizedActionText(type: ActionMenuItemTextLocalizedType): string {
 			return m.actionFavorite();
 		case 'UnFavorite':
 			return m.actionUnfavorite();
+		case 'KagariReplyGate':
+			return m.kagariMenuGateTitle();
+		case 'KagariHideReply':
+			return m.kagariMenuHideReply();
+		case 'KagariUnhideReply':
+			return m.kagariMenuUnhideReply();
+		case 'KagariPinPost':
+			return m.kagariMenuPinPost();
+		case 'KagariUnpinPost':
+			return m.kagariMenuUnpinPost();
+		case 'KagariMuteThread':
+			return m.kagariMenuMuteThread();
+		case 'KagariUnmuteThread':
+			return m.kagariMenuUnmuteThread();
+		case 'KagariDetachQuote':
+			return m.kagariMenuDetachQuote();
+		case 'KagariReattachQuote':
+			return m.kagariMenuReattachQuote();
+		case 'KagariSendViaChat':
+			return m.kagariMenuSendViaChat();
+		case 'KagariEditPost':
+			return m.kagariMenuEditPost();
+		case 'KagariPixivBookmarkPublic':
+			return m.kagariMenuPixivBookmarkPublic();
+		case 'KagariPixivBookmarkPrivate':
+			return m.kagariMenuPixivBookmarkPrivate();
+		case 'KagariPixivRemoveBookmark':
+			return m.kagariMenuPixivRemoveBookmark();
+		case 'KagariSave':
+			return m.kagariMenuSave();
+		case 'KagariPixivFollow':
+			return m.kagariMenuPixivFollow();
+		case 'KagariPixivFollowPrivate':
+			return m.kagariMenuPixivFollowPrivate();
+		case 'KagariPixivUnfollow':
+			return m.kagariMenuPixivUnfollow();
+		case 'KagariLabelerSettings':
+			return m.kagariMenuLabelerSettings();
+		case 'KagariOpenInBrowser':
+			return m.kagariMenuOpenInBrowser();
+		case 'KagariViewCount':
+			return m.kagariMenuViewCount();
+		case 'KagariShowMoreLikeThis':
+			return m.kagariMenuShowMoreLikeThis();
+		case 'KagariShowLessLikeThis':
+			return m.kagariMenuShowLessLikeThis();
 	}
+}
+
+function kagariGateSummary(parameters: string[]): string | null {
+	if (parameters.length === 0 || (parameters.length === 1 && parameters[0] === 'reply-post')) return null;
+	const summary = parameters
+		.map((token) => {
+			if (token === 'nobody') return m.kagariMenuGateNobody();
+			if (token === 'followers') return m.kagariMenuGateFollowers();
+			if (token === 'following') return m.kagariMenuGateFollowing();
+			if (token === 'mentioned') return m.kagariMenuGateMentioned();
+			if (token.startsWith('lists:')) return m.kagariMenuGateLists({ value: token.slice('lists:'.length) });
+			return m.kagariMenuGateAnyone();
+		})
+		.join(m.kagariMenuGateSeparator());
+	return m.kagariMenuGateReply({ value: summary });
 }
 
 function localizedMessageText(id: string, args: string[] = []): string {
@@ -316,4 +383,42 @@ function localizedMessageText(id: string, args: string[] = []): string {
 		default:
 			return id;
 	}
+}
+
+const KAGARI_LABEL_NAMES: Record<string, () => string> = {
+	porn: () => m.kagariModerationLabelPorn(),
+	sexual: () => m.kagariModerationLabelSexual(),
+	'graphic-media': () => m.kagariModerationLabelGraphicMedia(),
+	nudity: () => m.kagariModerationLabelNudity(),
+};
+
+function kagariLabelName(label: string): string {
+	return KAGARI_LABEL_NAMES[label]?.() ?? label;
+}
+
+function kagariWithLabeler(text: string, labeler: string | null | undefined): string {
+	return labeler ? `${text} · ${labeler}` : text;
+}
+
+export function kagariLabelWarningText(label: string, labeler: string | null | undefined): string {
+	const text = label === '!warn' ? m.kagariLabelModeratorWarn() : m.kagariLabelWarn({ label: kagariLabelName(label) });
+	return kagariWithLabeler(text, labeler);
+}
+
+export function kagariFilteredText(post: UiTimelineV2Post): string | null {
+	if (post.kagariHiddenLabel) {
+		const text =
+			post.kagariHiddenLabel === '!hide'
+				? m.kagariLabelModeratorHidden()
+				: m.kagariLabelHidden({ label: kagariLabelName(post.kagariHiddenLabel) });
+		return kagariWithLabeler(text, post.kagariHiddenLabelBy);
+	}
+	if (post.kagariWarnLabel) {
+		return kagariLabelWarningText(post.kagariWarnLabel, post.kagariWarnLabelBy);
+	}
+	return null;
+}
+
+export function kagariMediaCoverText(post: UiTimelineV2Post): string {
+	return post.kagariMediaLabel ? kagariLabelWarningText(post.kagariMediaLabel, post.kagariMediaLabelBy) : m.postSensitiveMedia();
 }

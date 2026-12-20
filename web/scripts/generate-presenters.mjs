@@ -144,7 +144,7 @@ ${creatable ? '\twebPresenterCreate,\n' : ''}\twebPresenterDispatch,
 \twebPresenterUnsubscribe
 } from '@flare/web-shared';
 
-${creatable ? renderWebPresenterCallbacksType() : ''}${renderWebPresenterRefsType()}${renderWebPresenterCallTypes(needsCall)}${renderStateCodecTypes(usedStateCodecs)}${renderStructTypes(structTypes)}${renderEnumTypes(enumTypes)}${renderSealedTypes(sealedTypes, refTypes)}${renderRefTypes(refTypes, needsRefHelpers)}
+${renderWebPresenterCallbacksType()}${renderWebPresenterRefsType()}${renderWebPresenterCallTypes(needsCall)}${renderStateCodecTypes(usedStateCodecs)}${renderStructTypes(structTypes)}${renderEnumTypes(enumTypes)}${renderSealedTypes(sealedTypes, refTypes)}${renderRefTypes(refTypes, needsRefHelpers)}
 type ${presenter.stateType}Snapshot = {
 ${snapshotFields.join('\n')}
 };
@@ -179,9 +179,9 @@ ${snapshotAssignments.join('\n')}
 \t\t});
 \t}
 
-\tfunction dispatch(path: string, args: Record<string, unknown> = {}, refs: unknown[] = []) {
+\tfunction dispatch(path: string, args: Record<string, unknown> = {}, refs: unknown[] = [], callbacks: unknown[] = []) {
 \t\tif (closed || presenterId === null) return;
-\t\twebPresenterDispatch(presenterId, JSON.stringify({ path, args }), refs as unknown as WebPresenterRefs);
+\t\twebPresenterDispatch(presenterId, JSON.stringify({ path, args }), refs as unknown as WebPresenterRefs, callbacks as unknown as WebPresenterCallbacks);
 \t}
 ${renderCallFunction(needsCall)}
 \tfunction close() {
@@ -250,7 +250,7 @@ function collectRefTypes(presenter) {
 	}
 	for (const property of presenter.properties) visitValue(property, addRef);
 	for (const action of presenter.actions) {
-		for (const arg of action.args) visitValue(arg, addRef);
+		for (const arg of flattenActionArgs(action)) visitValue(arg, addRef);
 		visitValue(action.return, addRef);
 	}
 	return [...refs.values()];
@@ -276,7 +276,7 @@ function collectStructTypes(presenter) {
 	}
 	for (const property of presenter.properties ?? []) visitValue(property, addStruct);
 	for (const action of presenter.actions ?? []) {
-		for (const arg of action.args ?? []) visitValue(arg, addStruct);
+		for (const arg of flattenActionArgs(action)) visitValue(arg, addStruct);
 		visitValue(action.return, addStruct);
 	}
 	return [...structs.values()];
@@ -302,7 +302,7 @@ function collectEnumTypes(presenter) {
 	}
 	for (const property of presenter.properties ?? []) visitValue(property, addEnum);
 	for (const action of presenter.actions ?? []) {
-		for (const arg of action.args ?? []) visitValue(arg, addEnum);
+		for (const arg of flattenActionArgs(action)) visitValue(arg, addEnum);
 		visitValue(action.return, addEnum);
 	}
 	return [...enums.values()];
@@ -329,7 +329,7 @@ function collectSealedTypes(presenter) {
 	}
 	for (const property of presenter.properties ?? []) visitValue(property, addSealed);
 	for (const action of presenter.actions ?? []) {
-		for (const arg of action.args ?? []) visitValue(arg, addSealed);
+		for (const arg of flattenActionArgs(action)) visitValue(arg, addSealed);
 		visitValue(action.return, addSealed);
 	}
 	return [...sealeds.values()];
@@ -402,7 +402,7 @@ function presenterUses(presenter, predicate) {
 	}
 	for (const property of presenter.properties ?? []) visitValue(property, visitor);
 	for (const action of presenter.actions ?? []) {
-		for (const arg of action.args ?? []) visitValue(arg, visitor);
+		for (const arg of flattenActionArgs(action)) visitValue(arg, visitor);
 		visitValue(action.return, visitor);
 	}
 	return found;
@@ -511,7 +511,7 @@ function renderWebPresenterRefsType() {
 }
 
 function renderWebPresenterCallbacksType() {
-	return `type WebPresenterCallbacks = Parameters<typeof webPresenterCreate>[2];
+	return `type WebPresenterCallbacks = Parameters<typeof webPresenterDispatch>[3];
 `;
 }
 
@@ -640,6 +640,14 @@ function renderParameters(parameters) {
 
 function renderActionInitializer(action) {
 	if (!hasReturn(action)) {
+		const callbackArgs = action.args.filter((arg) => arg.kind === 'callback');
+		if (callbackArgs.length > 0) {
+			return `\t\t${action.name}: (${renderActionParameters(action)}) => {
+\t\t\tif (closed || presenterId === null) return;
+\t\t\tconst refs: unknown[] = [];
+\t\t\tdispatch('${action.name}', ${renderActionArgsObject(action)}, refs, ${renderCallbacksArray(callbackArgs)});
+\t\t},`;
+		}
 		if (!action.args.some((arg) => valueContainsRef(arg))) {
 			return `\t\t${action.name}: (${renderActionParameters(action)}) => dispatch('${action.name}', ${renderActionArgsObject(action)}),`;
 		}
@@ -701,12 +709,17 @@ function callbackTsType(parameter) {
 }
 
 function renderActionParameters(action) {
-	return action.args.map((arg) => `${arg.name}: ${publicTsType(arg)}`).join(', ');
+	return renderParameters(action.args);
 }
 
 function renderActionArgsObject(action) {
-	if (action.args.length === 0) return '{}';
-	return `{ ${action.args.map((arg) => renderActionArgument(arg)).join(', ')} }`;
+	const valueArgs = action.args.filter((arg) => arg.kind !== 'callback');
+	if (valueArgs.length === 0) return '{}';
+	return `{ ${valueArgs.map((arg) => renderActionArgument(arg)).join(', ')} }`;
+}
+
+function flattenActionArgs(action) {
+	return (action.args ?? []).flatMap((arg) => (arg.kind === 'callback' ? (arg.args ?? []) : [arg]));
 }
 
 function renderMethodArgsObject(method) {

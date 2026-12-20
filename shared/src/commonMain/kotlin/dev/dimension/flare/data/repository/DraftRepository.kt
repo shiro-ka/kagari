@@ -10,9 +10,11 @@ import dev.dimension.flare.data.database.app.model.DraftMediaType
 import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.datasource.microblog.ComposeData
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiAccount
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Single
 import kotlin.time.Clock
@@ -47,7 +49,21 @@ internal class DraftRepository(
     ): String {
         val now = Clock.System.now().toEpochMilliseconds()
         val groupId = input.groupId
-        val createdAt = input.createdAt ?: database.draftDao().getGroup(groupId)?.created_at ?: now
+        val existing = database.draftDao().getGroup(groupId)
+        val createdAt = input.createdAt ?: existing?.created_at ?: now
+        val content =
+            if (input.content.kagariThreadPosted.isEmpty() && input.content.kagariThread.isNotEmpty()) {
+                input.content.copy(
+                    kagariThreadPosted =
+                        existing
+                            ?.content
+                            ?.let { previous ->
+                                previous.kagariThreadPosted.filterValues { previous.kagariSamePosts(input.content, it.next) }
+                            }.orEmpty(),
+                )
+            } else {
+                input.content
+            }
 
         database.connect {
             check(input.targets.all { database.accountDao().getAccount(it.accountKey) != null }) {
@@ -58,7 +74,7 @@ internal class DraftRepository(
             database.draftDao().upsertGroup(
                 DbDraftGroup(
                     group_id = groupId,
-                    content = input.content,
+                    content = content,
                     created_at = createdAt,
                     updated_at = now,
                 ),
@@ -122,6 +138,28 @@ internal class DraftRepository(
         }
     }
 
+    suspend fun kagariUpdateThreadPosted(
+        groupId: String,
+        accountKey: MicroBlogKey,
+        next: Int,
+        posted: KagariPostedRef,
+    ) {
+        database.connect {
+            val group = database.draftDao().getGroup(groupId) ?: return@connect
+            database.draftDao().upsertGroup(
+                group.copy(
+                    content =
+                        group.content.copy(
+                            kagariThreadPosted =
+                                group.content.kagariThreadPosted +
+                                    (accountKey.toString() to DraftContent.DraftKagariThreadPosted(next, posted)),
+                        ),
+                    updated_at = Clock.System.now().toEpochMilliseconds(),
+                ),
+            )
+        }
+    }
+
     suspend fun deleteAccount(accountKey: MicroBlogKey) {
         database.draftDao().groupsForAccount(accountKey).forEach { deleteTarget(it, accountKey) }
     }
@@ -179,6 +217,11 @@ internal class DraftRepository(
     }
 
     suspend fun markSendingAsFailed(errorMessage: String? = null) {
+        database.draftDao().sendingDraftGroups().first().forEach { draft ->
+            draft.targets
+                .filter { it.status == DraftTargetStatus.SENDING && draft.group.content.kagariAllPosted(it.account_key) }
+                .forEach { deleteTarget(it.group_id, it.account_key) }
+        }
         val now = Clock.System.now().toEpochMilliseconds()
         database.connect {
             database.draftDao().touchGroupsByTargetStatus(
@@ -199,6 +242,21 @@ internal class DraftRepository(
         accountKey: MicroBlogKey,
     ) = "${groupId}_$accountKey"
 }
+
+private fun DraftContent.kagariPostTexts(): List<Pair<String, String?>> =
+    listOf(text to spoilerText) + kagariThread.map { it.text to it.spoilerText }
+
+private fun DraftContent.kagariSamePosts(
+    other: DraftContent,
+    count: Int,
+): Boolean {
+    val previous = kagariPostTexts()
+    val current = other.kagariPostTexts()
+    return count <= previous.size && count <= current.size && previous.take(count) == current.take(count)
+}
+
+private fun DraftContent.kagariAllPosted(accountKey: MicroBlogKey): Boolean =
+    kagariThread.isNotEmpty() && (kagariThreadPosted[accountKey.toString()]?.next ?: 0) >= kagariThread.size + 1
 
 internal data class SaveDraftInput(
     val groupId: String,

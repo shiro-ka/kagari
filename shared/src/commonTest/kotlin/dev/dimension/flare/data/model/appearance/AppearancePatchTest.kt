@@ -320,7 +320,7 @@ class AppearancePatchTest {
                 showNumbers = false,
                 showLinkPreview = false,
                 showMedia = false,
-                showSensitiveContent = true,
+                showSensitiveContent = false,
                 videoAutoplay = VideoAutoplay.NEVER,
                 expandMediaSize = false,
                 compatLinkPreview = true,

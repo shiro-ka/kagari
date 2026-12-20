@@ -9,6 +9,8 @@
     import PostBody from "./post/PostBody.svelte";
     import PostCard from "./post/PostCard.svelte";
     import PostHeader from "./post/PostHeader.svelte";
+    import PostKagariEmbed from "./post/PostKagariEmbed.svelte";
+    import PostMisskeyUrlCard from "./post/PostMisskeyUrlCard.svelte";
     import PostMediaGrid from "./post/PostMediaGrid.svelte";
     import PostPoll from "./post/PostPoll.svelte";
     import PostQuote from "./post/PostQuote.svelte";
@@ -19,6 +21,9 @@
     import {
         defaultTimelineAppearance,
         hasActionControls,
+        kagariFilteredText,
+        kagariMediaCoverText,
+        KAGARI_PIXIV_PLATFORM_ID,
         postKey,
         shouldIgnorePostContainerClick,
     } from "./post/postUtils";
@@ -55,6 +60,17 @@
         environmentSettings.timelineAppearance(),
     );
     const appSettingsState = $derived(environmentSettings.appSettings());
+    const globalAppearanceState = $derived(environmentSettings.globalAppearance());
+    const showPostInMediaViewer = $derived(
+        globalAppearanceState.type === "Success"
+            ? globalAppearanceState.data.showPostInMediaViewer
+            : true,
+    );
+    const pixivOpensPost = $derived(
+        globalAppearanceState.type === "Success"
+            ? globalAppearanceState.data.kagariPixivOpenPostOnMediaClick
+            : false,
+    );
     const showOriginalWithTranslation = $derived(
         appSettingsState.type === "Success"
             ? appSettingsState.data.translateConfig.showOriginalWithTranslation
@@ -68,10 +84,12 @@
 
     // svelte-ignore state_referenced_locally -- reset logic below handles prop changes.
     let lastPostKey = $state(postKey(post));
+    const currentPostKey = $derived(postKey(post));
     let contentExpanded = $state(false);
     let bodyExpanded = $state(false);
     let mediaExpanded = $state(false);
     let sensitiveRevealed = $state(false);
+    let kagariRevealed = $state(false);
     let selectedPollOptions = $state<number[]>([]);
 
     $effect(() => {
@@ -82,7 +100,9 @@
             bodyExpanded = false;
             mediaExpanded = false;
             sensitiveRevealed = false;
+            kagariRevealed = false;
             selectedPollOptions = [];
+            embedReplacesCard = false;
         }
     });
 
@@ -118,18 +138,26 @@
     const shouldShowMediaGrid = $derived(
         showMedia && post.images.length > 0 && (appearance.showMedia || mediaExpanded),
     );
+    const kagariFoldText = $derived(isDetail ? null : kagariFilteredText(post));
+    const coverSensitive = $derived(
+        post.sensitive && (!appearance.showSensitiveContent || post.kagariLabelSensitive),
+    );
     const hideSensitiveMedia = $derived(
         shouldShowMediaGrid &&
-            post.sensitive &&
-            !appearance.showSensitiveContent &&
+            coverSensitive &&
             !sensitiveRevealed,
     );
-    const visibleCard = $derived(
-        post.card &&
-            appearance.showLinkPreview &&
+    let embedReplacesCard = $state(false);
+    const showsCardSlot = $derived(
+        appearance.showLinkPreview &&
             post.images.length === 0 &&
-            quotes.length === 0
-            ? post.card
+            quotes.length === 0 &&
+            !embedReplacesCard,
+    );
+    const visibleCard = $derived(post.card && showsCardSlot ? post.card : null);
+    const misskeyCardUrl = $derived(
+        !post.card && !isQuote && showsCardSlot && post.kagariEmbed?.type === "MisskeyUrlPreview"
+            ? post.kagariEmbed.url
             : null,
     );
     const visibleActions = $derived(
@@ -140,12 +168,28 @@
     );
     const postClickable = $derived(!isDetail && deepLink.canPerformClickEvent(post.clickEvent));
 
+    function votePoll(): void {
+        if (!post.poll || selectedPollOptions.length === 0) return;
+        deepLink.vote(post.poll, selectedPollOptions);
+        selectedPollOptions = [];
+    }
+
     function togglePollOption(index: number, multiple: boolean): void {
         selectedPollOptions = multiple
             ? selectedPollOptions.includes(index)
                 ? selectedPollOptions.filter((item) => item !== index)
                 : [...selectedPollOptions, index]
             : [index];
+    }
+
+    const mediaOpensPost = $derived(
+        postClickable &&
+            ((pixivOpensPost && post.platformId === KAGARI_PIXIV_PLATFORM_ID) ||
+                post.mediaClickPolicy === "OpenPostClickEvent"),
+    );
+
+    function openPostFromMedia(): void {
+        deepLink.performClickEvent(post.clickEvent);
     }
 
     function performPostClick(event: MouseEvent): void {
@@ -167,6 +211,26 @@
     }
 </script>
 
+{#snippet viewerPost()}
+    <UiTimelinePost {post} {quotes} showMedia={false} isDetail={true} showParents={false} />
+{/snippet}
+
+{#snippet quoteViewerPost(quote: UiTimelineV2Post)}
+    <UiTimelinePost post={quote} showMedia={false} isDetail={true} showParents={false} />
+{/snippet}
+
+{#if kagariFoldText && !kagariRevealed}
+    <button
+        class="timeline-post kagari-fold"
+        class:quote={isQuote}
+        class:parent={isParent}
+        type="button"
+        onclick={() => (kagariRevealed = true)}
+    >
+        <span class="kagari-fold-text">{kagariFoldText}</span>
+        <span class="kagari-fold-action text-button">{m.postShow()}</span>
+    </button>
+{:else}
 <div
     class:quote={isQuote}
     class:parent={isParent}
@@ -267,17 +331,22 @@
                         poll={post.poll}
                         selectedOptions={selectedPollOptions}
                         onToggleOption={togglePollOption}
+                        onVote={votePoll}
                     />
                 {/if}
 
                 {#if showMedia && post.images.length > 0}
                     {#if shouldShowMediaGrid}
                         <div class="media-shell">
-                            <PostMediaGrid
-                                media={post.images}
-                                {appearance}
-                                quoteMedia={isQuote}
-                            />
+                            {#key currentPostKey}
+                                <PostMediaGrid
+                                    media={post.images}
+                                    {appearance}
+                                    quoteMedia={isQuote}
+                                    aside={showPostInMediaViewer ? viewerPost : null}
+                                    onOpenPost={mediaOpensPost ? openPostFromMedia : null}
+                                />
+                            {/key}
                             {#if hideSensitiveMedia}
                                 <button
                                     class="sensitive-overlay"
@@ -285,12 +354,12 @@
                                     onclick={() => (sensitiveRevealed = true)}
                                 >
                                     <FaIcon name="Image" size={18} />
-                                    <span>{m.postSensitiveMedia()}</span>
+                                    <span>{kagariMediaCoverText(post)}</span>
                                     <span class="btn btn-primary btn-xs rounded-box sensitive-overlay-action">
                                         {m.postShow()}
                                     </span>
                                 </button>
-                            {:else if post.sensitive && !appearance.showSensitiveContent}
+                            {:else if coverSensitive}
                                 <button
                                     class="btn btn-neutral btn-square btn-xs rounded-box hide-sensitive-button"
                                     type="button"
@@ -315,13 +384,27 @@
 
                 {#if visibleCard}
                     <PostCard card={visibleCard} {appearance} />
+                {:else if misskeyCardUrl}
+                    {#key `${currentPostKey}:${misskeyCardUrl}`}
+                        <PostMisskeyUrlCard accountType={post.accountType} url={misskeyCardUrl} {appearance} />
+                    {/key}
+                {/if}
+
+                {#if post.kagariEmbed && !isQuote}
+                    {#key currentPostKey}
+                        <PostKagariEmbed
+                            embed={post.kagariEmbed}
+                            accountType={post.accountType}
+                            bind:replacesCard={embedReplacesCard}
+                        />
+                    {/key}
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
                     <div class="quote-box rounded-box border border-base-300">
                         {#each quotes as quote, index (postKey(quote))}
                             <div class="quote-item">
-                                <PostQuote {quote} {appearance} {showOriginalWithTranslation} />
+                                <PostQuote {quote} {appearance} {showOriginalWithTranslation} viewerPost={showPostInMediaViewer ? quoteViewerPost : null} />
                             </div>
                             {#if index < quotes.length - 1}
                                 <div class="divider quote-divider" aria-hidden="true"></div>
@@ -337,8 +420,10 @@
                     </div>
                 {/if}
 
-                {#if post.emojiReactions.length > 0 && !isQuote}
-                    <PostReactions reactions={post.emojiReactions} />
+                {#if appearance.showEmojiReactions && post.emojiReactions.length > 0 && !isQuote}
+                    {#key currentPostKey}
+                        <PostReactions reactions={post.emojiReactions} accountType={post.accountType} statusKey={post.statusKey} {isDetail} />
+                    {/key}
                 {/if}
 
                 {#if isDetail}
@@ -348,12 +433,23 @@
                 {/if}
 
                 {#if visibleActions}
-                    <PostActions actions={post.actions} {appearance} detailActions={isDetail} />
+                    <PostActions
+                        actions={post.actions}
+                        {appearance}
+                        detailActions={isDetail}
+                        onLongPress={(action) =>
+                            deepLink.state.performLongClick(
+                                post.accountType as Parameters<typeof deepLink.state.performLongClick>[0],
+                                post.statusKey,
+                                action.updateKey,
+                            )}
+                    />
                 {/if}
             </div>
         </div>
     </div>
 </div>
+{/if}
 
 <style>
     .timeline-post {
@@ -499,6 +595,7 @@
 
     .content-stack {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--post-gap);
         margin-top: var(--post-gap);
     }
@@ -568,6 +665,26 @@
         overflow: hidden;
         border-radius: var(--post-embedded-radius);
         background: var(--post-bg-soft);
+    }
+
+    .kagari-fold {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 0.75rem;
+        padding: var(--post-padding-y) var(--post-padding-x);
+        text-align: start;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .kagari-fold-text {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--post-text-muted);
     }
 
     .sensitive-overlay {

@@ -15,6 +15,8 @@ import coil3.video.VideoFrameDecoder
 import dev.dimension.flare.common.AnimatedPngDecoder
 import dev.dimension.flare.common.AnimatedWebPDecoder
 import dev.dimension.flare.common.CorruptImageRetryInterceptor
+import dev.dimension.flare.common.KagariNotificationPolling
+import dev.dimension.flare.common.KagariPush
 import dev.dimension.flare.di.AndroidKoinApplication
 import dev.dimension.flare.di.koinGet
 import dev.dimension.flare.feature.plugin.PluginSubsystemV1
@@ -32,6 +34,8 @@ class App :
         startKoin<AndroidKoinApplication> {
             androidContext(this@App)
         }
+        KagariNotificationPolling.schedule(this)
+        KagariPush.sync(this)
     }
 
     override fun onTrimMemory(level: Int) {

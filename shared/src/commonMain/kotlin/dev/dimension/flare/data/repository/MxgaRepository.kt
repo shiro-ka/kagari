@@ -113,7 +113,7 @@ internal class MxgaRepository(
     private suspend fun loadStoredSnapshotLocked() {
         if (loaded) return
         try {
-            val stored = cachePath.takeIf(fileStorage::exists)?.let(fileStorage::read)
+            val stored = cachePath.takeIf(fileStorage::exists)?.let { fileStorage.readAsync(it) }
             loaded = true
             if (stored == null) return
             mutableSnapshot.value = stored.decodeProtobuf()

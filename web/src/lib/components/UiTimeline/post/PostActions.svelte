@@ -13,22 +13,68 @@
 		actions,
 		appearance,
 		detailActions = false,
+		onLongPress,
 	}: {
 		actions: ActionMenu[];
 		appearance: TimelineAppearance;
 		detailActions?: boolean;
+		onLongPress?: (action: ActionMenuActionItem) => boolean;
 	} = $props();
+
+	const LONG_PRESS_MS = 500;
+	let pressTimer: ReturnType<typeof setTimeout> | undefined;
+	let suppressClick = false;
 
 	const deepLink = useDeepLink();
 	const componentId = $props.id();
-	const visibleActions = $derived(actions.filter((action) => action.type !== 'Divider'));
+	const visibleActions = $derived(
+		deepLink.supportedMenu(actions).filter((action) => action.type !== 'Divider'),
+	);
 	const lastAction = $derived(visibleActions.at(-1));
 	const lastActionHasCount = $derived(
 		lastAction?.type === 'Item' ? lastAction.count != null : lastAction?.displayItem.count != null,
 	);
 
+	function reservesCountSlot(count: unknown, index: number): boolean {
+		return (
+			appearance.postActionFixedWidth &&
+			appearance.postActionStyle !== 'Stretch' &&
+			count != null &&
+			index !== visibleActions.length - 1
+		);
+	}
+
 	function performAction(action: ActionMenuActionItem): void {
+		if (suppressClick) {
+			suppressClick = false;
+			return;
+		}
 		deepLink.performClickEvent(action.clickEvent);
+	}
+
+	function startPress(event: PointerEvent, action: ActionMenuActionItem): void {
+		if (!onLongPress || event.button !== 0 || event.pointerType === 'mouse') return;
+		cancelPress();
+		suppressClick = false;
+		pressTimer = setTimeout(() => {
+			pressTimer = undefined;
+			if (onLongPress?.(action)) suppressClick = true;
+		}, LONG_PRESS_MS);
+	}
+
+	function cancelPress(): void {
+		clearTimeout(pressTimer);
+		pressTimer = undefined;
+	}
+
+	function contextMenu(event: MouseEvent, action: ActionMenuActionItem): void {
+		if (!onLongPress) return;
+		const fired = pressTimer === undefined && suppressClick;
+		cancelPress();
+		if (fired || onLongPress(action)) {
+			event.preventDefault();
+			suppressClick = event instanceof PointerEvent && event.pointerType !== 'mouse';
+		}
 	}
 
 	function performMenuAction(event: MouseEvent, action: ActionMenuActionItem): void {
@@ -83,10 +129,19 @@
 			title={actionLabel(action)}
 			aria-label={actionLabel(action)}
 			onclick={() => performAction(action)}
+			onpointerdown={(event) => startPress(event, action)}
+			onpointerup={cancelPress}
+			onpointerleave={cancelPress}
+			onpointercancel={cancelPress}
+			oncontextmenu={(event) => contextMenu(event, action)}
 		>
 			<FaIcon name={action.icon} size={15} />
 			{#if appearance.showNumbers && action.count}
-				<span class="action-count">{action.count.humanized}</span>
+				<span class="action-count" class:fixed-count={reservesCountSlot(action.count, index)}
+					>{action.count.humanized}</span
+				>
+			{:else if reservesCountSlot(action.count, index)}
+				<span class="action-count fixed-count" aria-hidden="true"></span>
 			{/if}
 		</button>
 	{:else if action.type === 'Group'}
@@ -105,11 +160,15 @@
 		>
 			<FaIcon name={action.displayItem.icon} size={15} />
 			{#if appearance.showNumbers && action.displayItem.count}
-				<span class="action-count">{action.displayItem.count.humanized}</span>
+				<span class="action-count" class:fixed-count={reservesCountSlot(action.displayItem.count, index)}
+					>{action.displayItem.count.humanized}</span
+				>
+			{:else if reservesCountSlot(action.displayItem.count, index)}
+				<span class="action-count fixed-count" aria-hidden="true"></span>
 			{/if}
 		</button>
 		<ul
-			class="dropdown dropdown-end menu bg-base-100 rounded-box w-52 shadow-sm"
+			class="dropdown dropdown-end menu bg-base-100 rounded-box w-max min-w-52 max-w-xs shadow-sm"
 			popover="auto"
 			id={popoverId}
 			style={`position-anchor: ${anchorName};`}
@@ -216,6 +275,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.action-count.fixed-count {
+		min-width: 4ch;
+		text-align: start;
 	}
 
 	.actions-leftaligned > button:last-of-type {

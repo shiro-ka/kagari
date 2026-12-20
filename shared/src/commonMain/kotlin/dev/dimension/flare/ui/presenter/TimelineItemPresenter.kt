@@ -29,6 +29,13 @@ public class TimelineItemPresenter(
         public suspend fun refreshSuspend()
 
         public val isRefreshing: Boolean
+
+        public fun kagariLoadGap(index: Int) {
+            val gap = (listState as? PagingState.Success)?.peek(index) as? UiTimelineV2.Gap ?: return
+            if (!gap.loading) {
+                gap.onActivate?.invoke {}
+            }
+        }
     }
 
     private val timelinePresenter by lazy {
@@ -60,11 +67,12 @@ public class TimelineItemPresenter(
 @WebPresenter("timelineItem")
 public class WebTimelineItemPresenter(
     private val loaderKey: String,
+    private val isHomeTimeline: Boolean,
 ) : PresenterBase<TimelineItemPresenter.State>() {
     private val timelineResolver by koinInject<TimelineResolver>()
 
     private val delegate by lazy {
-        TimelineItemPresenter(timelineResolver.toTabItem(loaderKey))
+        TimelineItemPresenter(timelineResolver.toTabItem(loaderKey), isHomeTimeline)
     }
 
     @Composable

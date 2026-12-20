@@ -302,6 +302,7 @@ public sealed class UiTimelineV2 {
         val quotes: SerializableImmutableList<Post> = persistentListOf(),
         val repost: Post? = null,
         val notificationKey: MicroBlogKey? = null,
+        val kagariRowActions: SerializableImmutableList<ActionMenu> = persistentListOf(),
     )
 
     @Serializable
@@ -336,6 +337,14 @@ public sealed class UiTimelineV2 {
         val pluginId: String? = null,
         internal val authorSubtitleInternal: String? = null,
         public val kagariMutedWord: String? = null,
+        public val kagariHiddenLabel: String? = null,
+        public val kagariHiddenLabelBy: String? = null,
+        public val kagariWarnLabel: String? = null,
+        public val kagariWarnLabelBy: String? = null,
+        public val kagariMediaLabel: String? = null,
+        public val kagariMediaLabelBy: String? = null,
+        public val kagariLabelSensitive: Boolean = false,
+        public val kagariLabelBadges: SerializableImmutableList<String> = persistentListOf(),
         public val kagariEmbed: KagariEmbed? = null,
         public val kagariCardWithQuote: Boolean = false,
         public val kagariFiles: SerializableImmutableList<KagariFile> = persistentListOf(),

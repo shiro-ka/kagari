@@ -21,7 +21,7 @@
 	const timeline = useRetainedPresenter(
 		timelinePresenterKey,
 		() => bindTimelinePresenterController(presenter as unknown as TimelineWebPresenterRef),
-		{ ttlMs: Infinity }
+		{ keepRecent: true }
 	);
 </script>
 

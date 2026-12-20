@@ -28,12 +28,15 @@ import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.model.toUi
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.web.shared.WebIgnore
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
+@WebPresenter("dmConversation")
 public class DMConversationPresenter(
     private val accountType: AccountType,
     private val roomKey: MicroBlogKey,
@@ -188,14 +191,17 @@ public interface DMConversationState {
     public val users: UiState<ImmutableList<UiProfile>>
     public val canLeave: Boolean
     public val canSendImage: Boolean
+    @WebIgnore
     public val selectedImage: FileItem?
     public val isSendingImage: Boolean
     public val imageSendFailed: Boolean
 
     public fun send(message: String)
 
+    @WebIgnore
     public fun selectImage(file: FileItem?)
 
+    @WebIgnore
     public fun sendImage()
 
     public fun retry(key: MicroBlogKey)

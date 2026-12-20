@@ -101,13 +101,7 @@ public class PostEventHandler(
             }.onFailure {
                 // revert cache to original data if handling fails
                 if (originalData != null) {
-                    database.statusDao().update(
-                        statusKey = event.postKey,
-                        accountType = dbAccountType,
-                        content = originalData,
-                        renderHash = originalData.renderHash,
-                        text = originalData.searchText,
-                    )
+                    updateCache(event.postKey) { current -> revertFailed(event, originalData, current) }
                 }
             }
         }
@@ -184,6 +178,43 @@ public class PostEventHandler(
             }
         }
     }
+
+    private fun revertFailed(
+        event: PostEvent,
+        original: UiTimelineV2,
+        current: UiTimelineV2,
+    ): UiTimelineV2 {
+        if (original !is UiTimelineV2.Post || current !is UiTimelineV2.Post) return original
+        if (event !is UpdatePostActionMenuEvent && event !is PostEvent.PollEvent) return original
+        val failedKey = (event as? UpdatePostActionMenuEvent)?.nextActionMenu()?.updateKey
+        val originalItem = failedKey?.let { key -> findActionMenu(original.actions, key) }
+        return current.copy(
+            actions = if (originalItem != null) findAndReplaceActionMenu(current.actions, originalItem) else current.actions,
+            poll = if (event is PostEvent.PollEvent) original.poll else current.poll,
+            emojiReactions = if (event is PostEvent.Misskey.React) original.emojiReactions else current.emojiReactions,
+        )
+    }
+
+    private fun findActionMenu(
+        actions: List<ActionMenu>,
+        updateKey: String,
+    ): ActionMenu.Item? =
+        actions.firstNotNullOfOrNull { menu ->
+            when (menu) {
+                is ActionMenu.Item -> {
+                    menu.takeIf { updateKey.isNotEmpty() && menu.updateKey == updateKey }
+                }
+
+                is ActionMenu.Group -> {
+                    menu.displayItem.takeIf { updateKey.isNotEmpty() && menu.displayItem.updateKey == updateKey }
+                        ?: findActionMenu(menu.actions, updateKey)
+                }
+
+                ActionMenu.Divider -> {
+                    null
+                }
+            }
+        }
 
     private fun findAndReplaceActionMenu(
         actions: ImmutableList<ActionMenu>,

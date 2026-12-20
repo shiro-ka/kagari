@@ -1,7 +1,11 @@
 {
   "manifest_version": 3,
   "name": "kagari",
-  "version": "0.0.1",
+  "version": "1.0",
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "kagari@lab49",
@@ -11,12 +15,18 @@
           "personalCommunications",
           "authenticationInfo"
         ]
-      },
-      "update_url": "https://github.com/shiro-ka/kagari/releases/download/extension-dev/updates.json"
+      }
     }
   },
   "action": {
-    "default_title": "kagari"
+    "default_title": "kagari",
+    "default_icon": "icon.svg"
+  },
+  "sidebar_action": {
+    "default_title": "kagari",
+    "default_panel": "index.html",
+    "open_at_install": false,
+    "default_icon": "icon.svg"
   },
   "background": {
     "scripts": [
@@ -29,18 +39,24 @@
     "cookies",
     "tabs",
     "webRequest",
-    "webRequestBlocking"
+    "webRequestBlocking",
+    "downloads"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "host_permissions": [
     "https://kagari.pages.dev/*",
+    "https://poll.tokimeki.tech/*",
     "https://x.com/*",
     "https://api.x.com/*",
     "https://upload.x.com/*",
     "https://app-api.pixiv.net/*",
     "https://oauth.secure.pixiv.net/*",
     "https://i.pximg.net/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }

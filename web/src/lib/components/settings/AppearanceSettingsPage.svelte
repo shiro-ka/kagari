@@ -2,21 +2,34 @@
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { appHref } from '$lib/routing';
 	import UiTimelinePost from '$lib/components/UiTimeline/Post.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import {
+		bottomBarBehaviors,
+		resolveBottomBarBehavior,
 		useEnvironmentSettings,
 		type AvatarShape,
+		type BottomBarBehavior,
+		type BottomBarStyle,
 		type PostActionStyle,
 		type Theme,
+		type TimelineAutoRefreshInterval,
 		type TimelineDisplayMode,
 		type VideoAutoplay,
 	} from '$lib/environment/environmentSettings.svelte';
+	import type { TimelineMediaLayout } from '@flare/web-presenters/settings.svelte';
+	import type {
+		KagariReactionLayout,
+		KagariRemoteReactionMode,
+		KagariVerifiedBadge,
+	} from '@flare/web-presenters/environmentSettings.svelte';
 	import { createAppearancePresenter } from '@flare/web-presenters/appearance.svelte';
 	import { createSettingsPresenter } from '@flare/web-presenters/settings.svelte';
 	import type { UiTimelineV2Post as TimelinePost } from '@flare/web-presenters/timeline.svelte';
 
-	type PageKind = 'theme' | 'layout' | 'display' | 'media';
+	type PageKind = 'theme' | 'frame' | 'timeline' | 'post' | 'reactions' | 'behavior' | 'media';
 	type SelectOption<T extends string> = {
 		label: string;
 		value: T;
@@ -34,6 +47,10 @@
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
 	const timelineAppearance = $derived(
 		timelineAppearanceState.type === 'Success' ? timelineAppearanceState.data : null
+	);
+	const appSettingsState = $derived(environmentSettings.appSettings());
+	const appSettings = $derived(
+		appSettingsState.type === 'Success' ? appSettingsState.data : null
 	);
 	const pageTitle = $derived(titleForKind(kind));
 	const sampleStatus = $derived(appearancePreview.sampleStatus);
@@ -64,14 +81,63 @@
 		{ label: m.settingsAppearanceVideoAutoplayAlways(), value: 'ALWAYS' },
 	]);
 
+	const bottomBarStyleOptions = $derived<SelectOption<BottomBarStyle>[]>([
+		{ label: m.settingsAppearanceBottomBarStyleClassic(), value: 'Classic' },
+		{ label: m.settingsAppearanceBottomBarStyleFloating(), value: 'Floating' },
+		{ label: m.settingsAppearanceBottomBarStyleFloatingCompact(), value: 'FloatingCompact' },
+	]);
+
+	const bottomBarBehaviorLabels: Record<BottomBarBehavior, () => string> = {
+		AlwaysShow: () => m.settingsAppearanceBottomBarBehaviorFixed(),
+		MinimizeOnScroll: () => m.settingsAppearanceBottomBarBehaviorMinimize(),
+		HideOnScroll: () => m.settingsAppearanceBottomBarBehaviorHide(),
+	};
+
+	const mediaLayoutOptions = $derived<SelectOption<TimelineMediaLayout>[]>([
+		{ label: m.settingsAppearanceMediaLayoutGrid(), value: 'Grid' },
+		{ label: m.settingsAppearanceMediaLayoutCarousel(), value: 'Carousel' },
+	]);
+
+	const verifiedBadgeOptions = $derived<SelectOption<KagariVerifiedBadge>[]>([
+		{ label: m.kagariSettingsVerifiedBadgeOff(), value: 'Off' },
+		{ label: m.kagariSettingsVerifiedBadgeSimple(), value: 'Simple' },
+		{ label: m.kagariSettingsVerifiedBadgeOn(), value: 'On' },
+	]);
+	const reactionLayoutOptions = $derived<SelectOption<KagariReactionLayout>[]>([
+		{ label: m.kagariSettingsReactionLayoutFirstSixteen(), value: 'FirstSixteen' },
+		{ label: m.kagariSettingsReactionLayoutTwoLines(), value: 'TwoLines' },
+		{ label: m.kagariSettingsReactionLayoutOneLineScroll(), value: 'OneLineScroll' },
+	]);
+
+	const remoteReactionOptions = $derived<SelectOption<KagariRemoteReactionMode>[]>([
+		{ label: m.kagariSettingsRemoteReactionsAsIs(), value: 'AsIs' },
+		{ label: m.kagariSettingsRemoteReactionsMergeIntoHeart(), value: 'MergeIntoHeart' },
+		{ label: m.kagariSettingsRemoteReactionsHidden(), value: 'Hidden' },
+	]);
+
+	const autoRefreshOptions = $derived<SelectOption<TimelineAutoRefreshInterval>[]>([
+		{ label: m.settingsAutoRefreshDisabled(), value: 'DISABLED' },
+		{ label: m.settingsAutoRefreshOneMinute(), value: 'ONE_MINUTE' },
+		{ label: m.settingsAutoRefreshFiveMinutes(), value: 'FIVE_MINUTES' },
+		{ label: m.settingsAutoRefreshFifteenMinutes(), value: 'FIFTEEN_MINUTES' },
+		{ label: m.settingsAutoRefreshThirtyMinutes(), value: 'THIRTY_MINUTES' },
+		{ label: m.settingsAutoRefreshOneHour(), value: 'ONE_HOUR' },
+	]);
+
 	function titleForKind(value: PageKind): string {
 		switch (value) {
 			case 'theme':
 				return m.settingsAppearanceThemeGroupTitle();
-			case 'layout':
-				return m.settingsAppearanceLayoutGroupTitle();
-			case 'display':
-				return m.settingsAppearanceDisplayGroupTitle();
+			case 'frame':
+				return m.kagariSettingsGroupFrame();
+			case 'timeline':
+				return m.kagariSettingsGroupTimeline();
+			case 'post':
+				return m.kagariSettingsGroupPost();
+			case 'reactions':
+				return m.kagariSettingsGroupReactions();
+			case 'behavior':
+				return m.kagariSettingsGroupBehavior();
 			case 'media':
 				return m.settingsAppearanceMediaGroupTitle();
 		}
@@ -113,6 +179,13 @@
 						themeOptions,
 						(event) => appearanceSettings.updateTheme(selectValue<Theme>(event))
 					)}
+					{@render ToggleRow(
+						'Palette',
+						m.settingsAppearancePureColor(),
+						m.settingsAppearancePureColorDescription(),
+						globalAppearance.pureColorMode,
+						(event) => appearanceSettings.updatePureColorMode(checked(event))
+					)}
 					{@render SelectRow(
 						'Profile',
 						m.settingsAppearanceAvatarShape(),
@@ -132,7 +205,54 @@
 						(event) => appearanceSettings.updateFontScale(numberValue(event))
 					)}
 				</div>
-			{:else if kind === 'layout'}
+			{:else if kind === 'frame'}
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render SelectRow(
+						'Palette',
+						m.settingsAppearanceBottomBarStyle(),
+						m.settingsAppearanceBottomBarStyleDescription(),
+						globalAppearance.bottomBarStyle,
+						bottomBarStyleOptions,
+						(event) => appearanceSettings.updateBottomBarStyle(selectValue<BottomBarStyle>(event))
+					)}
+					{@render SelectRow(
+						'Sliders',
+						m.settingsAppearanceBottomBarBehavior(),
+						m.settingsAppearanceBottomBarBehaviorDescription(),
+						resolveBottomBarBehavior(globalAppearance.bottomBarStyle, globalAppearance.bottomBarBehavior),
+						bottomBarBehaviors(globalAppearance.bottomBarStyle).map((value) => ({
+							label: bottomBarBehaviorLabels[value](),
+							value,
+						})),
+						(event) => appearanceSettings.updateBottomBarBehavior(selectValue<BottomBarBehavior>(event))
+					)}
+					{@render ToggleRow(
+						'List',
+						m.settingsAppearanceShowBottomBarLabels(),
+						m.settingsAppearanceShowBottomBarLabelsDescription(),
+						globalAppearance.showBottomBarLabels,
+						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
+					)}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'TableList',
+						m.settingsAppearanceDeckMode(),
+						m.settingsAppearanceDeckModeDescription(),
+						globalAppearance.deckMode,
+						(event) => appearanceSettings.updateDeckMode(checked(event))
+					)}
+					{@render ToggleRow(
+						'TableList',
+						m.settingsDeckColumnsOnNarrow(),
+						m.settingsDeckColumnsOnNarrowDescription(),
+						deckLayout.columnsOnNarrow,
+						(event) => deckLayout.setColumnsOnNarrow(checked(event))
+					)}
+				</div>
+			{:else if kind === 'timeline'}
+				{@render PreviewBlock()}
+
 				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render SelectRow(
 						'TableList',
@@ -144,51 +264,50 @@
 							appearanceSettings.updateTimelineDisplayMode(selectValue<TimelineDisplayMode>(event))
 					)}
 					{@render ToggleRow(
-						'List',
-						m.settingsAppearanceShowBottomBarLabels(),
-						m.settingsAppearanceShowBottomBarLabelsDescription(),
-						globalAppearance.showBottomBarLabels,
-						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
-					)}
-					{@render ToggleRow(
-						'TableList',
-						m.settingsAppearanceDeckMode(),
-						m.settingsAppearanceDeckModeDescription(),
-						globalAppearance.deckMode,
-						(event) => appearanceSettings.updateDeckMode(checked(event))
-					)}
-				</div>
-
-				{@render PreviewBlock()}
-
-				<div class="list rounded-box border border-base-300 bg-base-100">
-					{@render ToggleRow(
 						'News',
 						m.settingsAppearanceFullWidthPost(),
 						m.settingsAppearanceFullWidthPostDescription(),
 						timelineAppearance.fullWidthPost,
 						(event) => appearanceSettings.updateFullWidthPost(checked(event))
 					)}
-					{@render SelectRow(
-						'Reply',
-						m.settingsAppearancePostActionStyle(),
-						m.settingsAppearancePostActionStyleDescription(),
-						timelineAppearance.postActionStyle,
-						postActionOptions,
-						(event) =>
-							appearanceSettings.updatePostActionStyle(selectValue<PostActionStyle>(event))
-					)}
-					{#if timelineAppearance.postActionStyle !== 'Hidden'}
-						{@render ToggleRow(
-							'List',
-							m.settingsAppearanceShowNumbers(),
-							m.settingsAppearanceShowNumbersDescription(),
-							timelineAppearance.showNumbers,
-							(event) => appearanceSettings.updateShowNumbers(checked(event))
-						)}
-					{/if}
 				</div>
-			{:else if kind === 'display'}
+				{#if appSettings}
+					<div class="list rounded-box border border-base-300 bg-base-100">
+						{@render SelectRow(
+							'Refresh',
+							m.settingsHomeTimelineAutoRefreshInterval(),
+							m.settingsHomeTimelineAutoRefreshIntervalDescription(),
+							appSettings.homeTimelineAutoRefreshInterval,
+							autoRefreshOptions,
+							(event) =>
+								appearanceSettings.updateHomeTimelineAutoRefreshInterval(
+									selectValue<TimelineAutoRefreshInterval>(event)
+								)
+						)}
+						{@render ToggleRow(
+							'ChevronDown',
+							m.kagariSettingsTimelineNewestAtBottom(),
+							m.kagariSettingsTimelineNewestAtBottomDescription(),
+							appSettings.timelineNewestAtBottom,
+							(event) => appearanceSettings.updateTimelineNewestAtBottom(checked(event))
+						)}
+						{@render ToggleRow(
+							'Refresh',
+							m.kagariSettingsRefreshHomeTimelineOnLaunch(),
+							m.kagariSettingsRefreshHomeTimelineOnLaunchDescription(),
+							appSettings.refreshHomeTimelineOnLaunch,
+							(event) => appearanceSettings.updateRefreshHomeTimelineOnLaunch(checked(event))
+						)}
+						{@render ToggleRow(
+							'Bookmark',
+							m.kagariSettingsRememberHomeTimelinePosition(),
+							m.kagariSettingsRememberHomeTimelinePositionDescription(),
+							appSettings.rememberHomeTimelinePosition,
+							(event) => appearanceSettings.updateRememberHomeTimelinePosition(checked(event))
+						)}
+					</div>
+				{/if}
+			{:else if kind === 'post'}
 				{@render PreviewBlock()}
 
 				<div class="list rounded-box border border-base-300 bg-base-100">
@@ -206,6 +325,31 @@
 						timelineAppearance.showPlatformLogo,
 						(event) => appearanceSettings.updateShowPlatformLogo(checked(event))
 					)}
+					{@render SelectRow(
+						'Verified',
+						m.kagariSettingsVerifiedBadge(),
+						m.kagariSettingsVerifiedBadgeDescription(),
+						globalAppearance.kagariVerifiedBadge,
+						verifiedBadgeOptions,
+						(event) =>
+							appearanceSettings.updateKagariVerifiedBadge(selectValue<KagariVerifiedBadge>(event))
+					)}
+					{@render ToggleRow(
+						'Eye',
+						m.kagariSettingsShowHiddenReplies(),
+						m.kagariSettingsShowHiddenRepliesDescription(),
+						globalAppearance.kagariShowHiddenReplies,
+						(event) => appearanceSettings.updateKagariShowHiddenReplies(checked(event))
+					)}
+					{@render ToggleRow(
+						'World',
+						m.kagariSettingsShortenLinks(),
+						m.kagariSettingsShortenLinksDescription(),
+						globalAppearance.kagariShortenLinks,
+						(event) => appearanceSettings.updateKagariShortenLinks(checked(event))
+					)}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
 					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceShowLinkPreviews(),
@@ -222,6 +366,85 @@
 							(event) => appearanceSettings.updateCompatLinkPreview(checked(event))
 						)}
 					{/if}
+				</div>
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render SelectRow(
+						'Reply',
+						m.settingsAppearancePostActionStyle(),
+						m.settingsAppearancePostActionStyleDescription(),
+						timelineAppearance.postActionStyle,
+						postActionOptions,
+						(event) =>
+							appearanceSettings.updatePostActionStyle(selectValue<PostActionStyle>(event))
+					)}
+					{#if timelineAppearance.postActionStyle !== 'Hidden'}
+						{@render ToggleRow(
+							'List',
+							m.settingsAppearanceShowNumbers(),
+							m.settingsAppearanceShowNumbersDescription(),
+							timelineAppearance.showNumbers,
+							(event) => appearanceSettings.updateShowNumbers(checked(event))
+						)}
+						{@render ToggleRow(
+							'Sliders',
+							m.settingsPostActionFixedWidth(),
+							m.settingsPostActionFixedWidthDescription(),
+							timelineAppearance.postActionFixedWidth,
+							(event) => appearanceSettings.updatePostActionFixedWidth(checked(event))
+						)}
+					{/if}
+				</div>
+
+			{:else if kind === 'reactions'}
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'FaceSmile',
+						m.settingsAppearanceShowReactions(),
+						m.settingsAppearanceShowReactionsDescription(),
+						timelineAppearance.showEmojiReactions,
+						(event) => appearanceSettings.updateShowEmojiReactions(checked(event))
+					)}
+					{#if timelineAppearance.showEmojiReactions}
+						{@render SelectRow(
+							'Misskey',
+							m.kagariSettingsRemoteReactions(),
+							m.kagariSettingsRemoteReactionsDescription(),
+							globalAppearance.kagariRemoteReactionMode,
+							remoteReactionOptions,
+							(event) =>
+								appearanceSettings.updateKagariRemoteReactionMode(
+									selectValue<KagariRemoteReactionMode>(event)
+								)
+						)}
+						{@render SelectRow(
+							'TableList',
+							m.kagariSettingsReactionLayout(),
+							m.kagariSettingsReactionLayoutDescription(),
+							globalAppearance.kagariReactionLayout,
+							reactionLayoutOptions,
+							(event) =>
+								appearanceSettings.updateKagariReactionLayout(
+									selectValue<KagariReactionLayout>(event)
+								)
+						)}
+						{@render ToggleRow(
+							'Misskey',
+							m.kagariSettingsAvailableReactionsFirst(),
+							m.kagariSettingsAvailableReactionsFirstDescription(),
+							globalAppearance.kagariAvailableReactionsFirst,
+							(event) => appearanceSettings.updateKagariAvailableReactionsFirst(checked(event))
+						)}
+					{/if}
+				</div>
+			{:else if kind === 'behavior'}
+				<div class="list rounded-box border border-base-300 bg-base-100">
+					{@render ToggleRow(
+						'Search',
+						m.kagariSettingsSearchTop(),
+						m.kagariSettingsSearchTopDescription(),
+						globalAppearance.kagariSearchTop,
+						(event) => appearanceSettings.updateKagariSearchTop(checked(event))
+					)}
 					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceInAppBrowser(),
@@ -229,6 +452,11 @@
 						globalAppearance.inAppBrowser,
 						(event) => appearanceSettings.updateInAppBrowser(checked(event))
 					)}
+					<a class="list-row setting-row" href={appHref('/settings/link-defaults')}>
+						{@render Icon('Share')}
+						{@render Copy(m.kagariLinkOpenDefaultsTitle(), m.kagariLinkOpenDefaultsDescription())}
+						<FaIcon name="ChevronRight" size={12} />
+					</a>
 				</div>
 			{:else if kind === 'media'}
 				{@render PreviewBlock()}
@@ -242,6 +470,20 @@
 						(event) => appearanceSettings.updateShowMedia(checked(event))
 					)}
 					{#if timelineAppearance.showMedia}
+						{@render ToggleRow(
+							'Comment',
+							m.settingsAppearanceShowPostInMediaViewer(),
+							m.settingsAppearanceShowPostInMediaViewerDescription(),
+							globalAppearance.showPostInMediaViewer,
+							(event) => appearanceSettings.updateShowPostInMediaViewer(checked(event))
+						)}
+						{@render ToggleRow(
+							'Pixiv',
+							m.settingsKagariPixivOpenPostOnMediaClick(),
+							m.settingsKagariPixivOpenPostOnMediaClickDescription(),
+							globalAppearance.kagariPixivOpenPostOnMediaClick,
+							(event) => appearanceSettings.updateKagariPixivOpenPostOnMediaClick(checked(event))
+						)}
 						{@render ToggleRow(
 							'PhotoFilm',
 							m.settingsAppearanceExpandMedia(),
@@ -274,6 +516,35 @@
 						)}
 					{/if}
 				</div>
+				{#if timelineAppearance.showMedia}
+					<div class="list rounded-box border border-base-300 bg-base-100">
+						{@render SelectRow(
+							'TableList',
+							m.settingsAppearanceMediaLayout(),
+							m.settingsAppearanceMediaLayoutDescription(),
+							timelineAppearance.mediaLayout,
+							mediaLayoutOptions,
+							(event) =>
+								appearanceSettings.updateMediaLayout(selectValue<TimelineMediaLayout>(event))
+						)}
+						{@render ToggleRow(
+							'Image',
+							m.settingsAppearanceLimitMediaGridToNine(),
+							m.settingsAppearanceLimitMediaGridToNineDescription(),
+							timelineAppearance.limitMediaGridToNine,
+							(event) => appearanceSettings.updateLimitMediaGridToNine(checked(event))
+						)}
+						{#if timelineAppearance.expandMediaSize}
+							{@render ToggleRow(
+								'PhotoFilm',
+								m.settingsAppearanceLimitSingleMediaHeight(),
+								m.settingsAppearanceLimitSingleMediaHeightDescription(),
+								timelineAppearance.limitSingleMediaHeight,
+								(event) => appearanceSettings.updateLimitSingleMediaHeight(checked(event))
+							)}
+						{/if}
+					</div>
+				{/if}
 			{/if}
 		{:else if globalAppearanceState.type === 'Error' || timelineAppearanceState.type === 'Error'}
 			<div class="alert alert-error">

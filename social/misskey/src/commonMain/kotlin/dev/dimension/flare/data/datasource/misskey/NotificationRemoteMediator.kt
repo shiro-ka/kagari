@@ -14,6 +14,7 @@ import dev.dimension.flare.ui.model.mapper.render
 internal class NotificationRemoteMediator(
     private val accountKey: MicroBlogKey,
     private val service: MisskeyService,
+    private val onRefresh: () -> Unit = {},
 ) : NotificationTimelineLoader {
     override val pagingKey = "notification_$accountKey"
 
@@ -30,11 +31,12 @@ internal class NotificationRemoteMediator(
                 }
 
                 PagingRequest.Refresh -> {
-                    service.iNotifications(
-                        INotificationsRequest(
-                            limit = pageSize,
-                        ),
-                    )
+                    service
+                        .iNotifications(
+                            INotificationsRequest(
+                                limit = pageSize,
+                            ),
+                        ).also { onRefresh() }
                 }
 
                 is PagingRequest.Append -> {

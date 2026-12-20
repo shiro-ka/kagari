@@ -36,7 +36,7 @@ internal fun KagariMadoTab(
     val state by producePresenter(key = "KagariMado_$id") {
         presenter.invoke()
     }
-    when (val current = state) {
+    when (val current = state.profile) {
         is UiState.Loading -> {
             Box(
                 modifier = Modifier.fillMaxSize().padding(top = 32.dp),

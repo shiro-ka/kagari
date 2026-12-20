@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import dev.dimension.flare.common.MimeTypes
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.ui.model.UiDraftMedia
+import dev.dimension.flare.ui.model.UiDraftMediaType
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -32,11 +33,20 @@ internal class ComposeMediaState(
     private val onError: (Throwable) -> Unit = {},
     private val importImage: suspend (Uri) -> File = { copyComposeImage(context, it) },
 ) {
-    private class Entry(
+    internal class Entry(
         val media: MediaData? = null,
         val file: File? = null,
         val source: Any? = null,
     )
+
+    internal class Parked(
+        internal val entries: List<Entry>,
+        val sensitive: Boolean,
+    ) {
+        val medias get() = entries.mapNotNull { it.media }.toImmutableList()
+    }
+
+    private var parked by mutableStateOf(emptyList<Parked>())
 
     private var entries by mutableStateOf(initialMedias.map { Entry(createMedia(it)) })
     private val pending = mutableMapOf<Entry, Job>()
@@ -55,7 +65,7 @@ internal class ComposeMediaState(
     val enabled get() = (config()?.maxCount ?: 0) > 0
     val enableAltText get() = altTextMaxLength > 0
     val altTextMaxLength get() = config()?.altTextMaxLength ?: 0
-    private val remaining get() = ((config()?.maxCount ?: 0) - entries.size).coerceAtLeast(0)
+    val remaining get() = ((config()?.maxCount ?: 0) - entries.size).coerceAtLeast(0)
 
     fun addMedia(uris: List<Uri>) {
         if (closed || !imagesAllowed()) return
@@ -117,6 +127,7 @@ internal class ComposeMediaState(
     ) {
         if (closed || submitting) return
         submitting = true
+        importError = null
         val generation = this.generation
         submission =
             scope.launch {
@@ -127,14 +138,17 @@ internal class ComposeMediaState(
                         onDispatched(false)
                         return@launch
                     }
-                    val files = entries.mapNotNull { it.file }
+                    val files = (entries + parked.flatMap { it.entries }).mapNotNull { it.file }
                     retainedFiles.addAll(files)
                     var completed = false
                     val complete: (Boolean) -> Unit = { success ->
                         if (!completed) {
                             completed = true
                             retainedFiles.removeAll(files.toSet())
-                            files.filter { file -> closed || entries.none { it.file == file } }.forEach(File::delete)
+                            files
+                                .filter { file ->
+                                    closed || (entries + parked.flatMap { it.entries }).none { it.file == file }
+                                }.forEach(File::delete)
                             if (generation == this@ComposeMediaState.generation) {
                                 submitting = false
                                 onDispatched(success)
@@ -157,7 +171,39 @@ internal class ComposeMediaState(
 
     fun replaceMedias(medias: List<UiDraftMedia>) {
         clear()
-        entries = medias.map { Entry(createMedia(Uri.parse(it.cachePath), TextFieldState(it.altText.orEmpty()))) }
+        entries = medias.map(::draftEntry)
+    }
+
+    fun park(): Parked? {
+        if (closed || submitting || pending.isNotEmpty()) return null
+        val result = Parked(entries, sensitive)
+        parked = parked + result
+        entries = emptyList()
+        sensitive = false
+        return result
+    }
+
+    fun parkDraft(
+        medias: List<UiDraftMedia>,
+        sensitive: Boolean,
+    ): Parked =
+        Parked(
+            medias.map(::draftEntry),
+            sensitive,
+        ).also { parked = parked + it }
+
+    fun unpark(value: Parked) {
+        check(entries.isEmpty() && pending.isEmpty())
+        if (parked.none { it === value }) return
+        parked = parked.filterNot { it === value }
+        entries = value.entries
+        sensitive = value.sensitive
+    }
+
+    fun discard(value: Parked) {
+        if (parked.none { it === value }) return
+        parked = parked.filterNot { it === value }
+        value.entries.forEach { release(it.file) }
     }
 
     fun removeMedia(uri: Uri) {
@@ -184,11 +230,25 @@ internal class ComposeMediaState(
         pending.clear()
         entries.forEach { release(it.file) }
         entries = emptyList()
+        parked.forEach { value -> value.entries.forEach { release(it.file) } }
+        parked = emptyList()
         importError = null
     }
 
     private fun release(file: File?) {
         if (file !in retainedFiles) file?.delete()
+    }
+
+    private fun draftEntry(media: UiDraftMedia): Entry {
+        val parsed = Uri.parse(media.cachePath)
+        val uri = if (parsed.scheme == null) Uri.fromFile(File(media.cachePath)) else parsed
+        return Entry(
+            MediaData(
+                uri = uri,
+                textState = TextFieldState(media.altText.orEmpty()),
+                isVideo = media.type == UiDraftMediaType.VIDEO || context.contentResolver.getType(uri)?.startsWith("video/") == true,
+            ),
+        )
     }
 
     private fun createMedia(

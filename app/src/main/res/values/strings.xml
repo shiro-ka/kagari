@@ -74,6 +74,10 @@
     <string name="compose_notification_progress">Sending post</string>
     <string name="compose_notification_success">Post sent</string>
     <string name="compose_notification_error">Failed to send post</string>
+    <string name="compose_notification_uploading_image">Uploading image %1$d of %2$d</string>
+    <string name="compose_notification_uploading_video">Uploading video</string>
+    <string name="compose_notification_processing_video">Processing video</string>
+    <string name="compose_notification_open_drafts">Drafts</string>
     <string name="compose_close_confirm_title">Save draft?</string>
     <string name="compose_close_confirm_message">You have unsaved changes. Save this as a draft before closing?</string>
     <string name="compose_save_draft">Save</string>

@@ -1,12 +1,18 @@
 package dev.dimension.flare.ui.screen.serviceselect
 
+import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import dev.dimension.flare.R
+import dev.dimension.flare.ui.common.AppUriHandler
 import dev.dimension.flare.ui.common.OnNewIntent
 import dev.dimension.flare.ui.common.isLoginCallbackDeepLink
 import dev.dimension.flare.ui.component.BackButton
@@ -28,7 +34,7 @@ internal fun ServiceSelectScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLoginUriHandler()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     FlareScaffold(
         modifier =
@@ -73,7 +79,7 @@ internal fun ReloginScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberLoginUriHandler()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     FlareScaffold(
         modifier =
@@ -105,5 +111,16 @@ internal fun ReloginScreen(
             },
             onBack = onBack,
         )
+    }
+}
+
+@Composable
+private fun rememberLoginUriHandler(): UriHandler {
+    val context = LocalContext.current
+    val fallback = LocalUriHandler.current
+    return remember(context, fallback) {
+        AppUriHandler(context, fallback, inAppBrowser = true) {
+            Toast.makeText(context, R.string.unable_to_open_link, Toast.LENGTH_SHORT).show()
+        }
     }
 }

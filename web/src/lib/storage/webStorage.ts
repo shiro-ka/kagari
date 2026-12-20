@@ -58,7 +58,7 @@ export async function parseStorageSnapshotFile(file: File): Promise<StorageSnaps
 	const text = await file.text();
 	const parsed = JSON.parse(text) as Partial<StorageSnapshot>;
 	if (!parsed.localStorage || typeof parsed.localStorage !== 'object') {
-		throw new Error('Invalid Flare web data export.');
+		throw new Error('Invalid kagari web data export.');
 	}
 	return {
 		exportedAt: parsed.exportedAt ?? new Date().toISOString(),

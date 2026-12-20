@@ -9,17 +9,21 @@ export type RetainedPresenterController<TState> = {
 
 export type RetainedPresenterOptions = {
 	ttlMs?: number;
+	keepRecent?: boolean;
 };
 
 type RetainedPresenterEntry<TState> = {
 	controller: RetainedPresenterController<TState>;
 	refCount: number;
 	ttlMs: number;
+	keepRecent: boolean;
 	closeTimer: ReturnType<typeof setTimeout> | null;
 };
 
 const defaultTtlMs = 5 * 60 * 1000;
+const recentIdleLimit = 32;
 const retainedPresenters = new Map<string, RetainedPresenterEntry<unknown>>();
+const recentIdleKeys = new Set<string>();
 
 export function useRetainedPresenter<TState>(
 	key: string,
@@ -33,7 +37,7 @@ export function useRetainedPresenter<TState>(
 	const entry = getOrCreateEntry(key, create, options);
 
 	onMount(() => {
-		retainEntry(entry);
+		retainEntry(key, entry);
 		entry.controller.mount();
 
 		return () => {
@@ -65,7 +69,7 @@ export function useReactiveRetainedPresenter<TState extends object>(
 		activeEntry = nextEntry;
 		activeKey = nextKey;
 
-		retainEntry(nextEntry);
+		retainEntry(nextKey, nextEntry);
 		nextEntry.controller.mount();
 
 		return () => {
@@ -89,6 +93,7 @@ export function clearRetainedPresenters(match?: string | ((key: string) => boole
 		if (!shouldClear(key, match)) continue;
 		closeEntry(entry);
 		retainedPresenters.delete(key);
+		recentIdleKeys.delete(key);
 	}
 }
 
@@ -102,6 +107,9 @@ function getOrCreateEntry<TState>(
 		if (options.ttlMs !== undefined) {
 			existing.ttlMs = options.ttlMs;
 		}
+		if (options.keepRecent !== undefined) {
+			existing.keepRecent = options.keepRecent;
+		}
 		return existing;
 	}
 
@@ -109,13 +117,15 @@ function getOrCreateEntry<TState>(
 		controller: create(),
 		refCount: 0,
 		ttlMs: options.ttlMs ?? defaultTtlMs,
+		keepRecent: options.keepRecent ?? false,
 		closeTimer: null,
 	};
 	retainedPresenters.set(key, entry as RetainedPresenterEntry<unknown>);
 	return entry;
 }
 
-function retainEntry(entry: RetainedPresenterEntry<unknown>): void {
+function retainEntry(key: string, entry: RetainedPresenterEntry<unknown>): void {
+	recentIdleKeys.delete(key);
 	entry.refCount += 1;
 	if (entry.closeTimer) {
 		clearTimeout(entry.closeTimer);
@@ -125,7 +135,12 @@ function retainEntry(entry: RetainedPresenterEntry<unknown>): void {
 
 function releaseEntry(key: string, entry: RetainedPresenterEntry<unknown>): void {
 	entry.refCount = Math.max(entry.refCount - 1, 0);
-	if (entry.refCount > 0 || entry.ttlMs === Infinity) return;
+	if (entry.refCount > 0) return;
+	if (entry.keepRecent) {
+		keepRecentIdle(key);
+		return;
+	}
+	if (entry.ttlMs === Infinity) return;
 
 	if (entry.ttlMs <= 0) {
 		closeEntry(entry);
@@ -138,6 +153,19 @@ function releaseEntry(key: string, entry: RetainedPresenterEntry<unknown>): void
 		closeEntry(entry);
 		retainedPresenters.delete(key);
 	}, entry.ttlMs);
+}
+
+function keepRecentIdle(key: string): void {
+	recentIdleKeys.delete(key);
+	recentIdleKeys.add(key);
+	for (const oldest of recentIdleKeys) {
+		if (recentIdleKeys.size <= recentIdleLimit) break;
+		recentIdleKeys.delete(oldest);
+		const entry = retainedPresenters.get(oldest);
+		if (!entry || entry.refCount > 0) continue;
+		closeEntry(entry);
+		retainedPresenters.delete(oldest);
+	}
 }
 
 function closeEntry(entry: RetainedPresenterEntry<unknown>): void {

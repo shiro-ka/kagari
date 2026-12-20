@@ -48,19 +48,7 @@ public class PostHandler(
         val pagingKey = "post_only_$postKey"
         return Cacheable(
             fetchSource = {
-                val result = loader.status(postKey)
-                database.connect {
-                    val item =
-                        TimelinePagingMapper.toDb(
-                            result,
-                            pagingKey,
-                        )
-                    saveToDatabase(database, listOf(item))
-                    preTranslationService.enqueueStatuses(
-                        listOfNotNull(item.status.status.data) + item.status.references.mapNotNull { it.status?.data },
-                        allowLongText = true,
-                    )
-                }
+                kagariReload(postKey)
             },
             cacheSource = {
                 val dbAccountType = accountType as DbAccountType
@@ -90,6 +78,22 @@ public class PostHandler(
                     .distinctUntilChanged()
             },
         )
+    }
+
+    public suspend fun kagariReload(postKey: MicroBlogKey) {
+        val result = loader.status(postKey)
+        database.connect {
+            val item =
+                TimelinePagingMapper.toDb(
+                    result,
+                    "post_only_$postKey",
+                )
+            saveToDatabase(database, listOf(item))
+            preTranslationService.enqueueStatuses(
+                listOfNotNull(item.status.status.data) + item.status.references.mapNotNull { it.status?.data },
+                allowLongText = true,
+            )
+        }
     }
 
     public fun delete(postKey: MicroBlogKey): Job =

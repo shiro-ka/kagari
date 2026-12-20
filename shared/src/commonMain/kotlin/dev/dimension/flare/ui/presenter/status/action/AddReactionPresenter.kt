@@ -24,10 +24,16 @@ import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.model.toUi
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.status.StatusPresenter
+import dev.dimension.flare.web.shared.WebIgnore
+import dev.dimension.flare.web.shared.WebPresenter
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+@WebPresenter("addReaction")
 public class AddReactionPresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey,
@@ -68,8 +74,17 @@ public class AddReactionPresenter(
             remember(statusKey, accountType) {
                 StatusPresenter(accountType = accountType, statusKey = statusKey)
             }.body().status
+        val flatEmojis =
+            data
+                .takeSuccess()
+                ?.data
+                ?.values
+                ?.flatten()
+                ?.toImmutableList()
+                ?: persistentListOf()
         return object : AddReactionState {
             override val emojis = data
+            override val flatEmojis = flatEmojis
 
             override fun select(emoji: UiEmoji) {
                 service.onSuccess { dataSource ->
@@ -102,7 +117,10 @@ public class AddReactionPresenter(
 
 @Immutable
 public interface AddReactionState {
+    @WebIgnore
     public val emojis: UiState<EmojiData>
+
+    public val flatEmojis: ImmutableList<UiEmoji>
 
     public fun select(emoji: UiEmoji)
 }

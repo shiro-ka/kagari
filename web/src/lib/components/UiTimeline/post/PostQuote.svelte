@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
 	import type { UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
@@ -12,10 +13,12 @@
 		quote,
 		appearance,
 		showOriginalWithTranslation,
+		viewerPost = null,
 	}: {
 		quote: UiTimelineV2Post;
 		appearance: TimelineAppearance;
 		showOriginalWithTranslation: boolean;
+		viewerPost?: Snippet<[UiTimelineV2Post]> | null;
 	} = $props();
 
 	const deepLink = useDeepLink();
@@ -47,6 +50,10 @@
 	}
 </script>
 
+{#snippet aside()}
+	{@render viewerPost?.(quote)}
+{/snippet}
+
 <div
 	class:clickable={quoteClickable}
 	class="quote-content"
@@ -65,7 +72,7 @@
 		</div>
 	{/if}
 	{#if quote.images.length > 0}
-		<PostMediaGrid media={quote.images} {appearance} quoteMedia={true} />
+		<PostMediaGrid media={quote.images} {appearance} quoteMedia={true} aside={viewerPost ? aside : null} />
 	{/if}
 	{#if quote.card && appearance.showLinkPreview && quote.images.length === 0}
 		<PostCard card={quote.card} {appearance} />

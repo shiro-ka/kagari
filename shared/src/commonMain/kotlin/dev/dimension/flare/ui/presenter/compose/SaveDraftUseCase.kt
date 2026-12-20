@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.presenter.compose
 
 import dev.dimension.flare.data.database.app.model.DraftContent
 import dev.dimension.flare.data.database.app.model.DraftReferenceType
+import dev.dimension.flare.data.datasource.microblog.kagariAllMedias
 import dev.dimension.flare.data.repository.ComposeDraftBundle
 import dev.dimension.flare.data.repository.DraftMediaStore
 import dev.dimension.flare.data.repository.DraftRepository
@@ -26,7 +27,7 @@ internal class SaveDraftUseCase(
                         )
                     },
             ),
-        ) { draftMediaStore.persist(groupId = bundle.groupId, medias = bundle.template.medias) }
+        ) { draftMediaStore.persist(groupId = bundle.groupId, medias = bundle.template.kagariAllMedias()) }
 }
 
 internal fun dev.dimension.flare.data.datasource.microblog.ComposeData.toDraftContent(): DraftContent =
@@ -68,6 +69,17 @@ internal fun dev.dimension.flare.data.datasource.microblog.ComposeData.toDraftCo
                     options = it.options,
                     durationMillis = it.durationMillis,
                     label = it.label,
+                )
+            },
+        kagariThread =
+            kagariThread.map {
+                DraftContent.DraftKagariThreadPost(
+                    text = it.content,
+                    language = it.language,
+                    sensitive = it.sensitive,
+                    spoilerText = it.spoilerText,
+                    noLinkCard = it.kagariNoLinkCard,
+                    mediaCount = it.medias.size,
                 )
             },
     )

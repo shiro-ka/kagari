@@ -13,6 +13,8 @@ import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
 import dev.dimension.flare.data.datasource.microblog.KagariNewestFirstPostsSearch
+import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
+import dev.dimension.flare.data.datasource.microblog.KagariSocketTarget
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
 import dev.dimension.flare.data.datasource.microblog.NotificationTimelineDataSource
 import dev.dimension.flare.data.datasource.microblog.PostDetailFilter
@@ -23,6 +25,7 @@ import dev.dimension.flare.data.datasource.microblog.PostEvent
 import dev.dimension.flare.data.datasource.microblog.ProfileTab
 import dev.dimension.flare.data.datasource.microblog.ReactionDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.ListDataSource
+import dev.dimension.flare.data.datasource.microblog.datasource.NotificationDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.PinnableTimelineTabDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.PinnableTimelineTabSection
 import dev.dimension.flare.data.datasource.microblog.datasource.PostDataSource
@@ -32,12 +35,15 @@ import dev.dimension.flare.data.datasource.microblog.datasource.UserDataSource
 import dev.dimension.flare.data.datasource.microblog.handler.EmojiHandler
 import dev.dimension.flare.data.datasource.microblog.handler.ListHandler
 import dev.dimension.flare.data.datasource.microblog.handler.ListMemberHandler
+import dev.dimension.flare.data.datasource.microblog.handler.NotificationHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostEventHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostHandler
 import dev.dimension.flare.data.datasource.microblog.handler.RelationHandler
 import dev.dimension.flare.data.datasource.microblog.handler.UserHandler
+import dev.dimension.flare.data.datasource.microblog.kagariWebSocketSignal
 import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
+import dev.dimension.flare.data.datasource.microblog.loader.NotificationLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
@@ -59,6 +65,7 @@ import dev.dimension.flare.data.network.misskey.api.model.NotesCreateRequest
 import dev.dimension.flare.data.network.misskey.api.model.NotesCreateRequestPoll
 import dev.dimension.flare.data.network.misskey.api.model.NotesPollsVoteRequest
 import dev.dimension.flare.data.network.misskey.api.model.NotesReactionsCreateRequest
+import dev.dimension.flare.data.network.misskey.api.model.UsersShowRequest
 import dev.dimension.flare.data.platform.CommonTimelineSpecs
 import dev.dimension.flare.data.platform.MisskeyCredential
 import dev.dimension.flare.data.platform.MisskeyPlatformSpec
@@ -81,6 +88,7 @@ import dev.dimension.flare.ui.model.asText
 import dev.dimension.flare.ui.model.mapper.render
 import dev.dimension.flare.ui.presenter.compose.ComposeStatus
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import io.ktor.http.encodeURLParameter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -89,6 +97,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -106,9 +116,12 @@ private val MEDIA_COMPRESSION =
 internal class MisskeyDataSource(
     override val accountKey: MicroBlogKey,
     serviceProvider: Lazy<MisskeyService>,
+    private val kagariCredentialFlow: Flow<MisskeyCredential>? = null,
 ) : AuthenticatedMicroblogDataSource,
+    KagariRealtimeSource,
     KagariNewestFirstPostsSearch,
     NotificationTimelineDataSource,
+    NotificationDataSource,
     ComposeDataSource,
     UserDataSource,
     PostDataSource,
@@ -131,7 +144,23 @@ internal class MisskeyDataSource(
                 accessTokenFlow = credentialFlow.map { it.accessToken },
             )
         },
+        credentialFlow,
     )
+
+    override fun kagariHomeNewPosts(): Flow<Unit> {
+        val credentials = kagariCredentialFlow ?: return emptyFlow()
+        return kagariWebSocketSignal(
+            proxy = ProxyRef.forAccount(accountKey),
+            target = {
+                val credential = credentials.first()
+                KagariSocketTarget(
+                    url = "wss://${credential.host}/streaming?i=${credential.accessToken.encodeURLParameter()}",
+                    messages = listOf(KAGARI_MISSKEY_HOME_CONNECT),
+                )
+            },
+            matches = { it.contains("\"type\":\"note\"") },
+        )
+    }
 
     private val imageCompressor: ImageCompressor by koinInject()
     private val service by serviceProvider
@@ -193,7 +222,23 @@ internal class MisskeyDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline = followingTimelineKeys()::contains,
         )
+    }
+
+    private fun followingTimelineKeys(): Set<String> {
+        val switches = listOf(true, false)
+        return switches
+            .flatMap { renotes ->
+                switches.flatMap { replies ->
+                    switches.map { files -> MisskeyTimelineFilters(renotes, replies, files) }
+                }
+            }.flatMapTo(mutableSetOf()) { filters ->
+                listOf(
+                    HomeTimelineRemoteMediator(accountKey, service, filters).pagingKey,
+                    HybridTimelineRemoteMediator(accountKey, service, filters).pagingKey,
+                )
+            }
     }
 
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>
@@ -223,6 +268,32 @@ internal class MisskeyDataSource(
                         current.emojiReactions
                             .toMutableList()
                             .let { reactions ->
+                                val previous = if (reacted) reactions.indexOfFirst { it.me && it.name != event.reaction } else -1
+                                val actionCount = if (previous >= 0) event.count else nextActionCount
+                                if (previous >= 0) {
+                                    val replaced = reactions[previous]
+                                    val replacedCount = (replaced.count.value - 1).coerceAtLeast(0)
+                                    if (replacedCount == 0L) {
+                                        reactions.removeAt(previous)
+                                    } else {
+                                        reactions[previous] =
+                                            replaced.copy(
+                                                count = UiNumber(replacedCount),
+                                                me = false,
+                                                clickEvent =
+                                                    ClickEvent.event(
+                                                        accountKey,
+                                                        PostEvent.Misskey.React(
+                                                            postKey = event.postKey,
+                                                            hasReacted = false,
+                                                            reaction = replaced.name,
+                                                            count = actionCount,
+                                                            accountKey = accountKey,
+                                                        ),
+                                                    ),
+                                            )
+                                    }
+                                }
                                 val index = reactions.indexOfFirst { it.name == event.reaction }
                                 if (reacted) {
                                     if (index >= 0) {
@@ -238,7 +309,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = true,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
@@ -256,7 +327,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = true,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
@@ -286,7 +357,7 @@ internal class MisskeyDataSource(
                                                             postKey = event.postKey,
                                                             hasReacted = false,
                                                             reaction = event.reaction,
-                                                            count = nextActionCount,
+                                                            count = actionCount,
                                                             accountKey = accountKey,
                                                         ),
                                                     ),
@@ -446,12 +517,29 @@ internal class MisskeyDataSource(
                 }
             }.cachedIn(scope)
 
+    override val notificationHandler by lazy {
+        NotificationHandler(
+            accountKey = accountKey,
+            loader =
+                object : NotificationLoader {
+                    override suspend fun notificationBadgeCount(): Int {
+                        val unread = service.kagariUnreadNotifications()
+                        return unread.unreadNotificationsCount
+                            ?: if (unread.hasUnreadNotification == true) 1 else 0
+                    }
+                },
+        )
+    }
+
     override fun notification(type: NotificationFilter): RemoteLoader<UiTimelineV2> =
         when (type) {
             NotificationFilter.All -> {
                 NotificationRemoteMediator(
                     accountKey,
                     service,
+                    onRefresh = {
+                        notificationHandler.clear()
+                    },
                 )
             }
 
@@ -785,7 +873,25 @@ internal class MisskeyDataSource(
                 displayType = ProfileTab.DisplayType.Gallery,
                 loader = userTimeline(userKey, mediaOnly = true),
             ),
+            if (userKey == accountKey || kagariReactionsArePublic(userKey)) {
+                ProfileTab(
+                    name = UiStrings.Reactions,
+                    loader =
+                        UserReactionsTimelineRemoteMediator(
+                            accountKey = accountKey,
+                            service = service,
+                            userKey = userKey,
+                        ),
+                )
+            } else {
+                null
+            },
         ).toPersistentList()
+
+    private suspend fun kagariReactionsArePublic(userKey: MicroBlogKey): Boolean =
+        tryRun {
+            service.usersShow(UsersShowRequest(userId = userKey.id)).publicReactions
+        }.getOrDefault(false)
 
     fun favouriteTimelineLoader() =
         FavouriteTimelineRemoteMediator(
@@ -1046,3 +1152,6 @@ internal class MisskeyDataSource(
             id = id,
         )
 }
+
+private const val KAGARI_MISSKEY_HOME_CONNECT =
+    "{\"type\":\"connect\",\"body\":{\"channel\":\"homeTimeline\",\"id\":\"kagari-home\"}}"

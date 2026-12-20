@@ -97,6 +97,7 @@ public interface KagariSearchTabsState {
     public val status: PagingState<UiTimelineV2>
     public val searching: Boolean
     public val hasNoResults: Boolean
+    public val query: String
 
     public fun select(index: Int)
 
@@ -255,6 +256,7 @@ public class KagariSearchTabsPresenter(
                     override val status = status
                     override val searching = searching
                     override val hasNoResults = searching && current != null && users.isEmpty && status.isEmpty
+                    override val query = query
 
                     override fun select(index: Int) {
                         selectedKeyFlow.value = tabs.getOrNull(index)?.key

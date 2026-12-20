@@ -3,7 +3,6 @@ package dev.dimension.flare.data.datasource.bluesky
 import androidx.paging.Pager
 import androidx.paging.PagingData
 import androidx.paging.PagingState
-import app.bsky.actor.GetProfileQueryParams
 import app.bsky.feed.GetActorFeedsQueryParams
 import app.bsky.graph.GetActorStarterPacksQueryParams
 import app.bsky.graph.GetListsQueryParams
@@ -22,9 +21,8 @@ import sh.christian.ozone.api.Did
 internal suspend fun BlueskyDataSource.kagariLoadProfileListKinds(userKey: MicroBlogKey): List<KagariProfileListKind> {
     val isMe = userKey == accountKey
     val associated =
-        kagariService()
-            .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-            .requireResponse()
+        pdsService()
+            .kagariProfileView(accountKey, userKey.id, reuseLoaded = true)
             .associated
     val starterPacks = associated?.starterPacks ?: 0L
     val lists = (associated?.lists ?: 0L) - starterPacks
@@ -44,7 +42,7 @@ internal fun BlueskyDataSource.kagariProfileListPager(
             override fun getRefreshKey(state: PagingState<String, UiList>): String? = null
 
             override suspend fun doLoad(params: LoadParams<String>): LoadResult<String, UiList> {
-                val service = kagariService()
+                val service = pdsService()
                 val actor = Did(did = userKey.id)
                 val limit = params.loadSize.toLong().coerceIn(1, 100)
                 val (items, cursor) =

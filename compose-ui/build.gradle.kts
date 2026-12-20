@@ -124,3 +124,9 @@ compose.resources {
     packageOfResClass = "dev.dimension.flare.compose.ui"
     generateResClass = always
 }
+
+tasks.withType<Test>().configureEach {
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}

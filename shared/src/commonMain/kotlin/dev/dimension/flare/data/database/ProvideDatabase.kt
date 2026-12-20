@@ -19,6 +19,7 @@ internal fun provideAppDatabase(driverFactory: DriverFactory): AppDatabase =
         ).setDriver(createDatabaseDriver())
         .setQueryCoroutineContext(PlatformDispatchers.IO)
         .build()
+        .apply { refreshOnWritesFromOtherPages("app.db") }
 
 internal const val CACHE_DATABASE_NAME = "cache.db"
 
@@ -31,3 +32,4 @@ internal fun provideCacheDatabase(driverFactory: DriverFactory): CacheDatabase =
         .setDriver(createDatabaseDriver())
         .setQueryCoroutineContext(PlatformDispatchers.IO)
         .build()
+        .apply { refreshOnWritesFromOtherPages(CACHE_DATABASE_NAME) }

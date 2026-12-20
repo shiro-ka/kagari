@@ -10,13 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: kagari-extension-${{ github.ref }}-${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[extension]') || contains(github.event.head_commit.message, '[prerelease]')) && 'build' || github.run_id }}
+  group: kagari-extension-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   web-shared:
     name: Web shared library
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[extension]') || contains(github.event.head_commit.message, '[prerelease]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -31,10 +30,14 @@ jobs:
         with:
           distribution: jetbrains
           java-version: 25
-          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          cache-read-only: false
 
       - name: Bluesky tests
-        run: ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --stacktrace
+        run: ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*'
 
       - name: Build
         run: ./gradlew :web-shared:wasmJsBrowserProductionLibraryDistribution --stacktrace

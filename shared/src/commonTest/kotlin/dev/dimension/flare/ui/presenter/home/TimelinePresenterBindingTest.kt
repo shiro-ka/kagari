@@ -391,7 +391,7 @@ class TimelinePresenterBindingTest : RobolectricTest() {
             val source =
                 assertIs<TimelineSlotContent.Source>(
                     singleResolver
-                        .toSlot(spec.candidate(TimelineSpec.AccountBasedData(accountKey)))
+                        .toNewSlot(spec.candidate(TimelineSpec.AccountBasedData(accountKey)))
                         .content,
                 ).source.copy(ownerAccountKey = null)
             val slot = source.toTestSlot()

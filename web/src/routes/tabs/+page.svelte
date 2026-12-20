@@ -69,7 +69,7 @@
 	const defaultTimelineAppearance = {
 		avatarShape: 'CIRCLE',
 		showMedia: true,
-		showSensitiveContent: false,
+		showSensitiveContent: true,
 		expandContentWarning: false,
 		expandMediaSize: true,
 		videoAutoplay: 'WIFI',
@@ -173,6 +173,8 @@
 
 		tabItems = [...tabSettings.homeTimelineTabs.data];
 		enableMixedTimeline = tabItems.some(isSystemHomeMixedTimeline);
+		const mixedTab = tabItems.find(isSystemHomeMixedTimeline);
+		if (mixedTab) mergePolicy = tabSettings.groupMergePolicy(mixedTab);
 		loadedTabs = true;
 		dirty = false;
 	});
@@ -230,6 +232,10 @@
 				return `Url:${icon.url}`;
 			case 'Avatar':
 				return `Avatar:${JSON.stringify(icon.accountKey)}`;
+			case 'Logo':
+				return `Logo:${icon.icon}`;
+			case 'Badged':
+				return `Badged:${iconKey(icon.badge)}:${iconKey(icon.icon)}`;
 		}
 	}
 
@@ -528,7 +534,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.tabSettingsTitle()} | Flare</title>
+	<title>{m.tabSettingsTitle()} | kagari</title>
 </svelte:head>
 
 <div class="tab-settings-page bg-base-200">

@@ -134,6 +134,27 @@ private fun BlueskyMediaEmbed.toRecordWithMediaUnion(): RecordWithMediaMediaUnio
         is BlueskyMediaEmbed.GalleryImages -> RecordWithMediaMediaUnion.Gallery(value)
     }
 
+internal fun ByteArray.imageAspectRatioOrNull(): AspectRatio? =
+    when {
+        isPng() -> pngAspectRatioOrNull()
+        size >= 2 && unsignedByte(0) == JPEG_MARKER_PREFIX && unsignedByte(1) == JPEG_START_OF_IMAGE ->
+            runCatching { requireJpegAspectRatio() }.getOrNull()
+        else -> null
+    }
+
+private fun ByteArray.isPng(): Boolean =
+    size >= PNG_SIGNATURE.size && PNG_SIGNATURE.indices.all { unsignedByte(it) == PNG_SIGNATURE[it] }
+
+private fun ByteArray.pngAspectRatioOrNull(): AspectRatio? {
+    if (size < PNG_IHDR_END || decodeToString(12, 16) != "IHDR") return null
+    val width = readUInt32(16)
+    val height = readUInt32(20)
+    return if (width > 0 && height > 0) AspectRatio(width = width, height = height) else null
+}
+
+private fun ByteArray.readUInt32(offset: Int): Long =
+    (0 until 4).fold(0L) { value, index -> (value shl 8) or unsignedByte(offset + index).toLong() }
+
 internal fun ByteArray.requireJpegAspectRatio(): AspectRatio {
     require(size >= 4 && unsignedByte(0) == JPEG_MARKER_PREFIX && unsignedByte(1) == JPEG_START_OF_IMAGE) {
         "Compressed Bluesky image is not a JPEG"
@@ -194,6 +215,8 @@ private fun Int.isStartOfFrameMarker(): Boolean =
         this == 0xce ||
         this == 0xcf
 
+private val PNG_SIGNATURE = intArrayOf(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+private const val PNG_IHDR_END = 24
 private const val JPEG_MARKER_PREFIX = 0xff
 private const val JPEG_START_OF_IMAGE = 0xd8
 private const val JPEG_END_OF_IMAGE = 0xd9

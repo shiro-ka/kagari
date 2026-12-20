@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -15,19 +17,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import dev.dimension.flare.compose.ui.Res
 import dev.dimension.flare.compose.ui.kagari_login_app_password
+import dev.dimension.flare.compose.ui.kagari_login_app_password_hint
 import dev.dimension.flare.compose.ui.kagari_login_oauth
+import dev.dimension.flare.compose.ui.kagari_login_oauth_lifetime_hint
 import dev.dimension.flare.compose.ui.mastodon_login_verify_message
 import dev.dimension.flare.data.datasource.bluesky.kagariIsBluesky
 import dev.dimension.flare.ui.component.platform.KagariPrimaryButton
 import dev.dimension.flare.ui.component.platform.PlatformFilledTonalButton
 import dev.dimension.flare.ui.component.platform.PlatformLinearProgressIndicator
 import dev.dimension.flare.ui.component.platform.PlatformText
+import dev.dimension.flare.ui.component.platformMediaActive
 import dev.dimension.flare.ui.component.resolveText
 import dev.dimension.flare.ui.presenter.login.LoginCookieSnapshot
 import dev.dimension.flare.ui.presenter.login.LoginEffect
 import dev.dimension.flare.ui.presenter.login.LoginFlowPresenter
 import dev.dimension.flare.ui.presenter.login.LoginMethodSpec
 import dev.dimension.flare.ui.presenter.login.LoginMethodType
+import dev.dimension.flare.ui.theme.PlatformTheme
 import moe.tlaster.precompose.molecule.producePresenter
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,9 +73,24 @@ internal fun KagariStackedLoginContent(
     val passwordState by producePresenter("kagari_login_password_${platformId}_$host") {
         remember(passwordHandler) { LoginFlowPresenter(passwordHandler) }.body()
     }
+    var awaitingBrowser by remember { mutableStateOf(false) }
+    var leftForBrowser by remember { mutableStateOf(false) }
+    val active = platformMediaActive()
+    LaunchedEffect(active) {
+        if (!awaitingBrowser) return@LaunchedEffect
+        if (!active) {
+            leftForBrowser = true
+        } else if (leftForBrowser) {
+            awaitingBrowser = false
+            leftForBrowser = false
+            if (oauthState.flowState.loading) oauthState.onExternalAuthenticationDismissed(null)
+        }
+    }
     registerDeeplinkCallback { url ->
         when {
             oauthState.canResume(url) -> {
+                awaitingBrowser = false
+                leftForBrowser = false
                 oauthState.resume(url)
                 true
             }
@@ -82,7 +103,15 @@ internal fun KagariStackedLoginContent(
             else -> false
         }
     }
-    KagariLoginEffects(oauthState, openUri, onWebViewLogin)
+    KagariLoginEffects(
+        oauthState,
+        { url ->
+            awaitingBrowser = true
+            leftForBrowser = false
+            openUri(url)
+        },
+        onWebViewLogin,
+    )
     KagariLoginEffects(passwordState, openUri, onWebViewLogin)
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -111,7 +140,11 @@ internal fun KagariStackedLoginContent(
             }
         }
         KagariLoginStatus(oauthState)
+        Spacer(modifier = Modifier.height(8.dp))
+        KagariBlueskyLoginMethodHint(platformId, LoginMethodType.OAuth)
         Spacer(modifier = Modifier.height(28.dp))
+        KagariBlueskyLoginMethodHint(platformId, LoginMethodType.Password)
+        Spacer(modifier = Modifier.height(12.dp))
         val passwordFlow = passwordState.flowState
         passwordFlow.fields.fastForEach { field ->
             LoginFieldInput(
@@ -143,6 +176,26 @@ internal fun KagariStackedLoginContent(
         }
         KagariLoginStatus(passwordState)
     }
+}
+
+@Composable
+internal fun KagariBlueskyLoginMethodHint(
+    platformId: String,
+    methodType: LoginMethodType,
+) {
+    if (!kagariIsBluesky(platformId)) return
+    val text =
+        when (methodType) {
+            LoginMethodType.OAuth -> Res.string.kagari_login_oauth_lifetime_hint
+            LoginMethodType.Password -> Res.string.kagari_login_app_password_hint
+            else -> return
+        }
+    PlatformText(
+        text = stringResource(text),
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center,
+        style = PlatformTheme.typography.caption,
+    )
 }
 
 @Composable

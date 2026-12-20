@@ -58,11 +58,10 @@ import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Bars
 import compose.icons.fontawesomeicons.solid.EllipsisVertical
 import compose.icons.fontawesomeicons.solid.FaceSadTear
-import compose.icons.fontawesomeicons.solid.UserSlash
 import compose.icons.fontawesomeicons.solid.List
 import compose.icons.fontawesomeicons.solid.Plus
+import compose.icons.fontawesomeicons.solid.Shield
 import compose.icons.fontawesomeicons.solid.Trash
-import compose.icons.fontawesomeicons.solid.VolumeXmark
 import compose.icons.fontawesomeicons.solid.UserPlus
 import dev.dimension.flare.R
 import dev.dimension.flare.data.datasource.bluesky.kagariIsBluesky
@@ -116,8 +115,7 @@ internal fun AccountsScreen(
     toRelogin: (ReloginTarget) -> Unit,
     toNostrRelays: (MicroBlogKey) -> Unit,
     toPlugins: () -> Unit,
-    toKagariModerationList: (MicroBlogKey, KagariModerationListKind) -> Unit = { _, _ -> },
-    toKagariMuteWords: (MicroBlogKey) -> Unit = {},
+    toKagariModeration: (MicroBlogKey) -> Unit = {},
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val state by producePresenter {
@@ -326,45 +324,15 @@ internal fun AccountsScreen(
                                             if (kagariIsBluesky(account.platformId)) {
                                                 DropdownMenuItem(
                                                     text = {
-                                                        Text(text = stringResource(id = R.string.kagari_moderation_muted_title))
+                                                        Text(text = stringResource(id = R.string.kagari_moderation_title))
                                                     },
                                                     onClick = {
                                                         showMenu = false
-                                                        toKagariModerationList(account.accountKey, KagariModerationListKind.Muted)
+                                                        toKagariModeration(account.accountKey)
                                                     },
                                                     leadingIcon = {
                                                         FAIcon(
-                                                            imageVector = FontAwesomeIcons.Solid.VolumeXmark,
-                                                            contentDescription = null,
-                                                        )
-                                                    },
-                                                )
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(text = stringResource(id = R.string.kagari_moderation_blocked_title))
-                                                    },
-                                                    onClick = {
-                                                        showMenu = false
-                                                        toKagariModerationList(account.accountKey, KagariModerationListKind.Blocked)
-                                                    },
-                                                    leadingIcon = {
-                                                        FAIcon(
-                                                            imageVector = FontAwesomeIcons.Solid.UserSlash,
-                                                            contentDescription = null,
-                                                        )
-                                                    },
-                                                )
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(text = stringResource(id = R.string.kagari_mute_words_title))
-                                                    },
-                                                    onClick = {
-                                                        showMenu = false
-                                                        toKagariMuteWords(account.accountKey)
-                                                    },
-                                                    leadingIcon = {
-                                                        FAIcon(
-                                                            imageVector = FontAwesomeIcons.Solid.VolumeXmark,
+                                                            imageVector = FontAwesomeIcons.Solid.Shield,
                                                             contentDescription = null,
                                                         )
                                                     },

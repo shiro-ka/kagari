@@ -44,7 +44,7 @@ def main():
         ["git", "tag", "--list"], check=True, capture_output=True, text=True
     ).stdout.split()
     message = subprocess.run(
-        ["git", "log", "-1", "--format=%B"], check=True, capture_output=True, text=True
+        ["git", "log", "-1", "--format=%s"], check=True, capture_output=True, text=True
     ).stdout
     print(next_version(base, kind, tags, hotfix="[hotfix]" in message))
 

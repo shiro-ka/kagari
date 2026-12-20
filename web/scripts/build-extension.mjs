@@ -18,6 +18,8 @@ for (const entry of await fs.readdir(extensionDir, { withFileTypes: true })) {
 	await fs.copyFile(path.join(extensionDir, entry.name), path.join(buildDir, entry.name));
 }
 
+await fs.copyFile(path.join(webDir, 'src/lib/assets/kagari.svg'), path.join(buildDir, 'icon.svg'));
+
 const htmlFiles = (await fs.readdir(buildDir, { recursive: true })).filter((name) => name.endsWith('.html'));
 let count = 0;
 for (const name of htmlFiles) {

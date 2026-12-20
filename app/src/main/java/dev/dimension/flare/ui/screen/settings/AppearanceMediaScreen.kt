@@ -153,6 +153,27 @@ internal fun AppearanceMediaScreen(onBack: () -> Unit) {
                     )
                 },
             )
+            SegmentedListItem(
+                onClick = {
+                    state.update(
+                        AppearanceKeys.KagariPixivOpenPostOnMediaClick,
+                        !globalAppearance.kagariPixivOpenPostOnMediaClick,
+                    )
+                },
+                shapes = ListItemDefaults.item(),
+                content = {
+                    Text(text = stringResource(R.string.kagari_settings_pixiv_open_post_on_media_click))
+                },
+                supportingContent = {
+                    Text(text = stringResource(R.string.kagari_settings_pixiv_open_post_on_media_click_description))
+                },
+                trailingContent = {
+                    Switch(
+                        checked = globalAppearance.kagariPixivOpenPostOnMediaClick,
+                        onCheckedChange = { state.update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, it) },
+                    )
+                },
+            )
             AnimatedVisibility(timelineAppearance.showMedia) {
                 SegmentedListItem(
                     onClick = {

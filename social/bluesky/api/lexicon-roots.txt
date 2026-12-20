@@ -45,14 +45,19 @@ app.bsky.graph.getBlocks
 app.bsky.graph.getFollowers
 app.bsky.graph.getFollows
 app.bsky.graph.getList
+app.bsky.graph.getListBlocks
+app.bsky.graph.getListMutes
 app.bsky.graph.getLists
 app.bsky.graph.getMutes
 app.bsky.graph.getStarterPack
 app.bsky.graph.list
+app.bsky.graph.listblock
 app.bsky.graph.listitem
 app.bsky.graph.muteActor
+app.bsky.graph.muteActorList
 app.bsky.graph.muteThread
 app.bsky.graph.unmuteActor
+app.bsky.graph.unmuteActorList
 app.bsky.graph.unmuteThread
 app.bsky.labeler.getServices
 app.bsky.notification.listNotifications
@@ -62,6 +67,7 @@ app.bsky.unspecced.defs
 app.bsky.unspecced.getPopularFeedGenerators
 app.bsky.unspecced.getPostThreadOtherV2
 app.bsky.unspecced.getPostThreadV2
+app.bsky.unspecced.getTrends
 chat.bsky.actor.defs
 chat.bsky.convo.acceptConvo
 chat.bsky.convo.addReaction

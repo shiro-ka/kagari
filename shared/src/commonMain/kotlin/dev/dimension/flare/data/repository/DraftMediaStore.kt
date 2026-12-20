@@ -52,7 +52,7 @@ internal class DraftMediaStore(
                         name = media.fileName,
                         type = media.mediaType.toFileType(),
                         loader = {
-                            fileStorage.read(media.cachePath.toPath())
+                            fileStorage.readAsync(media.cachePath.toPath())
                         },
                     ),
                 altText = media.altText,

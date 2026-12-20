@@ -1,9 +1,12 @@
 package dev.dimension.flare.data.network.bluesky
 
 import dev.dimension.flare.common.UploadMedia
+import dev.dimension.flare.data.datasource.microblog.ComposeMediaPhase
+import dev.dimension.flare.data.datasource.microblog.composeMediaProgress
 import dev.dimension.flare.data.network.asContent
 import dev.dimension.flare.data.network.ktorClient
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.onUpload
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -32,6 +35,8 @@ internal class BlueskyVideoUploader(
         token: String,
     ): Blob {
         media.validateBlueskyVideoInput()
+        val mediaProgress = composeMediaProgress()
+        mediaProgress?.report(0, 0f, ComposeMediaPhase.UploadingVideo)
         var job =
             client
                 .post("$VIDEO_SERVICE/app.bsky.video.uploadVideo") {
@@ -39,6 +44,12 @@ internal class BlueskyVideoUploader(
                     parameter("did", did)
                     parameter("name", media.name)
                     setBody(media.asContent())
+                    onUpload { sent, length ->
+                        val total = length ?: media.size
+                        if (total > 0) {
+                            mediaProgress?.report(0, sent.toFloat() / total * UPLOAD_SHARE, ComposeMediaPhase.UploadingVideo)
+                        }
+                    }
                 }.videoJob()
         return withTimeout(30.minutes) {
             while (true) {
@@ -56,6 +67,11 @@ internal class BlueskyVideoUploader(
                     "Bluesky video processing failed: ${job.message ?: job.error ?: job.state}"
                 }
                 val id = checkNotNull(job.jobId) { "Bluesky video response did not include a job ID" }
+                mediaProgress?.report(
+                    0,
+                    UPLOAD_SHARE + (job.progress ?: 0).coerceIn(0, 100) / 100f * (1f - UPLOAD_SHARE),
+                    ComposeMediaPhase.ProcessingVideo,
+                )
                 delay(1.seconds)
                 job =
                     client
@@ -80,6 +96,7 @@ internal class BlueskyVideoUploader(
 
     private companion object {
         const val VIDEO_SERVICE = "https://video.bsky.app/xrpc"
+        const val UPLOAD_SHARE = 0.5f
     }
 }
 
@@ -96,4 +113,5 @@ private data class VideoJob(
     val blob: Blob? = null,
     val error: String? = null,
     val message: String? = null,
+    val progress: Int? = null,
 )

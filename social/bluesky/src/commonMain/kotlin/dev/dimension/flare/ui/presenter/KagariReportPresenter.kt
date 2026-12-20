@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.kagariReportLabelers
 import dev.dimension.flare.data.datasource.bluesky.kagariSendReport
 import dev.dimension.flare.data.datasource.microblog.KagariReportLabeler
@@ -18,10 +19,12 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.map
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariReport")
 public class KagariReportPresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey? = null,
@@ -32,18 +35,21 @@ public class KagariReportPresenter(
 
     @Composable
     override fun body(): KagariReportState {
-        val bluesky = accountService.rememberKagariBluesky(accountType)
+        val service = accountService.rememberKagariService(accountType)
+        val bluesky = service as? BlueskyDataSource
         var labelers by remember { mutableStateOf<UiState<List<KagariReportLabeler>>>(UiState.Loading()) }
-        var sending by remember { mutableStateOf(false) }
+        var inFlight by remember { mutableStateOf(false) }
         LaunchedEffect(bluesky) {
             val source = bluesky ?: return@LaunchedEffect
             labelers = kagariLoadState { source.kagariReportLabelers() }
         }
         val isAccount = statusKey == null
         return object : KagariReportState {
+            override val ready: Boolean = service != null
             override val supported: Boolean = bluesky != null
             override val isAccount: Boolean = isAccount
-            override val sending: Boolean = sending
+            override val sending: Boolean = inFlight
+            override val loading: Boolean = labelers is UiState.Loading
 
             override fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>> =
                 labelers.map { it.kagariReportCandidates(reason, isAccount).toImmutableList() }
@@ -54,8 +60,9 @@ public class KagariReportPresenter(
                 details: String,
                 onResult: (Boolean) -> Unit,
             ) {
+                if (inFlight) return
                 val source = bluesky ?: return onResult(false)
-                scope.kagariSubmit(busy = { sending = it }, onResult = onResult) {
+                scope.kagariSubmit(busy = { inFlight = it }, onResult = onResult) {
                     source.kagariSendReport(
                         labeler = labeler,
                         reason = reason,
@@ -71,9 +78,11 @@ public class KagariReportPresenter(
 
 @Immutable
 public interface KagariReportState {
+    public val ready: Boolean
     public val supported: Boolean
     public val isAccount: Boolean
     public val sending: Boolean
+    public val loading: Boolean
 
     public fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>>
 

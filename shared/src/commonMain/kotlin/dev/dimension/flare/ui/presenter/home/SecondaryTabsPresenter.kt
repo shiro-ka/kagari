@@ -23,6 +23,7 @@ import dev.dimension.flare.ui.model.collectAsUiState
 import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import dev.dimension.flare.ui.route.isWebSupported
 import dev.dimension.flare.ui.route.toWebPath
 import dev.dimension.flare.web.shared.WebIgnore
 import dev.dimension.flare.web.shared.WebPresenter
@@ -142,6 +143,7 @@ public class SecondaryTabsPresenter : PresenterBase<SecondaryTabsPresenter.State
     private fun toTab(shortcut: ShortcutSpec): Tab? =
         when (val target = shortcut.target) {
             is ShortcutSpec.Target.Route -> {
+                if (!target.route.isWebSupported()) return null
                 Tab(
                     title = shortcut.title,
                     icon = shortcut.icon,

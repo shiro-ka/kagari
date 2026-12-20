@@ -50,9 +50,14 @@ public data class GalleryDetail(
     val matrix: SerializableImmutableList<Matrix>,
     val translation: Translation? = null,
     val bookmarkIcon: UiIcon? = null,
+    val bookmarkLongClickAction: ClickEvent? = null,
 ) {
     val onBookmark: ClickContext.() -> Unit by lazy {
         bookmarkAction.onClicked
+    }
+
+    val onBookmarkLongClick: (ClickContext.() -> Unit)? by lazy {
+        bookmarkLongClickAction?.onClicked
     }
 
     val onTranslate: ClickContext.() -> Unit

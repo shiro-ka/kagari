@@ -21,8 +21,11 @@ import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
+import dev.dimension.flare.web.shared.WebIgnore
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter("kagariInteractionGate")
 public class KagariInteractionGatePresenter(
     private val accountType: AccountType,
     private val statusKey: MicroBlogKey,
@@ -41,13 +44,13 @@ public class KagariInteractionGatePresenter(
             val source = dataSource ?: return@LaunchedEffect
             current =
                 kagariLoadState {
-                    loadBlueskyInteractionGate(source.kagariService(), source.accountKey, statusKey.id)
+                    loadBlueskyInteractionGate(source.pdsService(), source.accountKey, statusKey.id)
                         .also { isReply = it.isReply }
                         .gate
                 }
             lists =
                 runCatching {
-                    blueskyInteractionGateConfig(source.accountKey, source::kagariService).loadLists()
+                    blueskyInteractionGateConfig(source.accountKey, source::pdsService).loadLists()
                 }.getOrDefault(emptyList())
         }
         return object : KagariInteractionGateState {
@@ -62,7 +65,7 @@ public class KagariInteractionGatePresenter(
             ) {
                 val source = dataSource ?: return onResult(false)
                 scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
-                    saveBlueskyInteractionGate(source.kagariService(), source.accountKey, statusKey.id, gate)
+                    saveBlueskyInteractionGate(source.pdsService(), source.accountKey, statusKey.id, gate)
                 }
             }
         }
@@ -76,8 +79,15 @@ public interface KagariInteractionGateState {
     public val lists: List<InteractionGateList>?
     public val saving: Boolean
 
+    @WebIgnore
     public fun save(
         gate: InteractionGate,
         onResult: (Boolean) -> Unit,
     )
+
+    public fun saveGate(
+        reply: InteractionGate.Reply,
+        allowQuote: Boolean,
+        onResult: (Boolean) -> Unit,
+    ): Unit = save(InteractionGate(reply = reply, allowQuote = allowQuote), onResult)
 }

@@ -5,6 +5,9 @@
     import PlatformIcon from "$lib/components/PlatformIcon.svelte";
     import LoginFlowPanel from "$lib/components/login/LoginFlowPanel.svelte";
     import { webCookieLoginAvailable } from "$lib/login/webCookie";
+    import { appUrl } from "$lib/routing";
+    import { page } from "$app/state";
+    import { onMount, untrack } from "svelte";
     import { m } from "$lib/paraglide/messages.js";
     import {
         createLoginServiceSelectPresenter,
@@ -29,8 +32,18 @@
         ...(webCookieLoginAvailable() ? (["WebCookie"] as const) : []),
     ];
 
-    let instanceInput = $state("");
-    let selectedMethod = $state<LoginMethodType | null>(null);
+    const requestedParams = untrack(() => appUrl(page.url).searchParams);
+    const requestedHost = requestedParams.get("host") ?? "";
+    const requestedAccountId = requestedParams.get("account");
+    const requestedMethod = supportedMethods.find(
+        (method) => method === requestedParams.get("method"),
+    );
+
+    let instanceInput = $state(requestedHost);
+    let selectedMethod = $state<LoginMethodType | null>(requestedMethod ?? null);
+    onMount(() => {
+        if (requestedHost) serviceSelect.setFilter(requestedHost);
+    });
 
     const detectedPlatform = $derived(serviceSelect.detectedPlatformId);
     const detectedNode = $derived(
@@ -113,7 +126,7 @@
 </script>
 
 <svelte:head>
-    <title>{m.loginButton()} | Flare</title>
+    <title>{m.loginButton()} | kagari</title>
 </svelte:head>
 
 <div class="login-page bg-base-200">
@@ -231,6 +244,9 @@
                     platformId={node.platformId}
                     host={node.host}
                     methodType={activeMethod}
+                    reloginAccountId={node.host === requestedHost
+                        ? requestedAccountId
+                        : null}
                 />
             {/key}
         {/if}

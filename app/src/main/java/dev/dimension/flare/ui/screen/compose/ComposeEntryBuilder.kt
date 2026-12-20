@@ -13,16 +13,24 @@ import dev.dimension.flare.ui.route.Route
 internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     navigate: (Route) -> Unit,
     onBack: () -> Unit,
+    fullScreen: Boolean,
 ) {
-    entry<Route.Compose.New>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
+    val composeMetadata: Map<String, Any> =
+        if (fullScreen) {
+            emptyMap()
+        } else {
+            DialogSceneStrategy.dialog(
+                dialogProperties = DialogProperties(
+                    dismissOnClickOutside = false,
+                ),
             )
-        )
+        }
+    entry<Route.Compose.New>(
+        metadata = composeMetadata
     ) {
         ComposeScreen(
             onBack = onBack,
+            fullScreen = fullScreen,
             accountType = null,
             onOpenDraftBox = {
                 navigate(Route.DraftBox)
@@ -30,15 +38,14 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
         )
     }
 
+    kagariComposeEntryBuilder(navigate, onBack, fullScreen, composeMetadata)
+
     entry<Route.Compose.Draft>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
+            fullScreen = fullScreen,
             accountType = null,
             draftGroupId = args.draftGroupId,
             onOpenDraftBox = {
@@ -48,14 +55,11 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.Reply>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
+            fullScreen = fullScreen,
             status = ComposeStatus.Reply(args.statusKey),
             accountType = AccountType.Specific(accountKey = args.accountKey),
             onOpenDraftBox = {
@@ -65,14 +69,11 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.Quote>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
+            fullScreen = fullScreen,
             status = ComposeStatus.Quote(args.statusKey),
             accountType = AccountType.Specific(accountKey = args.accountKey),
             onOpenDraftBox = {
@@ -82,14 +83,11 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
     }
 
     entry<Route.Compose.VVOReplyComment>(
-        metadata = DialogSceneStrategy.dialog(
-            dialogProperties = DialogProperties(
-                dismissOnClickOutside = false,
-            )
-        )
+        metadata = composeMetadata
     ) { args ->
         ComposeScreen(
             onBack = onBack,
+            fullScreen = fullScreen,
             accountType = AccountType.Specific(accountKey = args.accountKey),
             status = ComposeStatus.VVOComment(args.replyTo, args.rootId),
             onOpenDraftBox = {

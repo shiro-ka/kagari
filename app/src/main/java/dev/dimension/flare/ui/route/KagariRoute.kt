@@ -72,12 +72,44 @@ internal data class KagariProfileEditScreenRoute(
 ) : Route.Profile
 
 @Serializable
+internal data class KagariLabelerScreenRoute(
+    val accountKey: MicroBlogKey,
+    val labelerDid: String,
+) : Route.Settings
+
+@Serializable
+internal data class KagariModerationRoute(
+    val accountKey: MicroBlogKey,
+) : Route.Settings
+
+@Serializable
 internal data class KagariMuteWordsRoute(
     val accountKey: MicroBlogKey,
 ) : Route.Settings
 
 @Serializable
+internal data object KagariFrameSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariTimelineSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariPostSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariReactionSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariNotificationSettingsRoute : Route.Settings
+
+@Serializable
 internal data class KagariStarterPackScreenRoute(
+    val accountKey: MicroBlogKey,
+    val uri: String,
+) : Route.Profile
+
+@Serializable
+internal data class KagariModListScreenRoute(
     val accountKey: MicroBlogKey,
     val uri: String,
 ) : Route.Profile
@@ -95,9 +127,25 @@ internal data class KagariSendViaChatScreenRoute(
 ) : Route.DM
 
 @Serializable
+internal data class KagariPostEditSheetRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : Route.Status
+
+@Serializable
 internal data class KagariPixivBookmarkSheetRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
+) : Route.Status
+
+@Serializable
+internal data class KagariComposeWithTextRoute(
+    val text: String,
+) : Route.Compose
+
+@Serializable
+internal data class KagariHashtagMenuSheetRoute(
+    val tag: String,
 ) : Route.Status
 
 internal fun KagariDeeplink.toKagariRoute(): Route =
@@ -136,6 +184,20 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
                 accountKey = accountKey,
                 uri = uri,
                 cid = cid,
+            )
+        }
+
+        is KagariLabelerRoute -> {
+            KagariLabelerScreenRoute(
+                accountKey = accountKey,
+                labelerDid = labelerDid,
+            )
+        }
+
+        is KagariModListRoute -> {
+            KagariModListScreenRoute(
+                accountKey = accountKey,
+                uri = uri,
             )
         }
 
@@ -179,6 +241,13 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
 
         is KagariInteractionGateRoute -> {
             KagariInteractionGateDialogRoute(
+                statusKey = statusKey,
+                accountType = accountType,
+            )
+        }
+
+        is KagariPostEditRoute -> {
+            KagariPostEditSheetRoute(
                 statusKey = statusKey,
                 accountType = accountType,
             )

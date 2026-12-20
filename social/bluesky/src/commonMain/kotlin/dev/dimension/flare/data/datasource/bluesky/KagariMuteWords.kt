@@ -30,9 +30,16 @@ private val kagariMuteWords = KagariAccountCache<List<KagariMuteWord>>()
 
 internal fun kagariMuteWordsFor(accountKey: MicroBlogKey): List<KagariMuteWord> = kagariMuteWords[accountKey].orEmpty()
 
-internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> {
+internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> =
+    kagariRememberMuteWords(accountKey, getPreferences().requireResponse().preferences)
+
+internal fun kagariRememberMuteWords(
+    accountKey: MicroBlogKey,
+    preferences: List<PreferencesUnion>,
+): List<KagariMuteWord> {
     val words =
-        kagariPreferences<PreferencesUnion.MutedWordsPref>()
+        preferences
+            .filterIsInstance<PreferencesUnion.MutedWordsPref>()
             .flatMap { it.value.items }
             .map { word ->
                 KagariMuteWord(
@@ -47,34 +54,41 @@ internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey
     return words
 }
 
-internal suspend fun BlueskyService.kagariSaveMuteWords(
+internal suspend fun BlueskyService.kagariUpdateMuteWords(
     accountKey: MicroBlogKey,
-    words: List<KagariMuteWord>,
-) {
-    kagariReplacePreference(
-        PreferencesUnion.MutedWordsPref(
-            MutedWordsPref(
-                items =
-                    words
-                        .map { word ->
-                            MutedWord(
-                                id = word.id ?: Uuid.random().toString(),
-                                value = word.value,
-                                targets =
-                                    if (word.tagOnly) {
-                                        listOf<MutedWordTarget>(MutedWordTarget.Tag).toImmutableList()
-                                    } else {
-                                        listOf(MutedWordTarget.Content, MutedWordTarget.Tag).toImmutableList()
-                                    },
-                                actorTarget = if (word.excludeFollowing) MutedWordActorTarget.ExcludeFollowing else MutedWordActorTarget.All,
-                                expiresAt = word.expiresAt,
-                            )
-                        }.toImmutableList(),
-            ),
-        ),
+    add: List<KagariMuteWord> = emptyList(),
+    remove: List<KagariMuteWord> = emptyList(),
+): List<KagariMuteWord> {
+    val removedIds = remove.mapNotNull { it.id }.toSet()
+    val removedValues = remove.filter { it.id == null }.map { it.value }.toSet()
+    return kagariEditPreferences(
+        accountKey,
+        edit = { preferences ->
+            val kept =
+                preferences
+                    .filterIsInstance<PreferencesUnion.MutedWordsPref>()
+                    .flatMap { it.value.items }
+                    .filterNot { word -> if (word.id != null) word.id in removedIds else word.value in removedValues }
+            preferences.filterNot { it is PreferencesUnion.MutedWordsPref } +
+                PreferencesUnion.MutedWordsPref(MutedWordsPref(items = (kept + add.map { it.toMutedWord() }).toImmutableList()))
+        },
+        saved = { kagariRememberMuteWords(accountKey, it) },
     )
-    kagariMuteWords.put(accountKey, words)
 }
+
+private fun KagariMuteWord.toMutedWord(): MutedWord =
+    MutedWord(
+        id = id ?: Uuid.random().toString(),
+        value = value,
+        targets =
+            if (tagOnly) {
+                listOf<MutedWordTarget>(MutedWordTarget.Tag).toImmutableList()
+            } else {
+                listOf(MutedWordTarget.Content, MutedWordTarget.Tag).toImmutableList()
+            },
+        actorTarget = if (excludeFollowing) MutedWordActorTarget.ExcludeFollowing else MutedWordActorTarget.All,
+        expiresAt = expiresAt,
+    )
 
 private val kagariSpacelessLanguages = setOf("ja", "zh", "ko", "th", "vi")
 private val kagariWordBoundary = Regex("[\\s]+")

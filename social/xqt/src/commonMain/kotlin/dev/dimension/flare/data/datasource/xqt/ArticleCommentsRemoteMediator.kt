@@ -40,7 +40,7 @@ internal class ArticleCommentsRemoteMediator(
                             focalTweetID = statusKey.id,
                             cursor = cursor,
                         ).encodeJson(),
-                ).body()
+                ).requireSuccess().body()
                 ?.data
                 ?.threadedConversationWithInjectionsV2
                 ?.instructions

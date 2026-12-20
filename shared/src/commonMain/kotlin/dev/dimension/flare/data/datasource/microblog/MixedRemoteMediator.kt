@@ -9,6 +9,8 @@ import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.model.tab.TimelineMergePolicy
 import dev.dimension.flare.ui.model.UiTimelineV2
 
+internal const val MIXED_REMOTE_KEY_PREFIX = "mixed-v2/"
+
 /** The outer mediator commits the complete continuation together with its visible page. */
 internal class MixedRemoteMediator(
     private val database: CacheDatabase,
@@ -16,7 +18,7 @@ internal class MixedRemoteMediator(
     private val mergePolicy: TimelineMergePolicy = TimelineMergePolicy.TimePerPage,
 ) : CacheableRemoteLoader<UiTimelineV2>,
     SortIdProvider {
-    override val pagingKey = "mixed-v2/" + pageLoader().pagingKey
+    override val pagingKey = MIXED_REMOTE_KEY_PREFIX + pageLoader().pagingKey
 
     internal fun pageLoader(): MixedTimelinePageLoader =
         MixedTimelinePageLoader(

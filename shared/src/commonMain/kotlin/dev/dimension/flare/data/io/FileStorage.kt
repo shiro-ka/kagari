@@ -33,6 +33,8 @@ internal interface FileStorage {
 
     fun read(path: Path): ByteArray
 
+    suspend fun readAsync(path: Path): ByteArray = read(path)
+
     suspend fun write(
         path: Path,
         media: UploadMedia,

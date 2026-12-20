@@ -9,6 +9,9 @@ import dev.dimension.flare.data.datasource.microblog.ComposeDataSource
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
 import dev.dimension.flare.data.datasource.microblog.KagariNewestFirstPostsSearch
+import dev.dimension.flare.data.datasource.microblog.KagariPushSource
+import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
+import dev.dimension.flare.data.datasource.microblog.KagariSocketTarget
 import dev.dimension.flare.data.datasource.microblog.NotificationFilter
 import dev.dimension.flare.data.datasource.microblog.NotificationTimelineDataSource
 import dev.dimension.flare.data.datasource.microblog.PostDetailTabs
@@ -30,6 +33,7 @@ import dev.dimension.flare.data.datasource.microblog.handler.PostEventHandler
 import dev.dimension.flare.data.datasource.microblog.handler.PostHandler
 import dev.dimension.flare.data.datasource.microblog.handler.RelationHandler
 import dev.dimension.flare.data.datasource.microblog.handler.UserHandler
+import dev.dimension.flare.data.datasource.microblog.kagariWebSocketSignal
 import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
@@ -66,10 +70,13 @@ import dev.dimension.flare.ui.model.UiText
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.presenter.compose.ComposeStatus
 import dev.dimension.flare.ui.route.DeeplinkRoute
+import io.ktor.http.encodeURLParameter
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
@@ -89,6 +96,8 @@ internal open class MastodonDataSource(
     private val maxStatusCharactersProvider: MastodonMaxStatusCharactersProvider =
         DefaultMastodonMaxStatusCharactersProvider,
 ) : AuthenticatedMicroblogDataSource,
+    KagariRealtimeSource,
+    KagariPushSource,
     KagariNewestFirstPostsSearch,
     NotificationTimelineDataSource,
     ComposeDataSource,
@@ -109,6 +118,41 @@ internal open class MastodonDataSource(
         )
     }
     private val quoteSupport by lazy { MastodonQuoteSupport(service) }
+
+    override suspend fun kagariPushServerKey(): String? =
+        try {
+            service.instance().configuration?.vapid?.publicKey
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
+    override suspend fun kagariSubscribePush(
+        endpoint: String,
+        publicKey: String,
+        auth: String,
+    ) {
+        service.kagariSubscribePush(
+            endpoint = endpoint,
+            p256dh = publicKey,
+            auth = auth,
+        )
+    }
+
+    override suspend fun kagariUnsubscribePush() {
+        service.kagariDeletePushSubscription()
+    }
+
+    override fun kagariHomeNewPosts(): Flow<Unit> =
+        kagariWebSocketSignal(
+            proxy = ProxyRef.forAccount(accountKey),
+            target = {
+                val token = credentialFlow.first().accessToken
+                KagariSocketTarget(url = "wss://$instance/api/v1/streaming?stream=user&access_token=${token.encodeURLParameter()}")
+            },
+            matches = { it.contains("\"event\":\"update\"") },
+        )
 
     private val textLimitsFlow by lazy {
         mastodonTextLimitsFlow(
@@ -158,6 +202,7 @@ internal open class MastodonDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline = setOf(homeTimeline().pagingKey)::contains,
         )
     }
 

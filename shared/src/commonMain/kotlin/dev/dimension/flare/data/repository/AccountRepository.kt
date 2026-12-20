@@ -15,6 +15,7 @@ import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.clearHomeTimelinesForAccount
 import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.datasource.microblog.ComposeData
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.UnavailableMicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.capabilities
@@ -479,12 +480,36 @@ internal class AccountRepository internal constructor(
             getOrCreateDataSource(account).capabilities.compose
                 ?: error("Account does not support compose: ${account.accountKey}")
         compose.compose(data, progress)
+        KagariHomeRefreshes.emit(account.accountKey)
         val reply = data.referenceStatus?.composeStatus as? ComposeStatus.Reply
         if (reply != null) {
             val post = if (reply is ComposeStatus.VVOComment) reply.statusKey.copy(id = reply.rootId) else reply.statusKey
             replyPublications.tryEmit(account.accountKey to post)
         }
     }
+
+    internal suspend fun kagariPublishThread(
+        account: UiAccount,
+        items: List<ComposeData>,
+        start: Int,
+        parent: KagariPostedRef?,
+        progress: () -> Unit,
+        onPosted: suspend (index: Int, posted: KagariPostedRef) -> Unit,
+    ) {
+        val compose =
+            getOrCreateDataSource(account).capabilities.compose
+                ?: error("Account does not support compose: ${account.accountKey}")
+        compose.kagariComposeThread(items, start, parent, progress, onPosted)
+        KagariHomeRefreshes.emit(account.accountKey)
+        val reply = items.firstOrNull()?.referenceStatus?.composeStatus as? ComposeStatus.Reply
+        if (reply != null) {
+            val post = if (reply is ComposeStatus.VVOComment) reply.statusKey.copy(id = reply.rootId) else reply.statusKey
+            replyPublications.tryEmit(account.accountKey to post)
+        }
+    }
+
+    internal suspend fun kagariSupportsThread(account: UiAccount): Boolean =
+        getOrCreateDataSource(account).capabilities.compose?.kagariSupportsThread == true
 
     internal suspend fun getOrCreateDataSource(account: UiAccount): MicroblogDataSource {
         val spec = platformRegistry.require(account.platformId)

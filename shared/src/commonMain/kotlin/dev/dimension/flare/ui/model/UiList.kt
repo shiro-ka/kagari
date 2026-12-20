@@ -25,6 +25,7 @@ public sealed class UiList {
         override val readonly: Boolean = false,
         @Transient val proxy: ProxyRef = ProxyRef.Unbound,
         val pluginId: String? = null,
+        val kagariModeration: Boolean = false,
     ) : UiList() {
         val media: UiMedia.Image? get() = avatar.toUiImage(proxy = proxy)
     }

@@ -2,7 +2,12 @@
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
-	import type { MicroBlogKey, PagingState, UiTimelineV2 } from '@flare/web-presenters/timeline.svelte';
+	import type { MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
+	import { distanceFromNewest, scrollParent, trackReadingPosition, type TimelineViewportMeasure } from '$lib/timeline/readingPosition';
+	import { tick, untrack } from 'svelte';
+	import FaIcon from '$lib/components/FaIcon.svelte';
+	import GalleryTile from './GalleryTile.svelte';
 	import PostLoadingPlaceholder from './post/PostLoadingPlaceholder.svelte';
 	import { defaultTimelineAppearance } from './post/postUtils';
 	import TimelineItem from './TimelineItem.svelte';
@@ -11,15 +16,21 @@
 	let {
 		listState,
 		detailStatusKey = null,
+		loadGap = null,
+		reading = null,
+		newestAtBottom = false,
 	}: {
 		listState: PagingState<UiTimelineV2>;
 		detailStatusKey?: MicroBlogKey | null;
+		loadGap?: ((index: number) => void) | null;
+		reading?: TimelineReadingState | null;
+		newestAtBottom?: boolean;
 	} = $props();
 
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
 	const contentPadding = 16;
-	const cardItemGap = 8;
+	const cardItemGap = 16;
 	const displayMode = $derived<TimelineDisplayMode>(
 		timelineAppearanceState.type === 'Success'
 			? timelineAppearanceState.data.timelineDisplayMode
@@ -27,11 +38,103 @@
 	);
 	const galleryMode = $derived(displayMode === 'Gallery');
 	const cardStyleItems = $derived(!galleryMode && displayMode !== 'Plain');
-	const itemIndexes = $derived(
-		listState.type === 'Success'
-			? Array.from({ length: listState.itemCount }, (_, index) => index)
-			: []
+	const items = $derived.by<(UiTimelineV2 | null)[] | null>(() => {
+		if (listState.type !== 'Success') return null;
+		const state = listState;
+		return Array.from({ length: state.itemCount }, (_, index) => state.peek(index) ?? null);
+	});
+	const itemIndexes = $derived(items ? items.map((_, index) => index) : []);
+
+	const NEWEST_EDGE_SLOP = 24;
+	let listElement = $state<HTMLDivElement | null>(null);
+	let atNewestEdge = $state(true);
+	let newPostCount = $state(0);
+	let previousKeys = new Set<string>();
+	const showNewPosts = $derived(
+		listState.type === 'Success' &&
+			!atNewestEdge &&
+			(reading ? reading.hasNewContent : newPostCount > 0)
 	);
+
+	function scrollToNewest() {
+		const list = listElement;
+		if (!list) return;
+		const scroller = scrollParent(list);
+		const distance = distanceFromNewest(list, scroller, newestAtBottom);
+		if (distance <= 0) return;
+		(scroller ?? window).scrollBy(0, newestAtBottom ? distance : -distance);
+	}
+
+	function showNewest() {
+		newPostCount = 0;
+		reading?.showLatest();
+		scrollToNewest();
+	}
+
+	function viewportMeasured(measure: TimelineViewportMeasure) {
+		atNewestEdge = measure.distanceFromNewest <= NEWEST_EDGE_SLOP;
+		if (atNewestEdge) newPostCount = 0;
+		else newPostCount = Math.min(newPostCount, measure.firstVisibleIndex());
+	}
+
+	$effect(() => {
+		if (listState.type === 'Empty') {
+			previousKeys = new Set();
+			return;
+		}
+		if (!items) return;
+		const keys: string[] = [];
+		for (const item of items) {
+			const key = item?.itemKey;
+			if (key) keys.push(key);
+		}
+		if (keys.length === 0) return;
+		untrack(() => {
+			if (previousKeys.size > 0) {
+				let prepended = 0;
+				while (prepended < keys.length && !previousKeys.has(keys[prepended])) prepended++;
+				if (prepended > 0 && prepended < keys.length && !reading) {
+					if (atNewestEdge) tick().then(scrollToNewest);
+					else newPostCount += prepended;
+				}
+			}
+			previousKeys = new Set(keys);
+		});
+	});
+
+	const GALLERY_GAP = 8;
+	let galleryWidth = $state(0);
+	const galleryColumnCount = $derived.by(() => {
+		const minWidth = galleryWidth >= 600 ? 240 : 160;
+		return Math.max(1, Math.floor((galleryWidth - GALLERY_GAP * 2 + GALLERY_GAP) / (minWidth + GALLERY_GAP)));
+	});
+	const galleryColumns = $derived.by(() => {
+		const count = galleryColumnCount;
+		const columns: number[][] = Array.from({ length: count }, () => []);
+		if (!galleryMode || !items) return columns;
+		const heights = new Array<number>(count).fill(0);
+		for (let index = 0; index < items.length; index++) {
+			let target = 0;
+			for (let column = 1; column < count; column++) {
+				if (heights[column] < heights[target]) target = column;
+			}
+			columns[target].push(index);
+			heights[target] += galleryTileHeight(items[index]);
+		}
+		return columns;
+	});
+
+	function galleryTileHeight(item: UiTimelineV2 | null | undefined): number {
+		let post: UiTimelineV2Post | null = null;
+		if (item?.type === 'Post') post = item as unknown as UiTimelineV2Post;
+		else if (item?.type === 'TimelinePostItem') {
+			const timelinePostItem = item as Extract<UiTimelineV2, { type: 'TimelinePostItem' }>;
+			post = timelinePostItem.presentation.repost ?? timelinePostItem.post;
+		}
+		const media = post?.images[0];
+		if (!media || media.type === 'Audio') return 1.6;
+		return Math.min(Math.max(media.height, 1) / Math.max(media.width, 1), 2.4) + 0.6;
+	}
 
 	let requestedListKey = '';
 	let requestedVisibleIndexes = new Set<number>();
@@ -45,7 +148,7 @@
 	});
 
 	function requestItem(index: number) {
-		if (galleryMode || listState.type !== 'Success' || requestedVisibleIndexes.has(index)) {
+		if (listState.type !== 'Success' || requestedVisibleIndexes.has(index)) {
 			return;
 		}
 
@@ -53,24 +156,17 @@
 		listState.get(index);
 	}
 
-	function loadWhenVisible(node: HTMLElement, index: number) {
-		let currentIndex = index;
-		let observer: IntersectionObserver | null = null;
+	const visibleIndexes = new Map<Element, number>();
+	let visibilityObserver: IntersectionObserver | null = null;
 
-		if (typeof IntersectionObserver === 'undefined') {
-			queueMicrotask(() => requestItem(currentIndex));
-			return {
-				update(nextIndex: number) {
-					currentIndex = nextIndex;
-					queueMicrotask(() => requestItem(currentIndex));
-				},
-			};
-		}
-
-		observer = new IntersectionObserver(
+	function observeVisibility(node: HTMLElement) {
+		if (typeof IntersectionObserver === 'undefined') return false;
+		visibilityObserver ??= new IntersectionObserver(
 			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					requestItem(currentIndex);
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const index = visibleIndexes.get(entry.target);
+					if (index !== undefined) requestItem(index);
 				}
 			},
 			{
@@ -78,14 +174,39 @@
 				threshold: 0,
 			}
 		);
-		observer.observe(node);
+		visibilityObserver.observe(node);
+		return true;
+	}
+
+	$effect(() => () => {
+		visibilityObserver?.disconnect();
+		visibilityObserver = null;
+		visibleIndexes.clear();
+	});
+
+	function loadWhenVisible(node: HTMLElement, index: number) {
+		visibleIndexes.set(node, index);
+
+		if (!observeVisibility(node)) {
+			queueMicrotask(() => requestItem(index));
+			return {
+				update(nextIndex: number) {
+					visibleIndexes.set(node, nextIndex);
+					queueMicrotask(() => requestItem(nextIndex));
+				},
+				destroy() {
+					visibleIndexes.delete(node);
+				},
+			};
+		}
 
 		return {
 			update(nextIndex: number) {
-				currentIndex = nextIndex;
+				visibleIndexes.set(node, nextIndex);
 			},
 			destroy() {
-				observer?.disconnect();
+				visibilityObserver?.unobserve(node);
+				visibleIndexes.delete(node);
 			},
 		};
 	}
@@ -95,8 +216,39 @@
 	class:card-mode={cardStyleItems}
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
+	use:trackReadingPosition={{ reading, items, newestAtBottom, ordered: !galleryMode, onMeasure: viewportMeasured }}
+	bind:this={listElement}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
+	{#snippet newPostsButton()}
+		<div class="new-posts" class:new-posts-bottom={newestAtBottom}>
+			<button class="btn btn-sm btn-primary rounded-full new-posts-button" type="button" onclick={showNewest}>
+				<FaIcon name={newestAtBottom ? 'AnglesDown' : 'AnglesUp'} size={13} />
+				<span>{reading ? m.timelineViewLatest() : m.timelineNewPosts({ count: newPostCount })}</span>
+			</button>
+		</div>
+	{/snippet}
+	{#snippet appendStateView()}
+		{#if listState.type === 'Success'}
+	{#if listState.appendState.type === 'Loading'}
+		<div class="timeline-append-state">
+			<progress class="progress progress-primary timeline-append-progress"></progress>
+		</div>
+	{:else if listState.appendState.type === 'Error'}
+		<div class="timeline-append-state">
+			<div class="alert alert-error timeline-append-error">
+				<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+			</div>
+		</div>
+	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || items?.[0]?.type !== 'User')}
+		<div class="timeline-append-end">{m.timelineNoMorePosts()}</div>
+	{/if}
+		{/if}
+	{/snippet}
+	{#if showNewPosts && !newestAtBottom}
+		{@render newPostsButton()}
+	{/if}
 	{#if listState.type === 'Loading'}
 		<TimelineLoadingPlaceholderList />
 	{:else if listState.type === 'Error'}
@@ -110,20 +262,39 @@
 			<span>{m.timelineEmpty()}</span>
 		</div>
 	{:else if galleryMode}
-		<div class="timeline-gallery-slot"></div>
+		<div class="timeline-gallery" bind:clientWidth={galleryWidth} style={`--gallery-gap: ${GALLERY_GAP}px;`}>
+			<div class="timeline-gallery-columns">
+				{#each galleryColumns as column, columnIndex (columnIndex)}
+					<div class="timeline-gallery-column">
+						{#each column as index (index)}
+							{@const item = items?.[index]}
+							<div class="timeline-gallery-cell" data-timeline-index={index} use:loadWhenVisible={index}>
+								{#if item}
+									<GalleryTile {item} />
+								{:else}
+									<div class="timeline-gallery-placeholder rounded-box"></div>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				{/each}
+			</div>
+			{@render appendStateView()}
+		</div>
 	{:else}
-		<div class="timeline-list-body">
+		<div class="timeline-list-body" class:newest-at-bottom={newestAtBottom}>
 			{#each itemIndexes as index (index)}
-				{@const item = listState.peek(index)}
+				{@const item = items?.[index]}
 				<article
 					class:card-row={cardStyleItems}
 					class:plain-row={!cardStyleItems}
 					class="timeline-row"
+					data-timeline-index={index}
 					use:loadWhenVisible={index}
 				>
 					<div class:rounded-box={cardStyleItems} class="timeline-row-content bg-base-100">
 						{#if item}
-							<TimelineItem {item} {detailStatusKey} />
+							<TimelineItem {item} {detailStatusKey} onLoadGap={loadGap ? () => loadGap(index) : null} />
 						{:else}
 							<PostLoadingPlaceholder />
 						{/if}
@@ -135,25 +306,36 @@
 				</article>
 			{/each}
 
-			{#if listState.appendState.type === 'Loading'}
-				<div class="timeline-append-state">
-					<progress class="progress progress-primary timeline-append-progress"></progress>
-				</div>
-			{:else if listState.appendState.type === 'Error'}
-				<div class="timeline-append-state">
-					<div class="alert alert-error timeline-append-error">
-						<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
-						<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
-					</div>
-				</div>
-			{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || listState.peek(0)?.type !== 'User')}
-				<div class="timeline-append-end">{m.timelineNoMorePosts()}</div>
-			{/if}
+			{@render appendStateView()}
 		</div>
+	{/if}
+	{#if showNewPosts && newestAtBottom}
+		{@render newPostsButton()}
 	{/if}
 </div>
 
 <style>
+	.new-posts {
+		position: sticky;
+		top: 0.75rem;
+		z-index: 5;
+		display: flex;
+		height: 0;
+		justify-content: center;
+		overflow: visible;
+	}
+
+	.new-posts-bottom {
+		top: auto;
+		bottom: calc(0.75rem + 2rem);
+	}
+
+	.new-posts-button {
+		gap: 0.5rem;
+		padding-inline: 1rem;
+		box-shadow: 0 2px 8px color-mix(in oklab, var(--color-base-content) 22%, transparent);
+	}
+
 	.timeline-list {
 		min-height: 100%;
 		min-width: 0;
@@ -183,9 +365,32 @@
 		font-size: 0.9rem;
 	}
 
-	.timeline-gallery-slot {
+	.timeline-gallery {
 		min-height: 100%;
 		min-width: 0;
+		padding: var(--gallery-gap);
+		background: var(--color-base-200);
+	}
+
+	.timeline-gallery-columns {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--gallery-gap);
+	}
+
+	.timeline-gallery-column {
+		display: grid;
+		flex: 1 1 0;
+		min-width: 0;
+		gap: var(--gallery-gap);
+	}
+
+	.timeline-gallery-cell {
+		min-width: 0;
+	}
+
+	.timeline-gallery-placeholder {
+		aspect-ratio: 3 / 4;
 		background: var(--color-base-100);
 	}
 
@@ -206,6 +411,11 @@
 		background: var(--color-base-100);
 	}
 
+	.timeline-list-body.newest-at-bottom {
+		display: flex;
+		flex-direction: column-reverse;
+	}
+
 	.timeline-row {
 		min-width: 0;
 	}
@@ -214,6 +424,10 @@
 		min-width: 0;
 		width: 100%;
 		overflow: hidden;
+	}
+
+	.card-row .timeline-row-content {
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 	}
 
 	.timeline-row-divider {

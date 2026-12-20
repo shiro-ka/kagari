@@ -51,17 +51,19 @@ import dev.dimension.flare.illustrations_title
 import dev.dimension.flare.kagari_misskey_with_files
 import dev.dimension.flare.kagari_misskey_with_renotes
 import dev.dimension.flare.kagari_misskey_with_replies
-import dev.dimension.flare.kagari_pixiv_ranking_day_title
-import dev.dimension.flare.kagari_pixiv_ranking_week_r18g_title
-import dev.dimension.flare.kagari_pixiv_following_switchable_title
 import dev.dimension.flare.kagari_pixiv_bookmark_switchable_title
-import dev.dimension.flare.kagari_timeline_switch_all
-import dev.dimension.flare.kagari_timeline_switch_public
-import dev.dimension.flare.kagari_timeline_switch_private
-import dev.dimension.flare.kagari_pixiv_public_following_title
+import dev.dimension.flare.kagari_pixiv_following_switchable_title
 import dev.dimension.flare.kagari_pixiv_private_following_title
 import dev.dimension.flare.kagari_pixiv_public_bookmarks_title
+import dev.dimension.flare.kagari_pixiv_public_following_title
+import dev.dimension.flare.kagari_pixiv_ranking_day_title
+import dev.dimension.flare.kagari_pixiv_ranking_week_r18g_title
 import dev.dimension.flare.kagari_pixiv_recommended_title
+import dev.dimension.flare.kagari_timeline_switch_all
+import dev.dimension.flare.kagari_timeline_switch_media_only
+import dev.dimension.flare.kagari_timeline_switch_no_reposts
+import dev.dimension.flare.kagari_timeline_switch_private
+import dev.dimension.flare.kagari_timeline_switch_public
 import dev.dimension.flare.liked_title
 import dev.dimension.flare.manga_title
 import dev.dimension.flare.mastodon_tab_local_title
@@ -352,6 +354,10 @@ private val UiStrings.desktopStringResource: StringResource
             UiStrings.KagariTimelineSwitchPublic -> Res.string.kagari_timeline_switch_public
 
             UiStrings.KagariTimelineSwitchPrivate -> Res.string.kagari_timeline_switch_private
+
+            UiStrings.KagariTimelineSwitchNoReposts -> Res.string.kagari_timeline_switch_no_reposts
+
+            UiStrings.KagariTimelineSwitchMediaOnly -> Res.string.kagari_timeline_switch_media_only
 
             UiStrings.KagariMisskeyWithRenotes -> Res.string.kagari_misskey_with_renotes
 

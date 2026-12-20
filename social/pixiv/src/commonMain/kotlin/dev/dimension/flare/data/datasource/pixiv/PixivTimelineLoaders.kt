@@ -84,6 +84,7 @@ internal class PixivRankingTimelineLoader(
     private val mode: PixivRankingMode,
 ) : PixivTimelineLoader(service, accountKey) {
     override val pagingKey: String = "pixiv_ranking_${mode.value}_$accountKey"
+    override val replacesOnRefresh: Boolean = true
 
     override suspend fun loadFirstPage(pageSize: Int): PixivIllustListResponse =
         service.rankingIllusts(
@@ -143,6 +144,22 @@ internal class PixivUserTimelineLoader(
         return service.userIllusts(
             userId = userId,
             type = type,
+        )
+    }
+}
+
+internal class PixivUserBookmarkTimelineLoader(
+    service: PixivService,
+    accountKey: MicroBlogKey,
+    private val userKey: MicroBlogKey,
+) : PixivTimelineLoader(service, accountKey) {
+    override val pagingKey: String = "pixiv_user_bookmark_${userKey}_$accountKey"
+
+    override suspend fun loadFirstPage(pageSize: Int): PixivIllustListResponse {
+        val userId = userKey.id.toLongOrNull() ?: return PixivIllustListResponse()
+        return service.userBookmarkedIllusts(
+            userId = userId,
+            restrict = PixivRestrict.Public,
         )
     }
 }

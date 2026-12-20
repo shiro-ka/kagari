@@ -146,7 +146,6 @@ kotlin {
         val wasmJsMain by getting {
             dependencies {
                 implementation(libs.ktor.client.js)
-                implementation(libs.sqlite.web)
                 implementation(libs.kotlinx.browser)
                 implementation(npm("@androidx/sqlite-web-worker", file("sqlite-web-worker")))
             }

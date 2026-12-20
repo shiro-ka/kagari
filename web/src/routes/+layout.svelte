@@ -13,13 +13,18 @@
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import SecondarySidebar from '$lib/components/secondary/SecondarySidebar.svelte';
+	import SidebarFooter from '$lib/components/secondary/SidebarFooter.svelte';
+	import { createSecondaryTabsPresenter } from '@flare/web-presenters/secondaryTabs.svelte';
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
-	import favicon from '$lib/assets/favicon.svg';
-	import { initializeFirebaseAnalytics } from '$lib/firebase/firebase';
-	import logo from '$lib/assets/logo.svg';
+	import kagariIcon from '$lib/assets/kagari.svg';
 	import ComposeDialog from '$lib/components/compose/ComposeDialog.svelte';
+	import ActionHost from '$lib/components/action/ActionHost.svelte';
+	import StorageWarning from '$lib/components/environment/StorageWarning.svelte';
+	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
+	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { onMount } from 'svelte';
 	import '../app.css';
 
@@ -31,8 +36,10 @@
 	const accountsPresenter = createAccountsPresenter();
 	const homeTabs = createHomeTabsPresenter();
 	const notificationBadge = createNotificationBadgePresenter();
+	const secondaryTabs = createSecondaryTabsPresenter();
 	let selectedSecondaryTimeline = $state<SecondaryUiTimelineTabItem | null>(null);
 	let composeOverlayOpen = $state(false);
+	let bottomBarCollapsed = $state(false);
 	let composeOverlayUrl = $state('/compose');
 	let backgroundSnapshotElement = $state<HTMLElement | null>(null);
 	let backgroundSnapshotHost = $state<HTMLDivElement | null>(null);
@@ -46,10 +53,19 @@
 	const hasSignedInAccount = $derived(
 		accountsPresenter.accounts.type === 'Success' && accountsPresenter.accounts.data.length > 0
 	);
-	const visiblePathname = $derived(shallowPath ?? appUrl(page.url).pathname);
+	const signedOut = $derived(
+		accountsPresenter.accounts.type === 'Success' && accountsPresenter.accounts.data.length === 0
+	);
+	const statusPopup = $derived(page.state.statusPopup ?? null);
+	const visiblePathname = $derived(
+		shallowPath ?? statusPopup?.basePath ?? appUrl(page.url).pathname
+	);
 	const activeTab = $derived(tabForPath(visiblePathname));
+	const deckHome = $derived(
+		activeTab === 'Home' && deckLayout.active && !selectedSecondaryTimeline
+	);
 	const pageTitle = $derived(
-		selectedSecondaryTimeline ? timelineTabTitle(selectedSecondaryTimeline) : activeTab ? tabTitle(activeTab) : 'Flare'
+		selectedSecondaryTimeline ? timelineTabTitle(selectedSecondaryTimeline) : activeTab ? tabTitle(activeTab) : 'kagari'
 	);
 
 	$effect(() => {
@@ -63,16 +79,34 @@
 	});
 
 	$effect(() => {
-		appUrl(page.url).pathname;
+		visiblePathname;
 		if (composeOverlayOpen) return;
 		selectedSecondaryTimeline = null;
 	});
 
-	onMount(() => {
-		void initializeFirebaseAnalytics().catch((error: unknown) => {
-			console.warn('Failed to initialize Firebase Analytics.', error);
-		});
+	$effect(() => {
+		visiblePathname;
+		bottomBarCollapsed = false;
+	});
 
+	$effect(() => {
+		const lastTops = new WeakMap<EventTarget, number>();
+		const handleScroll = (event: Event) => {
+			const target = event.target === document ? document.scrollingElement : event.target;
+			if (!(target instanceof Element)) return;
+			const top = target.scrollTop;
+			const last = lastTops.get(target) ?? top;
+			lastTops.set(target, top);
+			if (top === last) return;
+			if (top <= 0) bottomBarCollapsed = false;
+			else if (top - last > 4) bottomBarCollapsed = true;
+			else if (last - top > 4) bottomBarCollapsed = false;
+		};
+		document.addEventListener('scroll', handleScroll, { capture: true, passive: true });
+		return () => document.removeEventListener('scroll', handleScroll, { capture: true });
+	});
+
+	onMount(() => {
 		const handlePopState = () => {
 			composeOverlayOpen = false;
 			backgroundSnapshotElement = null;
@@ -85,26 +119,38 @@
 			if (!(event.target instanceof Element)) return;
 
 			const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
-			const href = anchor?.getAttribute('href');
-			if (!href || anchor?.target || !isComposeRouteUrl(href)) return;
-
+			const href = anchor?.getAttribute('href')?.replace(/^#(?=\/)/, '');
+			if (!href || anchor?.target) return;
+			if (isComposeRouteUrl(href)) {
+				event.preventDefault();
+				openComposeUrl(href);
+				return;
+			}
+			const status = parseStatusRoute(href);
+			if (!status) return;
 			event.preventDefault();
-			openComposeUrl(href);
+			openStatusPopup(href.replace(/^#/, ''), status);
 		};
-		const handleComposeRoute = (event: Event) => {
+		const handleRoute = (event: Event) => {
 			const routeUrl = (event as CustomEvent<string>).detail;
-			if (!isComposeRouteUrl(routeUrl)) return;
+			if (isComposeRouteUrl(routeUrl)) {
+				event.preventDefault();
+				openComposeUrl(routeUrl);
+				return;
+			}
+			const status = parseStatusRoute(routeUrl);
+			if (!status) return;
 			event.preventDefault();
-			openComposeUrl(routeUrl);
+			openStatusPopup(routeUrl, status);
 		};
 
 		addEventListener('popstate', handlePopState);
 		document.addEventListener('click', handleDocumentClick, true);
-		addEventListener('flare:compose-route', handleComposeRoute);
+		addEventListener('flare:route', handleRoute);
 		return () => {
 			removeEventListener('popstate', handlePopState);
 			document.removeEventListener('click', handleDocumentClick, true);
-			removeEventListener('flare:compose-route', handleComposeRoute);
+			removeEventListener('flare:route', handleRoute);
 		};
 	});
 
@@ -117,6 +163,15 @@
 		if (isProfilePath(pathname)) return 'Profile';
 		if (pathname === '/settings' || pathname.startsWith('/settings/')) return 'Settings';
 		return null;
+	}
+
+	function isSignedOutPath(pathname: string): boolean {
+		return (
+			pathname === '/login' ||
+			pathname.startsWith('/login/') ||
+			pathname === '/settings' ||
+			pathname.startsWith('/settings/')
+		);
 	}
 
 	function isProfilePath(pathname: string): boolean {
@@ -225,6 +280,35 @@
 		backgroundSnapshotElement = stage?.cloneNode(true) as HTMLElement | null;
 	}
 
+	function parseStatusRoute(routeUrl: string): { accountKey: string; statusKey: string } | null {
+		try {
+			const url = new URL(routeUrl.replace(/^#/, ''), page.url.origin);
+			if (url.origin !== page.url.origin) return null;
+			const match = /^\/([^/]+)\/status\/([^/]+)$/.exec(url.pathname);
+			if (!match) return null;
+			return { accountKey: decodeURIComponent(match[1]), statusKey: decodeURIComponent(match[2]) };
+		} catch {
+			return null;
+		}
+	}
+
+	function openStatusPopup(routeUrl: string, status: { accountKey: string; statusKey: string }): void {
+		void goto(appHref(routeUrl), {
+			state: {
+				statusPopup: {
+					...status,
+					basePath: statusPopup?.basePath ?? appUrl(page.url).pathname,
+					depth: (statusPopup?.depth ?? 0) + 1,
+				},
+			},
+			shallow: true,
+		});
+	}
+
+	function closeStatusPopup(): void {
+		history.go(-(statusPopup?.depth ?? 1));
+	}
+
 	function isComposeRouteUrl(routeUrl: string): boolean {
 		try {
 			const url = new URL(routeUrl, page.url.origin);
@@ -236,20 +320,33 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<title>{pageTitle === 'Flare' ? 'Flare' : `${pageTitle} | Flare`}</title>
+	<link rel="icon" href={kagariIcon} />
+	<title>{pageTitle === 'kagari' ? 'kagari' : `${pageTitle} | kagari`}</title>
 </svelte:head>
 
 <EnvironmentSettingsProvider>
 	<DeepLinkProvider>
 		<ThemeController />
-		<main class="app-shell bg-base-300 text-base-content">
+		{#if accountsPresenter.accounts.type === 'Loading'}
+			<main class="signed-out-shell bg-base-100"></main>
+		{:else if signedOut}
+			<main class="signed-out-shell bg-base-100 text-base-content">
+				{#if isSignedOutPath(visiblePathname)}
+					<div class="signed-out-stage">
+						{@render children()}
+					</div>
+				{:else}
+					<KagariLoginScreen />
+				{/if}
+			</main>
+		{:else}
+		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
 			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
 				<div class="sidebar-brand">
-					<img class="brand-mark" src={logo} alt="Flare" />
+					<img class="brand-mark" src={kagariIcon} alt="kagari" />
 				</div>
 
-				<ul class="menu menu-lg w-full items-center gap-2 p-2">
+				<ul class="menu menu-lg rail-menu w-full items-center gap-2 p-2">
 					{#each navigationTabs as tab (tab)}
 						<li>
 							<a
@@ -286,6 +383,14 @@
 						<FaIcon name="Edit" size={17} />
 					</a>
 				{/if}
+
+				<SidebarFooter
+					{secondaryTabs}
+					selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
+					onTimelineSelected={(tab) => {
+						selectedSecondaryTimeline = tab;
+					}}
+				/>
 			</nav>
 
 				<section class="app-content min-w-0 bg-base-100" aria-label={pageTitle}>
@@ -304,14 +409,21 @@
 					{/if}
 				</section>
 
-			<SecondarySidebar
-				selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
-				onTimelineSelected={(tab) => {
-					selectedSecondaryTimeline = tab;
-				}}
-			/>
+			{#if !deckHome}
+				<SecondarySidebar
+					{secondaryTabs}
+					selectedTimelineKey={selectedSecondaryTimeline?.key ?? null}
+					onTimelineSelected={(tab) => {
+						selectedSecondaryTimeline = tab;
+					}}
+				/>
+			{/if}
 
-			<nav class="dock mobile-dock border-t border-base-300 bg-base-300" aria-label={m.navigationMainAriaLabel()}>
+			<nav
+				class="dock mobile-dock border-t border-base-300 bg-base-300"
+				class:collapsed={bottomBarCollapsed}
+				aria-label={m.navigationMainAriaLabel()}
+			>
 				{#each navigationTabs as tab (tab)}
 					<a
 						class:dock-active={isTabActive(tab)}
@@ -327,6 +439,7 @@
 							{/if}
 							<FaIcon name={tabIcon(tab)} size={18} />
 						</span>
+						<span class="dock-label">{tabTitle(tab)}</span>
 					</a>
 				{/each}
 				<a
@@ -335,12 +448,15 @@
 					aria-label={m.settingsTitle()}
 					aria-current={isTabActive('Settings') ? 'page' : undefined}
 				>
-					<FaIcon name="Settings" size={18} />
+					<span class="nav-icon-indicator indicator">
+						<FaIcon name="Settings" size={18} />
+					</span>
+					<span class="dock-label">{m.settingsTitle()}</span>
 				</a>
 			</nav>
 
 			{#if hasSignedInAccount}
-				<div class="fab fab-end mobile-compose-fab">
+				<div class="fab fab-end mobile-compose-fab" class:collapsed={bottomBarCollapsed}>
 					<a
 						class:btn-active={activeTab === 'Compose'}
 						class="btn btn-primary btn-circle btn-lg shadow-lg"
@@ -354,10 +470,22 @@
 				</div>
 			{/if}
 
+			{#if statusPopup}
+				<StatusPopup
+					accountKey={statusPopup.accountKey}
+					statusKey={statusPopup.statusKey}
+					onClose={closeStatusPopup}
+				/>
+			{/if}
+
 			{#if composeOverlayOpen}
 				<ComposeDialog routeUrl={composeOverlayUrl} onClose={closeComposeOverlay} />
 			{/if}
+
+			<ActionHost />
 		</main>
+		{/if}
+		<StorageWarning />
 	</DeepLinkProvider>
 </EnvironmentSettingsProvider>
 
@@ -379,6 +507,23 @@
 		width: 100%;
 		min-height: 100vh;
 		background: var(--color-base-300);
+	}
+
+	.app-shell.deck-shell {
+		grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
+		justify-content: stretch;
+		height: 100vh;
+		overflow: hidden;
+	}
+
+	.signed-out-shell {
+		min-height: 100vh;
+	}
+
+	.signed-out-stage {
+		width: min(100%, var(--app-content-width, 640px));
+		min-height: 100vh;
+		margin-inline: auto;
 	}
 
 	.app-sidebar {
@@ -410,12 +555,12 @@
 		object-fit: contain;
 	}
 
-	.app-sidebar :global(.menu li) {
+	.app-sidebar :global(.rail-menu li) {
 		display: grid;
 		place-items: center;
 	}
 
-	.app-sidebar :global(.menu a) {
+	.app-sidebar :global(.rail-menu a) {
 		display: grid;
 		width: 2.75rem;
 		height: 2.75rem;
@@ -427,7 +572,7 @@
 		overflow: visible;
 	}
 
-	.app-sidebar :global(.menu a.active-primary) {
+	.app-sidebar :global(.rail-menu a.active-primary) {
 		background: color-mix(in oklab, var(--color-primary) 12%, transparent);
 		color: var(--color-primary);
 	}
@@ -490,6 +635,10 @@
 			padding-bottom: 4rem;
 		}
 
+		.app-shell.deck-shell {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
 		.app-sidebar {
 			display: none;
 		}
@@ -511,6 +660,110 @@
 			inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 			inset-inline-end: calc(1rem + env(safe-area-inset-right, 0px));
 			z-index: 30;
+		}
+
+		.mobile-dock,
+		.mobile-compose-fab {
+			transition: transform 200ms ease;
+		}
+
+		.mobile-dock .dock-label {
+			display: none;
+		}
+
+		:global(html.bottom-bar-labels) .mobile-dock .dock-label {
+			display: block;
+		}
+
+		.app-shell {
+			--app-bottom-bar-height: calc(4rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='Floating']) .app-shell {
+			--app-bottom-bar-height: calc(5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .app-shell {
+			--app-bottom-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .app-shell {
+			padding-bottom: var(--app-bottom-bar-height);
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .app-content,
+		:global(html[data-bottom-bar-style^='Floating']) .content-stage {
+			min-height: calc(100vh - var(--app-bottom-bar-height));
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock {
+			inset-inline: calc(1rem + env(safe-area-inset-left, 0px)) auto;
+			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+			width: auto;
+			height: auto;
+			min-height: 4rem;
+			gap: 0.25rem;
+			padding: 0.25rem 0.75rem;
+			border: 0;
+			border-radius: 999px;
+			box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a {
+			flex: none;
+			width: 4rem;
+			min-height: 3.5rem;
+		}
+
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-compose-fab {
+			inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed {
+			min-height: 0;
+			padding: 0.25rem 0.5rem;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a {
+			width: 3.5rem;
+			min-height: 0;
+			height: 2rem;
+			border-radius: 999px;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a.dock-active,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a.dock-active {
+			background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a::after,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a::after,
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock .dock-label,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed .dock-label {
+			display: none;
+		}
+
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active) {
+			display: none;
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-compose-fab,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-compose-fab.collapsed {
+			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-compose-fab > a,
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-compose-fab.collapsed > a {
+			width: 2.5rem;
+			height: 2.5rem;
+			min-height: 2.5rem;
+		}
+
+		:global(html[data-bottom-bar-behavior='HideOnScroll']) .mobile-dock.collapsed,
+		:global(html[data-bottom-bar-behavior='HideOnScroll']) .mobile-compose-fab.collapsed {
+			transform: translateY(calc(100% + 6rem + env(safe-area-inset-bottom, 0px)));
 		}
 	}
 </style>

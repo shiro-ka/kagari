@@ -83,6 +83,7 @@ public enum class UiIcon {
     KagariTrophy,
     KagariFaceSmile,
     KagariFaceFrown,
+    KagariFilm,
 }
 
 /**
@@ -145,6 +146,7 @@ public val TabPickerUiIcons: List<UiIcon> =
         UiIcon.KagariFire,
         UiIcon.KagariUserGroup,
         UiIcon.KagariTrophy,
+        UiIcon.KagariFilm,
     )
 
 private val iconTypes = UiIcon.entries.map(IconType::Material)

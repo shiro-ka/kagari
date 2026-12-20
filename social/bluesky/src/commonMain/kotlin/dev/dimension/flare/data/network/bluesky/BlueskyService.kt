@@ -2,6 +2,7 @@ package dev.dimension.flare.data.network.bluesky
 
 import com.atproto.server.GetServiceAuthQueryParams
 import dev.dimension.flare.common.UploadMedia
+import dev.dimension.flare.data.datasource.bluesky.kagariAcceptLabelers
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.network.ktorClient
 import dev.dimension.flare.data.platform.BlueskyCredential
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import sh.christian.ozone.BlueskyApi
 import sh.christian.ozone.XrpcBlueskyApi
 import sh.christian.ozone.api.Nsid
@@ -63,6 +66,7 @@ internal data class BlueskyService private constructor(
             install(KagariServiceProxyPlugin) {
                 labelerProxy = kagariLabelerProxy
                 feedGeneratorProxy = kagariFeedGeneratorProxy
+                acceptLabelers = accountKey?.let { key -> { kagariAcceptLabelers(key) } }
             }
             install(BlueskyAuthPlugin) {
                 this.baseUrlFlow = baseUrlFlow
@@ -122,9 +126,27 @@ internal data class BlueskyService private constructor(
 
     fun newBaseUrlService(baseUrl: String): BlueskyService = copy(baseUrlFlow = flowOf(baseUrl))
 
-    fun kagariForLabeler(did: String): BlueskyService = copy(kagariLabelerProxy = "$did#atproto_labeler")
+    private val kagariProxyMutex = Mutex()
+    private val kagariProxyServices = LinkedHashMap<String, BlueskyService>()
 
-    fun kagariForFeedGenerator(did: String): BlueskyService = copy(kagariFeedGeneratorProxy = "$did#bsky_fg")
+    private suspend fun kagariProxyService(
+        key: String,
+        create: () -> BlueskyService,
+    ): BlueskyService =
+        kagariProxyMutex.withLock {
+            val service = kagariProxyServices.remove(key) ?: create()
+            kagariProxyServices[key] = service
+            while (kagariProxyServices.size > KAGARI_MAX_PROXY_SERVICES) {
+                kagariProxyServices.remove(kagariProxyServices.keys.first())
+            }
+            service
+        }
+
+    suspend fun kagariForLabeler(did: String): BlueskyService =
+        kagariProxyService("labeler:$did") { copy(kagariLabelerProxy = "$did#atproto_labeler") }
+
+    suspend fun kagariForFeedGenerator(did: String): BlueskyService =
+        kagariProxyService("feed:$did") { copy(kagariFeedGeneratorProxy = "$did#bsky_fg") }
 }
 
 internal class AtprotoProxyPlugin {
@@ -170,3 +192,5 @@ private val BaseUrlPlugin =
             }
         }
     }
+
+private const val KAGARI_MAX_PROXY_SERVICES = 16

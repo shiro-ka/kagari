@@ -25,7 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -145,6 +147,7 @@ import dev.dimension.flare.ui.component.KagariActingAccountAvatar
 import dev.dimension.flare.ui.component.FlareDividerDefaults
 import dev.dimension.flare.ui.component.HorizontalDivider
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
+import dev.dimension.flare.ui.component.LocalKagariLinkLongPress
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
@@ -219,17 +222,18 @@ public fun CommonStatusComponent(
         PlatformTextStyle provides PlatformTheme.typography.postBody,
         PlatformContentColor provides StatusComponentDefaults.contentColor,
     ) {
-        val kagariMutedWord = item.kagariMutedWord
+        val kagariFilteredText = kagariFilteredText(item)
         var kagariRevealed by remember(item.statusKey) { mutableStateOf(false) }
-        if (kagariMutedWord != null && !kagariRevealed && !isDetail) {
-            KagariMutedWordPlaceholder(
-                word = kagariMutedWord,
+        if (kagariFilteredText != null && !kagariRevealed && !isDetail) {
+            KagariFilteredPlaceholder(
+                text = kagariFilteredText,
                 onShow = { kagariRevealed = true },
                 modifier = modifier,
             )
             return@CompositionLocalProvider
         }
         val uriHandler = LocalUriHandler.current
+        val pixivOpensPost = LocalGlobalAppearance.current.kagariPixivOpenPostOnMediaClick
         val openPostLabel = stringResource(Res.string.status_open_post)
         val appearanceSettings = LocalTimelineAppearance.current
         val isGalleryFallback = LocalEffectiveTimelineDisplayMode.current == TimelineDisplayMode.Gallery
@@ -529,6 +533,12 @@ public fun CommonStatusComponent(
                             modifier = Modifier.padding(top = topSpacing, bottom = bottomSpacing),
                         )
                     }
+                    if (item.kagariLabelBadges.isNotEmpty() && !isQuote) {
+                        KagariLabelBadges(
+                            badges = item.kagariLabelBadges,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                     val body = @Composable {
                         StatusContentComponent(
                             visibleContent = visibleContent,
@@ -540,7 +550,9 @@ public fun CommonStatusComponent(
                         )
                     }
                     if (isDetail) {
-                        SelectionContainer(content = body)
+                        SelectionContainer {
+                            CompositionLocalProvider(LocalKagariLinkLongPress provides null, content = body)
+                        }
                     } else {
                         body()
                     }
@@ -580,6 +592,7 @@ public fun CommonStatusComponent(
                             item.openMedia(
                                 index = index,
                                 launcher = uriHandler::openUri,
+                                pixivOpensPost = pixivOpensPost,
                             )
                         },
                     )
@@ -1591,6 +1604,7 @@ private fun ActionMenu.Item.Text.asString(): String =
                     ActionMenu.Item.Text.Localized.Type.KagariDetachQuote,
                     ActionMenu.Item.Text.Localized.Type.KagariReattachQuote,
                     ActionMenu.Item.Text.Localized.Type.KagariSendViaChat,
+                    ActionMenu.Item.Text.Localized.Type.KagariEditPost,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivBookmarkPublic,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivBookmarkPrivate,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivRemoveBookmark,
@@ -1599,6 +1613,7 @@ private fun ActionMenu.Item.Text.asString(): String =
                     ActionMenu.Item.Text.Localized.Type.KagariPixivFollowPrivate,
                     ActionMenu.Item.Text.Localized.Type.KagariPixivUnfollow,
                     ActionMenu.Item.Text.Localized.Type.KagariOpenInBrowser,
+                    ActionMenu.Item.Text.Localized.Type.KagariLabelerSettings,
                     ActionMenu.Item.Text.Localized.Type.KagariViewCount,
                     ActionMenu.Item.Text.Localized.Type.KagariShowMoreLikeThis,
                     ActionMenu.Item.Text.Localized.Type.KagariShowLessLikeThis,
@@ -1671,6 +1686,10 @@ private fun StatusContentComponent(
     var expanded by rememberSaveable {
         mutableStateOf(false)
     }
+    var keepFullText by remember { mutableStateOf(false) }
+    SideEffect {
+        if (expanded) keepFullText = true
+    }
     var overflowingTextIndexes by remember(visibleContent, effectiveMaxLines, expanded) {
         mutableStateOf(emptySet<Int>())
     }
@@ -1712,6 +1731,9 @@ private fun StatusContentComponent(
             }
         }
         AnimatedVisibility(visible = expanded || expandContentWarning || visibleContentWarning.all { it.isEmpty }) {
+            DisposableEffect(Unit) {
+                onDispose { keepFullText = false }
+            }
             Column(
                 modifier =
                     Modifier.padding(
@@ -1727,7 +1749,7 @@ private fun StatusContentComponent(
                 key(visibleContent, effectiveMaxLines) {
                     visibleContent.forEachIndexed { index, visibleText ->
                         if (!visibleText.isEmpty) {
-                            if (expanded || effectiveMaxLines == Int.MAX_VALUE) {
+                            if (expanded || keepFullText || effectiveMaxLines == Int.MAX_VALUE) {
                                 RichText(
                                     text = visibleText,
                                     modifier = Modifier.fillMaxWidth(),

@@ -18,12 +18,14 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.launch
 
 /**
  * Retrieving lists.
  * This presenter should be used for displaying lists.
  */
+@WebPresenter("allList")
 public class AllListPresenter(
     private val accountType: AccountType,
 ) : PresenterBase<AllListState>() {

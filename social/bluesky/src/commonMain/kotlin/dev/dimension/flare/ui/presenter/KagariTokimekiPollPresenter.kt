@@ -19,12 +19,26 @@ import dev.dimension.flare.ui.model.KagariEmbed
 import dev.dimension.flare.ui.model.KagariTokimekiPoll
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.takeSuccess
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 
+@WebPresenter(name = "kagariTokimekiPoll")
 public class KagariTokimekiPollPresenter(
     private val accountType: AccountType,
-    private val embed: KagariEmbed.TokimekiPoll,
+    did: String,
+    rkey: String,
+    url: String,
+    optionCount: Int?,
 ) : PresenterBase<KagariTokimekiPollState>() {
+    public constructor(accountType: AccountType, embed: KagariEmbed.TokimekiPoll) : this(
+        accountType,
+        embed.did,
+        embed.rkey,
+        embed.url,
+        embed.optionCount,
+    )
+
+    private val embed: KagariEmbed.TokimekiPoll = KagariEmbed.TokimekiPoll(did, rkey, url, optionCount)
     private val scope by koinInject<CoroutineScope>()
     private val accountService: AccountService by koinInject()
 
@@ -32,7 +46,7 @@ public class KagariTokimekiPollPresenter(
     override fun body(): KagariTokimekiPollState {
         val dataSource = accountService.rememberKagariBluesky(accountType)
         val server by produceState<UiState<KagariTokimekiPoll>>(UiState.Loading(), dataSource) {
-            val viewer = dataSource?.accountKey?.id ?: return@produceState
+            val viewer = dataSource?.accountKey ?: return@produceState
             value =
                 runCatching { KagariTokimekiPollClient.poll(embed.did, embed.rkey, embed.url, viewer) }
                     .getOrNull()
@@ -94,7 +108,7 @@ public class KagariTokimekiPollPresenter(
                         )
                     },
                 ) {
-                    source.kagariService().kagariTokimekiVote(source.accountKey, target.uri, target.cid, target.options[index].index)
+                    source.pdsService().kagariTokimekiVote(source.accountKey, target.uri, target.cid, target.options[index].index)
                 }
             }
 
@@ -121,7 +135,7 @@ public class KagariTokimekiPollPresenter(
                         )
                     },
                 ) {
-                    source.kagariService().kagariTokimekiUnvote(source.accountKey, voteUri)
+                    source.pdsService().kagariTokimekiUnvote(source.accountKey, voteUri)
                 }
             }
         }

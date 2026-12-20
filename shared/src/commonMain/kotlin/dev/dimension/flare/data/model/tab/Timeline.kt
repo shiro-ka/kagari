@@ -1,6 +1,7 @@
 package dev.dimension.flare.data.model.tab
 
 import androidx.compose.runtime.Immutable
+import dev.dimension.flare.data.datasource.microblog.KagariRealtimeSource
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
@@ -35,10 +36,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
@@ -847,6 +850,33 @@ internal class TimelineResolver(
                     .toSet()
             }
         }
+
+    private fun kagariHomeAccountKeys(item: UiTimelineTabItem): Set<MicroBlogKey> =
+        when (item) {
+            is UiSourceTimelineTabItem -> {
+                setOfNotNull(
+                    item.source
+                        ?.takeIf { it.specId == TimelineSpecIds.COMMON_HOME }
+                        ?.let(::resolveAccountKey),
+                )
+            }
+
+            is UiGroupTimelineTabItem -> {
+                item.children
+                    .filter { it.enabled }
+                    .flatMap(::kagariHomeAccountKeys)
+                    .toSet()
+            }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal fun kagariRealtimeSignal(item: UiTimelineTabItem): Flow<Unit> =
+        kagariHomeAccountKeys(item)
+            .map { key ->
+                accountService
+                    .accountServiceFlow(AccountType.Specific(key))
+                    .flatMapLatest { service -> (service as? KagariRealtimeSource)?.kagariHomeNewPosts() ?: emptyFlow() }
+            }.merge()
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun resolveAccountKey(source: TimelineSourceRef): MicroBlogKey? {

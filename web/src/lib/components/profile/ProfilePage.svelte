@@ -1,9 +1,14 @@
 <script lang="ts">
+    import VerifiedCheck from "./VerifiedCheck.svelte";
+    import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
+    import { appHref } from "$lib/routing";
     import { page } from "$app/state";
     import AppBackButton from "$lib/components/AppBackButton.svelte";
     import AppTopBar from "$lib/components/AppTopBar.svelte";
     import FaIcon from "$lib/components/FaIcon.svelte";
     import RichText from "$lib/components/RichText.svelte";
+    import ProfileListTabPanel from "$lib/components/profile/ProfileListTabPanel.svelte";
+    import ProfileMadoTabPanel from "$lib/components/profile/ProfileMadoTabPanel.svelte";
     import ProfileTimelineTabPanel from "$lib/components/profile/ProfileTimelineTabPanel.svelte";
     import TimelineLoadingPlaceholderList from "$lib/components/UiTimeline/TimelineLoadingPlaceholderList.svelte";
     import { useDeepLink } from "$lib/deeplink/deepLink.svelte";
@@ -73,7 +78,7 @@
                       lookupRouteKey,
                   )
                 : createEmptyUserLookupController(),
-        { ttlMs: Infinity },
+        { keepRecent: true },
     );
     const resolvedUserKey = $derived(
         routeUserMicroBlogKey ??
@@ -97,7 +102,7 @@
                 resolvedUserKey,
                 profilePresenterKey,
             ),
-        { ttlMs: Infinity },
+        { keepRecent: true },
     );
     const deepLink = useDeepLink();
     const hasCurrentProfileState = $derived(
@@ -109,11 +114,20 @@
             : null,
     );
     const profileActions = $derived(
-        hasResolvedProfileRoute && hasCurrentProfileState ? profileState.actions : [],
+        hasResolvedProfileRoute && hasCurrentProfileState ? deepLink.supportedMenu(profileState.actions) : [],
     );
-    const profileTabs = $derived<ProfileStateTab[]>(
+    type TimelineProfileTab = Extract<ProfileStateTab, { type: "Timeline" | "Media" }>;
+    type ShownProfileTab = Extract<ProfileStateTab, { type: "Timeline" | "Media" | "KagariList" | "KagariMado" }>;
+
+    const profileTabs = $derived<ShownProfileTab[]>(
         hasResolvedProfileRoute && hasCurrentProfileState && profileState.tabs.type === "Success"
-            ? profileState.tabs.data
+            ? profileState.tabs.data.filter(
+                  (tab): tab is ShownProfileTab =>
+                      tab.type === "Timeline" ||
+                      tab.type === "Media" ||
+                      tab.type === "KagariList" ||
+                      tab.type === "KagariMado",
+              )
             : [],
     );
     const selectedTab = $derived(
@@ -129,6 +143,26 @@
             hasCurrentProfileState &&
             profileState.isMe.type === "Success" &&
             !profileState.isMe.data,
+    );
+    const profileEditPlatform = $derived(
+        displayProfile?.platformIcon.type !== "Material"
+            ? null
+            : displayProfile.platformIcon.icon === "Bluesky"
+              ? "bluesky"
+              : displayProfile.platformIcon.icon === "X"
+                ? "twitter"
+                : null,
+    );
+    const canEditProfile = $derived(
+        hasProfileRoute &&
+            hasResolvedProfileRoute &&
+            hasCurrentProfileState &&
+            profileState.isMe.type === "Success" &&
+            profileState.isMe.data &&
+            profileEditPlatform !== null,
+    );
+    const profileEditHref = $derived(
+        appHref(`/${encodeURIComponent(routeAccountKey ?? "guest")}/profile-edit/${profileEditPlatform}`),
     );
     const profileError = $derived(
         hasProfileRoute &&
@@ -236,47 +270,6 @@
             close: controller.close,
         };
     }
-
-    function parseAccountType(value: string | null): AccountType {
-        if (!value || value === "guest") return { type: "Guest" };
-        if (value.startsWith("guest@")) {
-            return { type: "GuestHost", host: value.slice("guest@".length) };
-        }
-        return { type: "Specific", accountKey: parseMicroBlogKey(value) };
-    }
-
-    function parseMicroBlogKey(value: string): MicroBlogKey {
-        let escaping = false;
-        let idFinished = false;
-        let id = "";
-        let host = "";
-
-        for (const char of value) {
-            if (escaping) {
-                if (idFinished) host += char;
-                else id += char;
-                escaping = false;
-                continue;
-            }
-
-            if (char === "\\") {
-                escaping = true;
-                continue;
-            }
-
-            if (char === "@" && !idFinished) {
-                idFinished = true;
-                continue;
-            }
-
-            if (char === ",") break;
-
-            if (idFinished) host += char;
-            else id += char;
-        }
-
-        return { id, host };
-    }
     const followButtonOutlined = $derived(
         followButtonState?.type === "Following" ||
             followButtonState?.type === "Requested",
@@ -318,14 +311,20 @@
         return user.name.innerText || user.handle.display;
     }
 
-    function profileStats(user: UiProfile) {
+    function profileStats(user: UiProfile): { label: string; value: string; href?: string }[] {
+        const userPath = `/${encodeURIComponent(routeAccountKey ?? "guest")}/profile/${encodeURIComponent(formatMicroBlogKey(user.key))}`;
         return [
             { label: m.profileStatPosts(), value: user.matrices.statusesCountHumanized },
             {
                 label: m.profileStatFollowing(),
                 value: user.matrices.followsCountHumanized,
+                href: appHref(`${userPath}/following`),
             },
-            { label: m.profileStatFollowers(), value: user.matrices.fansCountHumanized },
+            {
+                label: m.profileStatFollowers(),
+                value: user.matrices.fansCountHumanized,
+                href: appHref(`${userPath}/fans`),
+            },
         ];
     }
 
@@ -337,7 +336,7 @@
         return localizedUiText(tab.name);
     }
 
-    function timelinePresenterForTab(tab: ProfileStateTab): TimelinePresenter {
+    function timelinePresenterForTab(tab: TimelineProfileTab): TimelinePresenter {
         return tab.type === "Media"
             ? tab.presenter.getMediaTimelinePresenter()
             : tab.presenter;
@@ -430,12 +429,13 @@
         }
     }
 
-    function profileMarkIcon(mark: UiProfileMark): string {
+    function profileMarkIcon(mark: UiProfileMark, marks: UiProfileMark[]): string {
         switch (mark) {
             case "Cat":
                 return "Cat";
             case "Verified":
-                return "Verified";
+            case "KagariTrustedVerifier":
+                return marks.includes("KagariTrustedVerifier") ? "KagariTrustedVerifier" : "Verified";
             case "Locked":
                 return "Lock";
             case "Bot":
@@ -448,6 +448,7 @@
             case "Cat":
                 return m.profileMarkCat();
             case "Verified":
+            case "KagariTrustedVerifier":
                 return m.profileMarkVerified();
             case "Locked":
                 return m.profileMarkLocked();
@@ -460,7 +461,7 @@
 <svelte:head>
     <title
         >{displayProfile ? profileNameText(displayProfile) : m.profileTitle()} |
-        Flare</title
+        kagari</title
     >
 </svelte:head>
 
@@ -589,6 +590,8 @@
                                 {/if}
                             </div>
                         {/if}
+                    {:else if canEditProfile}
+                        <a class="btn btn-sm btn-outline rounded-box" href={profileEditHref}>{m.kagariProfileEditTitle()}</a>
                     {/if}
                 </div>
             </div>
@@ -609,13 +612,14 @@
                         </div>
                         <div class="profile-handle-row">
                             <span>{displayProfile.handle.display}</span>
-                            {#each displayProfile.mark as mark}
+                            <VerifiedCheck marks={displayProfile.mark} size={13} />
+                            {#each displayProfile.mark.filter((mark) => mark !== "KagariTrustedVerifier" && mark !== "Verified") as mark}
                                 <span
                                     class="profile-mark"
                                     title={profileMarkLabel(mark)}
                                 >
                                     <FaIcon
-                                        name={profileMarkIcon(mark)}
+                                        name={profileMarkIcon(mark, displayProfile.mark)}
                                         size={13}
                                     />
                                 </span>
@@ -635,10 +639,17 @@
 
                 <div class="profile-stats">
                     {#each profileStats(displayProfile) as stat (stat.label)}
-                        <button class="stat-button" type="button">
-                            <strong>{stat.value}</strong>
-                            <span>{stat.label}</span>
-                        </button>
+                        {#if stat.href}
+                            <a class="stat-button" href={stat.href}>
+                                <strong>{stat.value}</strong>
+                                <span>{stat.label}</span>
+                            </a>
+                        {:else}
+                            <div class="stat-button">
+                                <strong>{stat.value}</strong>
+                                <span>{stat.label}</span>
+                            </div>
+                        {/if}
                     {/each}
                 </div>
             </div>
@@ -707,12 +718,27 @@
             {@const selectedTabIndex = profileTabs.indexOf(selectedTab)}
             {@const selectedTabKey = profileTabId(selectedTab, selectedTabIndex)}
             {#key `${profilePresenterKey}:${selectedTabKey}`}
-                {@const tabPresenter = timelinePresenterForTab(selectedTab)}
-                <ProfileTimelineTabPanel
-                    presenter={tabPresenter}
-                    profileKey={profilePresenterKey}
-                    tabKey={selectedTabKey}
-                />
+                {#if selectedTab.type === "KagariList"}
+                    <ProfileListTabPanel
+                        presenter={selectedTab.presenter}
+                        profileKey={profilePresenterKey}
+                        tabKey={selectedTabKey}
+                        routeAccountKey={routeAccountKey ?? "guest"}
+                    />
+                {:else if selectedTab.type === "KagariMado"}
+                    <ProfileMadoTabPanel
+                        presenter={selectedTab.presenter}
+                        profileKey={profilePresenterKey}
+                        tabKey={selectedTabKey}
+                    />
+                {:else}
+                    {@const tabPresenter = timelinePresenterForTab(selectedTab)}
+                    <ProfileTimelineTabPanel
+                        presenter={tabPresenter}
+                        profileKey={profilePresenterKey}
+                        tabKey={selectedTabKey}
+                    />
+                {/if}
             {/key}
         {:else}
             <TimelineLoadingPlaceholderList />
@@ -908,10 +934,6 @@
         line-height: 1;
     }
 
-    .profile-mark[title="Verified"] {
-        color: var(--color-primary);
-    }
-
     .profile-description {
         min-width: 0;
         margin: 0;
@@ -939,9 +961,12 @@
         border: 0;
         background: transparent;
         color: inherit;
-        cursor: pointer;
         padding: 0.25rem 0;
         text-align: left;
+    }
+
+    a.stat-button {
+        cursor: pointer;
     }
 
     .stat-button strong {

@@ -2,14 +2,14 @@
 	import { appHref } from '$lib/routing';
 	import { createHomeTimelineWithTabsPresenterController } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import { tick } from 'svelte';
-	import type {
-		IconType,
-		UiTimelineTabItem,
-		UiText,
-	} from '@flare/web-presenters/homeTimelineWithTabs.svelte';
+	import type { UiText } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import HomeDeck from '$lib/components/home/HomeDeck.svelte';
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
+	import LoginExtendBanner from '$lib/components/login/LoginExtendBanner.svelte';
+	import { tabIconName, tabImageSource } from '$lib/components/home/homeTabIcon';
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { localizedUiText } from '$lib/i18n/uiStrings';
 	import { m } from '$lib/paraglide/messages.js';
 	import TimelineLoadingPlaceholderList from '$lib/components/UiTimeline/TimelineLoadingPlaceholderList.svelte';
@@ -106,33 +106,33 @@
 		return localizedUiText(title);
 	}
 
-	function tabIconName(tab: UiTimelineTabItem): string {
-		switch (tab.icon.type) {
-			case 'Material':
-				return tab.icon.icon;
-			case 'Mixed':
-				return tab.icon.icon;
-			default:
-				return 'List';
-		}
-	}
-
-	function tabImageSource(icon: IconType): string | null {
-		switch (icon.type) {
-			case 'Url':
-				return icon.url;
-			case 'FavIcon':
-				return `https://icons.duckduckgo.com/ip3/${icon.host}.ico`;
-			default:
-				return null;
-		}
-	}
-
 	function refreshSelectedTimeline(): void {
 		refreshRequestId += 1;
 	}
 </script>
 
+{#if deckLayout.active}
+	<div class="home-deck-page">
+		<LoginExtendBanner />
+		{#if homeTimeline.tabState.type === 'Error'}
+			<div class="home-state">
+				<div class="alert alert-error">
+					<span>{homeTimeline.tabState.message ?? m.timelineUnableToLoadTabs()}</span>
+				</div>
+			</div>
+		{:else if homeTimeline.tabState.type === 'Success' && tabs.length === 0}
+			<div class="home-empty">{m.timelineNoTimelines()}</div>
+		{:else if homeTimeline.tabState.type === 'Success'}
+			<HomeDeck
+				{tabs}
+				appearanceFor={(tab) =>
+					timelineAppearance ? homeTimeline.resolveAppearance(tab, timelineAppearance) : null}
+			/>
+		{:else}
+			<TimelineLoadingPlaceholderList />
+		{/if}
+	</div>
+{:else}
 <div class="home-page">
 	<AppTopBar>
 		{#snippet start()}
@@ -222,6 +222,8 @@
 		{/snippet}
 	</AppTopBar>
 
+	<LoginExtendBanner />
+
 	<section class="home-content">
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
@@ -235,8 +237,10 @@
 			{#key selectedTab.id}
 				<HomeTimelineTabPanel
 					tab={selectedTab}
+					home
 					appearance={selectedTabAppearance}
 					{refreshRequestId}
+					autoRefresh
 					onRefreshingChange={(isRefreshing) => {
 						selectedTimelineRefreshing = isRefreshing;
 					}}
@@ -247,11 +251,19 @@
 		{/if}
 	</section>
 </div>
+{/if}
 
 <style>
-	.home-page {
+	.home-deck-page {
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
+		height: 100vh;
+		min-width: 0;
+	}
+
+	.home-page {
+		display: grid;
+		grid-template-rows: auto auto minmax(0, 1fr);
 		min-height: 100vh;
 		min-width: 0;
 	}
@@ -332,6 +344,10 @@
 	}
 
 	@media (max-width: 760px) {
+		.home-deck-page {
+			height: calc(100vh - 4rem);
+		}
+
 		.home-page {
 			min-height: calc(100vh - 4rem);
 		}

@@ -4,14 +4,30 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import AiConfigHeadersSetting from '$lib/components/settings/AiConfigHeadersSetting.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { createHostAccessGate, requestHostAccess, type HostAccessGate } from '$lib/extension/hostAccess.svelte';
 	import {
 		createAiConfigPresenter,
+		type AgentOpenAIApi,
 		type AiReasoningEffortOption,
 		type AiTypeOption,
 	} from '@flare/web-presenters/aiConfig.svelte';
 
 	const baseAi = createAiConfigPresenter(false);
+
 	const agentAi = createAiConfigPresenter(true);
+	const baseAiAccess = createHostAccessGate(() => (baseAi.aiType === 'OpenAI' ? baseAi.openAIServerUrl : null));
+	const agentAiAccess = createHostAccessGate(() =>
+		agentAi.aiType === 'OpenAI' && !agentAi.useSharedConfig ? agentAi.openAIServerUrl : null
+	);
+
+	function setServerUrl(target: typeof baseAi, value: string): void {
+		target.setOpenAIServerUrl(value);
+		if (value.trim()) void requestHostAccess(value.trim());
+	}
+
+	function hostAccess(target: typeof baseAi): HostAccessGate {
+		return target === baseAi ? baseAiAccess : agentAiAccess;
+	}
 
 	function checked(event: Event): boolean {
 		return (event.currentTarget as HTMLInputElement).checked;
@@ -27,6 +43,17 @@
 
 	function aiTypeLabel(value: AiTypeOption): string {
 		return value === 'OnDevice' ? m.settingsAiTypeOnDevice() : m.settingsAiTypeOpenAI();
+	}
+
+	function agentApiLabel(value: AgentOpenAIApi): string {
+		switch (value) {
+			case 'Responses':
+				return 'Responses';
+			case 'ChatCompletions':
+				return 'Chat Completions';
+			default:
+				return m.settingsAiAgentApiAuto();
+		}
 	}
 
 	function reasoningLabel(value: AiReasoningEffortOption): string {
@@ -49,10 +76,12 @@
 				return m.settingsAiReasoningDefault();
 		}
 	}
+
+	let contextWindowDraft = $state<string | null>(null);
 </script>
 
 <svelte:head>
-	<title>{m.settingsAiConfigTitle()} | Flare</title>
+	<title>{m.settingsAiConfigTitle()} | kagari</title>
 </svelte:head>
 
 <div class="settings-subpage bg-base-200">
@@ -89,6 +118,18 @@
 									onchange={(event) => ai.setUseSharedConfig(checked(event))}
 								/>
 							</label>
+							<div class="list-row setting-row title-only-row compact-row">
+								<span class="setting-title">{m.settingsAiAgentApi()}</span>
+								<select
+									class="select select-sm w-48 max-w-full"
+									value={ai.agentOpenAIApi}
+									onchange={(event) => ai.setAgentOpenAIApi(selectValue<AgentOpenAIApi>(event))}
+								>
+									{#each ai.supportedAgentOpenAIApis as api}
+										<option value={api}>{agentApiLabel(api)}</option>
+									{/each}
+								</select>
+							</div>
 						</div>
 					</section>
 				{/if}
@@ -123,7 +164,7 @@
 										type="url"
 										list={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}
 										value={ai.openAIServerUrl}
-										onchange={(event) => ai.setOpenAIServerUrl(textValue(event))}
+										onchange={(event) => setServerUrl(ai, textValue(event))}
 									/>
 									<datalist id={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}>
 										{#each ai.serverSuggestions as suggestion}
@@ -131,6 +172,16 @@
 										{/each}
 									</datalist>
 								</label>
+
+								{#if hostAccess(ai).needed}
+									<div class="alert">
+										<FaIcon name="Lock" size={18} />
+										<span>{m.settingsAiHostAccess()}</span>
+										<button class="btn btn-sm btn-primary" type="button" onclick={() => void hostAccess(ai).allow()}>
+											{m.kagariRssHostAccessAllow()}
+										</button>
+									</div>
+								{/if}
 
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiApiKey()}</span>
@@ -176,6 +227,26 @@
 										{/each}
 									</select>
 								</div>
+
+								<label class="form-control">
+									<span class="label-text">{m.settingsAiContextWindow()}</span>
+									<input
+										class="input input-bordered w-full"
+										class:input-error={!ai.isValidOpenAIContextWindow(contextWindowDraft ?? ai.openAIContextWindow)}
+										type="text"
+										inputmode="numeric"
+										placeholder="8192"
+										value={contextWindowDraft ?? ai.openAIContextWindow}
+										oninput={(event) => (contextWindowDraft = textValue(event))}
+										onchange={(event) => {
+											const value = textValue(event);
+											if (!ai.isValidOpenAIContextWindow(value)) return;
+											ai.setOpenAIContextWindow(value);
+											contextWindowDraft = null;
+										}}
+									/>
+									<span class="label-text-alt context-window-hint">{m.settingsAiContextWindowHint()}</span>
+								</label>
 
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiExtraBody()}</span>

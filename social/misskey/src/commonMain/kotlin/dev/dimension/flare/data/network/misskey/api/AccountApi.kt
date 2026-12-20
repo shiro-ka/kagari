@@ -21,6 +21,8 @@ import dev.dimension.flare.data.network.misskey.api.model.IPageLikes200ResponseI
 import dev.dimension.flare.data.network.misskey.api.model.IPinRequest
 import dev.dimension.flare.data.network.misskey.api.model.IReadAnnouncementRequest
 import dev.dimension.flare.data.network.misskey.api.model.IUpdateRequest
+import dev.dimension.flare.data.network.misskey.api.model.KagariEmptyRequest
+import dev.dimension.flare.data.network.misskey.api.model.KagariUnreadNotifications
 import dev.dimension.flare.data.network.misskey.api.model.MeDetailed
 import dev.dimension.flare.data.network.misskey.api.model.MuteCreateRequest
 import dev.dimension.flare.data.network.misskey.api.model.Muting
@@ -656,4 +658,9 @@ internal interface AccountApi {
     suspend fun usersUpdateMemo(
         @Body usersUpdateMemoRequest: UsersUpdateMemoRequest,
     ): Unit
+
+    @POST("i")
+    suspend fun kagariUnreadNotifications(
+        @Body body: KagariEmptyRequest = KagariEmptyRequest(),
+    ): KagariUnreadNotifications
 }

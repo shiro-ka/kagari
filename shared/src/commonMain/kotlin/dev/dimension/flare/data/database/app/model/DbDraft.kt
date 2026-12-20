@@ -31,7 +31,25 @@ internal data class DraftContent(
     val replyRestriction: ComposeReplyRestriction? = null,
     val kagariNoLinkCard: Boolean = false,
     val kagariTokimekiPoll: DraftKagariTokimekiPoll? = null,
+    val kagariThread: List<DraftKagariThreadPost> = emptyList(),
+    val kagariThreadPosted: Map<String, DraftKagariThreadPosted> = emptyMap(),
 ) {
+    @Serializable
+    data class DraftKagariThreadPost(
+        val text: String,
+        val language: List<String>,
+        val sensitive: Boolean = false,
+        val spoilerText: String? = null,
+        val noLinkCard: Boolean = false,
+        val mediaCount: Int = 0,
+    )
+
+    @Serializable
+    data class DraftKagariThreadPosted(
+        val next: Int,
+        val posted: dev.dimension.flare.data.datasource.microblog.KagariPostedRef,
+    )
+
     @Serializable
     data class DraftPoll(
         val options: List<String>,

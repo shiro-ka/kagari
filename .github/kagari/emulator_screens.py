@@ -92,6 +92,12 @@ def account_menu(item, name):
         return False
     time.sleep(2)
     record(f"{name}-menu")
+    if not e.tap("モデレーション", timeout=5, exact=True):
+        return False
+    time.sleep(6)
+    record(f"{name}-moderation")
+    if item is None:
+        return True
     if not e.tap(item, timeout=5, exact=True):
         return False
     time.sleep(6)
@@ -133,6 +139,14 @@ def muted_words():
                     record("muted-words-removed")
 
 
+def moderation():
+    if not account_menu(None, "moderation"):
+        return
+    e.adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+    time.sleep(2)
+    record("moderation-scrolled")
+
+
 def moderation_lists():
     if account_menu("ミュートしたアカウント", "muted-accounts"):
         reset_home()
@@ -162,13 +176,42 @@ def direct_messages():
     record("dm-conversation")
 
 
+def compose_full_screen():
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    record("compose-dialog")
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
+    if not open_drawer():
+        return
+    if not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    if not e.tap("画面の作り", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("settings-frame")
+    if not e.tap("投稿画面を全画面で開く", timeout=5, exact=True):
+        return
+    time.sleep(2)
+    record("settings-frame-on")
+    reset_home()
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    record("compose-full-screen")
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
+
+
 def main():
     os.makedirs(e.OUT, exist_ok=True)
     e.adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (notifications, profile_tabs, muted_words, moderation_lists, direct_messages):
+    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages):
         try:
             step()
         except Exception as error:

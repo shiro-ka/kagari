@@ -15,6 +15,7 @@ public data class UiDraft(
     val accounts: ImmutableList<UiDraftAccount>,
     val data: ComposeData,
     val medias: ImmutableList<UiDraftMedia>,
+    val kagariThreadMediaCounts: ImmutableList<Int> = kotlinx.collections.immutable.persistentListOf(),
 )
 
 @Immutable

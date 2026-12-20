@@ -142,10 +142,11 @@ internal fun StatusMediaComponent(
         } else {
             null
         }
-    var hideSensitive by remember(appearanceSettings.showSensitiveContent) {
-        mutableStateOf(sensitive && !appearanceSettings.showSensitiveContent)
+    val coverSensitive = sensitive && (!appearanceSettings.showSensitiveContent || post.kagariLabelSensitive)
+    var hideSensitive by remember(coverSensitive) {
+        mutableStateOf(coverSensitive)
     }
-    val showSensitiveButton = sensitive && !appearanceSettings.showSensitiveContent
+    val showSensitiveButton = coverSensitive
     val usesCarousel =
         allowCarousel &&
             appearanceSettings.mediaLayout == TimelineMediaLayout.Carousel &&
@@ -356,7 +357,10 @@ internal fun StatusMediaComponent(
                                         .mediaBadgePadding(horizontal = 16.dp, vertical = 16.dp),
                             ) {
                                 PlatformText(
-                                    text = stringResource(Res.string.status_sensitive_media),
+                                    text =
+                                        post.kagariMediaLabel?.let {
+                                            kagariWithLabeler(kagariLabelWarningText(it), post.kagariMediaLabelBy)
+                                        } ?: stringResource(Res.string.status_sensitive_media),
                                 )
                             }
                         } else {

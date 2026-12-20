@@ -105,6 +105,20 @@ public class ListMemberHandler(
             .getListMemberKeysFlow(MicroBlogKey(listId, accountKey.host))
             .map { it.toSet() }
 
+    public suspend fun kagariReplaceMembers(
+        listId: String,
+        members: List<UiProfile>,
+    ) {
+        val listKey = MicroBlogKey(listId, accountKey.host)
+        database.connect {
+            database.listDao().deleteMembersByListKey(listKey)
+            database.upsertUsers(members.map { it.toDbUser() })
+            database.listDao().insertAllMember(
+                members.map { DbListMember(listKey = listKey, memberKey = it.key) },
+            )
+        }
+    }
+
     public suspend fun addMember(
         listId: String,
         userKey: MicroBlogKey,

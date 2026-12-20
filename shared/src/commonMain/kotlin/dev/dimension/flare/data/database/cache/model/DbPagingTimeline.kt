@@ -9,9 +9,11 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Relation
 import dev.dimension.flare.common.decodeProtobuf
 import dev.dimension.flare.common.encodeProtobuf
+import dev.dimension.flare.data.datasource.microblog.ActionMenu
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.ui.model.UiTimelineV2
+import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -37,6 +39,8 @@ internal data class DbPagingTimeline(
     val presentationReferenceSignature: String = "",
     val contentRevision: Long = 0,
     val notificationKey: MicroBlogKey? = null,
+    @ColumnInfo(typeAffinity = ColumnInfo.BLOB)
+    val kagariRowActions: KagariTimelineRowActions? = null,
     @PrimaryKey
     val _id: String = createId(pagingKey, statusId),
 ) {
@@ -175,6 +179,11 @@ internal data class DbStatusWithReference(
     val references: List<DbStatusReferenceWithStatus>,
 )
 
+@Serializable
+internal data class KagariTimelineRowActions(
+    val actions: List<ActionMenu>,
+)
+
 internal class StatusConverter {
     @ColumnTypeConverter
     fun fromReferenceType(value: ReferenceType): String = value.name
@@ -193,6 +202,12 @@ internal class StatusConverter {
 
     @ColumnTypeConverter
     fun toTimelineMessage(value: ByteArray?): UiTimelineV2.Message? = value?.decodeProtobuf<UiTimelineV2.Message>()
+
+    @ColumnTypeConverter
+    fun fromKagariTimelineRowActions(value: KagariTimelineRowActions?): ByteArray? = value?.encodeProtobuf<KagariTimelineRowActions>()
+
+    @ColumnTypeConverter
+    fun toKagariTimelineRowActions(value: ByteArray?): KagariTimelineRowActions? = value?.decodeProtobuf<KagariTimelineRowActions>()
 
     @ColumnTypeConverter
     fun fromTimestamp(value: Instant): Long = value.toEpochMilliseconds()

@@ -51,7 +51,7 @@ internal class TagTimelineRemoteMediator(
                                     tag = tag,
                                 ),
                         ),
-                ).body()
+                ).requireSuccess().body()
                 ?.data
                 ?.home
                 ?.homeTimelineUrt

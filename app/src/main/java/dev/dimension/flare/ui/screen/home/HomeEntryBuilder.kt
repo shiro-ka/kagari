@@ -43,6 +43,9 @@ internal fun EntryProviderScope<NavKey>.homeEntryBuilder(
             toSettings = {
                 navigate(Route.Settings.Main)
             },
+            toRelogin = {
+                navigate(Route.ServiceSelect.Relogin(it))
+            },
         )
     }
     entry<Route.TimelinePage> { args ->
@@ -107,6 +110,9 @@ internal fun EntryProviderScope<NavKey>.homeEntryBuilder(
             },
             toSearchTabSettings = {
                 navigate(Route.KagariSearchTabSettings)
+            },
+            onPostWithTag = { tag ->
+                navigate(kagariPostWithTagRoute(tag))
             },
         )
     }

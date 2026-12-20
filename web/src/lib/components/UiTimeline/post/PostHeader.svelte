@@ -1,4 +1,5 @@
 <script lang="ts">
+	import VerifiedCheck from '$lib/components/profile/VerifiedCheck.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import PlatformIcon from '$lib/components/PlatformIcon.svelte';
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
@@ -59,6 +60,7 @@
 				<button class="identity-line identity-button" type="button" onclick={performUserClick}>
 					<span class="name-row">
 						<RichText text={post.user.name} className="post-user-name" maxLines={1} />
+						<VerifiedCheck marks={post.user.mark} />
 					</span>
 					<span class="handle">{post.authorSubtitle}</span>
 				</button>
@@ -66,6 +68,7 @@
 				<div class="identity-line">
 					<span class="name-row">
 						<RichText text={post.user.name} className="post-user-name" maxLines={1} />
+						<VerifiedCheck marks={post.user.mark} />
 					</span>
 					<span class="handle">{post.authorSubtitle}</span>
 				</div>

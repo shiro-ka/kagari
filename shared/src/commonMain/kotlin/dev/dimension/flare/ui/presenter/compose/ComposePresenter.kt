@@ -7,20 +7,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import dev.dimension.flare.common.FileType
 import dev.dimension.flare.common.combineLatestFlowLists
+import dev.dimension.flare.common.isWebPlatform
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
 import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeReplyRestriction
 import dev.dimension.flare.data.datasource.microblog.ComposeType
+import dev.dimension.flare.data.datasource.microblog.InteractionGate
+import dev.dimension.flare.data.datasource.microblog.KagariLinkCardPreview
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.accountKeyOrNull
 import dev.dimension.flare.data.datasource.microblog.accountProfileFlow
 import dev.dimension.flare.data.datasource.microblog.capabilities
+import dev.dimension.flare.data.datasource.microblog.kagariThreadItems
 import dev.dimension.flare.data.datastore.AppDataStore
+import dev.dimension.flare.data.io.FileStorage
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.data.repository.accountServiceFlow
@@ -37,6 +44,8 @@ import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.EmojiData
 import dev.dimension.flare.ui.model.UiAccount
 import dev.dimension.flare.ui.model.UiDraft
+import dev.dimension.flare.ui.model.UiDraftMedia
+import dev.dimension.flare.ui.model.UiDraftMediaType
 import dev.dimension.flare.ui.model.UiEmoji
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.UiState
@@ -60,6 +69,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -73,6 +83,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okio.Path.Companion.toPath
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -88,6 +99,7 @@ public class ComposePresenter(
     private val appDataStore: AppDataStore by koinInject()
     private val restoreDraftUseCase: RestoreDraftUseCase by koinInject()
     private val draftRepository: DraftRepository by koinInject()
+    private val fileStorage: FileStorage by koinInject()
     private val ioScope: CoroutineScope by koinInject()
     private val platformRegistry: PlatformRegistry by koinInject()
     private val shouldPersistSelectedAccounts: Boolean =
@@ -297,6 +309,10 @@ public class ComposePresenter(
         MutableStateFlow("")
     }
 
+    private val kagariThreadOtherContentFlow by lazy {
+        MutableStateFlow(false)
+    }
+
     private val mediaMimeTypesFlow by lazy {
         MutableStateFlow<List<String>>(emptyList())
     }
@@ -333,9 +349,10 @@ public class ComposePresenter(
             textCheckFlow,
             selectedComposeAccountKeysFlow,
             composeConfigFlow,
-        ) { contentValid, check, selectedAccountKeys, composeConfig ->
+            kagariThreadOtherContentFlow,
+        ) { contentValid, check, selectedAccountKeys, composeConfig, threadOtherContent ->
             selectedAccountKeys.isNotEmpty() &&
-                contentValid &&
+                (contentValid || threadOtherContent) &&
                 check?.isValid != false &&
                 composeConfig.visibility?.allVisibilities?.isNotEmpty() != false
         }
@@ -443,6 +460,64 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
+        val directSentAccounts = remember { mutableSetOf<MicroBlogKey>() }
+        val directThreadProgress = remember { mutableMapOf<MicroBlogKey, Pair<Int, KagariPostedRef>>() }
+        var webDraftSavePhase by remember {
+            mutableStateOf(ComposeDraftSavePhase.Idle)
+        }
+        val webLoadedDraftJson by produceState<String?>(null, loadedDraftState) {
+            value =
+                if (isWebPlatform) {
+                    (loadedDraftState as? UiState.Success)?.data?.let { draft ->
+                        runCatching { encodeWebLoadedDraft(draft) }.getOrNull()
+                    }
+                } else {
+                    null
+                }
+        }
+        var kagariMentionCandidates by remember {
+            mutableStateOf<ImmutableList<UiProfile>>(persistentListOf())
+        }
+        var kagariLinkCardPreview by remember {
+            mutableStateOf<KagariLinkCardPreview?>(null)
+        }
+        val kagariComposeConfig = composeConfig.takeSuccess()
+        val kagariGateConfig = kagariComposeConfig?.interactionGate
+        var kagariDefaultGate by remember(kagariGateConfig) {
+            mutableStateOf(kagariGateConfig?.cachedDefault())
+        }
+        var kagariDefaultGateLoading by remember(kagariGateConfig) {
+            mutableStateOf(kagariGateConfig != null && kagariDefaultGate == null)
+        }
+        var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        LaunchedEffect(kagariGateConfig) {
+            val config = kagariGateConfig ?: return@LaunchedEffect
+            for (attempt in 0 until 3) {
+                val loaded = runCatching { config.loadDefault() }.getOrNull()
+                if (loaded != null) {
+                    kagariDefaultGate = loaded
+                    kagariDefaultGateLoading = false
+                    return@LaunchedEffect
+                }
+                delay(1500L * (attempt + 1))
+            }
+            kagariDefaultGateLoading = false
+            if (kagariDefaultGate == null) kagariDefaultGateFailed = true
+        }
+        val kagariText by textFlow.collectAsState()
+        val kagariComposeLinks = kagariComposeConfig?.kagariComposeLinks
+        val kagariLinkHighlights =
+            remember(kagariText, kagariComposeLinks) {
+                kagariComposeLinks
+                    ?.highlights(kagariText)
+                    ?.flatMap { listOf(it.first, it.last + 1) }
+                    .orEmpty()
+                    .toImmutableList()
+            }
+        val kagariFirstLink =
+            remember(kagariText, kagariComposeLinks) {
+                kagariComposeLinks?.firstLink(kagariText)
+            }
         if (draftGroupId != null) {
             LaunchedEffect(Unit) {
                 selectedAccountsKeyFlow.value = persistentListOf()
@@ -616,6 +691,19 @@ public class ComposePresenter(
             visibility = visibilityState.takeSuccess()?.visibility,
             allVisibilities = visibilityState.takeSuccess()?.allVisibilities ?: persistentListOf(),
             replyRestriction = replyRestriction.takeIf { composeConfig.takeSuccess()?.canRestrictReplies == true },
+            kagariInteractionGateEnabled = kagariGateConfig != null,
+            kagariDefaultGateJson = kagariDefaultGate?.let { webComposeKagariOptionsJson.encodeToString(it) },
+            kagariDefaultGateLoading = kagariDefaultGateLoading,
+            kagariDefaultGateFailed = kagariDefaultGateFailed,
+            kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
+            kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
+            kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
+            kagariMentionSearchEnabled = kagariComposeConfig?.kagariMentionSearch != null,
+            kagariLinkCardEnabled = kagariComposeConfig?.kagariComposeLinks != null,
+            kagariMentionCandidates = kagariMentionCandidates,
+            kagariLinkCardPreview = kagariLinkCardPreview,
+            kagariLinkHighlights = kagariLinkHighlights,
+            kagariFirstLink = kagariFirstLink,
         ) {
             override fun setVisibility(value: UiTimelineV2.Post.Visibility) {
                 selection.setVisibility(value)
@@ -658,10 +746,12 @@ public class ComposePresenter(
                 pollExpiredAfter: Long,
                 pollMultiple: Boolean,
                 mediaItemsJson: String,
+                kagariOptionsJson: String,
             ) {
                 if (directSendState.phase == ComposeDirectSendPhase.Sending) {
                     return
                 }
+                directSendState = ComposeDirectSendState.sending(current = 0, max = accountKeys.size)
                 scope.launch {
                     val selectedAccounts =
                         if (accountKeys.isNotEmpty()) {
@@ -678,35 +768,52 @@ public class ComposePresenter(
                     }
 
                     val data =
-                        ComposeData(
-                            content = content,
-                            visibility = visibility,
-                            language = language.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: listOf("en"),
-                            medias = decodeWebComposeMedia(mediaItemsJson),
-                            sensitive = sensitive,
-                            spoilerText = spoilerText,
-                            localOnly = localOnly,
-                            referenceStatus =
-                                activeStatusFlow.value?.let {
-                                    ComposeData.ReferenceStatus(it)
-                                },
-                            poll =
-                                pollOptionsText
-                                    .lines()
-                                    .map { it.trim() }
-                                    .filter { it.isNotEmpty() }
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.let {
-                                        ComposeData.Poll(
-                                            options = it,
-                                            expiredAfter = pollExpiredAfter,
-                                            multiple = pollMultiple,
-                                        )
-                                    },
-                        )
+                        runCatching {
+                            webComposeData(
+                                content = content,
+                                visibility = visibility,
+                                language = language,
+                                sensitive = sensitive,
+                                spoilerText = spoilerText,
+                                localOnly = localOnly,
+                                pollOptionsText = pollOptionsText,
+                                pollExpiredAfter = pollExpiredAfter,
+                                pollMultiple = pollMultiple,
+                                mediaItemsJson = mediaItemsJson,
+                                kagariOptionsJson = kagariOptionsJson,
+                            )
+                        }.getOrElse {
+                            directSendState =
+                                ComposeDirectSendState.error(
+                                    message = "Unable to read the post settings.",
+                                )
+                            return@launch
+                        }
 
-                    val max = selectedAccounts.size
-                    var current = 0
+                    val threadItems =
+                        runCatching { webComposeThreadItems(data, kagariOptionsJson) }.getOrElse {
+                            directSendState =
+                                ComposeDirectSendState.error(
+                                    message = "Unable to read the post settings.",
+                                )
+                            return@launch
+                        }
+                    val pendingAccounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts }
+                    if (threadItems.size > 1) {
+                        val unsupported = pendingAccounts.filterNot { accountRepository.kagariSupportsThread(it) }
+                        if (unsupported.isNotEmpty()) {
+                            directSendState =
+                                ComposeDirectSendState.error(
+                                    message = "This account does not support threads.",
+                                )
+                            return@launch
+                        }
+                    }
+                    val perAccount = threadItems.size
+                    val max = selectedAccounts.size * perAccount
+                    var current =
+                        (selectedAccounts.size - pendingAccounts.size) * perAccount +
+                            pendingAccounts.sumOf { directThreadProgress[it.accountKey]?.first ?: 0 }
                     directSendState = ComposeDirectSendState.sending(current = current, max = max)
                     runCatching {
                         appDataStore.composeConfigData.updateData {
@@ -720,14 +827,36 @@ public class ComposePresenter(
                                     },
                             )
                         }
-                        selectedAccounts.forEach { account ->
-                            accountRepository.publish(account, data) {
-                                // Media upload progress is not surfaced by this web-only entry yet.
+                        pendingAccounts.forEach { account ->
+                            if (perAccount > 1) {
+                                val resume = directThreadProgress[account.accountKey]
+                                accountRepository.kagariPublishThread(
+                                    account = account,
+                                    items = threadItems,
+                                    start = resume?.first ?: 0,
+                                    parent = resume?.second,
+                                    progress = {},
+                                ) { index, posted ->
+                                    directThreadProgress[account.accountKey] = (index + 1) to posted
+                                    current += 1
+                                    directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                                }
+                            } else {
+                                accountRepository.publish(account, data) {
+                                    // Media upload progress is not surfaced by this web-only entry yet.
+                                }
+                                current += 1
+                                directSendState = ComposeDirectSendState.sending(current = current, max = max)
                             }
-                            current += 1
-                            directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                            directSentAccounts += account.accountKey
                         }
                     }.onSuccess {
+                        directSentAccounts.clear()
+                        directThreadProgress.clear()
+                        editingDraftGroupIdFlow.value?.let { groupId ->
+                            runCatching { draftRepository.deleteGroup(groupId) }
+                            editingDraftGroupIdFlow.value = null
+                        }
                         directSendState = ComposeDirectSendState.success(max = max)
                     }.onFailure { throwable ->
                         directSendState =
@@ -736,12 +865,150 @@ public class ComposePresenter(
                                 current = current,
                                 max = max,
                             )
+                        kagariKeepUnsentAsDraft(
+                            accounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts },
+                            data = data,
+                            kagariOptionsJson = kagariOptionsJson,
+                            threadProgress = directThreadProgress.toMap(),
+                        )
                     }
                 }
             }
 
+            private fun kagariKeepUnsentAsDraft(
+                accounts: List<UiAccount>,
+                data: ComposeData,
+                kagariOptionsJson: String,
+                threadProgress: Map<MicroBlogKey, Pair<Int, KagariPostedRef>>,
+            ) {
+                if (accounts.isEmpty()) return
+                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull() ?: return
+                val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
+                composeUseCase.saveDraft(
+                    accounts = accounts,
+                    data = draftData,
+                    groupId = groupId,
+                    onSaved = {
+                        accounts.forEach { account ->
+                            threadProgress[account.accountKey]?.let { (next, posted) ->
+                                draftRepository.kagariUpdateThreadPosted(groupId, account.accountKey, next, posted)
+                            }
+                        }
+                        withContext(Dispatchers.Main) { editingDraftGroupIdFlow.value = groupId }
+                    },
+                )
+            }
+
+            override val kagariDraftSavePhase = webDraftSavePhase
+            override val kagariLoadedDraftJson = webLoadedDraftJson
+
+            override fun kagariSaveDraftDirect(
+                content: String,
+                accountKeys: List<MicroBlogKey>,
+                visibility: UiTimelineV2.Post.Visibility?,
+                language: String,
+                sensitive: Boolean,
+                spoilerText: String?,
+                localOnly: Boolean,
+                pollOptionsText: String,
+                pollExpiredAfter: Long,
+                pollMultiple: Boolean,
+                mediaItemsJson: String,
+                kagariOptionsJson: String,
+            ) {
+                if (webDraftSavePhase == ComposeDraftSavePhase.Saving) return
+                webDraftSavePhase = ComposeDraftSavePhase.Saving
+                scope.launch {
+                    val selectedAccounts =
+                        if (accountKeys.isNotEmpty()) {
+                            accountKeys.mapNotNull { accountRepository.find(it) }
+                        } else {
+                            selectedAccountsFlow.firstOrNull().orEmpty()
+                        }
+                    val data =
+                        runCatching {
+                            webComposeData(
+                                content = content,
+                                visibility = visibility,
+                                language = language,
+                                sensitive = sensitive,
+                                spoilerText = spoilerText,
+                                localOnly = localOnly,
+                                pollOptionsText = pollOptionsText,
+                                pollExpiredAfter = pollExpiredAfter,
+                                pollMultiple = pollMultiple,
+                                mediaItemsJson = mediaItemsJson,
+                                kagariOptionsJson = kagariOptionsJson,
+                            ).let { webComposeWithThread(it, kagariOptionsJson) }
+                        }.getOrNull()
+                    if (selectedAccounts.isEmpty() || data == null) {
+                        webDraftSavePhase = ComposeDraftSavePhase.Failed
+                        return@launch
+                    }
+                    val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
+                    composeUseCase.saveDraft(
+                        accounts = selectedAccounts,
+                        data = data,
+                        groupId = groupId,
+                        onSaved = {
+                            withContext(Dispatchers.Main) {
+                                editingDraftGroupIdFlow.value = groupId
+                                webDraftSavePhase = ComposeDraftSavePhase.Saved
+                            }
+                        },
+                        onFailure = {
+                            withContext(Dispatchers.Main) {
+                                webDraftSavePhase = ComposeDraftSavePhase.Failed
+                            }
+                        },
+                    )
+                }
+            }
+
+            override fun kagariClearDraftSavePhase() {
+                webDraftSavePhase = ComposeDraftSavePhase.Idle
+            }
+
             override fun clearDirectSendState() {
-                directSendState = ComposeDirectSendState.idle()
+                if (directSendState.phase != ComposeDirectSendPhase.Sending) {
+                    directSendState = ComposeDirectSendState.idle()
+                }
+            }
+
+            override fun kagariSaveDefaultGate(gateJson: String) {
+                val config = kagariGateConfig ?: return
+                val gate =
+                    runCatching { webComposeKagariOptionsJson.decodeFromString<InteractionGate>(gateJson) }
+                        .getOrNull() ?: return
+                kagariDefaultGate = gate
+                kagariDefaultGateFailed = false
+                scope.launch {
+                    runCatching { config.saveDefault(gate) }
+                }
+            }
+
+            override fun kagariSearchMention(query: String) {
+                val search = kagariComposeConfig?.kagariMentionSearch
+                if (search == null || query.isBlank()) {
+                    kagariMentionCandidates = persistentListOf()
+                    return
+                }
+                scope.launch {
+                    val result = runCatching { search.search(query) }.getOrNull().orEmpty()
+                    kagariMentionCandidates = result.toImmutableList()
+                }
+            }
+
+            override fun kagariLoadLinkCard(url: String) {
+                val links = kagariComposeConfig?.kagariComposeLinks
+                if (links == null || url.isBlank()) {
+                    kagariLinkCardPreview = null
+                    return
+                }
+                if (kagariLinkCardPreview?.uri == url) return
+                scope.launch {
+                    kagariLinkCardPreview = runCatching { links.linkCard(url) }.getOrNull()
+                }
             }
 
             override fun selectAccount(accountKey: MicroBlogKey) {
@@ -763,6 +1030,10 @@ public class ComposePresenter(
 
             override fun setSpoilerText(value: String?) {
                 spoilerTextFlow.value = value
+            }
+
+            override fun setKagariThreadOtherContent(value: Boolean) {
+                kagariThreadOtherContentFlow.value = value
             }
 
             override fun setMediaSize(value: Int) {
@@ -818,6 +1089,127 @@ public class ComposePresenter(
         }
     }
 
+    private fun webComposeData(
+        content: String,
+        visibility: UiTimelineV2.Post.Visibility?,
+        language: String,
+        sensitive: Boolean,
+        spoilerText: String?,
+        localOnly: Boolean,
+        pollOptionsText: String,
+        pollExpiredAfter: Long,
+        pollMultiple: Boolean,
+        mediaItemsJson: String,
+        kagariOptionsJson: String,
+    ): ComposeData {
+        val options = decodeWebComposeKagariOptions(kagariOptionsJson)
+        return ComposeData(
+            content = content,
+            visibility = visibility,
+            language = language.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: listOf("en"),
+            medias = decodeWebComposeMedia(mediaItemsJson),
+            sensitive = sensitive,
+            spoilerText = spoilerText,
+            localOnly = localOnly,
+            referenceStatus =
+                activeStatusFlow.value?.let {
+                    ComposeData.ReferenceStatus(it)
+                },
+            poll =
+                pollOptionsText
+                    .lines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let {
+                        ComposeData.Poll(
+                            options = it,
+                            expiredAfter = pollExpiredAfter,
+                            multiple = pollMultiple,
+                        )
+                    },
+            interactionGate = options.interactionGate,
+            selfLabels = options.selfLabels,
+            kagariNoLinkCard = options.noLinkCard,
+            kagariTokimekiPoll =
+                options.tokimekiPoll?.let {
+                    ComposeData.KagariTokimekiPoll(
+                        options =
+                            it.options
+                                .map { option -> option.trim() }
+                                .filter { option -> option.isNotEmpty() },
+                        durationMillis = it.durationMillis,
+                        label = it.label,
+                    )
+                },
+        )
+    }
+
+    private suspend fun encodeWebLoadedDraft(draft: UiDraft): String {
+        val data = draft.data
+        val threadCounts = draft.kagariThreadMediaCounts
+        val firstMediaCount = (draft.medias.size - threadCounts.sum()).takeIf { it >= 0 } ?: draft.medias.size
+        val medias = draft.medias.map { encodeWebDraftMedia(it) }
+        var threadMediaOffset = firstMediaCount
+        val thread =
+            data.kagariThread.mapIndexed { index, post ->
+                val count = threadCounts.getOrElse(index) { 0 }.coerceAtMost(medias.size - threadMediaOffset)
+                val postMedias = medias.subList(threadMediaOffset, threadMediaOffset + count)
+                threadMediaOffset += count
+                WebComposeThreadItem(
+                    content = post.content,
+                    language = post.language.firstOrNull(),
+                    sensitive = post.sensitive,
+                    spoilerText = post.spoilerText,
+                    noLinkCard = post.kagariNoLinkCard,
+                    medias = postMedias,
+                )
+            }
+        return webComposeKagariOptionsJson.encodeToString(
+            WebComposeLoadedDraft(
+                content = data.content,
+                visibility = data.visibility?.name,
+                language = data.language.firstOrNull(),
+                sensitive = data.sensitive,
+                spoilerText = data.spoilerText,
+                localOnly = data.localOnly,
+                pollOptions = data.poll?.options.orEmpty(),
+                pollExpiredAfter = data.poll?.expiredAfter,
+                pollMultiple = data.poll?.multiple == true,
+                medias = medias.take(firstMediaCount),
+                kagariOptions =
+                    WebComposeKagariOptions(
+                        thread = thread,
+                        interactionGate = data.interactionGate,
+                        selfLabels = data.selfLabels,
+                        noLinkCard = data.kagariNoLinkCard,
+                        tokimekiPoll =
+                            data.kagariTokimekiPoll?.let {
+                                WebComposeTokimekiPoll(
+                                    options = it.options,
+                                    durationMillis = it.durationMillis,
+                                    label = it.label,
+                                )
+                            },
+                    ),
+            ),
+        )
+    }
+
+    private suspend fun encodeWebDraftMedia(media: UiDraftMedia): WebComposeMedia =
+        WebComposeMedia(
+            name = media.fileName,
+            mimeType = media.fileName?.let(::webDraftMimeType),
+            type =
+                when (media.type) {
+                    UiDraftMediaType.IMAGE -> FileType.Image
+                    UiDraftMediaType.VIDEO -> FileType.Video
+                    UiDraftMediaType.OTHER -> FileType.Other
+                }.name,
+            bytesBase64 = Base64.encode(fileStorage.readAsync(media.cachePath.toPath())),
+            altText = media.altText,
+        )
+
     private suspend fun loadDraftInternal(groupId: String) {
         loadedDraftStateFlow.value = UiState.Loading()
         runCatching {
@@ -840,30 +1232,63 @@ public class ComposePresenter(
         }
     }
 
+    private fun webComposeThreadItems(
+        first: ComposeData,
+        kagariOptionsJson: String,
+    ): List<ComposeData> = webComposeWithThread(first, kagariOptionsJson).kagariThreadItems()
+
+    private fun webComposeWithThread(
+        first: ComposeData,
+        kagariOptionsJson: String,
+    ): ComposeData =
+        first.copy(
+            kagariThread =
+                decodeWebComposeKagariOptions(kagariOptionsJson)
+                    .thread
+                    .filter { it.content.isNotBlank() || it.medias.isNotEmpty() }
+                    .map { item ->
+                        ComposeData.KagariThreadPost(
+                            content = item.content,
+                            language = item.language?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: first.language,
+                            medias = item.medias.map { it.toComposeMedia() },
+                            sensitive = item.sensitive,
+                            spoilerText = item.spoilerText,
+                            kagariNoLinkCard = item.noLinkCard,
+                        )
+                    },
+        )
+
     @OptIn(ExperimentalEncodingApi::class)
+    private fun decodeWebComposeKagariOptions(value: String): WebComposeKagariOptions {
+        if (value.isBlank()) return WebComposeKagariOptions()
+        return webComposeKagariOptionsJson.decodeFromString<WebComposeKagariOptions>(value)
+    }
+
     private fun decodeWebComposeMedia(value: String): List<ComposeData.Media> {
         if (value.isBlank()) return emptyList()
         return Json
             .decodeFromString<List<WebComposeMedia>>(value)
-            .map { item ->
-                ComposeData.Media(
-                    file =
-                        draftFileItem(
-                            path = item.name ?: "web-compose-media",
-                            name = item.name,
-                            type =
-                                when (item.type) {
-                                    "Image" -> FileType.Image
-                                    "Video" -> FileType.Video
-                                    else -> FileType.Other
-                                },
-                            mimeType = item.mimeType,
-                            loader = { Base64.decode(item.bytesBase64) },
-                        ),
-                    altText = item.altText?.takeIf { it.isNotBlank() },
-                )
-            }
+            .map { it.toComposeMedia() }
     }
+
+    @OptIn(ExperimentalEncodingApi::class)
+    private fun WebComposeMedia.toComposeMedia(): ComposeData.Media =
+        ComposeData.Media(
+            file =
+                draftFileItem(
+                    path = name ?: "web-compose-media",
+                    name = name,
+                    type =
+                        when (type) {
+                            "Image" -> FileType.Image
+                            "Video" -> FileType.Video
+                            else -> FileType.Other
+                        },
+                    mimeType = mimeType,
+                    loader = { Base64.decode(bytesBase64) },
+                ),
+            altText = altText?.takeIf { it.isNotBlank() },
+        )
 }
 
 internal fun observeSelectedComposeAccountKeys(
@@ -960,6 +1385,52 @@ internal fun observeAllComposeAccounts(
         .combineLatestFlowLists()
         .map { it.toMap() }
         .distinctUntilChanged()
+
+private val webComposeKagariOptionsJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
+
+@Serializable
+private data class WebComposeKagariOptions(
+    val interactionGate: InteractionGate? = null,
+    val selfLabels: List<String> = emptyList(),
+    val noLinkCard: Boolean = false,
+    val tokimekiPoll: WebComposeTokimekiPoll? = null,
+    val thread: List<WebComposeThreadItem> = emptyList(),
+)
+
+@Serializable
+private data class WebComposeThreadItem(
+    val content: String = "",
+    val language: String? = null,
+    val sensitive: Boolean = false,
+    val spoilerText: String? = null,
+    val noLinkCard: Boolean = false,
+    val medias: List<WebComposeMedia> = emptyList(),
+)
+
+@Serializable
+private data class WebComposeTokimekiPoll(
+    val options: List<String>,
+    val durationMillis: Long,
+    val label: String,
+)
+
+@Serializable
+private data class WebComposeLoadedDraft(
+    val content: String,
+    val visibility: String?,
+    val language: String?,
+    val sensitive: Boolean,
+    val spoilerText: String?,
+    val localOnly: Boolean,
+    val pollOptions: List<String>,
+    val pollExpiredAfter: Long?,
+    val pollMultiple: Boolean,
+    val medias: List<WebComposeMedia>,
+    val kagariOptions: WebComposeKagariOptions,
+)
 
 @Serializable
 private data class WebComposeMedia(
@@ -1089,6 +1560,19 @@ public abstract class ComposeState(
     public val allVisibilities: ImmutableList<UiTimelineV2.Post.Visibility>,
     @WebIgnore
     public val replyRestriction: ComposeReplyRestriction?,
+    public val kagariInteractionGateEnabled: Boolean,
+    public val kagariDefaultGateJson: String?,
+    public val kagariDefaultGateLoading: Boolean,
+    public val kagariDefaultGateFailed: Boolean,
+    public val kagariSelfLabelsEnabled: Boolean,
+    public val kagariTokimekiPollEnabled: Boolean,
+    public val kagariThreadEnabled: Boolean,
+    public val kagariMentionSearchEnabled: Boolean,
+    public val kagariLinkCardEnabled: Boolean,
+    public val kagariMentionCandidates: ImmutableList<UiProfile>,
+    public val kagariLinkCardPreview: KagariLinkCardPreview?,
+    public val kagariLinkHighlights: ImmutableList<Int>,
+    public val kagariFirstLink: String?,
 ) {
     @WebIgnore
     public val pollConfig: ComposeConfig.Poll?
@@ -1117,15 +1601,46 @@ public abstract class ComposeState(
         pollExpiredAfter: Long,
         pollMultiple: Boolean,
         mediaItemsJson: String,
+        kagariOptionsJson: String,
     )
 
     public abstract fun clearDirectSendState()
+
+    public abstract val kagariDraftSavePhase: ComposeDraftSavePhase
+
+    public abstract val kagariLoadedDraftJson: String?
+
+    public abstract fun kagariSaveDraftDirect(
+        content: String,
+        accountKeys: List<MicroBlogKey>,
+        visibility: UiTimelineV2.Post.Visibility?,
+        language: String,
+        sensitive: Boolean,
+        spoilerText: String?,
+        localOnly: Boolean,
+        pollOptionsText: String,
+        pollExpiredAfter: Long,
+        pollMultiple: Boolean,
+        mediaItemsJson: String,
+        kagariOptionsJson: String,
+    )
+
+    public abstract fun kagariClearDraftSavePhase()
+
+    public abstract fun kagariSaveDefaultGate(gateJson: String)
+
+    public abstract fun kagariSearchMention(query: String)
+
+    public abstract fun kagariLoadLinkCard(url: String)
 
     public abstract fun selectAccount(accountKey: MicroBlogKey)
 
     public abstract fun setText(value: String)
 
     public abstract fun setSpoilerText(value: String?)
+
+    @WebIgnore
+    public abstract fun setKagariThreadOtherContent(value: Boolean)
 
     public abstract fun setMediaSize(value: Int)
 
@@ -1194,9 +1709,28 @@ public data class ComposeDirectSendState(
     }
 }
 
+public enum class ComposeDraftSavePhase {
+    Idle,
+    Saving,
+    Saved,
+    Failed,
+}
+
 public enum class ComposeDirectSendPhase {
     Idle,
     Sending,
     Success,
     Error,
 }
+
+private fun webDraftMimeType(fileName: String): String? =
+    when (fileName.substringAfterLast('.', "").lowercase()) {
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        "gif" -> "image/gif"
+        "mp4" -> "video/mp4"
+        "webm" -> "video/webm"
+        "mov" -> "video/quicktime"
+        else -> null
+    }

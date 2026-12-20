@@ -33,7 +33,7 @@ internal class ListTimelineRemoteMediator(
                                 list = AtUri(atUri = uri),
                                 limit = pageSize.toLong(),
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
 
                 is PagingRequest.Prepend -> {
@@ -50,11 +50,9 @@ internal class ListTimelineRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).maybeResponse()
+                        ).requireResponse()
                 }
-            } ?: return PagingResult(
-                endOfPaginationReached = true,
-            )
+            }
 
         return PagingResult(
             endOfPaginationReached = response.cursor == null,

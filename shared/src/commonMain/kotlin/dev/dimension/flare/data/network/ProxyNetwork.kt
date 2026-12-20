@@ -141,6 +141,7 @@ public object ProxyNetwork {
     )
 
     private val routes = mutableMapOf<RouteKey, Route>()
+    private val known = MutableStateFlow<Map<ProxyRef, ProxySnapshot>>(emptyMap())
     private val revision = MutableStateFlow(0L)
     public val changes: StateFlow<Long> get() = revision
 
@@ -175,7 +176,10 @@ public object ProxyNetwork {
                 val route =
                     routes[key]?.takeIf { it.snapshot.connection == connection } ?: run {
                         routes.remove(key)?.cancel()
-                        Route(ProxySnapshot(connection, Uuid.random().toString()), plugin).also { routes[key] = it }
+                        Route(ProxySnapshot(connection, Uuid.random().toString()), plugin).also {
+                            routes[key] = it
+                            publishSnapshots()
+                        }
                     }
                 if (call != null) {
                     call.ensureActive()
@@ -190,6 +194,15 @@ public object ProxyNetwork {
 
     @Throws(Exception::class)
     public suspend fun snapshot(ref: ProxyRef): ProxySnapshot = route(ref).snapshot
+
+    public fun cachedSnapshot(ref: ProxyRef): ProxySnapshot? = known.value[ref]?.takeIf { it.isValid }
+
+    private fun publishSnapshots() {
+        known.value =
+            routes.entries
+                .filter { !it.key.plugin }
+                .associate { it.key.proxy to it.value.snapshot }
+    }
 
     internal suspend fun execute(
         ref: ProxyRef,
@@ -213,7 +226,10 @@ public object ProxyNetwork {
                     changed = true
                 }
             }
-            if (changed) revision.value++
+            if (changed) {
+                publishSnapshots()
+                revision.value++
+            }
         }
     }
 }

@@ -63,7 +63,7 @@ internal class ListTimelineRemoteMediator(
                             ).encodeJson(),
                     )
                 }
-            }.body()?.data?.list?.tweetsTimeline?.timeline?.instructions.orEmpty()
+            }.requireSuccess().body()?.data?.list?.tweetsTimeline?.timeline?.instructions.orEmpty()
         val result = response.tweets()
 
         return PagingResult(

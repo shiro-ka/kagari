@@ -52,7 +52,7 @@ internal class UserLikesTimelineRemoteMediator(
                             ).encodeJson(),
                     )
                 }
-            }.body()
+            }.requireSuccess().body()
         val instructions =
             response
                 ?.data

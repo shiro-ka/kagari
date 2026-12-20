@@ -54,23 +54,25 @@ import dev.dimension.flare.compose.ui.illustrations_title
 import dev.dimension.flare.compose.ui.kagari_misskey_with_files
 import dev.dimension.flare.compose.ui.kagari_misskey_with_renotes
 import dev.dimension.flare.compose.ui.kagari_misskey_with_replies
+import dev.dimension.flare.compose.ui.kagari_pixiv_bookmark_switchable_title
+import dev.dimension.flare.compose.ui.kagari_pixiv_following_switchable_title
+import dev.dimension.flare.compose.ui.kagari_pixiv_private_following_title
+import dev.dimension.flare.compose.ui.kagari_pixiv_public_bookmarks_title
+import dev.dimension.flare.compose.ui.kagari_pixiv_public_following_title
 import dev.dimension.flare.compose.ui.kagari_pixiv_ranking_day_title
 import dev.dimension.flare.compose.ui.kagari_pixiv_ranking_week_r18g_title
+import dev.dimension.flare.compose.ui.kagari_pixiv_recommended_title
 import dev.dimension.flare.compose.ui.kagari_pixiv_tab_section_ranking
 import dev.dimension.flare.compose.ui.kagari_pixiv_tab_section_ranking_r18
 import dev.dimension.flare.compose.ui.kagari_pixiv_tab_section_user
-import dev.dimension.flare.compose.ui.kagari_pixiv_following_switchable_title
-import dev.dimension.flare.compose.ui.kagari_pixiv_bookmark_switchable_title
-import dev.dimension.flare.compose.ui.kagari_timeline_switch_all
-import dev.dimension.flare.compose.ui.kagari_timeline_switch_public
-import dev.dimension.flare.compose.ui.kagari_timeline_switch_private
-import dev.dimension.flare.compose.ui.kagari_pixiv_public_following_title
-import dev.dimension.flare.compose.ui.kagari_pixiv_private_following_title
-import dev.dimension.flare.compose.ui.kagari_pixiv_public_bookmarks_title
-import dev.dimension.flare.compose.ui.kagari_pixiv_recommended_title
 import dev.dimension.flare.compose.ui.kagari_profile_tab_starter_packs
 import dev.dimension.flare.compose.ui.kagari_profile_tab_videos
 import dev.dimension.flare.compose.ui.kagari_tab_bluesky_discover
+import dev.dimension.flare.compose.ui.kagari_timeline_switch_all
+import dev.dimension.flare.compose.ui.kagari_timeline_switch_media_only
+import dev.dimension.flare.compose.ui.kagari_timeline_switch_no_reposts
+import dev.dimension.flare.compose.ui.kagari_timeline_switch_private
+import dev.dimension.flare.compose.ui.kagari_timeline_switch_public
 import dev.dimension.flare.compose.ui.liked_title
 import dev.dimension.flare.compose.ui.login_button
 import dev.dimension.flare.compose.ui.manga_title
@@ -547,6 +549,10 @@ internal val UiStrings.res: StringResource
             UiStrings.KagariTimelineSwitchPublic -> Res.string.kagari_timeline_switch_public
 
             UiStrings.KagariTimelineSwitchPrivate -> Res.string.kagari_timeline_switch_private
+
+            UiStrings.KagariTimelineSwitchNoReposts -> Res.string.kagari_timeline_switch_no_reposts
+
+            UiStrings.KagariTimelineSwitchMediaOnly -> Res.string.kagari_timeline_switch_media_only
 
             UiStrings.KagariMisskeyWithRenotes -> Res.string.kagari_misskey_with_renotes
 

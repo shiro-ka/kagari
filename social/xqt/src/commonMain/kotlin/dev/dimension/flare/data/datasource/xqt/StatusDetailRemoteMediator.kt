@@ -72,7 +72,7 @@ internal class StatusDetailRemoteMediator(
                                         focalTweetID = statusKey.id,
                                         cursor = cursor,
                                     ).encodeJson(),
-                            ).body()
+                            ).requireSuccess().body()
                             ?.data
                             ?.threadedConversationWithInjectionsV2
                             ?.instructions
@@ -157,7 +157,7 @@ internal class StatusDetailRemoteMediator(
                                     focalTweetID = statusKey.id,
                                     cursor = null,
                                 ).encodeJson(),
-                        ).body()
+                        ).requireSuccess().body()
                         ?.data
                         ?.threadedConversationWithInjectionsV2
                         ?.instructions

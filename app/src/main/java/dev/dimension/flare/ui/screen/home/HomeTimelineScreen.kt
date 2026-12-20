@@ -58,7 +58,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -90,7 +89,6 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.repeatOnLifecycle
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
@@ -101,19 +99,18 @@ import compose.icons.fontawesomeicons.solid.CaretDown
 import compose.icons.fontawesomeicons.solid.Check
 import compose.icons.fontawesomeicons.solid.Sliders
 import compose.icons.fontawesomeicons.solid.TableList
-import dev.dimension.flare.data.model.tab.kagariHasMultipleAccounts
-import dev.dimension.flare.ui.component.LocalKagariMixedTimeline
 import dev.dimension.flare.R
 import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.TimelineDisplayMode
 import dev.dimension.flare.data.model.tab.UiTimelineTabItem
+import dev.dimension.flare.data.model.tab.kagariHasMultipleAccounts
+import dev.dimension.flare.data.model.tab.kagariRealtimeSignal
 import dev.dimension.flare.data.model.tab.resolveTimelineAppearance
 import dev.dimension.flare.ui.common.plus
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.FAIcon
-import dev.dimension.flare.ui.component.FabCompanionRequest
 import dev.dimension.flare.ui.component.FlareDropdownMenu
 import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.FlareTopAppBar
@@ -123,9 +120,11 @@ import dev.dimension.flare.ui.component.LocalBottomBarCoverage
 import dev.dimension.flare.ui.component.LocalBottomBarShowing
 import dev.dimension.flare.ui.component.LocalFabCompanion
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
+import dev.dimension.flare.ui.component.LocalKagariMixedTimeline
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RefreshContainer
 import dev.dimension.flare.ui.component.TabIcon
+import dev.dimension.flare.ui.component.Text as FlareText
 import dev.dimension.flare.ui.component.fitBottomBarCoverage
 import dev.dimension.flare.ui.component.platform.LocalWindowSizeClass
 import dev.dimension.flare.ui.component.platform.WindowSizeClass
@@ -147,15 +146,18 @@ import dev.dimension.flare.ui.presenter.home.KagariTimelineSwitchPresenter
 import dev.dimension.flare.ui.presenter.home.LoggedInPresenter
 import dev.dimension.flare.ui.presenter.home.LoggedInState
 import dev.dimension.flare.ui.presenter.invoke
+import dev.dimension.flare.ui.presenter.login.BlueskyLoginExtendAccount
+import dev.dimension.flare.ui.presenter.login.BlueskyLoginExtendPresenter
+import dev.dimension.flare.ui.presenter.login.ReloginTarget
 import dev.dimension.flare.ui.presenter.rememberTimelineItemPresenterWithLazyListState
 import dev.dimension.flare.ui.route.Route
 import dev.dimension.flare.ui.route.Router
 import dev.dimension.flare.ui.theme.isLightTheme
 import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import moe.tlaster.precompose.molecule.producePresenter
-import dev.dimension.flare.ui.component.Text as FlareText
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -165,6 +167,7 @@ internal fun HomeTimelineScreen(
     toTabSettings: () -> Unit,
     uriHandler: UriHandler,
     toSettings: () -> Unit = {},
+    toRelogin: (ReloginTarget) -> Unit = {},
 ) {
     val state by producePresenter(key = "home_timeline") {
         timelinePresenter()
@@ -506,6 +509,8 @@ internal fun HomeTimelineScreen(
                                     contentPadding = contentPadding,
                                     modifier = Modifier.fillMaxWidth(),
                                     changeLogState = state,
+                                    loginExtendAccounts = state.loginExtend.accounts,
+                                    onExtendLogin = toRelogin,
                                     isHomeTimeline = true,
                                     isCurrentlyVisible = pagerState.currentPage == index,
                                     autoRefreshInterval =
@@ -602,12 +607,16 @@ private fun HomeTabDropdown(
 
 private const val MAX_SCROLLABLE_HOME_TABS = 10
 
+private const val KAGARI_REALTIME_REFRESH_GAP_MS = 15_000L
+
 @Composable
 internal fun TimelineItemContent(
     item: UiTimelineTabItem,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     changeLogState: ChangeLogState? = null,
+    loginExtendAccounts: List<BlueskyLoginExtendAccount> = emptyList(),
+    onExtendLogin: (ReloginTarget) -> Unit = {},
     isHomeTimeline: Boolean = false,
     isCurrentlyVisible: Boolean = true,
     autoRefreshInterval: TimelineAutoRefreshInterval = TimelineAutoRefreshInterval.DISABLED,
@@ -620,6 +629,8 @@ internal fun TimelineItemContent(
             modifier = modifier,
             contentPadding = contentPadding,
             changeLogState = changeLogState,
+            loginExtendAccounts = loginExtendAccounts,
+            onExtendLogin = onExtendLogin,
             isHomeTimeline = isHomeTimeline,
             isCurrentlyVisible = isCurrentlyVisible,
             autoRefreshInterval = autoRefreshInterval,
@@ -634,6 +645,8 @@ private fun KagariTimelineItemContentBody(
     modifier: Modifier,
     contentPadding: PaddingValues,
     changeLogState: ChangeLogState?,
+    loginExtendAccounts: List<BlueskyLoginExtendAccount>,
+    onExtendLogin: (ReloginTarget) -> Unit,
     isHomeTimeline: Boolean,
     isCurrentlyVisible: Boolean,
     autoRefreshInterval: TimelineAutoRefreshInterval,
@@ -659,7 +672,8 @@ private fun KagariTimelineItemContentBody(
             lazyStaggeredGridState = lazyStaggeredGridState,
             leadingItemCount =
                 (if (changeLogState?.changeLog != null && changeLogState.shouldShowChangeLog.takeSuccessOr(false)) 1 else 0) +
-                    (if (showSwitch) 1 else 0),
+                    (if (showSwitch) 1 else 0) +
+                    (if (loginExtendAccounts.isNotEmpty()) 1 else 0),
         )
     val latestState by rememberUpdatedState(state)
     if (newestEdge.reverseLayout) {
@@ -669,9 +683,8 @@ private fun KagariTimelineItemContentBody(
             snapshotFlow { timelinePadding.calculateBottomPadding() }.collect { bottom ->
                 val shift = with(density) { (bottom - previous).toPx() }
                 previous = bottom
-                val listState = state.lazyListState
-                if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
-                    listState.dispatchRawDelta(shift)
+                if (!latestState.showsNewestEdge) {
+                    state.lazyListState.dispatchRawDelta(shift)
                 }
             }
         }
@@ -688,11 +701,21 @@ private fun KagariTimelineItemContentBody(
     LaunchedEffect(isCurrentlyVisible) {
         if (!isCurrentlyVisible) latestState.reading?.savePosition()
     }
-    LaunchedEffect(isHomeTimeline, autoRefreshInterval, isCurrentlyVisible, lifecycleOwner) {
+    LaunchedEffect(item, isHomeTimeline, autoRefreshInterval, isCurrentlyVisible, lifecycleOwner) {
         if (!isHomeTimeline || !isCurrentlyVisible || autoRefreshInterval == TimelineAutoRefreshInterval.DISABLED) {
             return@LaunchedEffect
         }
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (autoRefreshInterval == TimelineAutoRefreshInterval.REALTIME) {
+                launch {
+                    item.kagariRealtimeSignal().conflate().collect {
+                        if (!latestState.isRefreshing) {
+                            latestState.refreshSuspend()
+                        }
+                        delay(KAGARI_REALTIME_REFRESH_GAP_MS)
+                    }
+                }
+            }
             while (true) {
                 delay(autoRefreshInterval.minutes * 60_000L)
                 if (!latestState.isRefreshing) {
@@ -700,17 +723,6 @@ private fun KagariTimelineItemContentBody(
                 }
             }
         }
-    }
-    if (isCurrentlyVisible) {
-        RegisterTabCallback(
-            lazyListState = state.lazyListState,
-            onScrollToTop = state.reading?.let { { it.showLatest() } },
-            canRefreshAtTop = state.reading?.isAtLatest != false,
-            onRefresh = {
-                state.refreshSync()
-                changeLogState?.dismissChangeLog()
-            },
-        )
     }
     val scope = rememberCoroutineScope()
     val showNewest: () -> Unit = {
@@ -722,6 +734,18 @@ private fun KagariTimelineItemContentBody(
                 state.lazyListState.scrollToItem(0)
             }
         }
+    }
+    if (isCurrentlyVisible) {
+        RegisterTabCallback(
+            lazyListState = state.lazyListState,
+            onScrollToTop = showNewest,
+            canRefreshAtTop = state.reading?.isAtLatest != false,
+            onRefresh = {
+                state.refreshSync()
+                changeLogState?.dismissChangeLog()
+            },
+            startIcon = newestEdge.icon,
+        )
     }
     val newTootsText =
         if (state.reading != null) {
@@ -735,28 +759,7 @@ private fun KagariTimelineItemContentBody(
         }
     val newestButtonReady =
         state.reading != null || state.listState is dev.dimension.flare.common.PagingState.Success
-    val fabCompanion = LocalFabCompanion.current.takeIf { newestEdge == TimelineNewestEdge.Bottom }
-    val resumed = lifecycleOwner.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
-    if (fabCompanion != null && isCurrentlyVisible && resumed) {
-        val request =
-            if (newestButtonReady && state.showNewToots) {
-                FabCompanionRequest(
-                    icon = newestEdge.icon,
-                    contentDescription = newTootsText,
-                    onClick = showNewest,
-                )
-            } else {
-                null
-            }
-        SideEffect {
-            fabCompanion.request = request
-        }
-        DisposableEffect(fabCompanion) {
-            onDispose {
-                fabCompanion.request = null
-            }
-        }
-    }
+    val newestInFabCompanion = LocalFabCompanion.current != null && newestEdge == TimelineNewestEdge.Bottom
     RefreshContainer(
         modifier = modifier,
         onRefresh = {
@@ -784,6 +787,18 @@ private fun KagariTimelineItemContentBody(
                         span = StaggeredGridItemSpan.FullLine,
                     ) {
                         KagariTimelineSwitchBar(switchState)
+                    }
+                }
+                if (loginExtendAccounts.isNotEmpty()) {
+                    item(
+                        key = "kagari_login_extend",
+                        span = StaggeredGridItemSpan.FullLine,
+                    ) {
+                        KagariLoginExtendCard(
+                            accounts = loginExtendAccounts,
+                            onExtend = onExtendLogin,
+                            bottomSpacing = !isBigScreen,
+                        )
                     }
                 }
                 changeLogState?.shouldShowChangeLog?.onSuccess {
@@ -832,7 +847,7 @@ private fun KagariTimelineItemContentBody(
 
                 status(state.listState, onLoadGap = state::loadGap)
             }
-            if (fabCompanion == null && newestButtonReady) {
+            if (!newestInFabCompanion && newestButtonReady) {
                 AnimatedVisibility(
                     state.showNewToots,
                     enter = slideInVertically { it * newestEdge.slideDirection },
@@ -953,11 +968,13 @@ private fun timelinePresenter() =
             }
 
         val changeLogState = changeLogPresenter()
+        val loginExtendState = remember { BlueskyLoginExtendPresenter() }.invoke()
 
         object :
             HomeTimelineWithTabsPresenter.State by state,
             LoggedInState by loginState,
             ChangeLogState by changeLogState {
             val pagerState = pagerState
+            val loginExtend = loginExtendState
         }
     }

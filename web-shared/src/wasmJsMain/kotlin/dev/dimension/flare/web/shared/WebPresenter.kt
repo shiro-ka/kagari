@@ -34,6 +34,7 @@ internal interface WebPresenterBinding {
         model: Any,
         actionJson: String,
         refs: JsArray<JsReference<Any>>,
+        callbacks: JsArray<JsAny>,
     )
 
     fun call(
@@ -114,8 +115,9 @@ public fun webPresenterDispatch(
     id: Int,
     actionJson: String,
     refs: JsArray<JsReference<Any>>,
+    callbacks: JsArray<JsAny>,
 ) {
-    presenterHandle(id).dispatch(actionJson, refs)
+    presenterHandle(id).dispatch(actionJson, refs, callbacks)
 }
 
 @JsExport
@@ -193,9 +195,10 @@ private class WebPresenterHandle(
     fun dispatch(
         actionJson: String,
         refs: JsArray<JsReference<Any>>,
+        callbacks: JsArray<JsAny>,
     ) {
         check(!closed) { "Web presenter is closed." }
-        binding.dispatch(binding.models.value, actionJson, refs)
+        binding.dispatch(binding.models.value, actionJson, refs, callbacks)
     }
 
     fun call(
@@ -217,5 +220,21 @@ private class WebPresenterHandle(
         subscriptions.clear()
         binding.close()
         scope.cancel()
+    }
+}
+
+internal object WebPresenterIdentity {
+    private const val CAPACITY = 32
+    private val recent = ArrayDeque<Pair<Any, Int>>()
+    private var nextId = 0
+
+    fun of(value: Any): Int {
+        recent.firstOrNull { it.first === value }?.let { return it.second }
+        val id = ++nextId
+        recent.addFirst(value to id)
+        if (recent.size > CAPACITY) {
+            recent.removeLast()
+        }
+        return id
     }
 }

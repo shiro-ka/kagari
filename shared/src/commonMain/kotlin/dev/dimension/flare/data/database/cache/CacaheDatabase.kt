@@ -8,7 +8,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.withWriteTransaction
 
 // Platform icons now serialize as IconType instead of UiIcon.
-internal const val CACHE_DATABASE_VERSION = 53
+internal const val CACHE_DATABASE_VERSION = 54
 
 @Database(
     entities = [

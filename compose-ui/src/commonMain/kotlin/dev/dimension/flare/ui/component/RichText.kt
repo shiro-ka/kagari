@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,6 +95,7 @@ public fun RichText(
     val h5 = PlatformTheme.typography.h5
     val h6 = PlatformTheme.typography.h6
     val uriHandler = LocalUriHandler.current
+    val kagariLinkLongPress = LocalKagariLinkLongPress.current
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
     ) {
@@ -153,7 +153,7 @@ public fun RichText(
                                                     if (annotation != null && annotation.tag == TAG_URL) {
                                                         if (change.pressed != change.previousPressed) change.consume()
                                                         val up =
-                                                            waitForUpOrCancellation()?.also {
+                                                            kagariWaitForLinkUp(annotation.item, kagariLinkLongPress)?.also {
                                                                 if (it.pressed != it.previousPressed) it.consume()
                                                             }
                                                         if (up != null) {

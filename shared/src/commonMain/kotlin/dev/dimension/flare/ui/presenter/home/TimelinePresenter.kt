@@ -200,7 +200,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     mxgaEnabled,
                                     snapshot,
                                     platformRegistry,
-                                    kagariHideMutedWords = remoteLoader !is PostContextLoader,
+                                    kagariHideFiltered = remoteLoader !is PostContextLoader,
                                 )
                             }.shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
                         viewport.value?.deactivate()
@@ -459,6 +459,12 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         val atLatest by remember(reading) { reading?.isAtLatest ?: flowOf(true) }.collectAsState(true)
         val refreshOnLaunch by startupRefresh.collectAsState()
         LaunchedEffect(reading) { reading?.restore() }
+        LaunchedEffect(items) {
+            if (!isHomeTimeline) return@LaunchedEffect
+            dev.dimension.flare.data.repository.KagariHomeRefreshes.accounts.collect { account ->
+                if (account in sourceAccounts) items.refresh()
+            }
+        }
         LaunchedEffect(reading, target, items.itemSnapshotList, items.loadState.source) {
             val source = items.loadState.source
             if (source.refresh is LoadState.NotLoading) {

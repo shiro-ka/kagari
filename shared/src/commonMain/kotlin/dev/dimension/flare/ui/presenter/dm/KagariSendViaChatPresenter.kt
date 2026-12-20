@@ -20,8 +20,10 @@ import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.launch
 
+@WebPresenter(name = "kagariSendViaChat")
 public class KagariSendViaChatPresenter(
     private val accountKey: MicroBlogKey,
     private val uri: String,

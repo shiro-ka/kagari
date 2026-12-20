@@ -58,6 +58,8 @@ public object AppearanceKeys {
 
     public object DeckMode : Global<Boolean>("app.deck_mode", false, Boolean.serializer())
 
+    public object KagariComposeFullScreen : Global<Boolean>("app.kagari_compose_full_screen", false, Boolean.serializer())
+
     public object ShowMedia : PerTimeline<Boolean>("timeline.show_media", true, Boolean.serializer())
 
     public object ShowPostInMediaViewer : Global<Boolean>("app.show_post_in_media_viewer", true, Boolean.serializer())
@@ -73,6 +75,12 @@ public object AppearanceKeys {
     public object KagariSearchTop : Global<Boolean>("app.kagari_search_top", false, Boolean.serializer())
 
     public object KagariShortenLinks : Global<Boolean>("app.kagari_shorten_links", true, Boolean.serializer())
+
+    public object KagariPixivOpenPostOnMediaClick : Global<Boolean>(
+        "app.kagari_pixiv_open_post_on_media_click",
+        false,
+        Boolean.serializer(),
+    )
 
     public object KagariRemoteReactionMode : Global<AppearanceKagariRemoteReactionMode>(
         "app.kagari_remote_reaction_mode",
@@ -98,7 +106,7 @@ public object AppearanceKeys {
         AppearanceKagariPlatformPostActionLayouts.serializer(),
     )
 
-    public object ShowSensitiveContent : PerTimeline<Boolean>("timeline.show_sensitive_content", false, Boolean.serializer())
+    public object ShowSensitiveContent : PerTimeline<Boolean>("timeline.show_sensitive_content", true, Boolean.serializer())
 
     public object ExpandContentWarning : PerTimeline<Boolean>("timeline.expand_content_warning", false, Boolean.serializer())
 
@@ -177,12 +185,14 @@ public object AppearanceKeys {
             ShowComposeInHomeTimeline,
             ShowBottomBarLabels,
             DeckMode,
+            KagariComposeFullScreen,
             ShowMedia,
             ShowPostInMediaViewer,
             KagariVerifiedBadge,
             KagariShowHiddenReplies,
             KagariSearchTop,
             KagariShortenLinks,
+            KagariPixivOpenPostOnMediaClick,
             KagariRemoteReactionMode,
             KagariReactionLayout,
             KagariAvailableReactionsFirst,

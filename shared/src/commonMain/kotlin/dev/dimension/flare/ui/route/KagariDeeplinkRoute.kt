@@ -93,6 +93,13 @@ public data class KagariSendViaChatRoute(
     KagariDeeplink
 
 @Serializable
+public data class KagariPostEditRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink
+
+@Serializable
 public data class KagariPixivBookmarkRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
@@ -110,3 +117,24 @@ public data class KagariFeedFeedbackRoute(
     val more: Boolean,
 ) : DeeplinkRoute.Status(),
     KagariDeeplink
+
+@Serializable
+public data class KagariLabelerRoute(
+    val accountKey: MicroBlogKey,
+    val labelerDid: String,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink
+
+@Serializable
+public data class KagariModListRoute(
+    val accountKey: MicroBlogKey,
+    val uri: String,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink
+
+public fun String.isKagariInAppOnlyDeeplink(): Boolean =
+    DeeplinkRoute.isDeeplink(this) &&
+        when (DeeplinkRoute.parse(this)) {
+            is KagariPinPostRoute, is KagariMuteThreadRoute, is KagariFeedFeedbackRoute -> true
+            else -> false
+        }

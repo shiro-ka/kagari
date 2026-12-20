@@ -45,6 +45,8 @@ import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.notSupported
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.ProxyRef
+import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
+import dev.dimension.flare.data.model.tab.KagariTimelineSwitch
 import dev.dimension.flare.data.model.tab.ShortcutSpec
 import dev.dimension.flare.data.model.tab.TimelineSpec
 import dev.dimension.flare.data.network.xqt.XQTMediaUploader
@@ -239,6 +241,9 @@ internal class XQTDataSource(
         RelationHandler(
             accountType = AccountType.Specific(accountKey),
             dataSource = loader,
+            followingTimeline =
+                (KagariHomeTimelineFilter.entries.map { homeTimeline(it.value).pagingKey } + popularTimelineLoader().pagingKey)
+                    .toSet()::contains,
         )
     }
 
@@ -264,22 +269,30 @@ internal class XQTDataSource(
 
             is PostEvent.XQT.Like -> {
                 if (event.liked) {
-                    service.postUnfavoriteTweet(
-                        postUnfavoriteTweetRequest =
-                            PostUnfavoriteTweetRequest(
-                                variables = PostCreateRetweetRequestVariables(tweetId = event.postKey.id),
-                            ),
-                    )
+                    service
+                        .postUnfavoriteTweet(
+                            postUnfavoriteTweetRequest =
+                                PostUnfavoriteTweetRequest(
+                                    variables = PostCreateRetweetRequestVariables(tweetId = event.postKey.id),
+                                ),
+                        ).requireSuccess()
+                        .body()
+                        ?.errors
+                        .requireNone("UnfavoriteTweet")
                 } else {
-                    service.postFavoriteTweet(
-                        postFavoriteTweetRequest =
-                            PostFavoriteTweetRequest(
-                                variables =
-                                    PostCreateRetweetRequestVariables(
-                                        tweetId = event.postKey.id,
-                                    ),
-                            ),
-                    )
+                    service
+                        .postFavoriteTweet(
+                            postFavoriteTweetRequest =
+                                PostFavoriteTweetRequest(
+                                    variables =
+                                        PostCreateRetweetRequestVariables(
+                                            tweetId = event.postKey.id,
+                                        ),
+                                ),
+                        ).requireSuccess()
+                        .body()
+                        ?.errors
+                        .requireNone("FavoriteTweet") { it.message.contains("already favorited", ignoreCase = true) }
                 }
             }
 
@@ -293,7 +306,7 @@ internal class XQTDataSource(
                                         tweetId = event.postKey.id,
                                     ),
                             ),
-                    )
+                    ).requireSuccess()
                 } else {
                     service.postCreateBookmark(
                         postCreateBookmarkRequest =
@@ -303,7 +316,7 @@ internal class XQTDataSource(
                                         tweetId = event.postKey.id,
                                     ),
                             ),
-                    )
+                    ).requireSuccess()
                 }
             }
 
@@ -480,10 +493,16 @@ internal class XQTDataSource(
             loader = listMemberLoader,
         )
 
-    override fun homeTimeline() =
+    override fun homeTimeline() = homeTimeline(KagariHomeTimelineFilter.All.value)
+
+    override val homeTimelineSwitch: KagariTimelineSwitch
+        get() = KagariHomeTimelineFilter.switch
+
+    override fun homeTimeline(switchValue: String) =
         HomeTimelineRemoteMediator(
             service,
             accountKey,
+            filter = KagariHomeTimelineFilter.of(switchValue),
         )
 
     fun featuredTimelineLoader() =

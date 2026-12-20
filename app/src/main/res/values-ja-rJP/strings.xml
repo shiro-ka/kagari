@@ -36,11 +36,15 @@
     <string name="compose_notification_progress">投稿を送信中</string>
     <string name="compose_notification_success">投稿を送信しました</string>
     <string name="compose_notification_error">投稿の送信に失敗しました</string>
+    <string name="compose_notification_uploading_image">画像を送信中 %1$d/%2$d</string>
+    <string name="compose_notification_uploading_video">動画を送信中</string>
+    <string name="compose_notification_processing_video">動画を変換中</string>
+    <string name="compose_notification_open_drafts">下書き</string>
     <string name="compose_close_confirm_title">下書きを保存しますか？</string>
     <string name="compose_close_confirm_message">未保存の変更があります。閉じる前に下書きとして保存しますか？</string>
     <string name="compose_save_draft">保存</string>
     <string name="compose_close_discard">破棄</string>
-    <string name="status_insight_title">洞察力を投稿</string>
+    <string name="status_insight_title">投稿の解説</string>
     <string name="status_insight_send">送信</string>
     <string name="status_insight_error">この投稿を分析できません。</string>
     <string name="status_insight_trace_post_context_loaded">投稿内容を読み込みました</string>
@@ -562,7 +566,7 @@
     <string name="channel_item_favourite">お気に入りに追加</string>
     <string name="channel_item_unfavourite">お気に入りから削除</string>
     <string name="app_name" translatable="false">Flare</string>
-    <string name="profile_insight_title">プロフィールインサイト</string>
+    <string name="profile_insight_title">プロフィールの解説</string>
     <string name="status_insight_input_placeholder">追加で質問…</string>
     <string name="status_insight_analyzing">この投稿を分析しています...</string>
     <string name="profile_insight_analyzing">このプロフィールを分析中…</string>
@@ -984,8 +988,8 @@
     <string name="plugin_extension_foreground_notice">タスクは Flare を使用している間のみ実行されます。</string>
     <string name="plugin_extension_user_action_required">ご注意が必要です。自動実行はオフになっています</string>
     <string name="plugin_extension_skipped">スキップ</string>
-    <string name="settings_appearance_limit_single_media_height">コンテンツ警告の背後にあるコンテンツを表示</string>
-    <string name="settings_appearance_show_post_in_media_viewer">単一メディアの高さを制限</string>
+    <string name="settings_appearance_limit_single_media_height">単一メディアの高さを制限</string>
+    <string name="settings_appearance_show_post_in_media_viewer">メディアビューアーで投稿を表示</string>
     <string name="unable_to_open_link">このリンクを開けません</string>
     <string name="ugoira_resolution_unsupported">元の解像度はサポートされていません。最大1920ピクセルでエクスポートしますか？</string>
     <string name="ugoira_export_smaller">MP4 を小さくエクスポート</string>

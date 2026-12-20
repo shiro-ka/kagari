@@ -13,7 +13,7 @@
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
 	const contentPadding = 16;
-	const cardItemGap = 8;
+	const cardItemGap = 16;
 	const placeholderIndexes = $derived(Array.from({ length: count }, (_, index) => index));
 	const displayMode = $derived<TimelineDisplayMode>(
 		timelineAppearanceState.type === 'Success'
@@ -83,6 +83,10 @@
 		min-width: 0;
 		width: 100%;
 		overflow: hidden;
+	}
+
+	.card-row .timeline-placeholder-content {
+		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
 	}
 
 	.timeline-placeholder-divider {

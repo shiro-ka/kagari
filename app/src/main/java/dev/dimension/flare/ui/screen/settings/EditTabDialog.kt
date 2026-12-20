@@ -280,6 +280,10 @@ private val UiStrings.androidStringRes: Int
 
             UiStrings.KagariTimelineSwitchPrivate -> R.string.kagari_timeline_switch_private
 
+            UiStrings.KagariTimelineSwitchNoReposts -> R.string.kagari_timeline_switch_no_reposts
+
+            UiStrings.KagariTimelineSwitchMediaOnly -> R.string.kagari_timeline_switch_media_only
+
             UiStrings.KagariMisskeyWithRenotes -> R.string.kagari_misskey_with_renotes
 
             UiStrings.KagariMisskeyWithReplies -> R.string.kagari_misskey_with_replies

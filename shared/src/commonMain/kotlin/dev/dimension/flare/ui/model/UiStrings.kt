@@ -99,6 +99,8 @@ public enum class UiStrings {
     KagariTimelineSwitchAll,
     KagariTimelineSwitchPublic,
     KagariTimelineSwitchPrivate,
+    KagariTimelineSwitchNoReposts,
+    KagariTimelineSwitchMediaOnly,
     KagariMisskeyWithRenotes,
     KagariMisskeyWithReplies,
     KagariMisskeyWithFiles,

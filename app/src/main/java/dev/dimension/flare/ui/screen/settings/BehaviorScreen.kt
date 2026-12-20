@@ -29,8 +29,6 @@ import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Link
 import dev.dimension.flare.R
-import dev.dimension.flare.data.datastore.model.AppSettings
-import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.appearance.AppearanceKeys
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
@@ -54,7 +52,6 @@ import dev.dimension.flare.ui.theme.last
 import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import dev.dimension.flare.ui.theme.single
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import moe.tlaster.precompose.molecule.producePresenter
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -67,7 +64,6 @@ internal fun BehaviorScreen(
     val state by producePresenter("behavior_settings") {
         remember { SettingsPresenter() }.invoke()
     }
-    val appSettings = state.appSettings.takeSuccessOr(AppSettings(version = ""))
     val globalAppearance = LocalGlobalAppearance.current
     FlareScaffold(
         topBar = {
@@ -95,71 +91,23 @@ internal fun BehaviorScreen(
         ) {
             SegmentedListItem(
                 onClick = {
-                    state.updateRefreshHomeTimelineOnLaunch(!appSettings.refreshHomeTimelineOnLaunch)
+                    state.update(AppearanceKeys.KagariSearchTop, !globalAppearance.kagariSearchTop)
                 },
                 shapes = ListItemDefaults.first(),
                 content = {
-                    Text(text = stringResource(id = R.string.settings_refresh_home_timeline_on_launch))
+                    Text(text = stringResource(id = R.string.kagari_settings_search_top))
                 },
                 supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_refresh_home_timeline_on_launch_description))
+                    Text(text = stringResource(id = R.string.kagari_settings_search_top_description))
                 },
                 trailingContent = {
                     Switch(
-                        checked = appSettings.refreshHomeTimelineOnLaunch,
-                        onCheckedChange = state::updateRefreshHomeTimelineOnLaunch,
+                        checked = globalAppearance.kagariSearchTop,
+                        onCheckedChange = {
+                            state.update(AppearanceKeys.KagariSearchTop, it)
+                        },
                     )
                 },
-            )
-            SegmentedListItem(
-                onClick = { state.updateRememberHomeTimelinePosition(!appSettings.rememberHomeTimelinePosition) },
-                shapes = ListItemDefaults.item(),
-                content = { Text(stringResource(R.string.settings_remember_home_timeline_position)) },
-                supportingContent = { Text(stringResource(R.string.settings_remember_home_timeline_position_description)) },
-                trailingContent = {
-                    Switch(
-                        checked = appSettings.rememberHomeTimelinePosition,
-                        onCheckedChange = state::updateRememberHomeTimelinePosition,
-                    )
-                },
-            )
-            SegmentedListItem(
-                onClick = { state.updateAppSettings { copy(timelineNewestAtBottom = !timelineNewestAtBottom) } },
-                shapes = ListItemDefaults.item(),
-                content = { Text(stringResource(R.string.kagari_settings_timeline_newest_at_bottom)) },
-                supportingContent = { Text(stringResource(R.string.kagari_settings_timeline_newest_at_bottom_description)) },
-                trailingContent = {
-                    Switch(
-                        checked = appSettings.timelineNewestAtBottom,
-                        onCheckedChange = { value -> state.updateAppSettings { copy(timelineNewestAtBottom = value) } },
-                    )
-                },
-            )
-            SingleChoiceSettingsItem(
-                headline = {
-                    Text(text = stringResource(id = R.string.settings_home_timeline_auto_refresh_interval))
-                },
-                supporting = {
-                    Text(text = stringResource(id = R.string.settings_home_timeline_auto_refresh_interval_description))
-                },
-                items =
-                    persistentMapOf(
-                        TimelineAutoRefreshInterval.DISABLED to
-                            stringResource(id = R.string.settings_auto_refresh_disabled),
-                        TimelineAutoRefreshInterval.ONE_MINUTE to
-                            stringResource(id = R.string.settings_auto_refresh_one_minute),
-                        TimelineAutoRefreshInterval.FIVE_MINUTES to
-                            stringResource(id = R.string.settings_auto_refresh_five_minutes),
-                        TimelineAutoRefreshInterval.FIFTEEN_MINUTES to
-                            stringResource(id = R.string.settings_auto_refresh_fifteen_minutes),
-                        TimelineAutoRefreshInterval.THIRTY_MINUTES to
-                            stringResource(id = R.string.settings_auto_refresh_thirty_minutes),
-                        TimelineAutoRefreshInterval.ONE_HOUR to
-                            stringResource(id = R.string.settings_auto_refresh_one_hour),
-                    ),
-                selected = appSettings.homeTimelineAutoRefreshInterval,
-                onSelected = state::updateHomeTimelineAutoRefreshInterval,
-                shapes = ListItemDefaults.item(),
             )
             SegmentedListItem(
                 onClick = {

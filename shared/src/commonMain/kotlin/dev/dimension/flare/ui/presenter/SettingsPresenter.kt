@@ -7,6 +7,11 @@ import dev.dimension.flare.data.datasource.microblog.PostActionLayoutConfig
 import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.AvatarShape
+import dev.dimension.flare.data.model.BottomBarBehavior
+import dev.dimension.flare.data.model.BottomBarStyle
+import dev.dimension.flare.data.model.KagariReactionLayout
+import dev.dimension.flare.data.model.KagariRemoteReactionMode
+import dev.dimension.flare.data.model.KagariVerifiedBadge
 import dev.dimension.flare.data.model.PostActionStyle
 import dev.dimension.flare.data.model.Theme
 import dev.dimension.flare.data.model.TimelineDisplayMode
@@ -216,7 +221,55 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
 
         public fun updateRefreshHomeTimelineOnLaunch(value: Boolean)
 
+        public fun updateTimelineNewestAtBottom(value: Boolean) {
+            updateAppSettings { copy(timelineNewestAtBottom = value) }
+        }
+
         public fun updateHomeTimelineAutoRefreshInterval(value: TimelineAutoRefreshInterval)
+
+        public fun updateKagariVerifiedBadge(value: KagariVerifiedBadge) {
+            update(AppearanceKeys.KagariVerifiedBadge, value)
+        }
+
+        public fun updateKagariShowHiddenReplies(value: Boolean) {
+            update(AppearanceKeys.KagariShowHiddenReplies, value)
+        }
+
+        public fun updateKagariShortenLinks(value: Boolean) {
+            update(AppearanceKeys.KagariShortenLinks, value)
+        }
+
+        public fun updateKagariPixivOpenPostOnMediaClick(value: Boolean) {
+            update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, value)
+        }
+
+        public fun updateKagariRemoteReactionMode(value: KagariRemoteReactionMode) {
+            update(AppearanceKeys.KagariRemoteReactionMode, value)
+        }
+
+        public fun updateKagariReactionLayout(value: KagariReactionLayout) {
+            update(AppearanceKeys.KagariReactionLayout, value)
+        }
+
+        public fun updateKagariAvailableReactionsFirst(value: Boolean) {
+            update(AppearanceKeys.KagariAvailableReactionsFirst, value)
+        }
+
+        public fun updateKagariSearchTop(value: Boolean) {
+            update(AppearanceKeys.KagariSearchTop, value)
+        }
+
+        public fun updatePureColorMode(value: Boolean) {
+            update(AppearanceKeys.PureColorMode, value)
+        }
+
+        public fun updateBottomBarStyle(value: BottomBarStyle) {
+            update(AppearanceKeys.BottomBarStyle, value)
+        }
+
+        public fun updateBottomBarBehavior(value: BottomBarBehavior) {
+            update(AppearanceKeys.BottomBarBehavior, value)
+        }
 
         @WebIgnore
         public fun updateAppSettings(block: AppSettings.() -> AppSettings)

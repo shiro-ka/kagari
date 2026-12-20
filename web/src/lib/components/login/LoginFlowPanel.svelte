@@ -19,15 +19,18 @@
         platformId,
         host,
         methodType,
+        reloginAccountId = null,
     }: {
         platformId: string;
         host: string;
         methodType: LoginMethodType;
+        reloginAccountId?: string | null;
     } = $props();
 
     const initialPlatformId = untrack(() => platformId);
     const initialHost = untrack(() => host);
     const initialMethodType = untrack(() => methodType);
+    const initialReloginAccountId = untrack(() => reloginAccountId);
     const redirectUri = LOGIN_REDIRECT_URI;
     let qrContent = $state<string | null>(null);
     const loginFlow = createLoginFlowPresenter(
@@ -35,6 +38,7 @@
         initialHost,
         initialMethodType,
         redirectUri,
+        initialReloginAccountId,
         (url) => {
             saveLoginOAuthContext({
                 platformId: initialPlatformId,
@@ -77,6 +81,16 @@
         }
     }
 
+    const methodHint = $derived(
+        platformId !== "Bluesky"
+            ? null
+            : methodType === "OAuth"
+              ? m.kagariLoginOauthLifetimeHint()
+              : methodType === "Password"
+                ? m.kagariLoginAppPasswordHint()
+                : null,
+    );
+
     function submitFirstEnabledAction(): void {
         const action = loginFlow.actions.find((item) => item.enabled);
         if (action && !loginFlow.loading) {
@@ -86,6 +100,11 @@
 </script>
 
 <div class="grid w-full justify-items-center gap-3">
+    {#if methodHint}
+        <p class="w-full max-w-xs text-center text-sm leading-snug text-base-content/60">
+            {methodHint}
+        </p>
+    {/if}
     {#each loginFlow.fields as field (field.id)}
         {#if field.type === "DisplayText"}
             <p class="w-full max-w-xs text-center text-sm leading-snug text-base-content/60">

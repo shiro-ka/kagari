@@ -1,7 +1,7 @@
 package dev.dimension.flare.data.network.bluesky
 
 import dev.dimension.flare.common.JSON
-import dev.dimension.flare.data.network.ktorClient
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariTokimekiPoll
 import dev.dimension.flare.ui.model.KagariTokimekiPollOption
 import io.ktor.client.call.body
@@ -34,7 +34,7 @@ internal object KagariTokimekiPollClient {
     private const val COLLECTION = "tech.tokimeki.poll.poll"
     private val cacheTtl = 1.minutes
 
-    private val client by lazy { ktorClient() }
+    private val clients = KagariAccountHttpClients()
     private val pollCache = MutableStateFlow<Map<String, Pair<KagariTokimekiPoll, Instant>>>(emptyMap())
 
     data class LocalVote(
@@ -54,10 +54,10 @@ internal object KagariTokimekiPollClient {
         did: String,
         rkey: String,
         url: String,
-        viewer: String,
+        viewer: MicroBlogKey,
     ): KagariTokimekiPoll? {
         val uri = "at://$did/$COLLECTION/$rkey"
-        val cacheKey = "$viewer $uri"
+        val cacheKey = "${viewer.id} $uri"
         val now = Clock.System.now()
         pollCache.value[cacheKey]
             ?.takeIf { now - it.second < cacheTtl }
@@ -67,9 +67,9 @@ internal object KagariTokimekiPollClient {
                 .apply {
                     appendPathSegments("xrpc", "tech.tokimeki.poll.getPoll")
                     parameters.append("uri", uri)
-                    parameters.append("viewer", viewer)
+                    parameters.append("viewer", viewer.id)
                 }.build()
-        val response = client.get(requestUrl)
+        val response = clients[viewer].get(requestUrl)
         if (response.status != HttpStatusCode.OK) {
             return null
         }
@@ -105,7 +105,7 @@ internal object KagariTokimekiPollClient {
                 totalVotes = totalVotes,
                 isEnded = isEnded,
                 endsAt = endsAt,
-                isAuthor = poll.kagariTokimekiString("authorDid") == viewer,
+                isAuthor = poll.kagariTokimekiString("authorDid") == viewer.id,
                 myVote = myVote,
                 myVoteUri = root.kagariTokimekiString("myVoteUri")?.takeIf { myVote != null },
             )
@@ -113,11 +113,14 @@ internal object KagariTokimekiPollClient {
         return result
     }
 
-    suspend fun ogPreview(options: List<String>): ByteArray? =
+    suspend fun ogPreview(
+        accountKey: MicroBlogKey,
+        options: List<String>,
+    ): ByteArray? =
         withTimeoutOrNull(15.seconds) {
             val body = JsonObject(mapOf("options" to JsonArray(options.map { JsonPrimitive(it) })))
             val response =
-                client.post("$ORIGIN/api/og-preview") {
+                clients[accountKey].post("$ORIGIN/api/og-preview") {
                     setBody(TextContent(body.toString(), ContentType.Application.Json))
                 }
             if (!response.status.isSuccess()) {
