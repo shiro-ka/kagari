@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { saveWhileTyping } from '$lib/components/settings/saveWhileTyping';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -164,6 +165,7 @@
 										type="url"
 										list={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}
 										value={ai.openAIServerUrl}
+										use:saveWhileTyping
 										onchange={(event) => setServerUrl(ai, textValue(event))}
 									/>
 									<datalist id={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}>
@@ -190,6 +192,7 @@
 										type="password"
 										autocomplete="off"
 										value={ai.openAIApiKey}
+										use:saveWhileTyping
 										onchange={(event) => ai.setOpenAIApiKey(textValue(event))}
 									/>
 								</label>
@@ -203,6 +206,7 @@
 										type="text"
 										list={ai.isAgentConfig ? 'agent-model-suggestions' : 'openai-model-suggestions'}
 										value={ai.openAIModel}
+										use:saveWhileTyping
 										onchange={(event) => ai.setOpenAIModel(textValue(event))}
 									/>
 									<datalist id={ai.isAgentConfig ? 'agent-model-suggestions' : 'openai-model-suggestions'}>
@@ -237,6 +241,7 @@
 										inputmode="numeric"
 										placeholder="8192"
 										value={contextWindowDraft ?? ai.openAIContextWindow}
+										use:saveWhileTyping
 										oninput={(event) => (contextWindowDraft = textValue(event))}
 										onchange={(event) => {
 											const value = textValue(event);
@@ -253,6 +258,7 @@
 									<textarea
 										class="textarea textarea-bordered min-h-28 w-full font-mono text-xs"
 										value={ai.openAIExtraBody}
+										use:saveWhileTyping
 										onchange={(event) => ai.setOpenAIExtraBody(textValue(event))}
 									></textarea>
 								</label>
@@ -282,6 +288,7 @@
 									<textarea
 										class="textarea textarea-bordered min-h-32 w-full"
 										value={ai.tldrPrompt}
+										use:saveWhileTyping
 										onchange={(event) => ai.setTldrPrompt(textValue(event))}
 									></textarea>
 								</label>
