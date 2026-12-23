@@ -608,6 +608,29 @@ private fun ActionMenu.Item.isDisplayOnlyPostActionContainer(): Boolean =
         text == ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.More)
 
 @HiddenFromObjC
+public fun List<ActionMenu>.kagariWithUserMuted(
+    accountKey: MicroBlogKey?,
+    userKey: MicroBlogKey,
+    handle: String,
+    muted: Boolean,
+): ImmutableList<ActionMenu> =
+    map { menu ->
+        when {
+            menu is ActionMenu.Item && menu.actionFamily == PostActionFamily.MuteUser -> {
+                userActionsMenu(accountKey, userKey, handle, muted).first()
+            }
+
+            menu is ActionMenu.Group -> {
+                menu.copy(actions = menu.actions.kagariWithUserMuted(accountKey, userKey, handle, muted))
+            }
+
+            else -> {
+                menu
+            }
+        }
+    }.toPersistentList()
+
+@HiddenFromObjC
 public fun userActionsMenu(
     accountKey: MicroBlogKey?,
     userKey: MicroBlogKey,
