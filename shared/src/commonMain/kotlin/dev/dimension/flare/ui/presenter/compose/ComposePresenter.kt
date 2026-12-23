@@ -663,7 +663,7 @@ public class ComposePresenter(
             canSend = canSend && draftReady && composeConfig.takeSuccess() != null,
             visibilityState = visibilityState,
             replyState = replyState,
-            referencePost = replyState.takeSuccess(),
+            referencePost = replyState.takeSuccess()?.contentPostOrNull(),
             emojiState = emojiState,
             composeConfig = composeConfig,
             enableCrossPost = enableCrossPost,
