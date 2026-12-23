@@ -124,8 +124,29 @@ public fun List<ActionMenu>.kagariWithThreadMuted(
 
 internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
     accountType: DbAccountType,
+    first: List<MicroBlogKey> = emptyList(),
     transform: (UiTimelineV2.Post) -> UiTimelineV2.Post,
 ) {
+    suspend fun rewrite(
+        statusKey: MicroBlogKey,
+        post: UiTimelineV2.Post,
+    ) {
+        val next = transform(post)
+        if (next != post) {
+            statusDao().update(
+                statusKey = statusKey,
+                accountType = accountType,
+                content = next,
+                renderHash = next.renderHash,
+                text = next.searchText,
+            )
+        }
+    }
+    if (first.isNotEmpty()) {
+        statusDao().getByKeys(first, accountType).forEach { status ->
+            (status.content as? UiTimelineV2.Post)?.let { rewrite(status.statusKey, it) }
+        }
+    }
     val posts = mutableMapOf<MicroBlogKey, UiTimelineV2.Post>()
     var afterId: String? = null
     do {
@@ -146,16 +167,7 @@ internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
         afterId = page.lastOrNull()?.timeline?._id
     } while (page.size == KAGARI_CACHED_POSTS_PAGE_SIZE)
     posts.forEach { (statusKey, post) ->
-        val next = transform(post)
-        if (next != post) {
-            statusDao().update(
-                statusKey = statusKey,
-                accountType = accountType,
-                content = next,
-                renderHash = next.renderHash,
-                text = next.searchText,
-            )
-        }
+        if (statusKey !in first) rewrite(statusKey, post)
     }
 }
 
@@ -170,17 +182,18 @@ public class KagariCachedMenus(
         pinned: Boolean,
     ) {
         val dbAccountType = accountType as? DbAccountType ?: return
-        database.kagariRewriteCachedPosts(dbAccountType) { post ->
+        database.kagariRewriteCachedPosts(dbAccountType, first = listOf(statusKey)) { post ->
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
         }
     }
 
     public suspend fun setThreadMuted(
+        statusKey: MicroBlogKey,
         rootUri: String,
         muted: Boolean,
     ) {
         val dbAccountType = accountType as? DbAccountType ?: return
-        database.kagariRewriteCachedPosts(dbAccountType) { post ->
+        database.kagariRewriteCachedPosts(dbAccountType, first = listOf(statusKey)) { post ->
             post.copy(actions = post.actions.kagariWithThreadMuted(rootUri, muted))
         }
     }
