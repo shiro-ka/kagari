@@ -2,6 +2,7 @@ package dev.dimension.flare.data.datasource.microblog
 
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.connect
+import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
@@ -132,19 +133,22 @@ internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
             .mapNotNull { status ->
                 val post = status.content as? UiTimelineV2.Post ?: return@mapNotNull null
                 val next = transform(post)
-                if (next == post) null else status.statusKey to next
+                if (next == post) {
+                    null
+                } else {
+                    DbStatus(
+                        statusKey = status.statusKey,
+                        accountType = status.accountType,
+                        content = next,
+                        renderHash = next.renderHash,
+                        text = next.searchText,
+                        id = status.id,
+                    )
+                }
             }
     if (changed.isEmpty()) return
     connect {
-        changed.forEach { (statusKey, next) ->
-            statusDao().update(
-                statusKey = statusKey,
-                accountType = accountType,
-                content = next,
-                renderHash = next.renderHash,
-                text = next.searchText,
-            )
-        }
+        statusDao().updateExisting(changed)
     }
 }
 

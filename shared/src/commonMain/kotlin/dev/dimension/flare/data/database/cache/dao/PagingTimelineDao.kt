@@ -82,11 +82,28 @@ private const val TIMELINE_WITH_STATUS_QUERY =
         "FROM DbPagingTimeline " +
         "INNER JOIN DbStatus ON DbStatus.id = DbPagingTimeline.statusId "
 
-private const val KAGARI_MATCHING_STATUS_IDS =
-    "SELECT id FROM DbStatus WHERE accountType = :accountType AND instr(content, :needle) > 0"
+private const val KAGARI_ROW_REFERENCE_CONTAINS =
+    "EXISTS (SELECT 1 FROM status_reference " +
+        "INNER JOIN DbStatus AS kagari_referenced ON kagari_referenced.id = status_reference.referenceStatusId " +
+        "WHERE status_reference.statusId = DbPagingTimeline.statusId " +
+        "AND kagari_referenced.accountType = :accountType " +
+        "AND instr(kagari_referenced.content, :needle) > 0)"
 
-private const val KAGARI_REFERENCING_STATUS_IDS =
-    "SELECT statusId FROM status_reference WHERE referenceStatusId IN (" + KAGARI_MATCHING_STATUS_IDS + ")"
+private const val KAGARI_ROW_PRESENTATION_CONTAINS =
+    "EXISTS (SELECT 1 FROM timeline_item_presentation_reference " +
+        "INNER JOIN DbStatus AS kagari_presented ON kagari_presented.id = timeline_item_presentation_reference.referenceStatusId " +
+        "WHERE timeline_item_presentation_reference.pagingKey = DbPagingTimeline.pagingKey " +
+        "AND timeline_item_presentation_reference.timelineId = DbPagingTimeline._id " +
+        "AND kagari_presented.accountType = :accountType " +
+        "AND (" +
+        "instr(kagari_presented.content, :needle) > 0 " +
+        "OR EXISTS (SELECT 1 FROM status_reference AS kagari_presented_reference " +
+        "INNER JOIN DbStatus AS kagari_presented_referenced " +
+        "ON kagari_presented_referenced.id = kagari_presented_reference.referenceStatusId " +
+        "WHERE kagari_presented_reference.statusId = kagari_presented.id " +
+        "AND kagari_presented_referenced.accountType = :accountType " +
+        "AND instr(kagari_presented_referenced.content, :needle) > 0)" +
+        "))"
 
 private fun DbStatus.withTranslations(translationsByStatusId: Map<String, List<DbTranslation>>) =
     DbStatusWithUser(
@@ -554,13 +571,9 @@ internal interface PagingTimelineDao {
             "AND (:afterId IS NULL OR DbPagingTimeline._id > :afterId) " +
             "AND (" +
             "instr(DbPagingTimeline.message, :needle) > 0 " +
-            "OR DbPagingTimeline.statusId IN (" + KAGARI_MATCHING_STATUS_IDS + ") " +
-            "OR DbPagingTimeline.statusId IN (" + KAGARI_REFERENCING_STATUS_IDS + ") " +
-            "OR DbPagingTimeline._id IN (" +
-            "SELECT timelineId FROM timeline_item_presentation_reference " +
-            "WHERE referenceStatusId IN (" + KAGARI_MATCHING_STATUS_IDS + ") " +
-            "OR referenceStatusId IN (" + KAGARI_REFERENCING_STATUS_IDS + ")" +
-            ")" +
+            "OR instr(DbStatus.content, :needle) > 0 " +
+            "OR " + KAGARI_ROW_REFERENCE_CONTAINS + " " +
+            "OR " + KAGARI_ROW_PRESENTATION_CONTAINS +
             ") " +
             "ORDER BY DbPagingTimeline._id " +
             "LIMIT :limit",
