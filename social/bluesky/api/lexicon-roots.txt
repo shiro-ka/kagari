@@ -26,6 +26,7 @@ app.bsky.feed.getFeedGenerator
 app.bsky.feed.getFeedGenerators
 app.bsky.feed.getLikes
 app.bsky.feed.getListFeed
+app.bsky.feed.getPostVersions
 app.bsky.feed.getPosts
 app.bsky.feed.getQuotes
 app.bsky.feed.getRepostedBy
