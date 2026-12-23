@@ -428,4 +428,8 @@
     <string name="kagari_login_extend_days_left">%1$s のログインはあと %2$d 日で切れます</string>
     <string name="kagari_login_extend_expired">%1$s のログインの期限が切れました</string>
     <string name="kagari_login_extend_button">延ばす</string>
+    <string name="kagari_post_versions_title">編集の履歴</string>
+    <string name="kagari_post_versions_original">元の投稿</string>
+    <string name="kagari_post_versions_edited">編集後</string>
+    <string name="kagari_post_versions_load_failed">編集の履歴を読み込めませんでした</string>
 </resources>

@@ -349,6 +349,8 @@ public sealed class UiTimelineV2 {
         public val kagariCardWithQuote: Boolean = false,
         public val kagariFiles: SerializableImmutableList<KagariFile> = persistentListOf(),
         public val kagariCommunityNote: KagariCommunityNote? = null,
+        public val kagariEditedAt: UiDateTime? = null,
+        public val kagariEditHistory: ClickEvent? = null,
     ) : UiTimelineV2() {
         @WebExport
         val authorSubtitle: String
@@ -386,6 +388,7 @@ public sealed class UiTimelineV2 {
                 .add(images.renderSummaryHash { it.renderSummaryHash() })
                 .add(kagariFiles)
                 .add(kagariCommunityNote)
+                .add(kagariEditedAt?.value?.toEpochMilliseconds())
                 .add(sensitive)
                 .add(contentWarning?.original?.renderSummaryHash())
                 .add(contentWarning?.translation?.renderSummaryHash())

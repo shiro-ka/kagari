@@ -429,4 +429,8 @@
     <string name="kagari_login_extend_days_left">Login for %1$s expires soon (%2$dd left)</string>
     <string name="kagari_login_extend_expired">Login for %1$s has expired</string>
     <string name="kagari_login_extend_button">Extend</string>
+    <string name="kagari_post_versions_title">Edit history</string>
+    <string name="kagari_post_versions_original">Original</string>
+    <string name="kagari_post_versions_edited">Edited</string>
+    <string name="kagari_post_versions_load_failed">Couldn\'t load the edit history</string>
 </resources>

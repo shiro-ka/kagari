@@ -61,6 +61,7 @@ import dev.dimension.flare.ui.model.asType
 import dev.dimension.flare.ui.model.bindMediaProxy
 import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.route.KagariPostEditRoute
+import dev.dimension.flare.ui.route.KagariPostVersionsRoute
 import dev.dimension.flare.ui.route.KagariSendViaChatRoute
 import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.render.RenderContent
@@ -1133,6 +1134,16 @@ internal fun PostView.render(
         createdAt = indexedAt.toUi(),
         sensitive = sensitive,
         accountType = AccountType.Specific(accountKey),
+        kagariEditedAt = editedAt?.toUi(),
+        kagariEditHistory =
+            editedAt?.let {
+                ClickEvent.Deeplink(
+                    KagariPostVersionsRoute(
+                        statusKey = statusKey,
+                        accountType = AccountType.Specific(accountKey),
+                    ),
+                )
+            },
         clickEvent =
             ClickEvent.Deeplink(
                 DeeplinkRoute.Status

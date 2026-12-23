@@ -427,9 +427,22 @@
                 {/if}
 
                 {#if isDetail}
-                    <time class="detail-time" datetime={post.createdAt.full} title={post.createdAt.full}>
-                        {post.createdAt.full}
-                    </time>
+                    <div class="detail-time-row">
+                        <time class="detail-time" datetime={post.createdAt.full} title={post.createdAt.full}>
+                            {post.createdAt.full}
+                        </time>
+                        {#if post.kagariEditedAt && post.kagariEditHistory}
+                            {@const history = post.kagariEditHistory}
+                            <button
+                                class="detail-edited"
+                                type="button"
+                                title={post.kagariEditedAt.full}
+                                onclick={() => deepLink.performClickEvent(history)}
+                            >
+                                {m.kagariStatusEdited()}
+                            </button>
+                        {/if}
+                    </div>
                 {/if}
 
                 {#if visibleActions}
@@ -645,12 +658,30 @@
         line-height: 1.55;
     }
 
+    .detail-time-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
     .detail-time {
         display: block;
         width: fit-content;
         color: var(--post-text-muted);
         font-size: 0.82rem;
         line-height: 1.35;
+    }
+
+    .detail-edited {
+        color: var(--post-text-muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .detail-edited:hover {
+        color: var(--post-text);
     }
 
     .show-media-button {

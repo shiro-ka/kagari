@@ -133,6 +133,12 @@ internal data class KagariPostEditSheetRoute(
 ) : Route.Status
 
 @Serializable
+internal data class KagariPostVersionsSheetRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : Route.Status
+
+@Serializable
 internal data class KagariPixivBookmarkSheetRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
@@ -248,6 +254,13 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
 
         is KagariPostEditRoute -> {
             KagariPostEditSheetRoute(
+                statusKey = statusKey,
+                accountType = accountType,
+            )
+        }
+
+        is KagariPostVersionsRoute -> {
+            KagariPostVersionsSheetRoute(
                 statusKey = statusKey,
                 accountType = accountType,
             )

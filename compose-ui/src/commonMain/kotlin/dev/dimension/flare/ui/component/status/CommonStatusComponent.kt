@@ -71,6 +71,7 @@ import compose.icons.fontawesomeicons.solid.Image
 import compose.icons.fontawesomeicons.solid.Language
 import compose.icons.fontawesomeicons.solid.Lock
 import compose.icons.fontawesomeicons.solid.LockOpen
+import compose.icons.fontawesomeicons.solid.Pen
 import compose.icons.fontawesomeicons.solid.Reply
 import compose.icons.fontawesomeicons.solid.Robot
 import compose.icons.fontawesomeicons.solid.TriangleExclamation
@@ -85,6 +86,7 @@ import dev.dimension.flare.compose.ui.delete
 import dev.dimension.flare.compose.ui.favourite
 import dev.dimension.flare.compose.ui.fx_share
 import dev.dimension.flare.compose.ui.hide_media
+import dev.dimension.flare.compose.ui.kagari_status_edited
 import dev.dimension.flare.compose.ui.like
 import dev.dimension.flare.compose.ui.mastodon_item_show_less
 import dev.dimension.flare.compose.ui.mastodon_item_show_more
@@ -423,6 +425,14 @@ public fun CommonStatusComponent(
                                         color = StatusComponentDefaults.secondaryColor,
                                     )
                                 }
+                                if (!isDetail && item.kagariEditedAt != null) {
+                                    FAIcon(
+                                        imageVector = FontAwesomeIcons.Solid.Pen,
+                                        contentDescription = stringResource(Res.string.kagari_status_edited),
+                                        modifier = Modifier.size(iconSize * 0.8f),
+                                        tint = StatusComponentDefaults.secondaryColor,
+                                    )
+                                }
                                 if (!isDetail) {
                                     DateTimeText(
                                         item.createdAt,
@@ -672,12 +682,34 @@ public fun CommonStatusComponent(
 
                 if (isDetail) {
                     Spacer(modifier = Modifier.height(if (replyBeforeTimestampOrActions) 0.dp else 8.dp))
-                    DateTimeText(
-                        item.createdAt,
-                        style = PlatformTheme.typography.postBody,
-                        color = StatusComponentDefaults.secondaryColor,
-                        fullTime = true,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        DateTimeText(
+                            item.createdAt,
+                            style = PlatformTheme.typography.postBody,
+                            color = StatusComponentDefaults.secondaryColor,
+                            fullTime = true,
+                        )
+                        if (item.kagariEditedAt != null) {
+                            PlatformText(
+                                text = stringResource(Res.string.kagari_status_edited),
+                                style = PlatformTheme.typography.postBody,
+                                color = StatusComponentDefaults.secondaryColor,
+                                modifier =
+                                    Modifier.clickable {
+                                        item.kagariEditHistory?.onClicked?.invoke(
+                                            ClickContext(
+                                                launcher = { url ->
+                                                    uriHandler.openUri(url)
+                                                },
+                                            ),
+                                        )
+                                    },
+                            )
+                        }
+                    }
                 }
                 if (showsActions) {
                     val actionsTopSpacing =

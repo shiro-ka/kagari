@@ -1,6 +1,7 @@
 <script lang="ts">
 	import VerifiedCheck from '$lib/components/profile/VerifiedCheck.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { m } from '$lib/paraglide/messages.js';
 	import PlatformIcon from '$lib/components/PlatformIcon.svelte';
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
@@ -94,6 +95,11 @@
 			{#if appearance.showPlatformLogo}
 				<span class="meta-icon" title={post.platformId}>
 					<PlatformIcon icon={post.platformIcon} size={14} />
+				</span>
+			{/if}
+			{#if !detailHeader && post.kagariEditedAt}
+				<span class="meta-icon" title={`${m.kagariStatusEdited()} ${post.kagariEditedAt.full}`}>
+					<FaIcon name="Edit" size={11} />
 				</span>
 			{/if}
 			{#if !detailHeader}
