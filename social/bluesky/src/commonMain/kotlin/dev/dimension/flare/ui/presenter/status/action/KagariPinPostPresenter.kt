@@ -13,6 +13,7 @@ import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariService
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariPinPost")
 public class KagariPinPostPresenter(
@@ -34,9 +35,13 @@ public class KagariPinPostPresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 if (moderation == null) return onResult(false)
-                scope.kagariSubmit(onResult = onResult) {
+                scope.kagariSubmit(
+                    onResult = { ok ->
+                        onResult(ok)
+                        if (ok) scope.launch { runCatching { KagariCachedMenus(accountType).setPinned(statusKey, pin) } }
+                    },
+                ) {
                     moderation.kagariSetPinned(statusKey, pin)
-                    runCatching { KagariCachedMenus(accountType).setPinned(statusKey, pin) }
                 }
             }
         }

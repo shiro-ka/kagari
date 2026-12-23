@@ -12,6 +12,7 @@ import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariService
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariMuteThread")
 public class KagariMuteThreadPresenter(
@@ -33,9 +34,13 @@ public class KagariMuteThreadPresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 if (moderation == null) return onResult(false)
-                scope.kagariSubmit(onResult = onResult) {
+                scope.kagariSubmit(
+                    onResult = { ok ->
+                        onResult(ok)
+                        if (ok) scope.launch { runCatching { KagariCachedMenus(accountType).setThreadMuted(rootUri, mute) } }
+                    },
+                ) {
                     moderation.kagariSetThreadMuted(rootUri, mute)
-                    runCatching { KagariCachedMenus(accountType).setThreadMuted(rootUri, mute) }
                 }
             }
         }

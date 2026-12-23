@@ -16,6 +16,7 @@ import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariDetachQuote")
 public class KagariDetachQuotePresenter(
@@ -39,7 +40,13 @@ public class KagariDetachQuotePresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 val dataSource = bluesky ?: return onResult(false)
-                scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
+                scope.kagariSubmit(
+                    busy = { saving = it },
+                    onResult = { ok ->
+                        onResult(ok)
+                        if (ok) scope.launch { runCatching { dataSource.postHandler.kagariReload(statusKey) } }
+                    },
+                ) {
                     setBlueskyQuoteDetached(
                         service = dataSource.pdsService(),
                         accountKey = dataSource.accountKey,
@@ -47,7 +54,6 @@ public class KagariDetachQuotePresenter(
                         quotingPostUri = statusKey.id,
                         detach = detach,
                     )
-                    runCatching { dataSource.postHandler.kagariReload(statusKey) }
                 }
             }
         }
