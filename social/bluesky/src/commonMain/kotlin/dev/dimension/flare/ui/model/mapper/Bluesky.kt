@@ -1800,6 +1800,7 @@ private fun render(
                 createdAt =
                     record.value.indexedAt
                         .toUi(),
+                kagariEditedAt = record.value.editedAt?.toUi(),
                 sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
                 kagariLabelSensitive =
                     embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
