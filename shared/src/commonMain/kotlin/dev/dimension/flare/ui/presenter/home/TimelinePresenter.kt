@@ -20,6 +20,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.filter
 import androidx.paging.map
 import dev.dimension.flare.common.InAppNotification
+import dev.dimension.flare.common.KagariTrace
 import dev.dimension.flare.common.Message
 import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.PlatformDispatchers
@@ -342,6 +343,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                 object : RemoteMediator<OffsetFromStartPagingKey, TimelinePageItem>() {
                                     override suspend fun initialize(): InitializeAction =
                                         mediator.initialize().also {
+                                            KagariTrace.log { "mediator ${loader.pagingKey} initialize -> $it" }
                                             if (it == InitializeAction.LAUNCH_INITIAL_REFRESH) startupRefresh.value = false
                                         }
 
@@ -350,12 +352,21 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                         state: androidx.paging.PagingState<OffsetFromStartPagingKey, TimelinePageItem>,
                                     ): MediatorResult {
                                         reading.awaitRestoration()
-                                        return mediator.load(loadType, state)
+                                        KagariTrace.log {
+                                            "mediator ${loader.pagingKey} load $loadType " +
+                                                "anchor=${state.anchorPosition} pages=${state.pages.size}"
+                                        }
+                                        return mediator.load(loadType, state).also {
+                                            KagariTrace.log { "mediator ${loader.pagingKey} load $loadType -> $it" }
+                                        }
                                     }
                                 }
                             },
                         pagingSourceFactory = {
-                            OffsetFromStartPagingSource(TimelineDbPageLoader(database, loader.pagingKey, pageCache)).also { source = it }
+                            OffsetFromStartPagingSource(TimelineDbPageLoader(database, loader.pagingKey, pageCache)).also {
+                                source = it
+                                KagariTrace.log { "pager ${loader.pagingKey} source ${it.hashCode().toString(16)}" }
+                            }
                         },
                     ).flow,
                 )
@@ -476,13 +487,19 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                             items.itemSnapshotList.items
                                 .firstOrNull { !it.isPaginationGap }
                                 ?.stableItemKey,
-                    )?.let { items[it] }
+                    )?.let {
+                        KagariTrace.log { "viewport cacheChanged size=${items.itemCount} -> $it" }
+                        items[it]
+                    }
             }
         }
         LaunchedEffect(reading, target, refreshOnLaunch) {
             if (reading != null && refreshOnLaunch) {
                 reading?.awaitRestoration()
-                if (startupRefresh.compareAndSet(expect = true, update = false)) items.refresh()
+                if (startupRefresh.compareAndSet(expect = true, update = false)) {
+                    KagariTrace.log { "startupRefresh refresh size=${items.itemCount}" }
+                    items.refresh()
+                }
             }
         }
         DisposableEffect(reading) {

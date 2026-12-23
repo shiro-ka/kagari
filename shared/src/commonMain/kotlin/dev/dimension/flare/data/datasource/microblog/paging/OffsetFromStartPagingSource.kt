@@ -3,6 +3,7 @@ package dev.dimension.flare.data.datasource.microblog.paging
 import androidx.paging.PagingSource.LoadResult
 import androidx.paging.PagingState
 import dev.dimension.flare.common.BasePagingSource
+import dev.dimension.flare.common.KagariTrace
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 
@@ -41,9 +42,13 @@ internal class OffsetFromStartPagingSource<Item : Any>(
 ) : BasePagingSource<OffsetFromStartPagingKey, Item>() {
     private var invalidationSubscription: PageInvalidationSubscription? = null
 
+    private val traceId = hashCode().toString(16)
+
     init {
+        KagariTrace.log { "source $traceId new" }
         invalidationSubscription = loader.observeInvalidations(::invalidate)
         registerInvalidatedCallback {
+            KagariTrace.log { "source $traceId invalidated" }
             invalidationSubscription?.job?.cancel()
             invalidationSubscription = null
         }
@@ -77,6 +82,7 @@ internal class OffsetFromStartPagingSource<Item : Any>(
             } else {
                 loader.load(offset = offset, limit = limit)
             }
+        KagariTrace.log { "source $traceId load key=$key loadSize=${params.loadSize} offset=$offset limit=$limit -> ${data.size}" }
         return LoadResult.Page(
             data = data,
             prevKey = null,
@@ -88,13 +94,19 @@ internal class OffsetFromStartPagingSource<Item : Any>(
     }
 
     override fun getRefreshKey(state: PagingState<OffsetFromStartPagingKey, Item>): OffsetFromStartPagingKey? {
-        val anchorPosition = state.anchorPosition ?: return null
+        val anchorPosition =
+            state.anchorPosition ?: run {
+                KagariTrace.log { "source $traceId refreshKey anchor=null pages=${state.pages.size}" }
+                return null
+            }
         val limit =
             maxOf(
                 state.config.initialLoadSize,
                 anchorPosition + 1 + state.config.pageSize + state.config.prefetchDistance,
             )
         val anchorId = state.closestItemToPosition(anchorPosition)?.let(loader::refreshAnchorId)
-        return OffsetFromStartPagingKey.Refresh(limit, anchorId, if (anchorId != null) anchorPosition else 0)
+        return OffsetFromStartPagingKey.Refresh(limit, anchorId, if (anchorId != null) anchorPosition else 0).also {
+            KagariTrace.log { "source $traceId refreshKey anchor=$anchorPosition -> $it" }
+        }
     }
 }
