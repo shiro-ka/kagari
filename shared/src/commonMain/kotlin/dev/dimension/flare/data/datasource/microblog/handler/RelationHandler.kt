@@ -185,7 +185,6 @@ public class RelationHandler(
                     userKey = userKey,
                     deleteUserHistory = false,
                 )
-                kagariSetMutedInCachedPosts(userKey, muted = true)
             }.onFailure {
                 updateRelation(
                     userKey = userKey,
@@ -195,7 +194,6 @@ public class RelationHandler(
                         )
                     },
                 )
-                kagariSetMutedInCachedPosts(userKey, muted = false)
             }
         }
 
