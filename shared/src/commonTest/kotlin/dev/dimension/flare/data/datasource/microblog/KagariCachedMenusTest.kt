@@ -50,11 +50,11 @@ class KagariCachedMenusTest {
     @Test
     fun mutingAThreadFlipsEveryPostInThatThreadOnly() {
         val root = first.id
-        val inThread = listOf(kagariMuteThreadItem(second, accountType, root, mute = true))
-        val elsewhere = listOf(kagariMuteThreadItem(second, accountType, "at://me/app.bsky.feed.post/9", mute = true))
+        val inThread: List<ActionMenu> = listOf(kagariMuteThreadItem(second, accountType, root, mute = true))
+        val elsewhere: List<ActionMenu> = listOf(kagariMuteThreadItem(second, accountType, "at://me/app.bsky.feed.post/9", mute = true))
 
         assertEquals(
-            listOf(kagariMuteThreadItem(second, accountType, root, mute = false)),
+            listOf<ActionMenu>(kagariMuteThreadItem(second, accountType, root, mute = false)),
             inThread.kagariWithThreadMuted(root, muted = true),
         )
         assertEquals(elsewhere, elsewhere.kagariWithThreadMuted(root, muted = true))
