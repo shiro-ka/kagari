@@ -82,6 +82,12 @@ private const val TIMELINE_WITH_STATUS_QUERY =
         "FROM DbPagingTimeline " +
         "INNER JOIN DbStatus ON DbStatus.id = DbPagingTimeline.statusId "
 
+private const val KAGARI_MATCHING_STATUS_IDS =
+    "SELECT id FROM DbStatus WHERE accountType = :accountType AND instr(content, :needle) > 0"
+
+private const val KAGARI_REFERENCING_STATUS_IDS =
+    "SELECT statusId FROM status_reference WHERE referenceStatusId IN (" + KAGARI_MATCHING_STATUS_IDS + ")"
+
 private fun DbStatus.withTranslations(translationsByStatusId: Map<String, List<DbTranslation>>) =
     DbStatusWithUser(
         data = this,
@@ -537,6 +543,31 @@ internal interface PagingTimelineDao {
     )
     suspend fun getByAccountTypeWithStatus(
         accountType: DbAccountType,
+        afterId: String?,
+        limit: Int,
+    ): List<DbPagingTimelineWithStatus>
+
+    @Transaction
+    @Query(
+        TIMELINE_WITH_STATUS_QUERY +
+            "WHERE DbStatus.accountType = :accountType " +
+            "AND (:afterId IS NULL OR DbPagingTimeline._id > :afterId) " +
+            "AND (" +
+            "instr(DbPagingTimeline.message, :needle) > 0 " +
+            "OR DbPagingTimeline.statusId IN (" + KAGARI_MATCHING_STATUS_IDS + ") " +
+            "OR DbPagingTimeline.statusId IN (" + KAGARI_REFERENCING_STATUS_IDS + ") " +
+            "OR DbPagingTimeline._id IN (" +
+            "SELECT timelineId FROM timeline_item_presentation_reference " +
+            "WHERE referenceStatusId IN (" + KAGARI_MATCHING_STATUS_IDS + ") " +
+            "OR referenceStatusId IN (" + KAGARI_REFERENCING_STATUS_IDS + ")" +
+            ")" +
+            ") " +
+            "ORDER BY DbPagingTimeline._id " +
+            "LIMIT :limit",
+    )
+    suspend fun kagariGetByAccountTypeContaining(
+        accountType: DbAccountType,
+        needle: ByteArray,
         afterId: String?,
         limit: Int,
     ): List<DbPagingTimelineWithStatus>

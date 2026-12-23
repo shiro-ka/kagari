@@ -355,8 +355,9 @@ public class RelationHandler(
             val page =
                 database
                     .pagingTimelineDao()
-                    .getByAccountTypeWithStatus(
+                    .kagariGetByAccountTypeContaining(
                         accountType = accountType as DbAccountType,
+                        needle = userKey.id.encodeToByteArray(),
                         afterId = afterId,
                         limit = CACHE_CLEANUP_PAGE_SIZE,
                     )
@@ -406,8 +407,9 @@ public class RelationHandler(
             val page =
                 database
                     .pagingTimelineDao()
-                    .getByAccountTypeWithStatus(
+                    .kagariGetByAccountTypeContaining(
                         accountType = dbAccountType,
+                        needle = userKey.id.encodeToByteArray(),
                         afterId = afterId,
                         limit = CACHE_CLEANUP_PAGE_SIZE,
                     )
