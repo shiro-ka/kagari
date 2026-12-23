@@ -32,6 +32,8 @@ import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.app.AppDatabase
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
+import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.offsetPagingConfig
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.HomeTimelineRefreshSessions
@@ -222,11 +224,14 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                         scope = sourceScope,
                                         rememberPosition = isHomeTimeline && timelineTabItemId != null && enabled,
                                     ).cachedIn(sourceScope).flatMapLatest { pagingData ->
-                                        translationSettingsFlow
-                                            .combine(gapActivity) { translationDisplayOptions, activity ->
+                                        combine(translationSettingsFlow, gapActivity, KagariUserMuteOverrides.flow) {
+                                                translationDisplayOptions,
+                                                activity,
+                                                muteOverrides,
+                                            ->
                                                 withContext(PlatformDispatchers.IO) {
                                                     pagingData.map { item ->
-                                                        val ui = item.toUi(translationDisplayOptions)
+                                                        val ui = item.toUi(translationDisplayOptions).kagariWithMuteOverrides(muteOverrides)
                                                         if (ui is UiTimelineV2.Gap) {
                                                             val mediator = homeMediator.value
                                                             ui.copy(

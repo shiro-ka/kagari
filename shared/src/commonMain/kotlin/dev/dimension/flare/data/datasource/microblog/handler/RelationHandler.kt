@@ -6,8 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
-import dev.dimension.flare.data.datasource.microblog.kagariRewriteCachedPosts
-import dev.dimension.flare.data.datasource.microblog.kagariWithUserMuted
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
 import dev.dimension.flare.data.repository.KagariHomeRefreshes
@@ -180,6 +179,7 @@ public class RelationHandler(
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = true)
                 dataSource.mute(userKey)
                 deleteUserFromLocalCaches(
                     userKey = userKey,
@@ -194,6 +194,7 @@ public class RelationHandler(
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = false)
             }
         }
 
@@ -208,7 +209,7 @@ public class RelationHandler(
                         )
                     },
                 )
-                kagariSetMutedInCachedPosts(userKey, muted = false)
+                KagariUserMuteOverrides.set(accountType, userKey, muted = false)
                 dataSource.unmute(userKey)
             }.onFailure {
                 updateRelation(
@@ -219,7 +220,7 @@ public class RelationHandler(
                         )
                     },
                 )
-                kagariSetMutedInCachedPosts(userKey, muted = true)
+                KagariUserMuteOverrides.set(accountType, userKey, muted = true)
             }
         }
 
@@ -378,21 +379,6 @@ public class RelationHandler(
                 is UiTimelineV2.TimelinePostItem -> content.post.user?.key == userKey
                 else -> false
             }
-
-    private suspend fun kagariSetMutedInCachedPosts(
-        userKey: MicroBlogKey,
-        muted: Boolean,
-    ) {
-        val accountKey = (accountType as? AccountType.Specific)?.accountKey
-        database.kagariRewriteCachedPosts(accountType as DbAccountType, needle = userKey.id) { post ->
-            val handle = post.user?.handle?.display
-            if (post.user?.key != userKey || handle == null) {
-                post
-            } else {
-                post.copy(actions = post.actions.kagariWithUserMuted(accountKey, userKey, handle, muted))
-            }
-        }
-    }
 
     private suspend fun deleteUserFromLocalCaches(
         userKey: MicroBlogKey,

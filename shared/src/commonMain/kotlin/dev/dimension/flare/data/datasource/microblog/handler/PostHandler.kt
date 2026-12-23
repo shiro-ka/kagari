@@ -6,6 +6,8 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.mapper.saveToDatabase
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
+import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.loader.PostLoader
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datastore.AppDataStore
@@ -60,20 +62,23 @@ public class PostHandler(
                         .pagingTimelineDao()
                         .get(pagingKey, accountType = dbAccountType),
                     translationDisplay.optionsFlow(translationDisplayFlow),
-                ) { status, timelineStatus, translationDisplayOptions ->
-                    timelineStatus?.let {
-                        TimelinePagingMapper.toUi(
-                            item = it,
-                            pagingKey = pagingKey,
-                            translationDisplayOptions = translationDisplayOptions,
-                        )
-                    } ?: status?.let {
-                        TimelinePagingMapper.toUi(
-                            item = it,
-                            pagingKey = pagingKey,
-                            translationDisplayOptions = translationDisplayOptions,
-                        )
-                    }
+                    KagariUserMuteOverrides.flow,
+                ) { status, timelineStatus, translationDisplayOptions, muteOverrides ->
+                    (
+                        timelineStatus?.let {
+                            TimelinePagingMapper.toUi(
+                                item = it,
+                                pagingKey = pagingKey,
+                                translationDisplayOptions = translationDisplayOptions,
+                            )
+                        } ?: status?.let {
+                            TimelinePagingMapper.toUi(
+                                item = it,
+                                pagingKey = pagingKey,
+                                translationDisplayOptions = translationDisplayOptions,
+                            )
+                        }
+                    )?.kagariWithMuteOverrides(muteOverrides)
                 }.filterNotNull()
                     .distinctUntilChanged()
             },
