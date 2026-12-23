@@ -1,6 +1,7 @@
 package dev.dimension.flare.data.datasource.microblog
 
 import dev.dimension.flare.data.database.cache.CacheDatabase
+import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
@@ -127,25 +128,28 @@ internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
     first: List<MicroBlogKey> = emptyList(),
     transform: (UiTimelineV2.Post) -> UiTimelineV2.Post,
 ) {
-    suspend fun rewrite(
-        statusKey: MicroBlogKey,
-        post: UiTimelineV2.Post,
-    ) {
-        val next = transform(post)
-        if (next != post) {
-            statusDao().update(
-                statusKey = statusKey,
-                accountType = accountType,
-                content = next,
-                renderHash = next.renderHash,
-                text = next.searchText,
-            )
+    suspend fun rewrite(posts: Map<MicroBlogKey, UiTimelineV2.Post>) {
+        val changed = posts.mapValues { (_, post) -> transform(post) }.filter { (statusKey, next) -> next != posts[statusKey] }
+        if (changed.isEmpty()) return
+        connect {
+            changed.forEach { (statusKey, next) ->
+                statusDao().update(
+                    statusKey = statusKey,
+                    accountType = accountType,
+                    content = next,
+                    renderHash = next.renderHash,
+                    text = next.searchText,
+                )
+            }
         }
     }
     if (first.isNotEmpty()) {
-        statusDao().getByKeys(first, accountType).forEach { status ->
-            (status.content as? UiTimelineV2.Post)?.let { rewrite(status.statusKey, it) }
-        }
+        rewrite(
+            statusDao()
+                .getByKeys(first, accountType)
+                .mapNotNull { status -> (status.content as? UiTimelineV2.Post)?.let { status.statusKey to it } }
+                .toMap(),
+        )
     }
     val posts = mutableMapOf<MicroBlogKey, UiTimelineV2.Post>()
     var afterId: String? = null
@@ -166,9 +170,7 @@ internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
         }
         afterId = page.lastOrNull()?.timeline?._id
     } while (page.size == KAGARI_CACHED_POSTS_PAGE_SIZE)
-    posts.forEach { (statusKey, post) ->
-        if (statusKey !in first) rewrite(statusKey, post)
-    }
+    rewrite(posts - first.toSet())
 }
 
 @HiddenFromObjC
