@@ -6,6 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
+import dev.dimension.flare.data.datasource.microblog.kagariRewriteCachedPosts
 import dev.dimension.flare.data.datasource.microblog.kagariWithUserMuted
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
@@ -383,40 +384,13 @@ public class RelationHandler(
         userKey: MicroBlogKey,
         muted: Boolean,
     ) {
-        val dbAccountType = accountType as DbAccountType
         val accountKey = (accountType as? AccountType.Specific)?.accountKey
-        val posts = mutableMapOf<MicroBlogKey, UiTimelineV2.Post>()
-        var afterId: String? = null
-        do {
-            val page =
-                database
-                    .pagingTimelineDao()
-                    .getByAccountTypeWithStatus(
-                        accountType = dbAccountType,
-                        afterId = afterId,
-                        limit = CACHE_CLEANUP_PAGE_SIZE,
-                    )
-            page.forEach { item ->
-                (listOf(item.status.status.data) + item.status.references.mapNotNull { it.status?.data }).forEach { status ->
-                    val content = status.content
-                    if (content is UiTimelineV2.Post && content.user?.key == userKey) {
-                        posts[status.statusKey] = content
-                    }
-                }
-            }
-            afterId = page.lastOrNull()?.timeline?._id
-        } while (page.size == CACHE_CLEANUP_PAGE_SIZE)
-        posts.forEach { (statusKey, post) ->
-            val handle = post.user?.handle?.display ?: return@forEach
-            val next = post.copy(actions = post.actions.kagariWithUserMuted(accountKey, userKey, handle, muted))
-            if (next != post) {
-                database.statusDao().update(
-                    statusKey = statusKey,
-                    accountType = dbAccountType,
-                    content = next,
-                    renderHash = next.renderHash,
-                    text = next.searchText,
-                )
+        database.kagariRewriteCachedPosts(accountType as DbAccountType) { post ->
+            val handle = post.user?.handle?.display
+            if (post.user?.key != userKey || handle == null) {
+                post
+            } else {
+                post.copy(actions = post.actions.kagariWithUserMuted(accountKey, userKey, handle, muted))
             }
         }
     }

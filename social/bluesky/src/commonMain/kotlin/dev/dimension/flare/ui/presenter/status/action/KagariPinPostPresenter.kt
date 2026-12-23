@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.presenter.status.action
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import dev.dimension.flare.data.datasource.microblog.KagariCachedMenus
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
@@ -35,6 +36,7 @@ public class KagariPinPostPresenter(
                 if (moderation == null) return onResult(false)
                 scope.kagariSubmit(onResult = onResult) {
                     moderation.kagariSetPinned(statusKey, pin)
+                    runCatching { KagariCachedMenus(accountType).setPinned(statusKey, pin) }
                 }
             }
         }

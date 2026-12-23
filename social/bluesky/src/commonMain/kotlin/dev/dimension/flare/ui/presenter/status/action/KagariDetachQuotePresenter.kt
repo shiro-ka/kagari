@@ -47,6 +47,7 @@ public class KagariDetachQuotePresenter(
                         quotingPostUri = statusKey.id,
                         detach = detach,
                     )
+                    runCatching { dataSource.postHandler.kagariReload(statusKey) }
                 }
             }
         }

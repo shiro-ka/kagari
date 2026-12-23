@@ -1,6 +1,8 @@
 package dev.dimension.flare.ui.model.mapper
 
 import dev.dimension.flare.data.datasource.microblog.ActionMenu
+import dev.dimension.flare.data.datasource.microblog.kagariMuteThreadItem
+import dev.dimension.flare.data.datasource.microblog.kagariPinPostItem
 import dev.dimension.flare.data.network.xqt.model.Tweet
 import dev.dimension.flare.data.network.xqt.model.User
 import dev.dimension.flare.model.AccountType
@@ -9,8 +11,6 @@ import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.route.KagariHideReplyRoute
-import dev.dimension.flare.ui.route.KagariMuteThreadRoute
-import dev.dimension.flare.ui.route.KagariPinPostRoute
 
 internal fun Tweet.kagariIsReplyInOwnConversation(
     accountKey: MicroBlogKey,
@@ -64,26 +64,7 @@ internal fun kagariXqtPinMenu(
             else -> listOf(true)
         }
     return choices.map { pin ->
-        ActionMenu.Item(
-            icon = UiIcon.KagariPin,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type =
-                        if (pin) {
-                            ActionMenu.Item.Text.Localized.Type.KagariPinPost
-                        } else {
-                            ActionMenu.Item.Text.Localized.Type.KagariUnpinPost
-                        },
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    KagariPinPostRoute(
-                        statusKey = statusKey,
-                        accountType = AccountType.Specific(accountKey),
-                        pin = pin,
-                    ),
-                ),
-        )
+        kagariPinPostItem(statusKey, AccountType.Specific(accountKey), pin)
     }
 }
 
@@ -97,25 +78,5 @@ internal fun kagariXqtMuteThreadMenu(
         true -> listOf(false)
         false -> listOf(true)
     }.map { mute ->
-        ActionMenu.Item(
-            icon = if (mute) UiIcon.KagariMuteThread else UiIcon.KagariUnmuteThread,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type =
-                        if (mute) {
-                            ActionMenu.Item.Text.Localized.Type.KagariMuteThread
-                        } else {
-                            ActionMenu.Item.Text.Localized.Type.KagariUnmuteThread
-                        },
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    KagariMuteThreadRoute(
-                        statusKey = statusKey,
-                        accountType = AccountType.Specific(accountKey),
-                        rootUri = statusKey.id,
-                        mute = mute,
-                    ),
-                ),
-        )
+        kagariMuteThreadItem(statusKey, AccountType.Specific(accountKey), rootUri = statusKey.id, mute = mute)
     }
