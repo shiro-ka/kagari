@@ -612,21 +612,37 @@ public fun userActionsMenu(
     accountKey: MicroBlogKey?,
     userKey: MicroBlogKey,
     handle: String,
+    muted: Boolean = false,
 ): List<ActionMenu> =
     listOfNotNull(
-        ActionMenu.Item(
-            icon = UiIcon.Mute,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type = ActionMenu.Item.Text.Localized.Type.MuteWithHandleParameter,
-                    parameters = persistentListOf(handle),
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    DeeplinkRoute.MuteUser(accountKey, userKey),
-                ),
-            actionFamily = PostActionFamily.MuteUser,
-        ),
+        if (muted) {
+            ActionMenu.Item(
+                icon = UiIcon.UnMute,
+                text =
+                    ActionMenu.Item.Text.Localized(
+                        type = ActionMenu.Item.Text.Localized.Type.UnMute,
+                    ),
+                clickEvent =
+                    ClickEvent.Deeplink(
+                        DeeplinkRoute.UnmuteUser(accountKey, userKey),
+                    ),
+                actionFamily = PostActionFamily.MuteUser,
+            )
+        } else {
+            ActionMenu.Item(
+                icon = UiIcon.Mute,
+                text =
+                    ActionMenu.Item.Text.Localized(
+                        type = ActionMenu.Item.Text.Localized.Type.MuteWithHandleParameter,
+                        parameters = persistentListOf(handle),
+                    ),
+                clickEvent =
+                    ClickEvent.Deeplink(
+                        DeeplinkRoute.MuteUser(accountKey, userKey),
+                    ),
+                actionFamily = PostActionFamily.MuteUser,
+            )
+        },
         ActionMenu.Item(
             icon = UiIcon.Block,
             text =

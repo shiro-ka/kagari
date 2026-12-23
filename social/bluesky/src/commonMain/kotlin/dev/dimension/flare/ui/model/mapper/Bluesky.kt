@@ -1103,6 +1103,7 @@ internal fun PostView.render(
                                         accountKey = accountKey,
                                         userKey = user.key,
                                         handle = user.handle.display,
+                                        muted = author.viewer?.muted == true,
                                     ),
                                 )
                                 add(ActionMenu.Divider)
