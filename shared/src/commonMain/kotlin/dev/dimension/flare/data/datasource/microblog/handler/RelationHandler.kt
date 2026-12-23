@@ -180,11 +180,11 @@ public class RelationHandler(
                         )
                     },
                 )
+                dataSource.mute(userKey)
                 deleteUserFromLocalCaches(
                     userKey = userKey,
                     deleteUserHistory = false,
                 )
-                dataSource.mute(userKey)
                 kagariSetMutedInCachedPosts(userKey, muted = true)
             }.onFailure {
                 updateRelation(
