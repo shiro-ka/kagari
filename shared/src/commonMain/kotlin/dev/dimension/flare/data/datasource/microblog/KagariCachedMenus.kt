@@ -16,8 +16,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.native.HiddenFromObjC
 
-private const val KAGARI_CACHED_POSTS_PAGE_SIZE = 100
-
 @HiddenFromObjC
 public fun kagariPinPostItem(
     statusKey: MicroBlogKey,
@@ -125,52 +123,29 @@ public fun List<ActionMenu>.kagariWithThreadMuted(
 
 internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
     accountType: DbAccountType,
-    first: List<MicroBlogKey> = emptyList(),
+    needle: String,
     transform: (UiTimelineV2.Post) -> UiTimelineV2.Post,
 ) {
-    suspend fun rewrite(posts: Map<MicroBlogKey, UiTimelineV2.Post>) {
-        val changed = posts.mapValues { (_, post) -> transform(post) }.filter { (statusKey, next) -> next != posts[statusKey] }
-        if (changed.isEmpty()) return
-        connect {
-            changed.forEach { (statusKey, next) ->
-                statusDao().update(
-                    statusKey = statusKey,
-                    accountType = accountType,
-                    content = next,
-                    renderHash = next.renderHash,
-                    text = next.searchText,
-                )
+    val changed =
+        statusDao()
+            .kagariGetContaining(accountType, needle.encodeToByteArray())
+            .mapNotNull { status ->
+                val post = status.content as? UiTimelineV2.Post ?: return@mapNotNull null
+                val next = transform(post)
+                if (next == post) null else status.statusKey to next
             }
-        }
-    }
-    if (first.isNotEmpty()) {
-        rewrite(
-            statusDao()
-                .getByKeys(first, accountType)
-                .mapNotNull { status -> (status.content as? UiTimelineV2.Post)?.let { status.statusKey to it } }
-                .toMap(),
-        )
-    }
-    val posts = mutableMapOf<MicroBlogKey, UiTimelineV2.Post>()
-    var afterId: String? = null
-    do {
-        val page =
-            pagingTimelineDao().getByAccountTypeWithStatus(
+    if (changed.isEmpty()) return
+    connect {
+        changed.forEach { (statusKey, next) ->
+            statusDao().update(
+                statusKey = statusKey,
                 accountType = accountType,
-                afterId = afterId,
-                limit = KAGARI_CACHED_POSTS_PAGE_SIZE,
+                content = next,
+                renderHash = next.renderHash,
+                text = next.searchText,
             )
-        page.forEach { item ->
-            (listOf(item.status.status.data) + item.status.references.mapNotNull { it.status?.data }).forEach { status ->
-                val content = status.content
-                if (content is UiTimelineV2.Post) {
-                    posts[status.statusKey] = content
-                }
-            }
         }
-        afterId = page.lastOrNull()?.timeline?._id
-    } while (page.size == KAGARI_CACHED_POSTS_PAGE_SIZE)
-    rewrite(posts - first.toSet())
+    }
 }
 
 @HiddenFromObjC
@@ -184,18 +159,18 @@ public class KagariCachedMenus(
         pinned: Boolean,
     ) {
         val dbAccountType = accountType as? DbAccountType ?: return
-        database.kagariRewriteCachedPosts(dbAccountType, first = listOf(statusKey)) { post ->
+        val accountKey = (accountType as? AccountType.Specific)?.accountKey ?: return
+        database.kagariRewriteCachedPosts(dbAccountType, needle = accountKey.id) { post ->
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
         }
     }
 
     public suspend fun setThreadMuted(
-        statusKey: MicroBlogKey,
         rootUri: String,
         muted: Boolean,
     ) {
         val dbAccountType = accountType as? DbAccountType ?: return
-        database.kagariRewriteCachedPosts(dbAccountType, first = listOf(statusKey)) { post ->
+        database.kagariRewriteCachedPosts(dbAccountType, needle = rootUri.substringAfterLast('/')) { post ->
             post.copy(actions = post.actions.kagariWithThreadMuted(rootUri, muted))
         }
     }

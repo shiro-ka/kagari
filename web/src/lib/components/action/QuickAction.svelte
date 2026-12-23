@@ -55,7 +55,7 @@
 			}
 			case 'mute-thread': {
 				const mute = flag('mute');
-				const presenter = createKagariMuteThreadPresenter(accountType, parseMicroBlogKey(param('status')), param('root'));
+				const presenter = createKagariMuteThreadPresenter(accountType, param('root'));
 				return {
 					ready: () => presenter.ready,
 					run: (done) =>

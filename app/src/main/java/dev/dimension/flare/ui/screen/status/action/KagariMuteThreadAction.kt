@@ -20,7 +20,7 @@ internal fun KagariMuteThreadAction(
     onBack: () -> Unit,
 ) {
     val state by producePresenter(key = "KagariMuteThreadPresenter_${accountType}_$statusKey") {
-        remember(accountType, statusKey, rootUri) { KagariMuteThreadPresenter(accountType, statusKey, rootUri) }.invoke()
+        remember(accountType, rootUri) { KagariMuteThreadPresenter(accountType, rootUri) }.invoke()
     }
     KagariToggleAction(
         ready = state.ready,

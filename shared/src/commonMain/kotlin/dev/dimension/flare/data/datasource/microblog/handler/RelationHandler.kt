@@ -385,7 +385,7 @@ public class RelationHandler(
         muted: Boolean,
     ) {
         val accountKey = (accountType as? AccountType.Specific)?.accountKey
-        database.kagariRewriteCachedPosts(accountType as DbAccountType) { post ->
+        database.kagariRewriteCachedPosts(accountType as DbAccountType, needle = userKey.id) { post ->
             val handle = post.user?.handle?.display
             if (post.user?.key != userKey || handle == null) {
                 post

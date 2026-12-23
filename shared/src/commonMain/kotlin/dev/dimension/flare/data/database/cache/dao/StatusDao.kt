@@ -60,6 +60,12 @@ internal interface StatusDao {
         accountType: DbAccountType,
     ): List<DbStatus>
 
+    @Query("SELECT * FROM DbStatus WHERE accountType = :accountType AND instr(content, :needle) > 0")
+    suspend fun kagariGetContaining(
+        accountType: DbAccountType,
+        needle: ByteArray,
+    ): List<DbStatus>
+
     @Query("SELECT id, contentFingerprint, renderHash FROM DbStatus WHERE id IN (:ids)")
     suspend fun getVersions(ids: List<String>): List<DbStatusVersion>
 
