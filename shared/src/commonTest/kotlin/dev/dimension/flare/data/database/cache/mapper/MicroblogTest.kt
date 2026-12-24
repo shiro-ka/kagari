@@ -291,6 +291,83 @@ class MicroblogTest : RobolectricTest() {
         }
 
     @Test
+    fun aQuoteDoesNotOverwriteTheFullPostAlreadyCached() =
+        runTest {
+            val accountKey = MicroBlogKey(id = "account", host = "test.com")
+            val quotedUser = createUser(MicroBlogKey(id = "quoted-user", host = "test.com"), "Quoted User")
+            val quotingUser = createUser(MicroBlogKey(id = "quoting-user", host = "test.com"), "Quoting User")
+            val quotedKey = MicroBlogKey(id = "quoted-full", host = "test.com")
+
+            saveToDatabase(
+                db,
+                listOf(
+                    TimelinePagingMapper.toDb(
+                        createPost(accountKey = accountKey, user = quotedUser, statusKey = quotedKey, text = "full form"),
+                        pagingKey = "home",
+                    ),
+                ),
+            )
+            saveToDatabase(
+                db,
+                listOf(
+                    TimelinePagingMapper.toDb(
+                        timelinePostItem(
+                            post =
+                                createPost(
+                                    accountKey = accountKey,
+                                    user = quotingUser,
+                                    statusKey = MicroBlogKey(id = "quoting", host = "test.com"),
+                                    text = "quoting",
+                                ),
+                            quotes =
+                                listOf(
+                                    createPost(accountKey = accountKey, user = quotedUser, statusKey = quotedKey, text = "quote form"),
+                                ),
+                        ),
+                        pagingKey = "other",
+                    ),
+                ),
+            )
+
+            val saved = requireNotNull(db.statusDao().get(quotedKey, AccountType.Specific(accountKey)).first()?.text)
+            assertTrue(saved.contains("full form"))
+        }
+
+    @Test
+    fun aQuoteIsCachedWhenThePostIsNotCachedYet() =
+        runTest {
+            val accountKey = MicroBlogKey(id = "account", host = "test.com")
+            val quotedUser = createUser(MicroBlogKey(id = "quoted-user-2", host = "test.com"), "Quoted User")
+            val quotingUser = createUser(MicroBlogKey(id = "quoting-user-2", host = "test.com"), "Quoting User")
+            val quotedKey = MicroBlogKey(id = "quoted-new", host = "test.com")
+
+            saveToDatabase(
+                db,
+                listOf(
+                    TimelinePagingMapper.toDb(
+                        timelinePostItem(
+                            post =
+                                createPost(
+                                    accountKey = accountKey,
+                                    user = quotingUser,
+                                    statusKey = MicroBlogKey(id = "quoting-2", host = "test.com"),
+                                    text = "quoting",
+                                ),
+                            quotes =
+                                listOf(
+                                    createPost(accountKey = accountKey, user = quotedUser, statusKey = quotedKey, text = "quote form"),
+                                ),
+                        ),
+                        pagingKey = "home",
+                    ),
+                ),
+            )
+
+            val saved = requireNotNull(db.statusDao().get(quotedKey, AccountType.Specific(accountKey)).first()?.text)
+            assertTrue(saved.contains("quote form"))
+        }
+
+    @Test
     fun toUiResolvesQuoteNestedInsideParentReference() =
         runTest {
             val accountKey = MicroBlogKey(id = "account", host = "test.com")
