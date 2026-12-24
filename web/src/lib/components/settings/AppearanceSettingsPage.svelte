@@ -6,6 +6,7 @@
 	import UiTimelinePost from '$lib/components/UiTimeline/Post.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
+	import { shortcutSettings } from '$lib/shortcuts/shortcutSettings.svelte';
 	import {
 		bottomBarBehaviors,
 		resolveBottomBarBehavior,
@@ -451,6 +452,13 @@
 						m.settingsAppearanceInAppBrowserDescription(),
 						globalAppearance.inAppBrowser,
 						(event) => appearanceSettings.updateInAppBrowser(checked(event))
+					)}
+					{@render ToggleRow(
+						'Keyboard',
+						m.kagariSettingsShortcuts(),
+						m.kagariSettingsShortcutsDescription(),
+						shortcutSettings.enabled,
+						(event) => shortcutSettings.setEnabled(checked(event))
 					)}
 					<a class="list-row setting-row" href={appHref('/settings/link-defaults')}>
 						{@render Icon('Share')}

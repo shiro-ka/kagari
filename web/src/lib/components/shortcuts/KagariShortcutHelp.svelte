@@ -14,6 +14,8 @@
 		{ keys: ['b'], label: m.kagariShortcutBookmark() },
 		{ keys: ['n'], label: m.kagariShortcutCompose() },
 		{ keys: ['/'], label: m.kagariShortcutSearch() },
+		{ keys: ['d'], label: m.kagariShortcutDeckMenu() },
+		{ keys: ['Shift + 1–9'], label: m.kagariShortcutSwitchDeck() },
 		{ keys: ['?'], label: m.kagariShortcutHelp() },
 	]);
 

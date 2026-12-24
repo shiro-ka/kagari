@@ -1264,7 +1264,11 @@
   "kagariShortcutBookmark": "Bookmark",
   "kagariShortcutCompose": "New post",
   "kagariShortcutSearch": "Search",
+  "kagariShortcutDeckMenu": "Open the deck menu",
+  "kagariShortcutSwitchDeck": "Switch to deck N",
   "kagariShortcutHelp": "Show this list",
   "kagariShortcutNote": "Shortcuts do not work while typing.",
-  "kagariShortcutClose": "Close"
+  "kagariShortcutClose": "Close",
+  "kagariSettingsShortcuts": "Keyboard shortcuts",
+  "kagariSettingsShortcutsDescription": "Keys such as j/k to move between posts and n to compose. Press ? for the list"
 }

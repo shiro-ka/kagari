@@ -1264,7 +1264,11 @@
   "kagariShortcutBookmark": "ブックマーク",
   "kagariShortcutCompose": "新しい投稿",
   "kagariShortcutSearch": "検索",
+  "kagariShortcutDeckMenu": "デッキのメニューを開く",
+  "kagariShortcutSwitchDeck": "N番目のデッキに切り替える",
   "kagariShortcutHelp": "この一覧を出す",
   "kagariShortcutNote": "文字を入力しているあいだは動きません。",
-  "kagariShortcutClose": "閉じる"
+  "kagariShortcutClose": "閉じる",
+  "kagariSettingsShortcuts": "キーボードショートカット",
+  "kagariSettingsShortcutsDescription": "j/k で投稿を移る、n で投稿するなどのキー操作。? で一覧を出せます"
 }

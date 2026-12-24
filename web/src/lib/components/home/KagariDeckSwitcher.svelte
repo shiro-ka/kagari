@@ -2,6 +2,7 @@
 	import { createKagariDecksPresenter } from '@flare/web-presenters/kagariDecks.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { KAGARI_DECK_SWITCH_EVENT } from '$lib/shortcuts/kagariShortcuts';
 
 	let {
 		placement = 'below',
@@ -62,6 +63,18 @@
 		deletingId = null;
 	}
 
+	let buttonElement = $state<HTMLElement | null>(null);
+
+	$effect(() => {
+		const onSwitch = (event: Event) => {
+			if (!buttonElement || buttonElement.getClientRects().length === 0) return;
+			const deck = decks[(event as CustomEvent<number>).detail];
+			if (deck && !deck.active) switchTo(deck.id);
+		};
+		window.addEventListener(KAGARI_DECK_SWITCH_EVENT, onSwitch);
+		return () => window.removeEventListener(KAGARI_DECK_SWITCH_EVENT, onSwitch);
+	});
+
 	function switchTo(id: string): void {
 		presenter.switchTo(id);
 		menuElement?.hidePopover();
@@ -82,9 +95,11 @@
 
 <button
 	class="deck-switcher {buttonClass}"
+	bind:this={buttonElement}
 	type="button"
 	aria-label={m.kagariDeckMenuLabel()}
-	title={activeDeckName}
+	data-tip={placement === 'right' ? activeDeckName : undefined}
+	title={placement === 'right' ? undefined : activeDeckName}
 	onclick={toggleMenu}
 >
 	<FaIcon name="TableList" size={iconSize} />

@@ -1,8 +1,12 @@
+import { shortcutSettings } from '$lib/shortcuts/shortcutSettings.svelte';
+
 export type KagariShortcutHandlers = {
 	compose: () => void;
 	search: () => void;
 	help: () => void;
 };
+
+export const KAGARI_DECK_SWITCH_EVENT = 'kagari-deck-switch';
 
 const ACTIONS: Record<string, string[]> = {
 	l: ['Like', 'Unlike', 'Heart', 'Favourite', 'UnFavourite'],
@@ -21,7 +25,7 @@ function typing(target: EventTarget | null): boolean {
 }
 
 function blocked(): boolean {
-	return document.querySelector('dialog[open], [popover]:popover-open') !== null;
+	return document.querySelector('dialog[open], [popover]:not([popover="manual"]):popover-open') !== null;
 }
 
 function columns(): HTMLElement[] {
@@ -97,6 +101,27 @@ function postAction(icons: string[]): boolean {
 	return true;
 }
 
+function visibleDeckSwitcher(): HTMLElement | null {
+	return (
+		Array.from(document.querySelectorAll<HTMLElement>('.deck-switcher')).find(
+			(button) => button.getClientRects().length > 0,
+		) ?? null
+	);
+}
+
+function openDeckMenu(): boolean {
+	const button = visibleDeckSwitcher();
+	if (!button) return false;
+	button.click();
+	return true;
+}
+
+function switchDeck(index: number): boolean {
+	if (!visibleDeckSwitcher()) return false;
+	window.dispatchEvent(new CustomEvent(KAGARI_DECK_SWITCH_EVENT, { detail: index }));
+	return true;
+}
+
 function openPost(): boolean {
 	const row = currentRow();
 	const post = row ? mainPost(row) : null;
@@ -108,11 +133,15 @@ function openPost(): boolean {
 export function installKagariShortcuts(handlers: KagariShortcutHandlers): () => void {
 	function onKeydown(event: KeyboardEvent): void {
 		if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+		if (!shortcutSettings.enabled) return;
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
 		if (typing(event.target) || blocked()) return;
 		let handled = false;
 		const key = event.key;
-		if (key === 'j' || key === 'ArrowDown') handled = moveRow(1);
+		const digit = /^Digit([1-9])$/.exec(event.code);
+		if (event.shiftKey && digit) handled = switchDeck(Number(digit[1]) - 1);
+		else if (key === 'd') handled = openDeckMenu();
+		else if (key === 'j' || key === 'ArrowDown') handled = moveRow(1);
 		else if (key === 'k' || key === 'ArrowUp') handled = moveRow(-1);
 		else if (key === 'ArrowRight' || key === 'ArrowLeft') {
 			const all = columns();
