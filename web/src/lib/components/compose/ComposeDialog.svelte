@@ -1824,6 +1824,8 @@
 								{m.composeKagariGateDefaultLoading()}
 							{:else if compose.kagariDefaultGateFailed && !kagariGateUserChanged}
 								{m.composeKagariGateDefaultLoadFailed({ summary: kagariGateSummary(kagariGate.reply) })}
+							{:else if compose.kagariDefaultGateSaveFailed}
+								{m.composeKagariGateDefaultSaveFailed({ summary: kagariGateSummary(kagariGate.reply) })}
 							{:else}
 								{m.composeKagariGateReplyLabel({ summary: kagariGateSummary(kagariGate.reply) })}
 							{/if}

@@ -61,6 +61,7 @@ internal class KagariInteractionGateState(
     var showDialog by mutableStateOf(false)
         private set
     var defaultLoadFailed by mutableStateOf(false)
+    var defaultSaveFailed by mutableStateOf(false)
     var defaultLoading by mutableStateOf(false)
     var userChanged = false
 
@@ -105,13 +106,14 @@ internal class KagariInteractionGateState(
         userChanged = true
         gate = gate.copy(reply = reply)
         defaultLoadFailed = false
+        defaultSaveFailed = false
         defaultLoading = false
         showDialog = false
         if (saveAsDefault) {
             val config = configProvider() ?: return
             val value = gate
             scope.launch {
-                runCatching { config.saveDefault(value) }
+                runCatching { config.saveDefault(value) }.onFailure { defaultSaveFailed = true }
             }
         }
     }
@@ -159,7 +161,7 @@ internal fun KagariReplyGateRow(
     val restricted = reply !is InteractionGate.Reply.Anyone && !(reply is InteractionGate.Reply.Some && reply.isEmpty)
     val color =
         when {
-            state.defaultLoadFailed -> MaterialTheme.colorScheme.error
+            state.defaultLoadFailed || state.defaultSaveFailed -> MaterialTheme.colorScheme.error
             restricted -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
@@ -189,6 +191,8 @@ internal fun KagariReplyGateRow(
                     stringResource(R.string.kagari_gate_default_loading)
                 } else if (state.defaultLoadFailed) {
                     stringResource(R.string.kagari_gate_default_load_failed, replySummary(reply))
+                } else if (state.defaultSaveFailed) {
+                    stringResource(R.string.kagari_gate_default_save_failed, replySummary(reply))
                 } else {
                     stringResource(R.string.kagari_gate_reply_label, replySummary(reply))
                 },

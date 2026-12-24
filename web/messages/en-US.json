@@ -151,6 +151,7 @@
   "composeKagariGateSaveDefault": "Save these options for next time",
   "composeKagariGateDefaultLoading": "Replies: loading your default…",
   "composeKagariGateDefaultLoadFailed": "Couldn't load your default. Replies: {summary}",
+  "composeKagariGateDefaultSaveFailed": "Couldn't save as your default. Replies: {summary}",
   "composeKagariGateSummaryFollowers": "Followers",
   "composeKagariGateSummaryFollowing": "Following",
   "composeKagariGateSummaryMentioned": "Mentioned",

@@ -492,6 +492,7 @@ public class ComposePresenter(
             mutableStateOf(kagariGateConfig != null && kagariDefaultGate == null)
         }
         var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        var kagariDefaultGateSaveFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         LaunchedEffect(kagariGateConfig) {
             val config = kagariGateConfig ?: return@LaunchedEffect
             for (attempt in 0 until 3) {
@@ -697,6 +698,7 @@ public class ComposePresenter(
             kagariDefaultGateJson = kagariDefaultGate?.let { webComposeKagariOptionsJson.encodeToString(it) },
             kagariDefaultGateLoading = kagariDefaultGateLoading,
             kagariDefaultGateFailed = kagariDefaultGateFailed,
+            kagariDefaultGateSaveFailed = kagariDefaultGateSaveFailed,
             kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
             kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
             kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
@@ -1001,8 +1003,9 @@ public class ComposePresenter(
                         .getOrNull() ?: return
                 kagariDefaultGate = gate
                 kagariDefaultGateFailed = false
+                kagariDefaultGateSaveFailed = false
                 scope.launch {
-                    runCatching { config.saveDefault(gate) }
+                    runCatching { config.saveDefault(gate) }.onFailure { kagariDefaultGateSaveFailed = true }
                 }
             }
 
@@ -1583,6 +1586,7 @@ public abstract class ComposeState(
     public val kagariDefaultGateJson: String?,
     public val kagariDefaultGateLoading: Boolean,
     public val kagariDefaultGateFailed: Boolean,
+    public val kagariDefaultGateSaveFailed: Boolean,
     public val kagariSelfLabelsEnabled: Boolean,
     public val kagariTokimekiPollEnabled: Boolean,
     public val kagariThreadEnabled: Boolean,
