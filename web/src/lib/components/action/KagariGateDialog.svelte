@@ -3,6 +3,8 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { createKagariInteractionGatePresenter } from '@flare/web-presenters/kagariInteractionGate.svelte';
+	import KagariGateReplyPicker from './KagariGateReplyPicker.svelte';
+	import type { KagariGateReply } from './kagariGate';
 
 	let {
 		routeUrl,
@@ -12,8 +14,6 @@
 
 	type Some = { followers: boolean; following: boolean; mentioned: boolean; lists: string[] };
 	type Reply = { type: 'Anyone' } | { type: 'Nobody' } | ({ type: 'Some' } & Some);
-
-	const MAX_RULES = 5;
 
 	const url = new URL(
 		untrack(() => routeUrl),
@@ -25,42 +25,29 @@
 		parseMicroBlogKey(param('status'))
 	);
 
-	let reply = $state<Reply | null>(null);
+	let reply = $state<KagariGateReply | null>(null);
 	let allowQuote = $state(true);
-	let showLists = $state(false);
 
 	$effect(() => {
 		const current = presenter.current;
 		if (reply !== null || current.type !== 'Success') return;
-		reply = current.data.reply as Reply;
+		reply = fromPresenter(current.data.reply as Reply);
 		allowQuote = current.data.allowQuote;
 	});
 
-	const some = $derived<Some>(
-		reply?.type === 'Some'
-			? reply
-			: { followers: false, following: false, mentioned: false, lists: [] }
-	);
-	const ruleCount = $derived(
-		[some.followers, some.following, some.mentioned].filter(Boolean).length + some.lists.length
-	);
-	const full = $derived(ruleCount >= MAX_RULES);
-
-	function update(next: Some): void {
-		const empty = !next.followers && !next.following && !next.mentioned && next.lists.length === 0;
-		reply = empty ? { type: 'Anyone' } : { type: 'Some', ...next };
+	function fromPresenter(value: Reply): KagariGateReply {
+		if (value.type === 'Some') return { ...value, type: 'some' };
+		return { type: value.type === 'Nobody' ? 'nobody' : 'anyone' };
 	}
 
-	function toggleList(uri: string, checked: boolean): void {
-		update({
-			...some,
-			lists: checked ? [...some.lists, uri] : some.lists.filter((value) => value !== uri),
-		});
+	function toPresenter(value: KagariGateReply): Reply {
+		if (value.type === 'some') return { ...value, type: 'Some' };
+		return { type: value.type === 'nobody' ? 'Nobody' : 'Anyone' };
 	}
 
 	function save(): void {
 		if (!reply) return;
-		presenter.saveGate(reply, allowQuote, (ok) => {
+		presenter.saveGate(toPresenter(reply), allowQuote, (ok) => {
 			if (ok) {
 				onClose();
 			} else {
@@ -76,79 +63,12 @@
 		{#if reply}
 			<div class="flex max-h-[60vh] flex-col gap-1 overflow-y-auto py-3">
 				{#if !presenter.isReply}
-					<p class="text-sm font-semibold opacity-70">{m.kagariGateReplyTitle()}</p>
-					<div class="flex gap-2 py-1">
-						<button
-							class="btn btn-sm"
-							class:btn-primary={reply.type === 'Anyone'}
-							type="button"
-							onclick={() => (reply = { type: 'Anyone' })}
-						>
-							{m.kagariGateAnyone()}
-						</button>
-						<button
-							class="btn btn-sm"
-							class:btn-primary={reply.type === 'Nobody'}
-							type="button"
-							onclick={() => (reply = { type: 'Nobody' })}
-						>
-							{m.kagariGateNobody()}
-						</button>
-					</div>
-					<label class="label cursor-pointer justify-start gap-3 py-1">
-						<input
-							class="checkbox checkbox-sm"
-							type="checkbox"
-							checked={some.followers}
-							disabled={!some.followers && full}
-							onchange={(event) => update({ ...some, followers: event.currentTarget.checked })}
-						/>
-						<span>{m.kagariGateFollowers()}</span>
-					</label>
-					<label class="label cursor-pointer justify-start gap-3 py-1">
-						<input
-							class="checkbox checkbox-sm"
-							type="checkbox"
-							checked={some.following}
-							disabled={!some.following && full}
-							onchange={(event) => update({ ...some, following: event.currentTarget.checked })}
-						/>
-						<span>{m.kagariGateFollowing()}</span>
-					</label>
-					<label class="label cursor-pointer justify-start gap-3 py-1">
-						<input
-							class="checkbox checkbox-sm"
-							type="checkbox"
-							checked={some.mentioned}
-							disabled={!some.mentioned && full}
-							onchange={(event) => update({ ...some, mentioned: event.currentTarget.checked })}
-						/>
-						<span>{m.kagariGateMentioned()}</span>
-					</label>
-					<button class="btn btn-ghost btn-sm justify-start" type="button" onclick={() => (showLists = !showLists)}>
-						{m.kagariGateLists({ count: some.lists.length })}
-					</button>
-					{#if showLists}
-						{#if presenter.lists == null}
-							<span class="loading loading-spinner loading-sm m-2"></span>
-						{:else if presenter.lists.length === 0}
-							<p class="px-3 text-sm opacity-70">{m.kagariGateListsEmpty()}</p>
-						{:else}
-							{#each presenter.lists as item (item.uri)}
-								{@const checked = some.lists.includes(item.uri)}
-								<label class="label cursor-pointer justify-start gap-3 py-1 pl-3">
-									<input
-										class="checkbox checkbox-sm"
-										type="checkbox"
-										{checked}
-										disabled={!checked && full}
-										onchange={(event) => toggleList(item.uri, event.currentTarget.checked)}
-									/>
-									<span>{item.name}</span>
-								</label>
-							{/each}
-						{/if}
-					{/if}
+					<KagariGateReplyPicker
+						{reply}
+						lists={presenter.lists}
+						onchange={(next) => (reply = next)}
+						onShowLists={() => {}}
+					/>
 					<div class="divider my-1"></div>
 				{/if}
 				<label class="label cursor-pointer justify-start gap-3 py-1">

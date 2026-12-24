@@ -23,6 +23,13 @@
 		type UiTimelineV2PostVisibility,
 	} from '@flare/web-presenters/compose.svelte';
 	import type { UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import KagariGateReplyPicker from '../action/KagariGateReplyPicker.svelte';
+	import {
+		kagariGateRestricted,
+		kagariGateSomeIsEmpty,
+		kagariGateSummary,
+		type KagariGateReply,
+	} from '../action/kagariGate';
 	import type { UiProfile as TimelineUiProfile } from '@flare/web-presenters/timeline.svelte';
 
 	type KagariThreadPost = {
@@ -47,13 +54,6 @@
 		maxWidth: number;
 		maxHeight: number;
 	};
-
-	type KagariGateReply =
-		| { type: 'anyone' }
-		| { type: 'nobody' }
-		| { type: 'some'; followers: boolean; following: boolean; mentioned: boolean; lists: string[] };
-
-	type KagariGateSome = Extract<KagariGateReply, { type: 'some' }>;
 
 	type KagariGate = {
 		reply: KagariGateReply;
@@ -551,39 +551,10 @@
 		return kagariAccountGate ?? { reply: { type: 'anyone' }, allowQuote: true };
 	}
 
-	function kagariGateSomeIsEmpty(reply: KagariGateSome): boolean {
-		return !reply.followers && !reply.following && !reply.mentioned && reply.lists.length === 0;
-	}
-
-	function kagariGateRestricted(reply: KagariGateReply): boolean {
-		return reply.type === 'nobody' || (reply.type === 'some' && !kagariGateSomeIsEmpty(reply));
-	}
-
-	function kagariGateSummary(reply: KagariGateReply): string {
-		if (reply.type === 'nobody') return m.composeKagariGateNobody();
-		if (reply.type === 'anyone' || kagariGateSomeIsEmpty(reply)) return m.composeKagariGateAnyone();
-		const parts: string[] = [];
-		if (reply.followers) parts.push(m.composeKagariGateSummaryFollowers());
-		if (reply.following) parts.push(m.composeKagariGateSummaryFollowing());
-		if (reply.mentioned) parts.push(m.composeKagariGateSummaryMentioned());
-		return parts.join(m.composeKagariGateSummarySeparator());
-	}
-
 	function kagariGateIcon(reply: KagariGateReply): string {
 		if (reply.type === 'nobody') return 'Lock';
 		if (reply.type === 'some' && !kagariGateSomeIsEmpty(reply)) return 'Follow';
 		return 'World';
-	}
-
-	function kagariGateDraftSome(): KagariGateSome {
-		return kagariGateDraft.type === 'some'
-			? kagariGateDraft
-			: { type: 'some', followers: false, following: false, mentioned: false, lists: [] };
-	}
-
-	function updateKagariGateDraft(change: Partial<Omit<KagariGateSome, 'type'>>): void {
-		const next: KagariGateSome = { ...kagariGateDraftSome(), ...change };
-		kagariGateDraft = kagariGateSomeIsEmpty(next) ? { type: 'anyone' } : next;
 	}
 
 	function openKagariGateDialog(): void {
@@ -592,6 +563,7 @@
 		kagariGateDraft = reply.type === 'some' ? { ...reply, lists: [...reply.lists] } : { type: reply.type };
 		kagariGateSaveDefault = false;
 		kagariGateDialogOpen = true;
+		compose.kagariLoadGateLists();
 	}
 
 	function saveKagariGate(): void {
@@ -2119,55 +2091,14 @@
 {/if}
 
 {#if kagariGateDialogOpen}
-	{@const some = kagariGateDraftSome()}
 	<dialog class="modal" open>
 		<div class="modal-box kagari-dialog">
-			<h3>{m.composeKagariGateReplyTitle()}</h3>
-			<div class="join">
-				<button
-					class:btn-primary={kagariGateDraft.type === 'anyone'}
-					class="btn btn-sm join-item"
-					type="button"
-					onclick={() => (kagariGateDraft = { type: 'anyone' })}
-				>
-					{m.composeKagariGateAnyone()}
-				</button>
-				<button
-					class:btn-primary={kagariGateDraft.type === 'nobody'}
-					class="btn btn-sm join-item"
-					type="button"
-					onclick={() => (kagariGateDraft = { type: 'nobody' })}
-				>
-					{m.composeKagariGateNobody()}
-				</button>
-			</div>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.followers}
-					onchange={(event) => updateKagariGateDraft({ followers: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateFollowers()}</span>
-			</label>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.following}
-					onchange={(event) => updateKagariGateDraft({ following: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateFollowing()}</span>
-			</label>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.mentioned}
-					onchange={(event) => updateKagariGateDraft({ mentioned: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateMentioned()}</span>
-			</label>
+			<KagariGateReplyPicker
+				reply={kagariGateDraft}
+				lists={compose.kagariGateLists ?? null}
+				onchange={(next) => (kagariGateDraft = next)}
+				onShowLists={() => compose.kagariLoadGateLists()}
+			/>
 			<label class="kagari-check-row">
 				<input class="checkbox checkbox-sm" type="checkbox" bind:checked={kagariGateSaveDefault} />
 				<span>{m.composeKagariGateSaveDefault()}</span>

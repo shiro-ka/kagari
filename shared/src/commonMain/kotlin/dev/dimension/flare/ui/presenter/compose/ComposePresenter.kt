@@ -19,6 +19,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeReplyRestriction
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.InteractionGate
+import dev.dimension.flare.data.datasource.microblog.InteractionGateList
 import dev.dimension.flare.data.datasource.microblog.KagariLinkCardPreview
 import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
@@ -493,6 +494,7 @@ public class ComposePresenter(
         }
         var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         var kagariDefaultGateSaveFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        var kagariGateLists by remember(kagariGateConfig) { mutableStateOf<List<InteractionGateList>?>(null) }
         LaunchedEffect(kagariGateConfig) {
             val config = kagariGateConfig ?: return@LaunchedEffect
             for (attempt in 0 until 3) {
@@ -699,6 +701,7 @@ public class ComposePresenter(
             kagariDefaultGateLoading = kagariDefaultGateLoading,
             kagariDefaultGateFailed = kagariDefaultGateFailed,
             kagariDefaultGateSaveFailed = kagariDefaultGateSaveFailed,
+            kagariGateLists = kagariGateLists,
             kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
             kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
             kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
@@ -1006,6 +1009,14 @@ public class ComposePresenter(
                 kagariDefaultGateSaveFailed = false
                 scope.launch {
                     runCatching { config.saveDefault(gate) }.onFailure { kagariDefaultGateSaveFailed = true }
+                }
+            }
+
+            override fun kagariLoadGateLists() {
+                val config = kagariGateConfig ?: return
+                if (kagariGateLists != null) return
+                scope.launch {
+                    kagariGateLists = runCatching { config.loadLists() }.getOrDefault(emptyList())
                 }
             }
 
@@ -1587,6 +1598,7 @@ public abstract class ComposeState(
     public val kagariDefaultGateLoading: Boolean,
     public val kagariDefaultGateFailed: Boolean,
     public val kagariDefaultGateSaveFailed: Boolean,
+    public val kagariGateLists: List<InteractionGateList>?,
     public val kagariSelfLabelsEnabled: Boolean,
     public val kagariTokimekiPollEnabled: Boolean,
     public val kagariThreadEnabled: Boolean,
@@ -1651,6 +1663,8 @@ public abstract class ComposeState(
     public abstract fun kagariClearDraftSavePhase()
 
     public abstract fun kagariSaveDefaultGate(gateJson: String)
+
+    public abstract fun kagariLoadGateLists()
 
     public abstract fun kagariSearchMention(query: String)
 
