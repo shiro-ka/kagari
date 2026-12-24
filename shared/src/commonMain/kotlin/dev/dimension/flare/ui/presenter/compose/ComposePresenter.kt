@@ -883,7 +883,7 @@ public class ComposePresenter(
                         }
                         directSendState = ComposeDirectSendState.success(max = max)
                     }.onFailure { throwable ->
-                        directSendState =
+                        val failed =
                             ComposeDirectSendState.error(
                                 message = throwable.message ?: "Send failed.",
                                 current = current,
@@ -894,6 +894,7 @@ public class ComposePresenter(
                             data = data,
                             kagariOptionsJson = kagariOptionsJson,
                             threadProgress = directThreadProgress.toMap(),
+                            onDone = { directSendState = failed },
                         )
                     }
                 }
@@ -904,9 +905,10 @@ public class ComposePresenter(
                 data: ComposeData,
                 kagariOptionsJson: String,
                 threadProgress: Map<MicroBlogKey, Pair<Int, KagariPostedRef>>,
+                onDone: () -> Unit,
             ) {
-                if (accounts.isEmpty()) return
-                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull() ?: return
+                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull()
+                if (accounts.isEmpty() || draftData == null) return onDone()
                 val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
                 composeUseCase.saveDraft(
                     accounts = accounts,
@@ -918,8 +920,12 @@ public class ComposePresenter(
                                 draftRepository.kagariUpdateThreadPosted(groupId, account.accountKey, next, posted)
                             }
                         }
-                        withContext(Dispatchers.Main) { editingDraftGroupIdFlow.value = groupId }
+                        withContext(Dispatchers.Main) {
+                            editingDraftGroupIdFlow.value = groupId
+                            onDone()
+                        }
                     },
+                    onFailure = { withContext(Dispatchers.Main) { onDone() } },
                 )
             }
 
