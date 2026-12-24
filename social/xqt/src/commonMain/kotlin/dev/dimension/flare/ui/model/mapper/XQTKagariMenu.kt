@@ -71,6 +71,7 @@ internal fun kagariXqtPinMenu(
 internal fun kagariXqtMuteThreadMenu(
     accountKey: MicroBlogKey,
     statusKey: MicroBlogKey,
+    conversationId: String?,
     muted: Boolean?,
 ): List<ActionMenu> =
     when (muted) {
@@ -78,5 +79,5 @@ internal fun kagariXqtMuteThreadMenu(
         true -> listOf(false)
         false -> listOf(true)
     }.map { mute ->
-        kagariMuteThreadItem(statusKey, AccountType.Specific(accountKey), rootUri = statusKey.id, mute = mute)
+        kagariMuteThreadItem(statusKey, AccountType.Specific(accountKey), rootUri = conversationId ?: statusKey.id, mute = mute)
     }
