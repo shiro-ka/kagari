@@ -51,6 +51,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import compose.icons.FontAwesomeIcons
@@ -434,7 +435,7 @@ fun AccountItem(
         RichText(text = it.name, maxLines = 1)
     },
     supportingContent: @Composable (UiProfile) -> Unit = {
-        Text(text = it.handle.display, maxLines = 1)
+        Text(text = it.handle.display, maxLines = 1, overflow = TextOverflow.Ellipsis)
     },
     avatarSize: Dp = AvatarComponentDefaults.size,
     colors: ListItemColors = ListItemDefaults.segmentedColors(),
