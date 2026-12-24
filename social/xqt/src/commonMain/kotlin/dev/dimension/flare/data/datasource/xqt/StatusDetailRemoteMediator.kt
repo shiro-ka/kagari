@@ -7,6 +7,7 @@ import dev.dimension.flare.data.database.cache.mapper.isBottomEnd
 import dev.dimension.flare.data.database.cache.mapper.nextPageCursor
 import dev.dimension.flare.data.database.cache.mapper.tweets
 import dev.dimension.flare.data.datasource.microblog.paging.ContextUpdate
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.PostContextLoader
@@ -243,7 +244,7 @@ private fun statusDetailPagingKey(
     statusOnly: Boolean = false,
 ): String {
     val mode = if (statusOnly) "status_only_" else ""
-    return "status_detail_$mode${statusKey}_$accountKey"
+    return "$KAGARI_STATUS_DETAIL_PREFIX$mode${statusKey}_$accountKey"
 }
 
 @Serializable

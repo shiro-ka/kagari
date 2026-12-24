@@ -8,6 +8,7 @@ import app.bsky.unspecced.GetPostThreadV2Sort
 import app.bsky.unspecced.GetPostThreadV2ThreadItem
 import app.bsky.unspecced.GetPostThreadV2ThreadItemValueUnion
 import dev.dimension.flare.data.datasource.microblog.paging.ContextUpdate
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.PostContextLoader
@@ -31,7 +32,7 @@ internal class StatusDetailRemoteMediator(
 ) : PostContextLoader {
     override val pagingKey: String =
         buildString {
-            append("status_detail_")
+            append(KAGARI_STATUS_DETAIL_PREFIX)
             if (statusOnly) {
                 append("status_only_")
             }

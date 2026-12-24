@@ -3,7 +3,7 @@ package dev.dimension.flare.data.datasource.pixiv
 import dev.dimension.flare.common.Cacheable
 import dev.dimension.flare.data.datasource.microblog.AuthenticatedMicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.DatabaseUpdater
-import dev.dimension.flare.data.datasource.microblog.KagariCachedMenus
+import dev.dimension.flare.data.datasource.microblog.KagariCache
 import dev.dimension.flare.data.datasource.microblog.KagariSearchKind
 import dev.dimension.flare.data.datasource.microblog.KagariSearchKinds
 import dev.dimension.flare.data.datasource.microblog.PostEvent
@@ -623,7 +623,7 @@ internal class PixivDataSource(
             service.unfollowUser(userId = userId)
         }
         PixivPrivateFollows.update(accountKey, event.userKey, followed && event.isPrivate)
-        runCatching { KagariCachedMenus(AccountType.Specific(accountKey)).setPixivAuthorFollowed(event.userKey, followed) }
+        runCatching { KagariCache(AccountType.Specific(accountKey)).setPixivAuthorFollowed(event.userKey, followed) }
     }
 
     private suspend fun updateBookmarkCache(

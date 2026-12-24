@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-class KagariCachedMenusTest {
+class KagariMenuItemsTest {
     private val accountKey = MicroBlogKey("me", "bsky.social")
     private val accountType = AccountType.Specific(accountKey)
     private val first = MicroBlogKey("at://me/app.bsky.feed.post/1", "bsky.social")

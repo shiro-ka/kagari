@@ -18,7 +18,7 @@ import dev.dimension.flare.data.datasource.bluesky.kagariLabelersFor
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadContentFilters
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadLabelers
 import dev.dimension.flare.data.datasource.bluesky.kagariUpdateContentFilters
-import dev.dimension.flare.data.datasource.microblog.KagariCachedMenus
+import dev.dimension.flare.data.datasource.microblog.KagariCache
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -68,7 +68,7 @@ public class KagariContentFiltersPresenter(
                 source.pdsService().kagariUpdateContentFilters(accountKey, change)
                 if (change is KagariContentFiltersChange.Subscription && change.subscribed) {
                     runCatching { source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid)) }
-                    runCatching { KagariCachedMenus(AccountType.Specific(accountKey)).forgetTimelines() }
+                    runCatching { KagariCache(AccountType.Specific(accountKey)).forgetTimelines() }
                 }
             }
         }

@@ -61,7 +61,7 @@ jobs:
         if: env.RELEASE_BUILD != 'true'
         run: |
           ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
-          ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariCachedMenus*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --stacktrace
+          ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --stacktrace
 
       - name: Write signing config
         if: env.RELEASE_BUILD == 'true'

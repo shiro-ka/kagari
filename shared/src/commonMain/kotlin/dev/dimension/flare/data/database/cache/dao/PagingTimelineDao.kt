@@ -26,6 +26,8 @@ import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationR
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationType
 import dev.dimension.flare.data.database.cache.model.DbTranslation
 import dev.dimension.flare.data.database.cache.model.TranslationEntityType
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_PINNED_ROW_SUFFIX
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
 import dev.dimension.flare.model.MicroBlogKey
@@ -585,11 +587,11 @@ internal interface PagingTimelineDao {
         limit: Int,
     ): List<DbPagingTimelineWithStatus>
 
-    @Query("DELETE FROM DbPagingTimeline WHERE statusId = :statusId AND pagingKey LIKE 'status_detail_%'")
+    @Query("DELETE FROM DbPagingTimeline WHERE statusId = :statusId AND pagingKey LIKE '" + KAGARI_STATUS_DETAIL_PREFIX + "%'")
     suspend fun kagariDeleteFromStatusDetails(statusId: String)
 
     @Query(
-        "DELETE FROM DbPagingTimeline WHERE _id LIKE '%:kagari-pinned' " +
+        "DELETE FROM DbPagingTimeline WHERE _id LIKE '%" + KAGARI_PINNED_ROW_SUFFIX + "' " +
             "AND pagingKey LIKE 'user_timeline%' || :accountKey || '%' || :accountKey " +
             "AND EXISTS(" +
             "SELECT 1 FROM DbStatus " +
