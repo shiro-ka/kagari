@@ -1,23 +1,20 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages.js';
+	import { kagariShortcutCommands } from '$lib/shortcuts/kagariShortcuts';
+	import { shortcutKeyLabels } from '$lib/shortcuts/keys';
+	import { shortcutSettings } from '$lib/shortcuts/shortcutSettings.svelte';
 
 	let dialog = $state<HTMLDialogElement | null>(null);
 
-	const rows = $derived([
-		{ keys: ['j', 'k', '↓', '↑'], label: m.kagariShortcutMovePost() },
-		{ keys: ['←', '→', '1–9'], label: m.kagariShortcutMoveColumn() },
-		{ keys: ['Enter', 'o'], label: m.kagariShortcutOpen() },
-		{ keys: ['l'], label: m.kagariShortcutLike() },
-		{ keys: ['r'], label: m.kagariShortcutRepost() },
-		{ keys: ['q'], label: m.kagariShortcutQuote() },
-		{ keys: ['c'], label: m.kagariShortcutReply() },
-		{ keys: ['b'], label: m.kagariShortcutBookmark() },
-		{ keys: ['n'], label: m.kagariShortcutCompose() },
-		{ keys: ['/'], label: m.kagariShortcutSearch() },
-		{ keys: ['d'], label: m.kagariShortcutDeckMenu() },
-		{ keys: ['Shift + 1–9'], label: m.kagariShortcutSwitchDeck() },
-		{ keys: ['?'], label: m.kagariShortcutHelp() },
-	]);
+	const rows = $derived(
+		kagariShortcutCommands.map((command) => ({
+			label: command.label(),
+			keys: [
+				...(command.id === 'post.open' ? ['Enter'] : []),
+				...shortcutKeyLabels(shortcutSettings.keysFor(command.id, command.keys)),
+			],
+		})),
+	);
 
 	export function open(): void {
 		if (dialog && !dialog.open) dialog.showModal();

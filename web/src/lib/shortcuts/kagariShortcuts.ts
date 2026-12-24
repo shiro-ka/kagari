@@ -1,3 +1,5 @@
+import { m } from '$lib/paraglide/messages.js';
+import { comboFromEvent } from '$lib/shortcuts/keys';
 import { shortcutSettings } from '$lib/shortcuts/shortcutSettings.svelte';
 
 export type KagariShortcutHandlers = {
@@ -130,36 +132,69 @@ function openPost(): boolean {
 	return true;
 }
 
+export type KagariShortcutCommand = {
+	id: string;
+	label: () => string;
+	keys: readonly string[];
+	run: (index: number, handlers: KagariShortcutHandlers) => boolean;
+};
+
+const NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+function moveColumn(step: number): boolean {
+	const all = columns();
+	return all.length > 1 && focusColumn(currentColumnIndex(all) + step);
+}
+
+function call(action: () => void): boolean {
+	action();
+	return true;
+}
+
+export const kagariShortcutCommands: readonly KagariShortcutCommand[] = [
+	{ id: 'post.next', label: () => m.kagariShortcutNextPost(), keys: ['j', 'ArrowDown'], run: () => moveRow(1) },
+	{ id: 'post.prev', label: () => m.kagariShortcutPrevPost(), keys: ['k', 'ArrowUp'], run: () => moveRow(-1) },
+	{ id: 'column.next', label: () => m.kagariShortcutNextColumn(), keys: ['ArrowRight'], run: () => moveColumn(1) },
+	{ id: 'column.prev', label: () => m.kagariShortcutPrevColumn(), keys: ['ArrowLeft'], run: () => moveColumn(-1) },
+	{ id: 'column.jump', label: () => m.kagariShortcutJumpColumn(), keys: NUMBERS, run: (index) => focusColumn(index) },
+	{ id: 'post.open', label: () => m.kagariShortcutOpen(), keys: ['o'], run: () => openPost() },
+	{ id: 'post.like', label: () => m.kagariShortcutLike(), keys: ['l'], run: () => postAction(ACTIONS.l) },
+	{ id: 'post.repost', label: () => m.kagariShortcutRepost(), keys: ['r'], run: () => postAction(ACTIONS.r) },
+	{ id: 'post.quote', label: () => m.kagariShortcutQuote(), keys: ['q'], run: () => postAction(ACTIONS.q) },
+	{ id: 'post.reply', label: () => m.kagariShortcutReply(), keys: ['c'], run: () => postAction(ACTIONS.c) },
+	{ id: 'post.bookmark', label: () => m.kagariShortcutBookmark(), keys: ['b'], run: () => postAction(ACTIONS.b) },
+	{ id: 'compose', label: () => m.kagariShortcutCompose(), keys: ['n'], run: (_, handlers) => call(handlers.compose) },
+	{ id: 'search', label: () => m.kagariShortcutSearch(), keys: ['/'], run: (_, handlers) => call(handlers.search) },
+	{ id: 'deck.menu', label: () => m.kagariShortcutDeckMenu(), keys: ['d'], run: () => openDeckMenu() },
+	{
+		id: 'deck.switch',
+		label: () => m.kagariShortcutSwitchDeck(),
+		keys: NUMBERS.map((key) => `shift+${key}`),
+		run: (index) => switchDeck(index),
+	},
+	{ id: 'help', label: () => m.kagariShortcutHelp(), keys: ['?'], run: (_, handlers) => call(handlers.help) },
+];
+
+export function kagariShortcutConflict(combo: string, exceptId: string): KagariShortcutCommand | null {
+	return (
+		kagariShortcutCommands.find(
+			(command) => command.id !== exceptId && shortcutSettings.keysFor(command.id, command.keys).includes(combo),
+		) ?? null
+	);
+}
+
 export function installKagariShortcuts(handlers: KagariShortcutHandlers): () => void {
 	function onKeydown(event: KeyboardEvent): void {
-		if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
-		if (!shortcutSettings.enabled) return;
-		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		if (event.defaultPrevented || !shortcutSettings.enabled) return;
 		if (typing(event.target) || blocked()) return;
-		let handled = false;
-		const key = event.key;
-		const digit = /^Digit([1-9])$/.exec(event.code);
-		if (event.shiftKey && digit) handled = switchDeck(Number(digit[1]) - 1);
-		else if (key === 'd') handled = openDeckMenu();
-		else if (key === 'j' || key === 'ArrowDown') handled = moveRow(1);
-		else if (key === 'k' || key === 'ArrowUp') handled = moveRow(-1);
-		else if (key === 'ArrowRight' || key === 'ArrowLeft') {
-			const all = columns();
-			handled = all.length > 1 && focusColumn(currentColumnIndex(all) + (key === 'ArrowRight' ? 1 : -1));
-		} else if (/^[1-9]$/.test(key)) handled = focusColumn(Number(key) - 1);
-		else if (key === 'o') handled = openPost();
-		else if (key in ACTIONS) handled = postAction(ACTIONS[key]);
-		else if (key === 'n') {
-			handlers.compose();
-			handled = true;
-		} else if (key === '/') {
-			handlers.search();
-			handled = true;
-		} else if (key === '?') {
-			handlers.help();
-			handled = true;
+		const combo = comboFromEvent(event);
+		if (!combo) return;
+		for (const command of kagariShortcutCommands) {
+			const index = shortcutSettings.keysFor(command.id, command.keys).indexOf(combo);
+			if (index < 0) continue;
+			if (command.run(index, handlers)) event.preventDefault();
+			return;
 		}
-		if (handled) event.preventDefault();
 	}
 	window.addEventListener('keydown', onKeydown);
 	return () => window.removeEventListener('keydown', onKeydown);

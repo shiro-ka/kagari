@@ -1254,8 +1254,11 @@
   "kagariDeckDeleteConfirm": "Delete?",
   "kagariDeckSave": "Save",
   "kagariShortcutTitle": "Keyboard shortcuts",
-  "kagariShortcutMovePost": "Next / previous post",
-  "kagariShortcutMoveColumn": "Move between columns",
+  "kagariShortcutNextPost": "Next post",
+  "kagariShortcutPrevPost": "Previous post",
+  "kagariShortcutNextColumn": "Column to the right",
+  "kagariShortcutPrevColumn": "Column to the left",
+  "kagariShortcutJumpColumn": "Column N",
   "kagariShortcutOpen": "Open the post",
   "kagariShortcutLike": "Like",
   "kagariShortcutRepost": "Repost",
@@ -1270,5 +1273,12 @@
   "kagariShortcutNote": "Shortcuts do not work while typing.",
   "kagariShortcutClose": "Close",
   "kagariSettingsShortcuts": "Keyboard shortcuts",
-  "kagariSettingsShortcutsDescription": "Keys such as j/k to move between posts and n to compose. Press ? for the list"
+  "kagariSettingsShortcutsDescription": "Keys such as j/k to move between posts and n to compose. Press ? for the list",
+  "kagariShortcutBindingsTitle": "Key bindings",
+  "kagariShortcutBindingsDescription": "Change keys by pressing them",
+  "kagariShortcutBindingsHelp": "Press a key to assign it. Backspace removes the key, Esc cancels.",
+  "kagariShortcutPressKey": "Press a key…",
+  "kagariShortcutAddKey": "Add a key",
+  "kagariShortcutReset": "Reset",
+  "kagariShortcutConflict": "{key} is already used by \"{name}\""
 }

@@ -1254,8 +1254,11 @@
   "kagariDeckDeleteConfirm": "削除する?",
   "kagariDeckSave": "保存",
   "kagariShortcutTitle": "キーボードショートカット",
-  "kagariShortcutMovePost": "次の投稿 / 前の投稿",
-  "kagariShortcutMoveColumn": "列を移る",
+  "kagariShortcutNextPost": "次の投稿",
+  "kagariShortcutPrevPost": "前の投稿",
+  "kagariShortcutNextColumn": "右の列へ",
+  "kagariShortcutPrevColumn": "左の列へ",
+  "kagariShortcutJumpColumn": "N番目の列へ",
   "kagariShortcutOpen": "投稿を開く",
   "kagariShortcutLike": "いいね",
   "kagariShortcutRepost": "リポスト",
@@ -1270,5 +1273,12 @@
   "kagariShortcutNote": "文字を入力しているあいだは動きません。",
   "kagariShortcutClose": "閉じる",
   "kagariSettingsShortcuts": "キーボードショートカット",
-  "kagariSettingsShortcutsDescription": "j/k で投稿を移る、n で投稿するなどのキー操作。? で一覧を出せます"
+  "kagariSettingsShortcutsDescription": "j/k で投稿を移る、n で投稿するなどのキー操作。? で一覧を出せます",
+  "kagariShortcutBindingsTitle": "キーの割り当て",
+  "kagariShortcutBindingsDescription": "キーを押して割り当てを変えます",
+  "kagariShortcutBindingsHelp": "キーを押すと割り当てます。Backspace でそのキーを外し、Esc でやめます。",
+  "kagariShortcutPressKey": "キーを押す…",
+  "kagariShortcutAddKey": "キーを足す",
+  "kagariShortcutReset": "既定に戻す",
+  "kagariShortcutConflict": "{key} は「{name}」に使っています"
 }

@@ -460,6 +460,11 @@
 						shortcutSettings.enabled,
 						(event) => shortcutSettings.setEnabled(checked(event))
 					)}
+					<a class="list-row setting-row" href={appHref('/settings/shortcuts')}>
+						{@render Icon('Keyboard')}
+						{@render Copy(m.kagariShortcutBindingsTitle(), m.kagariShortcutBindingsDescription())}
+						<FaIcon name="ChevronRight" size={12} />
+					</a>
 					<a class="list-row setting-row" href={appHref('/settings/link-defaults')}>
 						{@render Icon('Share')}
 						{@render Copy(m.kagariLinkOpenDefaultsTitle(), m.kagariLinkOpenDefaultsDescription())}
