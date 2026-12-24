@@ -276,6 +276,22 @@ internal suspend fun PostApi.kagariRetweet(
     )
 }
 
+internal suspend fun PostApi.kagariBookmark(
+    tweetId: String,
+    bookmark: Boolean,
+) {
+    kagariMutation(
+        queryId = if (bookmark) XQTMutationQueryIds.CREATE_BOOKMARK else XQTMutationQueryIds.DELETE_BOOKMARK,
+        operationName = if (bookmark) "CreateBookmark" else "DeleteBookmark",
+        variables =
+            buildJsonObject {
+                put("tweet_id", tweetId)
+                put("darkRequest", false)
+            },
+        tolerated = { error -> bookmark && error.toString().contains("already", ignoreCase = true) },
+    )
+}
+
 internal suspend fun PostApi.kagariSetReplyHidden(
     tweetId: String,
     hide: Boolean,

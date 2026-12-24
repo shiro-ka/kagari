@@ -57,13 +57,10 @@ import dev.dimension.flare.data.network.xqt.api.kagariSetConversationMuted
 import dev.dimension.flare.data.network.xqt.api.XqtPollResult
 import dev.dimension.flare.data.network.xqt.api.votePoll
 import dev.dimension.flare.data.network.xqt.api.kagariSetPinned
+import dev.dimension.flare.data.network.xqt.api.kagariBookmark
 import dev.dimension.flare.data.network.xqt.api.kagariRetweet
 import dev.dimension.flare.data.network.xqt.api.kagariSetReplyHidden
 import dev.dimension.flare.data.network.xqt.api.publishTweet
-import dev.dimension.flare.data.network.xqt.model.CreateBookmarkRequest
-import dev.dimension.flare.data.network.xqt.model.CreateBookmarkRequestVariables
-import dev.dimension.flare.data.network.xqt.model.DeleteBookmarkRequest
-import dev.dimension.flare.data.network.xqt.model.DeleteBookmarkRequestVariables
 import dev.dimension.flare.data.network.xqt.model.LiveVideoStreamStatusResponse
 import dev.dimension.flare.data.network.xqt.model.PostCreateRetweetRequestVariables
 import dev.dimension.flare.data.network.xqt.model.PostCreateTweetRequest
@@ -297,27 +294,7 @@ internal class XQTDataSource(
             }
 
             is PostEvent.XQT.Bookmark -> {
-                if (event.bookmarked) {
-                    service.postDeleteBookmark(
-                        postDeleteBookmarkRequest =
-                            DeleteBookmarkRequest(
-                                variables =
-                                    DeleteBookmarkRequestVariables(
-                                        tweetId = event.postKey.id,
-                                    ),
-                            ),
-                    ).requireSuccess()
-                } else {
-                    service.postCreateBookmark(
-                        postCreateBookmarkRequest =
-                            CreateBookmarkRequest(
-                                variables =
-                                    CreateBookmarkRequestVariables(
-                                        tweetId = event.postKey.id,
-                                    ),
-                            ),
-                    ).requireSuccess()
-                }
+                service.kagariBookmark(tweetId = event.postKey.id, bookmark = !event.bookmarked)
             }
 
             is PostEvent.XQT.NotInterested -> {
