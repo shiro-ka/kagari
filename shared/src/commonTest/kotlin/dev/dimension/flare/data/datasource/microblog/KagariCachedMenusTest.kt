@@ -20,7 +20,7 @@ class KagariCachedMenusTest {
         listOf(
             ActionMenu.Divider,
             ActionMenu.Group(
-                displayItem = ActionMenu.Item(),
+                displayItem = ActionMenu.Item(text = ActionMenu.Item.Text.Raw("more")),
                 actions = pins.map { kagariPinPostItem(statusKey, accountType, it) }.toPersistentList(),
             ),
             ActionMenu.Divider,

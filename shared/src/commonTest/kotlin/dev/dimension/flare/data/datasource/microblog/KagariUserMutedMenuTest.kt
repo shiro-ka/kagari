@@ -15,7 +15,7 @@ class KagariUserMutedMenuTest {
     ): List<ActionMenu> =
         listOf(
             ActionMenu.Group(
-                displayItem = ActionMenu.Item(),
+                displayItem = ActionMenu.Item(text = ActionMenu.Item.Text.Raw("more")),
                 actions = userActionsMenu(accountKey, userKey, handle, muted).toPersistentList(),
             ),
         )
