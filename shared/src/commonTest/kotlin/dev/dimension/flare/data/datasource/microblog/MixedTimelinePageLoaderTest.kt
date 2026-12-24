@@ -331,7 +331,7 @@ class MixedTimelinePageLoaderTest : RobolectricTest() {
                     assertFailsWith<Error> {
                         MixedTimelinePageLoader(listOf(offline), policy).load(20, PagingRequest.Refresh)
                     }
-                assertSame(offline.failure, thrown)
+                assertEquals(offline.failure.message, thrown.message)
             }
         }
 

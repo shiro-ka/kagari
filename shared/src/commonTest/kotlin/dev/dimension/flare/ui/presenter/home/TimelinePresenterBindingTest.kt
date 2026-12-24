@@ -294,16 +294,19 @@ class TimelinePresenterBindingTest : RobolectricTest() {
         runTest {
             val firstSlot = homeSlot(accountId = "first")
             val secondSlot = homeSlot(accountId = "second")
+            val thirdSlot = homeSlot(accountId = "third")
             settingsRepository.updateTabSettingsV2 {
-                TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot), firstSlot))
+                TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot), firstSlot, secondSlot))
             }
             val presenter = TimelinePresenterFactory(timelineResolver, settingsRepository).create(systemHomeMixedTab(), true)
             assertTrue(presenter.sourceActive.first())
             settingsRepository.updateTabSettingsV2 {
-                TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot), firstSlot, secondSlot))
+                TabSettingsV2(
+                    homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot, thirdSlot), firstSlot, secondSlot, thirdSlot),
+                )
             }
             assertTrue(presenter.sourceActive.first())
-            settingsRepository.updateTabSettingsV2 { TabSettingsV2(homeSlots = listOf(firstSlot, secondSlot)) }
+            settingsRepository.updateTabSettingsV2 { TabSettingsV2(homeSlots = listOf(firstSlot, secondSlot, thirdSlot)) }
             assertFalse(presenter.sourceActive.first())
         }
 
