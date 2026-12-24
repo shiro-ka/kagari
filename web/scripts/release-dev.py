@@ -100,7 +100,8 @@ def build(version):
 
 def submit(src):
     out = tempfile.mkdtemp()
-    subprocess.run(['npx', '-y', 'web-ext@8.10.0', 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
+    tool = web_shared.web_ext(node_env())
+    subprocess.run([tool, 'sign', '--channel=unlisted', '--source-dir', src, '--artifacts-dir', out,
                     '--approval-timeout', '0'], env=node_env('WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET'), stdout=sys.stderr)
 
 

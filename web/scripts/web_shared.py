@@ -47,3 +47,10 @@ def install_for(commit):
                 raise SystemExit('Actions の web-shared に %s が無い' % part)
         return run['id']
     raise SystemExit('%s を Actions で組んだ web-shared が無い。dev に push して kagari extension が成功してから流し直す' % commit[:9])
+
+
+def web_ext(env):
+    folder = os.path.join(WEB, 'scripts', 'web-ext')
+    subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=folder, env=env, check=True,
+                   stdout=subprocess.DEVNULL)
+    return os.path.join(folder, 'node_modules', '.bin', 'web-ext')
