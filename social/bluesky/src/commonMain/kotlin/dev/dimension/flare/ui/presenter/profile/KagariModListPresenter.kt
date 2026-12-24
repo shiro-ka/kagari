@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.KagariModListDetail
 import dev.dimension.flare.data.datasource.bluesky.kagariDeleteModList
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadModList
@@ -27,6 +28,7 @@ import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariModList")
 public class KagariModListPresenter(
@@ -51,6 +53,23 @@ public class KagariModListPresenter(
                 }
             }
             detail = loaded
+        }
+
+        fun forgetMembers(
+            source: BlueskyDataSource,
+            deleteUserHistory: Boolean,
+        ) {
+            val members =
+                detail
+                    .takeSuccess()
+                    ?.members
+                    .orEmpty()
+                    .map { it.key }
+                    .filter { it != accountKey }
+            if (members.isEmpty()) return
+            scope.launch {
+                runCatching { source.relationHandler.kagariForgetUsers(members, deleteUserHistory) }
+            }
         }
         return object : KagariModListState {
             override val detail: UiState<KagariModListDetail> = detail
@@ -94,6 +113,7 @@ public class KagariModListPresenter(
                     onResult = { ok ->
                         if (ok) detail = detail.map { it.copy(muted = muted) }
                         onResult(ok)
+                        if (ok && muted) forgetMembers(source, deleteUserHistory = false)
                     },
                 ) {
                     source.pdsService().kagariSetModListMuted(uri, muted)
@@ -110,6 +130,7 @@ public class KagariModListPresenter(
                     onResult = { ok ->
                         if (ok) detail = detail.map { it.copy(blocked = blocked) }
                         onResult(ok)
+                        if (ok && blocked) forgetMembers(source, deleteUserHistory = true)
                     },
                 ) {
                     source.pdsService().kagariSetModListBlocked(accountKey, uri, blocked)

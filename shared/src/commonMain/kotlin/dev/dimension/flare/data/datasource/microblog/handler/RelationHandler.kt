@@ -380,6 +380,18 @@ public class RelationHandler(
                 else -> false
             }
 
+    public suspend fun kagariForgetUsers(
+        userKeys: List<MicroBlogKey>,
+        deleteUserHistory: Boolean,
+    ) {
+        userKeys.forEach { userKey ->
+            deleteUserFromLocalCaches(
+                userKey = userKey,
+                deleteUserHistory = deleteUserHistory,
+            )
+        }
+    }
+
     private suspend fun deleteUserFromLocalCaches(
         userKey: MicroBlogKey,
         deleteUserHistory: Boolean,
