@@ -197,6 +197,14 @@ public class KagariCachedMenus(
         }
     }
 
+    public suspend fun forgetTimelines() {
+        val dbAccountType = accountType as? DbAccountType ?: return
+        database.connect {
+            database.pagingTimelineDao().deleteByAccountType(dbAccountType)
+        }
+        database.timelineResets.value += 1
+    }
+
     public suspend fun setThreadMuted(
         rootUri: String,
         muted: Boolean,
