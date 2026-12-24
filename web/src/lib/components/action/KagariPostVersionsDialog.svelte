@@ -38,7 +38,7 @@
 	<div class="modal-box flex max-w-lg flex-col gap-3 rounded-box">
 		<h2 class="text-lg font-bold">{m.kagariPostVersionsTitle()}</h2>
 		{#if versions}
-			<ol class="flex flex-col divide-y divide-base-300">
+			<ol class="flex flex-col divide-y divide-kagari-line">
 				{#each versions as version, index (index)}
 					<li class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
 						<span class="text-sm opacity-70">

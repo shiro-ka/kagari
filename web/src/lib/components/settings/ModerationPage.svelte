@@ -71,7 +71,7 @@
 
 	<div class="moderation-content">
 		<h2 class="moderation-heading">{m.kagariModerationSectionMute()}</h2>
-		<ul class="menu w-full rounded-box border border-base-300 bg-base-100">
+		<ul class="menu w-full rounded-box border border-kagari-line bg-base-100">
 			<li>
 				<a href={appHref(`${accountPath}/mute-words`)}>
 					<FaIcon name="Mute" size={14} />{m.kagariMuteWordsTitle()}
@@ -100,7 +100,7 @@
 		{:else if modLists.lists.data.length === 0}
 			<p class="moderation-note">{m.kagariModerationModListsEmpty()}</p>
 		{:else}
-			<ul class="list rounded-box border border-base-300 bg-base-100">
+			<ul class="list rounded-box border border-kagari-line bg-base-100">
 				{#each modLists.lists.data as list (list.uri)}
 					<li>
 						<a class="list-row moderation-labeler" href={appHref(`${accountPath}/modlist/${encodeURIComponent(list.uri)}`)}>
@@ -126,7 +126,7 @@
 		{#if filters.type === 'Success'}
 			<h2 class="moderation-heading">{m.kagariModerationSectionLabelers()}</h2>
 			<p class="moderation-note">{m.kagariModerationLabelersNote()}</p>
-			<ul class="list rounded-box border border-base-300 bg-base-100">
+			<ul class="list rounded-box border border-kagari-line bg-base-100">
 				{#each filters.data.labelers.filter((labeler) => labeler.subscribed) as labeler (labeler.did)}
 					<li>
 						<a class="list-row moderation-labeler" href={appHref(`${accountPath}/labeler/${encodeURIComponent(labeler.did)}`)}>
@@ -155,7 +155,7 @@
 				<button class="btn btn-ghost btn-sm" type="button" onclick={() => contentFilters.retry()}>{m.actionRetry()}</button>
 			</div>
 		{:else}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<label class="list-row moderation-row">
 					<span class="moderation-copy">
 						<span class="moderation-title">{m.kagariModerationAdult()}</span>

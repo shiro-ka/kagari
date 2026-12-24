@@ -46,7 +46,7 @@
 			<span>{emptyText}</span>
 		</div>
 	{:else}
-		<ul class="list rounded-box border border-base-300 bg-base-100">
+		<ul class="list rounded-box border border-kagari-line bg-base-100">
 			{#each itemIndexes as index (index)}
 				{@const room = items.peek(index)}
 				<li class="list-row dm-list-row" use:loadWhenVisible={{ state: items, index }}>

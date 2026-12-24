@@ -16,7 +16,7 @@
 
 <a
 	class:compat={appearance.compatLinkPreview}
-	class="card rounded-box border border-base-300 link-card"
+	class="card rounded-box border border-kagari-line link-card"
 	{href}
 	target="_blank"
 	rel="noreferrer"

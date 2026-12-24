@@ -86,7 +86,7 @@
 	}
 
 	.card-row .timeline-placeholder-content {
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 	}
 
 	.timeline-placeholder-divider {

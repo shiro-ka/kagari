@@ -86,13 +86,13 @@
 
 	<div class={onClose ? 'w-full bg-base-100' : 'min-h-[calc(100vh-3.5rem)] w-full bg-base-100'}>
 		{#each statusState.header as item}
-			<article class="border-b border-base-300 px-4">
+			<article class="border-b border-kagari-line px-4">
 				<TimelineItem {item} {detailStatusKey} />
 			</article>
 		{/each}
 
 		{#if statusState.tabs.length > 1 || statusState.filters.length}
-			<div class="sticky top-14 z-10 flex min-w-0 items-center gap-2 border-b border-base-300 bg-base-100 px-3">
+			<div class="sticky top-14 z-10 flex min-w-0 items-center gap-2 border-b border-kagari-line bg-base-100 px-3">
 				{#if statusState.tabs.length > 1}
 					<div class="tabs tabs-border min-w-0 flex-1 flex-nowrap overflow-x-auto" role="tablist" aria-label={m.statusDetailTabs()}>
 						{#each statusState.tabs as tab (tab.id)}

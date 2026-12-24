@@ -66,7 +66,7 @@
 </script>
 
 {#if poll}
-	<div class="tokimeki-poll rounded-box border border-base-300">
+	<div class="tokimeki-poll rounded-box border border-kagari-line">
 		{#each poll.options as option, index (option.index)}
 			{@const value = percent(option, poll.totalVotes)}
 			{@const mine = poll.myVote === index}
@@ -158,7 +158,7 @@
 		min-width: 0;
 		overflow: hidden;
 		padding: 0.5rem 0.625rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-field);
 		color: inherit;
 		text-align: start;

@@ -275,7 +275,7 @@
 
 			{#if rssState?.type === 'RssSources'}
 				<div class="section-title">{m.rssSourcesDiscoveredRssSources()}</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each rssState.sources as discovered (discovered.url)}
 						<label class="list-row option-row">
 							<span class="source-icon bg-base-200">
@@ -317,7 +317,7 @@
 
 			{#if rssState?.type === 'SubscriptionInstance'}
 				<div class="section-title">{m.mastodonAvailableTimelines()}</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each rssState.availableTimelines as timeline (timeline)}
 						<label class="list-row option-row">
 							<span class="source-icon bg-base-200">

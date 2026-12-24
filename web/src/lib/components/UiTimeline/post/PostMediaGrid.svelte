@@ -146,7 +146,7 @@
 				{m.mediaAlt()}
 			</button>
 			<div
-				class="dropdown-content alt-popover rounded-box border border-base-300 bg-base-100 p-3 text-sm leading-relaxed text-base-content shadow-sm"
+				class="dropdown-content alt-popover rounded-box border border-kagari-line bg-base-100 p-3 text-sm leading-relaxed text-base-content shadow-sm"
 				popover="auto"
 				role="dialog"
 				id={popoverId}

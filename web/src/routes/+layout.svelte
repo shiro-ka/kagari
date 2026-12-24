@@ -420,7 +420,7 @@
 			{/if}
 
 			<nav
-				class="dock mobile-dock border-t border-base-300 bg-base-300"
+				class="dock mobile-dock border-t border-kagari-line bg-base-300"
 				class:collapsed={bottomBarCollapsed}
 				aria-label={m.navigationMainAriaLabel()}
 			>

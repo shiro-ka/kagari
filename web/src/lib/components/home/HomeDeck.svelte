@@ -100,7 +100,7 @@
 		min-height: 3rem;
 		align-items: center;
 		gap: 0.5rem;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 		padding-inline: 0.75rem 0.375rem;
 	}
 

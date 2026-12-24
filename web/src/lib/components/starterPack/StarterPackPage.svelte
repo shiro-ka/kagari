@@ -98,7 +98,7 @@
 
 		<div class="starter-pack-content">
 			{#if tab === 'members'}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each detail.members as member (formatMicroBlogKey(member.profile.key))}
 						{@const key = formatMicroBlogKey(member.profile.key)}
 						<li class="list-row starter-pack-row">
@@ -135,7 +135,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each detail.feeds as feed (feed.id)}
 						<li class="list-row starter-pack-row">
 							<FeedRow {feed} href={accountPath(`/feeds/${encodeURIComponent(feed.id)}`)} />

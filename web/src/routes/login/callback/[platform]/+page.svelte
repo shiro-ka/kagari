@@ -53,7 +53,7 @@
     </AppTopBar>
 
     <main class="callback-content">
-        <section class="callback-panel rounded-box border border-base-300 bg-base-100">
+        <section class="callback-panel rounded-box border border-kagari-line bg-base-100">
             <span class="callback-icon bg-base-200 text-base-content">
                 {#if loginFlow?.error || !context}
                     <FaIcon name="CircleExclamation" size={22} />

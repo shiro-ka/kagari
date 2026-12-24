@@ -131,7 +131,7 @@
 		display: grid;
 		min-width: 0;
 		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 	}
 

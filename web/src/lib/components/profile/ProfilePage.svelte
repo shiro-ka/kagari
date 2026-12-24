@@ -672,7 +672,7 @@
     {/if}
 
     <nav
-        class="profile-tabs-shell border-b border-base-300 bg-base-100"
+        class="profile-tabs-shell border-b border-kagari-line bg-base-100"
         class:single-timeline={profileTabs.length === 1}
         aria-label={m.profileTimelinesAriaLabel()}
     >
@@ -1021,7 +1021,7 @@
 
         .profile-header:has(+ .profile-tabs-shell.single-timeline) {
             padding-bottom: 1rem;
-            border-bottom: 1px solid var(--color-base-300);
+            border-bottom: 1px solid var(--kagari-line);
         }
 
         .profile-tabs-shell.single-timeline {

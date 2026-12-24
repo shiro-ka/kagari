@@ -55,7 +55,7 @@
 			{:else if myFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsMineEmpty()}</span></div>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each myIndexes as index (index)}
 						{@const feed = myFeeds.peek(index)}
 						<li class="list-row feeds-row" use:loadWhenVisible={{ state: myFeeds, index }}>
@@ -90,7 +90,7 @@
 			{:else if popularFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsDiscoverEmpty()}</span></div>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each popularIndexes as index (index)}
 						{@const candidate = popularFeeds.peek(index)}
 						<li class="list-row feeds-row" use:loadWhenVisible={{ state: popularFeeds, index }}>

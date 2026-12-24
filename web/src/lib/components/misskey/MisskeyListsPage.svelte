@@ -136,7 +136,7 @@
 				<span>{kind === 'antennas' ? m.kagariAntennasEmpty() : m.kagariChannelsEmpty()}</span>
 			</div>
 		{:else}
-			<ul class="list rounded-box border border-base-300 bg-base-100">
+			<ul class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const target = row(index)}
 					<li class="list-row misskey-lists-row" use:loadWhenVisible={{ state: items, index }}>

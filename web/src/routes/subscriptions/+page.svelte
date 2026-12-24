@@ -78,7 +78,7 @@
 	</AppTopBar>
 
 	<div class="page-content">
-		<div class="list rounded-box border border-base-300 bg-base-100">
+		<div class="list rounded-box border border-kagari-line bg-base-100">
 			{#if subscriptions.sources.length === 0}
 				<div class="list-row empty-row">
 					<FaIcon name="Rss" size={22} />

@@ -138,7 +138,7 @@
 		align-items: flex-start;
 		gap: 0.4rem;
 		padding: 0.7rem 0.6rem 0.7rem 0.85rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 	}
 
 	.draft-open {

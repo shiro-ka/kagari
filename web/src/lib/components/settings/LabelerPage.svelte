@@ -70,7 +70,7 @@
 		{:else if !labeler}
 			<div class="labeler-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else}
-			<div class="labeler-profile rounded-box border border-base-300 bg-base-100">
+			<div class="labeler-profile rounded-box border border-kagari-line bg-base-100">
 				{#if labeler.avatar}
 					<img class="labeler-avatar" src={labeler.avatar} alt="" />
 				{:else}
@@ -110,7 +110,7 @@
 				{#if !labeler.subscribed}
 					<p class="labeler-note">{m.kagariLabelerSubscribeFirst()}</p>
 				{/if}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each labeler.labels as label (label.identifier)}
 						<div class="list-row labeler-label">
 							<span class="labeler-copy">

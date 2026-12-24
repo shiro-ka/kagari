@@ -302,7 +302,7 @@
                 {/if}
 
                 {#if hasContentWarning}
-                    <div class="content-warning rounded-box border border-base-300">
+                    <div class="content-warning rounded-box border border-kagari-line">
                         {#each visibleContentWarnings as contentWarning}
                             {#if !contentWarning.isEmpty}
                                 <RichText
@@ -409,7 +409,7 @@
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
-                    <div class="quote-box rounded-box border border-base-300">
+                    <div class="quote-box rounded-box border border-kagari-line">
                         {#each quotes as quote, index (postKey(quote))}
                             <div class="quote-item">
                                 <PostQuote {quote} {appearance} {showOriginalWithTranslation} viewerPost={showPostInMediaViewer ? quoteViewerPost : null} />

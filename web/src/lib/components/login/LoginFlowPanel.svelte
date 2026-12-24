@@ -142,7 +142,7 @@
 
     {#if qrContent}
         <section
-            class="grid w-full max-w-xs justify-items-center gap-3 rounded-box border border-base-300 bg-base-100 p-3"
+            class="grid w-full max-w-xs justify-items-center gap-3 rounded-box border border-kagari-line bg-base-100 p-3"
         >
             <p class="w-full text-center text-sm leading-snug text-base-content/60">
                 {m.loginQrInstruction()}

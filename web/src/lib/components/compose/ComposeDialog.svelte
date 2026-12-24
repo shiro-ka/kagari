@@ -2421,7 +2421,7 @@
 		min-height: 3.5rem;
 		align-items: center;
 		justify-content: flex-start;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 		padding: 0.5rem 0.75rem;
 		gap: 1rem;
 	}
@@ -2439,8 +2439,8 @@
 	.kagari-mention-list {
 		display: grid;
 		margin: 0;
-		border-top: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
-		border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border-top: 1px solid var(--kagari-line);
+		border-bottom: 1px solid var(--kagari-line);
 		padding: 0;
 		list-style: none;
 	}
@@ -2488,7 +2488,7 @@
 		position: relative;
 		display: grid;
 		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 	}
 
@@ -2537,7 +2537,7 @@
 	.kagari-tokimeki-box {
 		display: grid;
 		gap: 0.4rem;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		padding: 0.25rem 0.5rem 0.75rem 0.75rem;
 	}
@@ -2556,7 +2556,7 @@
 
 	.kagari-tokimeki-option {
 		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-field);
 		padding: 0.4rem 0.6rem;
 		font-size: 0.875rem;
@@ -2781,7 +2781,7 @@
 		z-index: 9999;
 		box-sizing: border-box;
 		overflow-y: auto;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 	}
 
@@ -2808,7 +2808,7 @@
 		width: 1.125rem;
 		height: 1.125rem;
 		place-items: center;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-selector);
 		color: var(--color-primary-content);
 	}
@@ -2844,7 +2844,7 @@
 
 	.compose-reference-post {
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		padding: 0.5rem 1rem;
 	}
@@ -2956,7 +2956,7 @@
 		min-height: 3rem;
 		align-items: center;
 		gap: 0.25rem;
-		border-top: 1px solid var(--color-base-300);
+		border-top: 1px solid var(--kagari-line);
 		padding-top: 0;
 		padding-bottom: 0.35rem;
 	}
@@ -2980,7 +2980,7 @@
 		grid-template-rows: auto minmax(0, 1fr);
 		gap: 0.5rem;
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 	}
 
@@ -3004,7 +3004,7 @@
 		z-index: 9999;
 		box-sizing: border-box;
 		overflow-y: auto;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 		padding-right: 0;
 	}

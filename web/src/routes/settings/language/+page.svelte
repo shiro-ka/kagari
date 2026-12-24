@@ -37,7 +37,7 @@
 	</AppTopBar>
 
 	<div class="language-content">
-		<div class="list rounded-box border border-base-300 bg-base-100">
+		<div class="list rounded-box border border-kagari-line bg-base-100">
 			<label class="list-row language-row">
 				<input
 					class="radio radio-sm"

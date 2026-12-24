@@ -98,7 +98,7 @@
 				{#if ai.isAgentConfig}
 					<section class="settings-section" aria-labelledby="agent-heading">
 						<h2 id="agent-heading" class="section-title">{m.settingsAiAgentTitle()}</h2>
-						<div class="list rounded-box border border-base-300 bg-base-100">
+						<div class="list rounded-box border border-kagari-line bg-base-100">
 							<label class="list-row setting-row">
 								{@render Icon('Bot')}
 								{@render Copy(m.settingsAiAgentEnabled(), m.settingsAiAgentDescription())}
@@ -137,7 +137,7 @@
 				{#if !ai.isAgentConfig || !ai.useSharedConfig}
 					<section class="settings-section" aria-labelledby={ai.isAgentConfig ? 'agent-provider-heading' : 'ai-provider-heading'}>
 						<h2 id={ai.isAgentConfig ? 'agent-provider-heading' : 'ai-provider-heading'} class="section-title">{ai.isAgentConfig ? m.settingsAiAgentTitle() : m.settingsAiBasicTitle()}</h2>
-						<div class="list rounded-box border border-base-300 bg-base-100">
+						<div class="list rounded-box border border-kagari-line bg-base-100">
 							<div class="list-row setting-row">
 								{@render Icon('Bot')}
 								{@render Copy(m.settingsAiType(), m.settingsAiTypeDescription())}
@@ -157,7 +157,7 @@
 					{#if ai.aiType === 'OpenAI'}
 						<section class="settings-section" aria-labelledby={ai.isAgentConfig ? 'agent-openai-heading' : 'openai-heading'}>
 							<h2 id={ai.isAgentConfig ? 'agent-openai-heading' : 'openai-heading'} class="section-title">{m.settingsAiOpenAI()}</h2>
-							<div class="form-panel rounded-box border border-base-300 bg-base-100">
+							<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiServerUrl()}</span>
 									<input
@@ -267,7 +267,7 @@
 				{#if !ai.isAgentConfig}
 					<section class="settings-section" aria-labelledby="ai-features-heading">
 						<h2 id="ai-features-heading" class="section-title">{m.settingsAiFeatures()}</h2>
-						<div class="list rounded-box border border-base-300 bg-base-100">
+						<div class="list rounded-box border border-kagari-line bg-base-100">
 							<div class="list-row setting-row">
 								{@render Icon('News')}
 								{@render Copy(m.settingsAiTldr(), m.settingsAiTldrDescription())}
@@ -280,7 +280,7 @@
 							</div>
 						</div>
 						{#if ai.aiTldr}
-							<div class="form-panel rounded-box border border-base-300 bg-base-100">
+							<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 								<label class="form-control">
 									<span class="label-text">{m.settingsAiTldrPrompt()}</span>
 									<textarea

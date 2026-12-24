@@ -71,7 +71,7 @@
 
 			{#if accountsState.type === 'Success'}
 				{#if accountsState.data.length > 0}
-					<div class="list rounded-box border border-base-300 bg-base-100">
+					<div class="list rounded-box border border-kagari-line bg-base-100">
 						{#each accountsState.data as item, index (accountKeyText(item.account.accountKey))}
 							<div class="list-row account-row">
 								{#if item.profile.type === 'Success'}
@@ -127,7 +127,7 @@
 						{/each}
 					</div>
 				{:else}
-					<div class="empty-state rounded-box border border-base-300 bg-base-100">
+					<div class="empty-state rounded-box border border-kagari-line bg-base-100">
 						<span class="empty-icon bg-base-200 text-base-content">
 							<FaIcon name="Profile" size={18} />
 						</span>
@@ -143,7 +143,7 @@
 					<span>{accountsState.message ?? m.settingsAccountsLoadError()}</span>
 				</div>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each Array.from({ length: 2 }) as _}
 						<div class="list-row account-row">
 							<div class="skeleton account-avatar"></div>
@@ -160,7 +160,7 @@
 
 		<section class="accounts-section" aria-labelledby="add-account-heading">
 			<h2 id="add-account-heading" class="section-title">{m.settingsAccountsAddTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row account-row">
 					<span class="setting-icon bg-primary/10 text-primary">
 						<FaIcon name="React" size={18} />
@@ -191,7 +191,7 @@
 				<p class="mt-2 text-sm text-base-content/70">
 					{m.settingsAccountsRemoveConfirm()}
 				</p>
-				<div class="mt-4 rounded-box border border-base-300 bg-base-100 p-3">
+				<div class="mt-4 rounded-box border border-kagari-line bg-base-100 p-3">
 					{#if pendingRemoval.profile.type === 'Success'}
 						<UserDisplay user={pendingRemoval.profile.data} variant="account" clickable={false} />
 					{:else}

@@ -129,7 +129,7 @@
 
 		<section class="storage-section" aria-labelledby="storage-overview-heading">
 			<h2 id="storage-overview-heading" class="section-title">{m.settingsStorageOverview()}</h2>
-			<div class="stats stats-vertical rounded-box border border-base-300 bg-base-100">
+			<div class="stats stats-vertical rounded-box border border-kagari-line bg-base-100">
 				<div class="stat">
 					<div class="stat-title">{m.settingsStorageUsed()}</div>
 					<div class="stat-value text-lg">
@@ -151,7 +151,7 @@
 
 		<section class="storage-section" aria-labelledby="storage-actions-heading">
 			<h2 id="storage-actions-heading" class="section-title">{m.settingsStorageTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('Database')}
 					{@render Copy(m.settingsStorageClearDatabaseCache(), m.settingsStorageClearDatabaseCacheDescription())}
@@ -177,7 +177,7 @@
 
 		<section class="storage-section" aria-labelledby="storage-transfer-heading">
 			<h2 id="storage-transfer-heading" class="section-title">{m.settingsStorageDataTransfer()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('FileExport')}
 					{@render Copy(m.settingsStorageExportData(), m.settingsStorageExportDataDescription())}

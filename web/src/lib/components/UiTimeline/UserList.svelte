@@ -25,7 +25,7 @@
 		<div class="user-list-scroll" aria-label={m.usersAriaLabel()}>
 			{#each userList.users as user (user.key.id)}
 				<section
-					class="user-list-card rounded-box border border-base-300"
+					class="user-list-card rounded-box border border-kagari-line"
 					aria-label={user.name.innerText || user.handle.display}
 				>
 					<UserDisplay {user} variant="compact" />
@@ -35,7 +35,7 @@
 	{/if}
 
 	{#if userList.post}
-		<section class="user-list-post rounded-box border border-base-300" aria-label={m.relatedPostAriaLabel()}>
+		<section class="user-list-post rounded-box border border-kagari-line" aria-label={m.relatedPostAriaLabel()}>
 			<UiTimelinePost post={userList.post} isQuote forceHideActions />
 		</section>
 	{/if}

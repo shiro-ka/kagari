@@ -82,7 +82,7 @@
 					<FaIcon name="More" size={12} />
 				</button>
 				{#if menuOpen}
-					<ul class="menu menu-sm dm-message-menu-list rounded-box border border-base-300 bg-base-100 shadow">
+					<ul class="menu menu-sm dm-message-menu-list rounded-box border border-kagari-line bg-base-100 shadow">
 						<li><button type="button" onclick={deleteForMe}>{m.kagariDmDeleteForMe()}</button></li>
 					</ul>
 				{/if}

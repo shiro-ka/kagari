@@ -136,7 +136,7 @@
 		gap: 0.375rem;
 		min-width: 0;
 		padding: 0.75rem;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		color: inherit;
 		text-decoration: none;

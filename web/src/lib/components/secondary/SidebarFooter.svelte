@@ -112,7 +112,7 @@
 </div>
 
 <div
-	class="sidebar-account-menu rounded-box border border-base-300 bg-base-100 shadow"
+	class="sidebar-account-menu rounded-box border border-kagari-line bg-base-100 shadow"
 	popover="auto"
 	bind:this={menuElement}
 	ontoggle={(event) => {

@@ -101,7 +101,7 @@
 						<FaIcon name="MoreVerticel" size={14} />
 					</button>
 					{#if menuOpen}
-						<ul class="menu dm-menu-list rounded-box border border-base-300 bg-base-100 shadow">
+						<ul class="menu dm-menu-list rounded-box border border-kagari-line bg-base-100 shadow">
 							{#if conversation.kagariCanManageRoom && room}
 								<li>
 									<button type="button" disabled={roomActionPending} onclick={toggleMuted}>
@@ -166,7 +166,7 @@
 	</div>
 
 	{#if room?.kagariRequest && conversation.kagariCanManageRoom}
-		<div class="dm-request border-t border-base-300 bg-base-200">
+		<div class="dm-request border-t border-kagari-line bg-base-200">
 			<span class="badge badge-primary">{m.kagariDmRequest()}</span>
 			<button class="btn btn-primary btn-sm" type="button" disabled={roomActionPending} onclick={accept}>
 				{m.kagariDmAccept()}
@@ -174,7 +174,7 @@
 		</div>
 	{/if}
 
-	<form class="dm-composer border-t border-base-300 bg-base-100" onsubmit={send}>
+	<form class="dm-composer border-t border-kagari-line bg-base-100" onsubmit={send}>
 		<textarea
 			class="textarea dm-input"
 			rows="1"

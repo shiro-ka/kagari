@@ -161,7 +161,7 @@
 			{/if}
 
 			{#if hasMultipleFilters}
-				<div class="filter-bar border-t border-base-300 bg-base-100">
+				<div class="filter-bar border-t border-kagari-line bg-base-100">
 					<div class="join">
 						{#each filters as filter (filter)}
 							<button

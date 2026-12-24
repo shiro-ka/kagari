@@ -32,7 +32,7 @@
 	<div class="dm-list-content">
 		{#if requestCount > 0}
 			<a
-				class="dm-list-requests rounded-box border border-base-300 bg-base-100"
+				class="dm-list-requests rounded-box border border-kagari-line bg-base-100"
 				href={appHref(`/${encodeURIComponent(routeAccountKey)}/dm/requests`)}
 			>
 				<span class="dm-list-requests-label">{m.kagariDmRequests()}</span>

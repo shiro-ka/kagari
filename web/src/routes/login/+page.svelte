@@ -211,7 +211,7 @@
 
 {#snippet LoginMethodPanel(node: NodeData)}
     <section
-        class="login-method-panel rounded-box border border-base-300 bg-base-100"
+        class="login-method-panel rounded-box border border-kagari-line bg-base-100"
     >
         <header class="selected-service">
             <span class="service-icon bg-base-200 text-base-content">
@@ -278,7 +278,7 @@
             <div class="instances-grid">
                 {#each visibleInstances() as instance, index (instance.platformId + ":" + instance.domain)}
                     <button
-                        class="instance-card rounded-box border border-base-300 bg-base-100"
+                        class="instance-card rounded-box border border-kagari-line bg-base-100"
                         style={`animation-delay: ${Math.min(index, 8) * 22}ms;`}
                         type="button"
                         onclick={() => selectInstance(instance)}
@@ -329,7 +329,7 @@
             </div>
         {:else}
             <div
-                class="empty-state rounded-box border border-base-300 bg-base-100"
+                class="empty-state rounded-box border border-kagari-line bg-base-100"
             >
                 <FaIcon name="CircleExclamation" size={18} />
                 <span>{m.serviceSelectEmptyMessage()}</span>
@@ -347,7 +347,7 @@
 {#snippet InstancePlaceholderCards(count: number)}
     {#each Array.from({ length: count }) as _, index (index)}
         <div
-            class="instance-card instance-placeholder rounded-box border border-base-300 bg-base-100"
+            class="instance-card instance-placeholder rounded-box border border-kagari-line bg-base-100"
             style={`animation-delay: ${Math.min(index, 8) * 22}ms;`}
         >
             <div class="skeleton instance-banner"></div>
@@ -522,7 +522,7 @@
         border-color: color-mix(
             in oklab,
             var(--color-primary) 45%,
-            var(--color-base-300)
+            var(--kagari-line)
         );
         background: color-mix(
             in oklab,

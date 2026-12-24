@@ -52,7 +52,7 @@
 				<span>{m.timelineEmpty()}</span>
 			</div>
 		{:else}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const user = listState.peek(index)}
 					<div class="list-row follow-list-row" use:loadWhenVisible={{ state: listState, index }}>

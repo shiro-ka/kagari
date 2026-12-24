@@ -170,7 +170,7 @@
 	<div class="appearance-content">
 		{#if globalAppearance && timelineAppearance}
 			{#if kind === 'theme'}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render SelectRow(
 						'Palette',
 						m.settingsAppearanceTheme(),
@@ -206,7 +206,7 @@
 					)}
 				</div>
 			{:else if kind === 'frame'}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render SelectRow(
 						'Palette',
 						m.settingsAppearanceBottomBarStyle(),
@@ -234,7 +234,7 @@
 						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
 					)}
 				</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'TableList',
 						m.settingsAppearanceDeckMode(),
@@ -253,7 +253,7 @@
 			{:else if kind === 'timeline'}
 				{@render PreviewBlock()}
 
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render SelectRow(
 						'TableList',
 						m.settingsAppearanceTimelineDisplayMode(),
@@ -272,7 +272,7 @@
 					)}
 				</div>
 				{#if appSettings}
-					<div class="list rounded-box border border-base-300 bg-base-100">
+					<div class="list rounded-box border border-kagari-line bg-base-100">
 						{@render SelectRow(
 							'Refresh',
 							m.settingsHomeTimelineAutoRefreshInterval(),
@@ -310,7 +310,7 @@
 			{:else if kind === 'post'}
 				{@render PreviewBlock()}
 
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'News',
 						m.settingsAppearanceAbsoluteTimestamp(),
@@ -349,7 +349,7 @@
 						(event) => appearanceSettings.updateKagariShortenLinks(checked(event))
 					)}
 				</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceShowLinkPreviews(),
@@ -367,7 +367,7 @@
 						)}
 					{/if}
 				</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render SelectRow(
 						'Reply',
 						m.settingsAppearancePostActionStyle(),
@@ -396,7 +396,7 @@
 				</div>
 
 			{:else if kind === 'reactions'}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'FaceSmile',
 						m.settingsAppearanceShowReactions(),
@@ -437,7 +437,7 @@
 					{/if}
 				</div>
 			{:else if kind === 'behavior'}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'Search',
 						m.kagariSettingsSearchTop(),
@@ -461,7 +461,7 @@
 			{:else if kind === 'media'}
 				{@render PreviewBlock()}
 
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
 						'Image',
 						m.settingsAppearanceShowMedia(),
@@ -517,7 +517,7 @@
 					{/if}
 				</div>
 				{#if timelineAppearance.showMedia}
-					<div class="list rounded-box border border-base-300 bg-base-100">
+					<div class="list rounded-box border border-kagari-line bg-base-100">
 						{@render SelectRow(
 							'TableList',
 							m.settingsAppearanceMediaLayout(),
@@ -552,7 +552,7 @@
 				<span>{m.settingsAppearanceLoadError()}</span>
 			</div>
 		{:else}
-			<div class="settings-loading rounded-box border border-base-300 bg-base-100">
+			<div class="settings-loading rounded-box border border-kagari-line bg-base-100">
 				<div class="skeleton h-14 w-full"></div>
 				<div class="skeleton h-14 w-full"></div>
 				<div class="skeleton h-14 w-full"></div>
@@ -636,7 +636,7 @@
 					/>
 				</div>
 			{:else}
-				<div class="preview-loading rounded-box border border-base-300 bg-base-100">
+				<div class="preview-loading rounded-box border border-kagari-line bg-base-100">
 					<div class="skeleton h-10 w-10 rounded-full"></div>
 					<div class="grid gap-2">
 						<div class="skeleton h-4 w-36"></div>
@@ -703,7 +703,7 @@
 
 	.preview-post {
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		background: var(--color-base-100);
 	}

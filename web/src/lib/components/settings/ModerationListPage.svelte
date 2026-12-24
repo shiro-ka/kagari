@@ -71,7 +71,7 @@
 				<span>{blocked ? m.kagariModerationBlockedEmpty() : m.kagariModerationMutedEmpty()}</span>
 			</div>
 		{:else}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const user = listState.peek(index) as unknown as TimelineUiProfile | undefined}
 					<div class="list-row moderation-list-row" use:loadWhenVisible={{ state: listState, index }}>

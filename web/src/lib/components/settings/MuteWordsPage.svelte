@@ -85,7 +85,7 @@
 				<button class="btn btn-ghost btn-sm" type="button" onclick={() => muteWords.retry()}>{m.actionRetry()}</button>
 			</div>
 		{:else}
-			<form class="mute-words-form rounded-box border border-base-300 bg-base-100" onsubmit={add}>
+			<form class="mute-words-form rounded-box border border-kagari-line bg-base-100" onsubmit={add}>
 				<input
 					class="input w-full"
 					type="text"
@@ -130,7 +130,7 @@
 			{#if words.data.length === 0}
 				<p class="mute-words-empty">{m.kagariMuteWordsEmpty()}</p>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each words.data as word, index (`${index}:${word.tagOnly}:${word.value}`)}
 						<div class="list-row mute-words-row">
 							<div class="mute-words-copy">

@@ -149,7 +149,7 @@
 {#snippet SettingsList(items: SettingsItem[], label: string)}
 	<section class="settings-section" aria-labelledby={`${label}-heading`}>
 		<h2 id={`${label}-heading`} class="section-title">{label}</h2>
-		<div class="list rounded-box border border-base-300 bg-base-100">
+		<div class="list rounded-box border border-kagari-line bg-base-100">
 			{#each items as item (item.title)}
 				{#if item.href}
 					<a class="list-row setting-row" href={appHref(item.href)}>

@@ -43,7 +43,7 @@
 		{:else if targets.type === 'Error' || targets.data.length === 0}
 			<p class="link-defaults-empty">{m.kagariLinkOpenDefaultsEmpty()}</p>
 		{:else}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each targets.data as target (target.host)}
 					<label class="list-row link-defaults-row">
 						<span class="link-defaults-copy">

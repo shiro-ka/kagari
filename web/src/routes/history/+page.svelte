@@ -122,7 +122,7 @@
 			{:else if activeUserState.type === 'Empty'}
 				<div class="empty-user-state">{m.timelineEmpty()}</div>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each userIndexes as index (index)}
 						{@const user = activeUserState.peek(index)}
 						<div class="list-row user-row">

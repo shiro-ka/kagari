@@ -157,7 +157,7 @@
 				<div class="user-list">
 					{#if search.users.type === 'Loading'}
 						{#each Array.from({ length: 6 }) as _, index (index)}
-							<div class="user-card card rounded-box border border-base-300 bg-base-100">
+							<div class="user-card card rounded-box border border-kagari-line bg-base-100">
 								{@render UserSkeleton()}
 							</div>
 						{/each}
@@ -168,7 +168,7 @@
 					{:else}
 						{#each userIndexes() as index (index)}
 							{@const user = search.users.type === 'Success' ? search.users.peek(index) : null}
-							<div class="user-card card rounded-box border border-base-300 bg-base-100" use:loadWhenVisible={{ state: search.users, index }}>
+							<div class="user-card card rounded-box border border-kagari-line bg-base-100" use:loadWhenVisible={{ state: search.users, index }}>
 								{#if user}
 									<UserDisplay user={user as unknown as TimelineUiProfile} variant="compact" />
 								{:else}

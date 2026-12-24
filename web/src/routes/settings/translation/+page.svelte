@@ -79,7 +79,7 @@
 	<div class="settings-content">
 		<section class="settings-section" aria-labelledby="translation-provider-heading">
 			<h2 id="translation-provider-heading" class="section-title">{m.settingsTranslationProvider()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row setting-row">
 					{@render Icon('Translate')}
 					{@render Copy(m.settingsTranslationProvider(), m.settingsTranslationProviderDescription())}
@@ -99,7 +99,7 @@
 		{#if ai.translateProvider === 'DeepL'}
 			<section class="settings-section" aria-labelledby="deepl-heading">
 				<h2 id="deepl-heading" class="section-title">{m.settingsTranslationProviderDeepL()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationDeepLApiKey()}</span>
 						<input
@@ -125,7 +125,7 @@
 		{:else if ai.translateProvider === 'GoogleCloud'}
 			<section class="settings-section" aria-labelledby="google-cloud-heading">
 				<h2 id="google-cloud-heading" class="section-title">{m.settingsTranslationProviderGoogleCloud()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationGoogleCloudApiKey()}</span>
 						<input
@@ -141,7 +141,7 @@
 		{:else if ai.translateProvider === 'LibreTranslate'}
 			<section class="settings-section" aria-labelledby="libre-heading">
 				<h2 id="libre-heading" class="section-title">{m.settingsTranslationProviderLibreTranslate()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationLibreTranslateBaseUrl()}</span>
 						<input
@@ -167,7 +167,7 @@
 
 		<section class="settings-section" aria-labelledby="translation-behavior-heading">
 			<h2 id="translation-behavior-heading" class="section-title">{m.settingsTranslationBehavior()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row setting-row">
 					{@render Icon('ClockRotateLeft')}
 					{@render Copy(m.settingsTranslationPreTranslate(), m.settingsTranslationPreTranslateDescription())}
@@ -203,7 +203,7 @@
 			</div>
 
 			{#if ai.translateProvider === 'AI' || ai.preTranslate}
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					{#if ai.translateProvider === 'AI'}
 						<label class="form-control">
 							<span class="label-text">{m.settingsTranslationPrompt()}</span>
@@ -275,7 +275,7 @@
 
 		<section class="settings-section" aria-labelledby="image-translation-heading">
 			<h2 id="image-translation-heading" class="section-title">{m.imageTranslationTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row setting-row">
 					{@render Icon('Image')}
 					{@render Copy(m.imageTranslationProvider(), m.imageTranslationDescription())}
@@ -318,7 +318,7 @@
 			{/if}
 
 			{#if imageTranslation.fields.length > 0}
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					{#each imageTranslation.fields as field (field.id)}
 						<label class="form-control">
 							<span class="label-text">{imageTranslationText(field.title)}</span>
@@ -460,7 +460,7 @@
 
 	.rich-test-text {
 		padding: 0.75rem;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		background: var(--color-base-200);
 		line-height: 1.45;

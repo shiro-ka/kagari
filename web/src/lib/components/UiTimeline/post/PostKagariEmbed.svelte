@@ -60,7 +60,7 @@
 </script>
 
 {#if embed.type === 'Card'}
-	<button class="kagari-embed rounded-box border border-base-300" type="button" onclick={(event) => open(event, embed.url)}>
+	<button class="kagari-embed rounded-box border border-kagari-line" type="button" onclick={(event) => open(event, embed.url)}>
 		<span class="kagari-embed-avatar rounded-field">
 			{#if embed.avatar}
 				<img src={embed.avatar.previewUrl} alt="" loading="lazy" />
@@ -72,7 +72,7 @@
 		</span>
 	</button>
 {:else if embed.type === 'Unavailable'}
-	<p class="kagari-embed-unavailable rounded-box border border-base-300">{reasonLabel(embed.reason)}</p>
+	<p class="kagari-embed-unavailable rounded-box border border-kagari-line">{reasonLabel(embed.reason)}</p>
 {:else if embed.type === 'MadoVoice'}
 	<PostMadoVoice {accountType} {embed} bind:shown={replacesCard} />
 {:else if embed.type === 'TokimekiPoll'}

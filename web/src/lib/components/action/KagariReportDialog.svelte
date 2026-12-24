@@ -257,7 +257,7 @@
 					<p>{presenter.isAccount ? m.kagariReportUserQuestion() : m.kagariReportPostQuestion()}</p>
 					{#each categories as item (item.value)}
 						<button
-							class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+							class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 							type="button"
 							onclick={() => chooseCategory(item.value)}
 						>
@@ -271,7 +271,7 @@
 				{:else if step === 'Reason' && category}
 					{#each reasons[category] as [value, label] (value)}
 						<button
-							class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+							class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 							class:bg-base-200={reason === value}
 							type="button"
 							onclick={() => chooseReason(value)}
@@ -304,7 +304,7 @@
 						{:else}
 							{#each candidates.data as item (item.did)}
 								<button
-									class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+									class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 									class:bg-base-200={labelerDid === item.did}
 									type="button"
 									onclick={() => chooseLabeler(item.did)}
