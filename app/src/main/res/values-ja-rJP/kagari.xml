@@ -437,4 +437,20 @@
     <string name="kagari_post_versions_original">元の投稿</string>
     <string name="kagari_post_versions_edited">編集後</string>
     <string name="kagari_post_versions_load_failed">編集の履歴を読み込めませんでした</string>
+    <string name="kagari_deck_title">デッキ</string>
+    <string name="kagari_deck_default_name">デッキ %1$d</string>
+    <string name="kagari_deck_columns">%1$d 列</string>
+    <string name="kagari_deck_active">選んでいるデッキ</string>
+    <string name="kagari_deck_add">今の列を新しいデッキとして保存</string>
+    <string name="kagari_deck_name_placeholder">デッキの名前</string>
+    <string name="kagari_deck_rename">名前を変える</string>
+    <string name="kagari_deck_delete">削除</string>
+    <string name="kagari_deck_delete_confirm">削除する?</string>
+    <string name="kagari_deck_save">保存</string>
+    <string name="kagari_deck_settings_description">今のタブの並びに名前を付けて保存し、下部バーから切り替える</string>
+    <string name="kagari_settings_deck_button">デッキのボタン</string>
+    <string name="kagari_settings_deck_button_description">下部バーにデッキのボタンを出す</string>
+    <string name="kagari_settings_deck_button_auto">デッキが2つ以上のとき</string>
+    <string name="kagari_settings_deck_button_always">いつも</string>
+    <string name="kagari_settings_deck_button_never">出さない</string>
 </resources>

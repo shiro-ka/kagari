@@ -22,6 +22,7 @@
 	} from '$lib/environment/environmentSettings.svelte';
 	import type { TimelineMediaLayout } from '@flare/web-presenters/settings.svelte';
 	import type {
+		KagariDeckButton,
 		KagariReactionLayout,
 		KagariRemoteReactionMode,
 		KagariVerifiedBadge,
@@ -97,6 +98,12 @@
 	const mediaLayoutOptions = $derived<SelectOption<TimelineMediaLayout>[]>([
 		{ label: m.settingsAppearanceMediaLayoutGrid(), value: 'Grid' },
 		{ label: m.settingsAppearanceMediaLayoutCarousel(), value: 'Carousel' },
+	]);
+
+	const deckButtonOptions = $derived<SelectOption<KagariDeckButton>[]>([
+		{ label: m.kagariSettingsDeckButtonAuto(), value: 'Auto' },
+		{ label: m.kagariSettingsDeckButtonAlways(), value: 'Always' },
+		{ label: m.kagariSettingsDeckButtonNever(), value: 'Never' },
 	]);
 
 	const verifiedBadgeOptions = $derived<SelectOption<KagariVerifiedBadge>[]>([
@@ -233,6 +240,14 @@
 						m.settingsAppearanceShowBottomBarLabelsDescription(),
 						globalAppearance.showBottomBarLabels,
 						(event) => appearanceSettings.updateShowBottomBarLabels(checked(event))
+					)}
+					{@render SelectRow(
+						'TableList',
+						m.kagariSettingsDeckButton(),
+						m.kagariSettingsDeckButtonDescription(),
+						globalAppearance.kagariDeckButton,
+						deckButtonOptions,
+						(event) => appearanceSettings.updateKagariDeckButton(selectValue<KagariDeckButton>(event))
 					)}
 				</div>
 				<div class="list rounded-box border border-kagari-line bg-base-100">

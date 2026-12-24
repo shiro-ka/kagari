@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createKagariDecksPresenter } from '@flare/web-presenters/kagariDecks.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { KAGARI_DECK_SWITCH_EVENT } from '$lib/shortcuts/kagariShortcuts';
 
@@ -8,10 +9,14 @@
 		placement = 'below',
 		buttonClass = 'btn btn-ghost btn-square rounded-box',
 		iconSize = 16,
+		dock = false,
+		onSwitched,
 	}: {
-		placement?: 'below' | 'right';
+		placement?: 'below' | 'right' | 'above';
 		buttonClass?: string;
 		iconSize?: number;
+		dock?: boolean;
+		onSwitched?: () => void;
 	} = $props();
 
 	const presenter = createKagariDecksPresenter();
@@ -25,6 +30,16 @@
 	let deletingId = $state<string | null>(null);
 
 	const decks = $derived(presenter.decks.type === 'Success' ? presenter.decks.data : []);
+	const environmentSettings = useEnvironmentSettings();
+	const deckButton = $derived.by(() => {
+		const appearance = environmentSettings.globalAppearance();
+		return appearance.type === 'Success' ? appearance.data.kagariDeckButton : 'Auto';
+	});
+	const visible = $derived(
+		!dock ||
+			(deckButton === 'Always' && decks.length >= 1) ||
+			(deckButton === 'Auto' && decks.length >= 2)
+	);
 	const activeIndex = $derived(decks.findIndex((deck) => deck.active));
 	const activeDeckName = $derived(
 		activeIndex >= 0 ? deckName(decks[activeIndex].name, activeIndex) : m.kagariDeckMenuLabel()
@@ -39,7 +54,12 @@
 		const anchor = anchorElement.getBoundingClientRect();
 		const menu = menuElement.getBoundingClientRect();
 		const left = placement === 'right' ? anchor.right + 8 : anchor.left;
-		const top = placement === 'right' ? anchor.top : anchor.bottom + 4;
+		const top =
+			placement === 'right'
+				? anchor.top
+				: placement === 'above'
+					? anchor.top - menu.height - 8
+					: anchor.bottom + 4;
 		menuElement.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.width - 8))}px`;
 		menuElement.style.top = `${Math.max(8, Math.min(top, window.innerHeight - menu.height - 8))}px`;
 	}
@@ -78,6 +98,7 @@
 	function switchTo(id: string): void {
 		presenter.switchTo(id);
 		menuElement?.hidePopover();
+		onSwitched?.();
 	}
 
 	function submitAdd(event: SubmitEvent): void {
@@ -93,122 +114,153 @@
 	}
 </script>
 
-<button
-	class="deck-switcher {buttonClass}"
-	bind:this={buttonElement}
-	type="button"
-	aria-label={m.kagariDeckMenuLabel()}
-	data-tip={placement === 'right' ? activeDeckName : undefined}
-	title={placement === 'right' ? undefined : activeDeckName}
-	onclick={toggleMenu}
->
-	<FaIcon name="TableList" size={iconSize} />
-</button>
-
-<div
-	class="deck-menu rounded-box border border-kagari-line bg-base-100 shadow"
-	popover="auto"
-	bind:this={menuElement}
-	ontoggle={(event) => {
-		if ((event as ToggleEvent).newState === 'closed') resetEditing();
-	}}
->
-	<p class="deck-menu-title">{m.kagariDeckMenuLabel()}</p>
-	<ul class="deck-menu-list">
-		{#each decks as deck, index (deck.id)}
-			<li class="deck-menu-row" class:active={deck.active}>
-				{#if renamingId === deck.id}
-					<form class="deck-menu-form" onsubmit={submitRename}>
-						<!-- svelte-ignore a11y_autofocus -->
-						<input
-							class="input input-sm"
-							bind:value={renameValue}
-							placeholder={m.kagariDeckNamePlaceholder()}
-							aria-label={m.kagariDeckNamePlaceholder()}
-							autofocus
-						/>
-						<button class="btn btn-primary btn-sm" type="submit">{m.kagariDeckSave()}</button>
-					</form>
-				{:else}
-					<button class="deck-menu-pick" type="button" onclick={() => switchTo(deck.id)}>
-						<span class="deck-menu-check">
-							{#if deck.active}<FaIcon name="Check" size={13} />{/if}
-						</span>
-						<span class="deck-menu-name">{deckName(deck.name, index)}</span>
-						<span class="deck-menu-count">{m.kagariDeckColumns({ count: deck.columnCount })}</span>
-					</button>
-					<button
-						class="btn btn-ghost btn-square btn-xs"
-						type="button"
-						aria-label={m.kagariDeckRename()}
-						title={m.kagariDeckRename()}
-						onclick={() => {
-							resetEditing();
-							renamingId = deck.id;
-							renameValue = deck.name;
-						}}
-					>
-						<FaIcon name="Edit" size={12} />
-					</button>
-					{#if decks.length > 1}
-						<button
-							class="btn btn-ghost btn-xs"
-							class:btn-square={deletingId !== deck.id}
-							class:text-error={deletingId === deck.id}
-							type="button"
-							aria-label={m.kagariDeckDelete()}
-							title={m.kagariDeckDelete()}
-							onclick={() => {
-								if (deletingId === deck.id) {
-									presenter.remove(deck.id);
-									resetEditing();
-								} else {
-									resetEditing();
-									deletingId = deck.id;
-								}
-							}}
-						>
-							{#if deletingId === deck.id}
-								{m.kagariDeckDeleteConfirm()}
-							{:else}
-								<FaIcon name="Delete" size={12} />
-							{/if}
-						</button>
-					{/if}
-				{/if}
-			</li>
-		{/each}
-	</ul>
-	{#if adding}
-		<form class="deck-menu-form" onsubmit={submitAdd}>
-			<!-- svelte-ignore a11y_autofocus -->
-			<input
-				class="input input-sm"
-				bind:value={newName}
-				placeholder={m.kagariDeckDefaultName({ number: decks.length + 1 })}
-				aria-label={m.kagariDeckNamePlaceholder()}
-				autofocus
-			/>
-			<button class="btn btn-primary btn-sm" type="submit">{m.kagariDeckSave()}</button>
-		</form>
-	{:else}
+{#if visible}
+	<div class="deck-switcher-root" class:dock-deck={dock}>
 		<button
-			class="deck-menu-add btn btn-ghost btn-sm"
+			class="deck-switcher {buttonClass}"
+			bind:this={buttonElement}
 			type="button"
-			onclick={() => {
-				resetEditing();
-				adding = true;
+			aria-label={m.kagariDeckMenuLabel()}
+			data-tip={placement === 'right' ? activeDeckName : undefined}
+			title={placement === 'right' ? undefined : activeDeckName}
+			onclick={toggleMenu}
+		>
+			{#if dock}
+				<span class="nav-icon-indicator indicator">
+					<FaIcon name="TableList" size={iconSize} />
+				</span>
+				<span class="dock-label">{m.kagariDeckMenuLabel()}</span>
+			{:else}
+				<FaIcon name="TableList" size={iconSize} />
+			{/if}
+		</button>
+
+		<div
+			class="deck-menu rounded-box border border-kagari-line bg-base-100 shadow"
+			popover="auto"
+			bind:this={menuElement}
+			ontoggle={(event) => {
+				if ((event as ToggleEvent).newState === 'closed') resetEditing();
 			}}
 		>
-			<FaIcon name="Plus" size={13} />
-			{m.kagariDeckAdd()}
-		</button>
-	{/if}
-</div>
+			<p class="deck-menu-title">{m.kagariDeckMenuLabel()}</p>
+			<ul class="deck-menu-list">
+				{#each decks as deck, index (deck.id)}
+					<li class="deck-menu-row" class:active={deck.active}>
+						{#if renamingId === deck.id}
+							<form class="deck-menu-form" onsubmit={submitRename}>
+								<!-- svelte-ignore a11y_autofocus -->
+								<input
+									class="input input-sm"
+									bind:value={renameValue}
+									placeholder={m.kagariDeckNamePlaceholder()}
+									aria-label={m.kagariDeckNamePlaceholder()}
+									autofocus
+								/>
+								<button class="btn btn-primary btn-sm" type="submit">{m.kagariDeckSave()}</button>
+							</form>
+						{:else}
+							<button class="deck-menu-pick" type="button" onclick={() => switchTo(deck.id)}>
+								<span class="deck-menu-check">
+									{#if deck.active}<FaIcon name="Check" size={13} />{/if}
+								</span>
+								<span class="deck-menu-name">{deckName(deck.name, index)}</span>
+								<span class="deck-menu-count">{m.kagariDeckColumns({ count: deck.columnCount })}</span>
+							</button>
+							<button
+								class="btn btn-ghost btn-square btn-xs"
+								type="button"
+								aria-label={m.kagariDeckRename()}
+								title={m.kagariDeckRename()}
+								onclick={() => {
+									resetEditing();
+									renamingId = deck.id;
+									renameValue = deck.name;
+								}}
+							>
+								<FaIcon name="Edit" size={12} />
+							</button>
+							{#if decks.length > 1}
+								<button
+									class="btn btn-ghost btn-xs"
+									class:btn-square={deletingId !== deck.id}
+									class:text-error={deletingId === deck.id}
+									type="button"
+									aria-label={m.kagariDeckDelete()}
+									title={m.kagariDeckDelete()}
+									onclick={() => {
+										if (deletingId === deck.id) {
+											presenter.remove(deck.id);
+											resetEditing();
+										} else {
+											resetEditing();
+											deletingId = deck.id;
+										}
+									}}
+								>
+									{#if deletingId === deck.id}
+										{m.kagariDeckDeleteConfirm()}
+									{:else}
+										<FaIcon name="Delete" size={12} />
+									{/if}
+								</button>
+							{/if}
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if adding}
+				<form class="deck-menu-form" onsubmit={submitAdd}>
+					<!-- svelte-ignore a11y_autofocus -->
+					<input
+						class="input input-sm"
+						bind:value={newName}
+						placeholder={m.kagariDeckDefaultName({ number: decks.length + 1 })}
+						aria-label={m.kagariDeckNamePlaceholder()}
+						autofocus
+					/>
+					<button class="btn btn-primary btn-sm" type="submit">{m.kagariDeckSave()}</button>
+				</form>
+			{:else}
+				<button
+					class="deck-menu-add btn btn-ghost btn-sm"
+					type="button"
+					onclick={() => {
+						resetEditing();
+						adding = true;
+					}}
+				>
+					<FaIcon name="Plus" size={13} />
+					{m.kagariDeckAdd()}
+				</button>
+			{/if}
+		</div>
+	</div>
+{/if}
 
 <style>
+	.deck-switcher-root {
+		display: contents;
+	}
+
 	.deck-switcher {
 		flex: 0 0 auto;
+	}
+
+	.deck-switcher-root.dock-deck {
+		display: flex;
+	}
+
+	.dock-deck .deck-switcher {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1px;
+		width: 100%;
+		height: 100%;
+		cursor: pointer;
 	}
 
 	.deck-menu {

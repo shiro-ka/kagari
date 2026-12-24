@@ -471,6 +471,15 @@
 						<span class="dock-label">{tabTitle(tab)}</span>
 					</a>
 				{/each}
+				<KagariDeckSwitcher
+					placement="above"
+					buttonClass="dock-deck-button"
+					iconSize={18}
+					dock
+					onSwitched={() => {
+						if (activeTab !== 'Home') void goto(appHref('/'));
+					}}
+				/>
 				<a
 					class:dock-active={isTabActive('Settings')}
 					href={appHref('/settings')}
@@ -634,7 +643,8 @@
 		color: var(--color-primary);
 	}
 
-	.nav-icon-indicator {
+	.nav-icon-indicator,
+	.mobile-dock :global(.nav-icon-indicator) {
 		display: grid;
 		width: 1.5rem;
 		height: 1.5rem;
@@ -721,11 +731,11 @@
 			transition: transform 200ms ease;
 		}
 
-		.mobile-dock .dock-label {
+		.mobile-dock :global(.dock-label) {
 			display: none;
 		}
 
-		:global(html.bottom-bar-labels) .mobile-dock .dock-label {
+		:global(html.bottom-bar-labels) .mobile-dock :global(.dock-label) {
 			display: block;
 		}
 
@@ -754,7 +764,8 @@
 			box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
 		}
 
-		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a {
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a,
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > :global(.dock-deck) {
 			flex: none;
 			width: 4rem;
 			min-height: 3.5rem;
@@ -771,7 +782,8 @@
 		}
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a,
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a {
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a,
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > :global(.dock-deck) {
 			width: 3.5rem;
 			min-height: 0;
 			height: 2rem;
@@ -785,12 +797,13 @@
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a::after,
 		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a::after,
-		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock .dock-label,
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed .dock-label {
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock :global(.dock-label),
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed :global(.dock-label) {
 			display: none;
 		}
 
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active) {
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active),
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > :global(.dock-deck) {
 			display: none;
 		}
 

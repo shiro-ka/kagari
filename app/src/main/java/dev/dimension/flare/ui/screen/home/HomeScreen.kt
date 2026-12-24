@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +63,7 @@ import compose.icons.fontawesomeicons.solid.Pen
 import compose.icons.fontawesomeicons.solid.PenToSquare
 import compose.icons.fontawesomeicons.solid.Robot
 import compose.icons.fontawesomeicons.solid.SquareRss
+import compose.icons.fontawesomeicons.solid.TableList
 import dev.dimension.flare.R
 import dev.dimension.flare.common.Locale
 import dev.dimension.flare.di.koinGet
@@ -74,6 +76,7 @@ import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FabCompanionRequest
 import dev.dimension.flare.ui.component.InAppNotificationComponent
 import dev.dimension.flare.ui.component.LocalFabCompanion
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalKagariLinkLongPress
 import dev.dimension.flare.ui.component.NavigationSuiteScaffold2
 import dev.dimension.flare.ui.component.RichText
@@ -89,6 +92,7 @@ import dev.dimension.flare.ui.presenter.HomeTabsPresenter
 import dev.dimension.flare.ui.presenter.home.AllNotificationBadgePresenter
 import dev.dimension.flare.ui.presenter.home.CanComposePresenter
 import dev.dimension.flare.ui.presenter.home.DeepLinkPresenter
+import dev.dimension.flare.ui.presenter.home.KagariDecksPresenter
 import dev.dimension.flare.ui.presenter.home.LoggedInPresenter
 import dev.dimension.flare.ui.presenter.home.SecondaryTabsPresenter
 import dev.dimension.flare.ui.presenter.home.UserPresenter
@@ -152,6 +156,26 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                 NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
                     currentWindowAdaptiveInfoV2(),
                 ).kagariLayoutType(kagariLoggedOut)
+            val deckList = state.decks.takeSuccess()
+            val deckButton = LocalGlobalAppearance.current.kagariDeckButton
+            var showDeckSheet by remember { mutableStateOf(false) }
+            val homeRoute = HomeTabsPresenter.State.HomeTabs.Home.route
+            val switchDeck: (String) -> Unit = { id ->
+                state.switchDeck(id)
+                if (currentRoute != homeRoute) {
+                    state.navigate(homeRoute)
+                }
+            }
+            if (showDeckSheet && deckList != null) {
+                KagariDeckSheet(
+                    decks = deckList,
+                    onDismiss = { showDeckSheet = false },
+                    onSwitch = switchDeck,
+                    onAdd = state::addDeck,
+                    onRename = state::renameDeck,
+                    onRemove = state::removeDeck,
+                )
+            }
             Box {
                 NavigationSuiteScaffold2(
                     wideNavigationRailState = state.wideNavigationRailState,
@@ -298,6 +322,33 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                                     } else {
                                         null
                                     },
+                            )
+                        }
+                        if (deckList != null && deckButton.kagariShows(deckList.size)) {
+                            item(
+                                selected = false,
+                                onClick = {
+                                    showDeckSheet = true
+                                },
+                                icon = {
+                                    FAIcon(
+                                        imageVector = FontAwesomeIcons.Solid.TableList,
+                                        contentDescription = stringResource(id = R.string.kagari_deck_title),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(id = R.string.kagari_deck_title),
+                                    )
+                                },
+                                onLongClick = {
+                                    deckList.kagariNextDeckId()?.let { id ->
+                                        hapticFeedback.performHapticFeedback(
+                                            HapticFeedbackType.LongPress,
+                                        )
+                                        switchDeck(id)
+                                    }
+                                },
                             )
                         }
                     },
@@ -613,6 +664,10 @@ private fun presenter(uriHandler: UriHandler) =
             remember {
                 AiAgentEnabledPresenter()
             }.invoke()
+        val decksState =
+            remember {
+                KagariDecksPresenter()
+            }.invoke()
         val firstDirection =
             remember(tabs.tabs) {
                 tabs.tabs.map {
@@ -676,6 +731,26 @@ private fun presenter(uriHandler: UriHandler) =
             val loggedInState = loggedInState.isLoggedIn
             val canComposeState = canComposeState.canCompose
             val aiAgentEnabled = aiAgentEnabledState.enabled
+            val decks = decksState.decks
+
+            fun switchDeck(id: String) {
+                decksState.switchTo(id)
+            }
+
+            fun addDeck(name: String) {
+                decksState.addFromCurrent(name)
+            }
+
+            fun renameDeck(
+                id: String,
+                name: String,
+            ) {
+                decksState.rename(id, name)
+            }
+
+            fun removeDeck(id: String) {
+                decksState.remove(id)
+            }
 
             fun updateUriHandler(uriHandler: UriHandler) {
                 currentUriHandler.value = uriHandler

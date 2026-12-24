@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datasource.microblog.PostActionLayoutConfig as A
 import dev.dimension.flare.data.model.AvatarShape as AppearanceAvatarShape
 import dev.dimension.flare.data.model.BottomBarBehavior as AppearanceBottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle as AppearanceBottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton as AppearanceKagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout as AppearanceKagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode as AppearanceKagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge as AppearanceKagariVerifiedBadge
@@ -68,6 +69,12 @@ public object AppearanceKeys {
         "app.kagari_verified_badge",
         AppearanceKagariVerifiedBadge.Off,
         AppearanceKagariVerifiedBadge.serializer(),
+    )
+
+    public object KagariDeckButton : Global<AppearanceKagariDeckButton>(
+        "app.kagari_deck_button",
+        AppearanceKagariDeckButton.Auto,
+        AppearanceKagariDeckButton.serializer(),
     )
 
     public object KagariShowHiddenReplies : Global<Boolean>("app.kagari_show_hidden_replies", false, Boolean.serializer())
@@ -189,6 +196,7 @@ public object AppearanceKeys {
             ShowMedia,
             ShowPostInMediaViewer,
             KagariVerifiedBadge,
+            KagariDeckButton,
             KagariShowHiddenReplies,
             KagariSearchTop,
             KagariShortenLinks,

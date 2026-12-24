@@ -438,4 +438,20 @@
     <string name="kagari_post_versions_original">Original</string>
     <string name="kagari_post_versions_edited">Edited</string>
     <string name="kagari_post_versions_load_failed">Couldn\'t load the edit history</string>
+    <string name="kagari_deck_title">Decks</string>
+    <string name="kagari_deck_default_name">Deck %1$d</string>
+    <string name="kagari_deck_columns">%1$d columns</string>
+    <string name="kagari_deck_active">Current deck</string>
+    <string name="kagari_deck_add">Save the current columns as a new deck</string>
+    <string name="kagari_deck_name_placeholder">Deck name</string>
+    <string name="kagari_deck_rename">Rename</string>
+    <string name="kagari_deck_delete">Delete</string>
+    <string name="kagari_deck_delete_confirm">Delete?</string>
+    <string name="kagari_deck_save">Save</string>
+    <string name="kagari_deck_settings_description">Save the current tabs with a name and switch between them from the bottom bar</string>
+    <string name="kagari_settings_deck_button">Deck button</string>
+    <string name="kagari_settings_deck_button_description">Show a deck button in the bottom bar</string>
+    <string name="kagari_settings_deck_button_auto">With 2 or more decks</string>
+    <string name="kagari_settings_deck_button_always">Always</string>
+    <string name="kagari_settings_deck_button_never">Never</string>
 </resources>

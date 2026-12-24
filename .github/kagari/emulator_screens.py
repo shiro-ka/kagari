@@ -205,13 +205,55 @@ def compose_full_screen():
     time.sleep(2)
 
 
+def long_press(label):
+    node = e.find(label, last=True, timeout=10, exact=True)
+    if node is None:
+        return False
+    x, y = e.center(node)
+    e.adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900")
+    time.sleep(2)
+    return True
+
+
+def decks():
+    record("deck-one")
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    record("deck-tab-settings")
+    if not e.tap("今の列を新しいデッキとして保存", timeout=5):
+        return
+    time.sleep(2)
+    record("deck-add-field")
+    if not e.tap("保存", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("deck-tab-settings-two")
+    back()
+    time.sleep(3)
+    record("deck-two")
+    if not e.tap("デッキ", last=True, timeout=10, exact=True):
+        return
+    time.sleep(3)
+    record("deck-sheet")
+    if not e.tap("デッキ 1", timeout=5, exact=True):
+        return
+    time.sleep(4)
+    record("deck-switched")
+    if e.tap("通知", timeout=10, exact=True):
+        time.sleep(4)
+        if long_press("デッキ"):
+            time.sleep(3)
+            record("deck-long-press-from-notifications")
+
+
 def main():
     os.makedirs(e.OUT, exist_ok=True)
     e.adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages):
+    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks):
         try:
             step()
         except Exception as error:

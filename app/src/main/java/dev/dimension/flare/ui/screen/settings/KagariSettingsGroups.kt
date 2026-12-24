@@ -41,6 +41,7 @@ import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge
@@ -194,6 +195,19 @@ internal fun KagariFrameSettingsScreen(onBack: () -> Unit) {
                 description = R.string.settings_appearance_show_bottom_bar_labels_description,
                 checked = globalAppearance.showBottomBarLabels,
                 onCheckedChange = { state.update(AppearanceKeys.ShowBottomBarLabels, it) },
+                shapes = ListItemDefaults.item(),
+            )
+            SingleChoiceSettingsItem(
+                headline = { Text(text = stringResource(id = R.string.kagari_settings_deck_button)) },
+                supporting = { Text(text = stringResource(id = R.string.kagari_settings_deck_button_description)) },
+                items =
+                    persistentMapOf(
+                        KagariDeckButton.Auto to stringResource(id = R.string.kagari_settings_deck_button_auto),
+                        KagariDeckButton.Always to stringResource(id = R.string.kagari_settings_deck_button_always),
+                        KagariDeckButton.Never to stringResource(id = R.string.kagari_settings_deck_button_never),
+                    ),
+                selected = globalAppearance.kagariDeckButton,
+                onSelected = { state.update(AppearanceKeys.KagariDeckButton, it) },
                 shapes = ListItemDefaults.last(),
             )
         }
