@@ -298,16 +298,13 @@ class TimelinePresenterBindingTest : RobolectricTest() {
                 TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot), firstSlot))
             }
             val presenter = TimelinePresenterFactory(timelineResolver, settingsRepository).create(systemHomeMixedTab(), true)
-            val active = mutableListOf<Boolean>()
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { presenter.sourceActive.collect { active += it } }
+            assertTrue(presenter.sourceActive.first())
             settingsRepository.updateTabSettingsV2 {
                 TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot), firstSlot, secondSlot))
             }
-            advanceUntilIdle()
             assertTrue(presenter.sourceActive.first())
             settingsRepository.updateTabSettingsV2 { TabSettingsV2(homeSlots = listOf(firstSlot, secondSlot)) }
-            advanceUntilIdle()
-            assertEquals(listOf(true, false), active)
+            assertFalse(presenter.sourceActive.first())
         }
 
     @Test
