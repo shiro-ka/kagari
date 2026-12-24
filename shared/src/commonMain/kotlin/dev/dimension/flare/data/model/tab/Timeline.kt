@@ -56,6 +56,7 @@ import org.koin.core.annotation.Single
 import kotlin.native.HiddenFromObjC
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalSerializationApi::class)
 @Immutable
 @Serializable
 internal data class TabSettingsV2(
