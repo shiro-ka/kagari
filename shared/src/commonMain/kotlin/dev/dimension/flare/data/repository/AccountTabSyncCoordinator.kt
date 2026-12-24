@@ -11,6 +11,7 @@ import dev.dimension.flare.data.model.tab.TimelinePresentation
 import dev.dimension.flare.data.model.tab.TimelineResolver
 import dev.dimension.flare.data.model.tab.TimelineSlot
 import dev.dimension.flare.data.model.tab.TimelineSlotContent
+import dev.dimension.flare.data.model.tab.kagariMapDeckSlots
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiAccount
 import kotlinx.collections.immutable.toImmutableList
@@ -61,6 +62,12 @@ internal class AccountTabSyncCoordinator(
                         .normalizeSystemHomeMixedTimeline(
                             enabled = homeSlots.anySystemHomeMixedTimeline(),
                         ),
+                kagariDecks =
+                    kagariMapDeckSlots { slots ->
+                        slots
+                            .mapNotNull { it.cleanupForExistingAccounts(existingAccounts) }
+                            .normalizeSystemHomeMixedTimeline(enabled = slots.anySystemHomeMixedTimeline())
+                    },
             )
         }
     }
@@ -111,6 +118,12 @@ internal class AccountTabSyncCoordinator(
                         .normalizeSystemHomeMixedTimeline(
                             enabled = homeSlots.anySystemHomeMixedTimeline(),
                         ),
+                kagariDecks =
+                    kagariMapDeckSlots { slots ->
+                        slots
+                            .mapNotNull { it.cleanupForRemovedAccount(accountKey) }
+                            .normalizeSystemHomeMixedTimeline(enabled = slots.anySystemHomeMixedTimeline())
+                    },
             )
         }
     }

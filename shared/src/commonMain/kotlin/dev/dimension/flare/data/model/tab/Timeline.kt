@@ -51,6 +51,7 @@ import kotlinx.serialization.decodeFromHexString
 import kotlinx.serialization.encodeToHexString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoNumber
 import org.koin.core.annotation.Single
 import kotlin.native.HiddenFromObjC
 import kotlin.time.Duration.Companion.seconds
@@ -59,6 +60,10 @@ import kotlin.time.Duration.Companion.seconds
 @Serializable
 internal data class TabSettingsV2(
     val homeSlots: List<TimelineSlot> = emptyList(),
+    @ProtoNumber(1001)
+    val kagariDecks: List<KagariDeck> = emptyList(),
+    @ProtoNumber(1002)
+    val kagariActiveDeckId: String? = null,
 )
 
 @Immutable

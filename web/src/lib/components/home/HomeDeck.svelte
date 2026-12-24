@@ -4,6 +4,7 @@
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
+	import KagariDeckSwitcher from '$lib/components/home/KagariDeckSwitcher.svelte';
 	import { tabIconName, tabImageSource } from '$lib/components/home/homeTabIcon';
 	import { localizedUiText } from '$lib/i18n/uiStrings';
 	import { m } from '$lib/paraglide/messages.js';
@@ -62,14 +63,17 @@
 			</div>
 		</section>
 	{/each}
-	<a
-		class="deck-settings btn btn-ghost btn-square rounded-box"
-		href={appHref('/tabs')}
-		aria-label={m.tabSettingsTitle()}
-		title={m.tabSettingsTitle()}
-	>
-		<FaIcon name="Sliders" size={16} />
-	</a>
+	<div class="deck-tools">
+		<KagariDeckSwitcher />
+		<a
+			class="btn btn-ghost btn-square rounded-box"
+			href={appHref('/tabs')}
+			aria-label={m.tabSettingsTitle()}
+			title={m.tabSettingsTitle()}
+		>
+			<FaIcon name="Sliders" size={16} />
+		</a>
+	</div>
 </div>
 
 <style>
@@ -128,9 +132,12 @@
 		overscroll-behavior-y: contain;
 	}
 
-	.deck-settings {
+	.deck-tools {
+		display: flex;
 		flex: 0 0 auto;
+		flex-direction: column;
 		align-self: flex-start;
+		gap: 0.25rem;
 		margin: 0.5rem;
 	}
 </style>

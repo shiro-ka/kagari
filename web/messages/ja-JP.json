@@ -1243,5 +1243,14 @@
   "kagariLoginExtendExpired": "{label} のログインの期限が切れました",
   "kagariLoginExtendButton": "延ばす",
   "settingsAppLogsExport": "ログを保存",
-  "emojiPickerRecent": "最近使ったもの"
+  "emojiPickerRecent": "最近使ったもの",
+  "kagariDeckMenuLabel": "デッキ",
+  "kagariDeckDefaultName": "デッキ {number}",
+  "kagariDeckColumns": "{count} 列",
+  "kagariDeckAdd": "今の列を新しいデッキとして保存",
+  "kagariDeckNamePlaceholder": "デッキの名前",
+  "kagariDeckRename": "名前を変える",
+  "kagariDeckDelete": "削除",
+  "kagariDeckDeleteConfirm": "削除する?",
+  "kagariDeckSave": "保存"
 }

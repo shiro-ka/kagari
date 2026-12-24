@@ -1243,5 +1243,14 @@
   "kagariLoginExtendExpired": "Login for {label} has expired",
   "kagariLoginExtendButton": "Extend",
   "settingsAppLogsExport": "Save logs",
-  "emojiPickerRecent": "Recent"
+  "emojiPickerRecent": "Recent",
+  "kagariDeckMenuLabel": "Decks",
+  "kagariDeckDefaultName": "Deck {number}",
+  "kagariDeckColumns": "{count} columns",
+  "kagariDeckAdd": "Save these columns as a new deck",
+  "kagariDeckNamePlaceholder": "Deck name",
+  "kagariDeckRename": "Rename",
+  "kagariDeckDelete": "Delete",
+  "kagariDeckDeleteConfirm": "Delete?",
+  "kagariDeckSave": "Save"
 }
