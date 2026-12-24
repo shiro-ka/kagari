@@ -173,7 +173,7 @@
     <string name="kagari_starter_pack_save">保存</string>
     <string name="kagari_starter_pack_save_failed">スターターパックを保存できませんでした</string>
     <string name="kagari_dm_copy">メッセージのテキストをコピー</string>
-    <string name="kagari_dm_delete_for_me">自分宛を削除</string>
+    <string name="kagari_dm_delete_for_me">自分の画面から消す</string>
     <string name="kagari_dm_reaction_input">絵文字でリアクション</string>
     <string name="kagari_dm_reaction_failed">リアクションを付けられませんでした</string>
     <string name="kagari_dm_requests">チャットの要求</string>
