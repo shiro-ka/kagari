@@ -40,7 +40,7 @@
 			<AppBackButton />
 		{/snippet}
 		{#snippet end()}
-			<button class="btn btn-ghost btn-square btn-sm rounded-box" type="button" aria-label={m.settingsStorageExport()} onclick={exportLogs}>
+			<button class="btn btn-ghost btn-square btn-sm rounded-box" type="button" aria-label={m.settingsAppLogsExport()} onclick={exportLogs}>
 				<FaIcon name="FileExport" size={15} />
 			</button>
 			<button class="btn btn-ghost btn-square btn-sm rounded-box text-error" type="button" aria-label={m.actionDelete()} onclick={devMode.clear}>
