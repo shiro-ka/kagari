@@ -98,7 +98,7 @@
 						aria-expanded={menuOpen}
 						onclick={() => (menuOpen = !menuOpen)}
 					>
-						<FaIcon name="MoreVert" size={14} />
+						<FaIcon name="MoreVerticel" size={14} />
 					</button>
 					{#if menuOpen}
 						<ul class="menu dm-menu-list rounded-box border border-base-300 bg-base-100 shadow">

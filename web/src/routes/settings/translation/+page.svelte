@@ -179,7 +179,7 @@
 					/>
 				</div>
 				<div class="list-row setting-row">
-					{@render Icon('Language')}
+					{@render Icon('Translate')}
 					{@render Copy(m.settingsTranslationShowOriginal(), m.settingsTranslationShowOriginalDescription())}
 					<input
 						class="toggle toggle-primary"
@@ -190,7 +190,7 @@
 				</div>
 				{#if ai.preTranslate}
 					<div class="list-row setting-row">
-						{@render Icon('Globe')}
+						{@render Icon('World')}
 						{@render Copy(m.settingsTranslationPreferPlatform(), m.settingsTranslationPreferPlatformDescription())}
 						<input
 							class="toggle toggle-primary"
