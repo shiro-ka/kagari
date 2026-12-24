@@ -20,8 +20,8 @@ import kotlin.test.assertEquals
 class KagariUserMutesTest : RobolectricTest() {
     private lateinit var db: CacheDatabase
 
-    private val mastodon: AccountType = AccountType.Specific(MicroBlogKey("viewer", "mastodon.example"))
-    private val misskey: AccountType = AccountType.Specific(MicroBlogKey("viewer", "misskey.example"))
+    private val mastodon = AccountType.Specific(MicroBlogKey("viewer", "mastodon.example"))
+    private val misskey = AccountType.Specific(MicroBlogKey("viewer", "misskey.example"))
     private val muted = MicroBlogKey("muted", "mastodon.example")
     private val unmuted = MicroBlogKey("unmuted", "mastodon.example")
 
@@ -48,7 +48,7 @@ class KagariUserMutesTest : RobolectricTest() {
             db.userDao().insertUserRelation(DbUserRelation(misskey, muted, UiRelation(muted = false)))
 
             assertEquals(
-                mapOf(
+                mapOf<Pair<AccountType, MicroBlogKey>, Boolean>(
                     (mastodon to muted) to true,
                     (mastodon to unmuted) to false,
                     (misskey to muted) to false,
