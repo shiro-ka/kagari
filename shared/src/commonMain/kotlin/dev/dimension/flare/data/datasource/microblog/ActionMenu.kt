@@ -15,6 +15,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.native.HiddenFromObjC
+import kotlin.time.Clock
 
 @Serializable
 @Immutable
@@ -115,6 +116,7 @@ public sealed class ActionMenu {
         public val clickEvent: ClickEvent = ClickEvent.Noop,
         val actionFamily: PostActionFamily? = null,
         val enabled: Boolean = true,
+        val kagariExpiresAt: Long? = null,
     ) : ActionMenu() {
         init {
             require(icon != null || text != null) {
@@ -125,6 +127,9 @@ public sealed class ActionMenu {
         val onClicked: ClickContext.() -> Unit by lazy {
             clickEvent.onClicked
         }
+
+        val kagariExpired: Boolean
+            get() = kagariExpiresAt != null && Clock.System.now().toEpochMilliseconds() >= kagariExpiresAt
 
         @Serializable
         public enum class Color {

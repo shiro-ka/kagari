@@ -70,6 +70,7 @@ import dev.dimension.flare.ui.render.RenderTextStyle
 import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
 import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
 import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
+import dev.dimension.flare.data.datasource.bluesky.kagariPostEditDeadline
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
@@ -1105,6 +1106,7 @@ internal fun PostView.render(
                                                     accountType = AccountType.Specific(accountKey),
                                                 ),
                                             ),
+                                        kagariExpiresAt = kagariPostEditDeadline(indexedAt.toEpochMilliseconds()),
                                     ),
                                 )
                             }

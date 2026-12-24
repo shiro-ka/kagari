@@ -24,6 +24,7 @@
 	const LONG_PRESS_MS = 500;
 	let pressTimer: ReturnType<typeof setTimeout> | undefined;
 	let suppressClick = false;
+	let menuOpenedAt = $state(Date.now());
 
 	const deepLink = useDeepLink();
 	const componentId = $props.id();
@@ -173,6 +174,9 @@
 			popover="auto"
 			id={popoverId}
 			style={`position-anchor: ${anchorName};`}
+			ontoggle={(event) => {
+				if ((event as ToggleEvent).newState === 'open') menuOpenedAt = Date.now();
+			}}
 		>
 			{#each action.actions as child}
 				{@render ActionMenuEntry(child, appearance)}
@@ -184,7 +188,7 @@
 {#snippet ActionMenuEntry(action: ActionMenu, appearance: TimelineAppearance)}
 	{#if action.type === 'Divider'}
 		<li class="action-menu-divider" aria-hidden="true"></li>
-	{:else if action.type === 'Item'}
+	{:else if action.type === 'Item' && !(action.kagariExpiresAt != null && menuOpenedAt >= action.kagariExpiresAt)}
 		<li>
 			<button
 				class={['rounded-box action-menu-button', actionColorClass(action.color)]}

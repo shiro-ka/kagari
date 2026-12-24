@@ -34,7 +34,9 @@ private const val KAGARI_POST_EDIT_POLL_INTERVAL_MILLIS = 1_000L
 internal fun kagariPostEditable(
     indexedAtMillis: Long,
     nowMillis: Long = Clock.System.now().toEpochMilliseconds(),
-): Boolean = nowMillis < indexedAtMillis + KAGARI_POST_EDIT_WINDOW_MILLIS
+): Boolean = nowMillis < kagariPostEditDeadline(indexedAtMillis)
+
+internal fun kagariPostEditDeadline(indexedAtMillis: Long): Long = indexedAtMillis + KAGARI_POST_EDIT_WINDOW_MILLIS
 
 internal suspend fun BlueskyDataSource.kagariLoadPostEdit(statusKey: MicroBlogKey): KagariPostEditDetail {
     val service = pdsService()

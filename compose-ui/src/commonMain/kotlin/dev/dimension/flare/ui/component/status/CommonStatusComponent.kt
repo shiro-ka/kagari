@@ -1506,6 +1506,7 @@ private fun PlatformDropdownMenuScope.StatusActionItemMenu(
     launcher: UriHandler,
     kagariSave: (() -> Unit)?,
 ) {
+    if (subActions.kagariExpired) return
     val color = subActions.color?.toComposeColor() ?: PlatformContentColor.current
     PlatformDropdownMenuItem(
         enabled = subActions.enabled,
