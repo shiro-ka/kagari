@@ -2,7 +2,8 @@
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
-	import type { MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import type { KagariRelogin, MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import { appHref } from '$lib/routing';
 	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
 	import { distanceFromNewest, scrollParent, trackReadingPosition, type TimelineViewportMeasure } from '$lib/timeline/readingPosition';
 	import { tick, untrack } from 'svelte';
@@ -28,6 +29,15 @@
 		newestAtBottom?: boolean;
 		positionKey?: string | null;
 	} = $props();
+
+	function reloginHref(relogin: KagariRelogin): string {
+		const params = new URLSearchParams({ host: relogin.host });
+		if (relogin.platformId === 'Bluesky') {
+			params.set('method', 'OAuth');
+			params.set('account', relogin.id);
+		}
+		return appHref(`/login?${params.toString()}`);
+	}
 
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
@@ -240,7 +250,11 @@
 		<div class="timeline-append-state">
 			<div class="alert alert-error timeline-append-error">
 				<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
-				<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+				{#if listState.appendState.relogin}
+					<a class="btn btn-sm btn-primary" href={reloginHref(listState.appendState.relogin)}>{m.kagariRelogin()}</a>
+				{:else}
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+				{/if}
 			</div>
 		</div>
 	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || items?.[0]?.type !== 'User')}
@@ -257,6 +271,9 @@
 		<div class="timeline-list-state">
 			<div class="alert alert-error">
 				<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+				{#if listState.relogin}
+					<a class="btn btn-sm btn-primary" href={reloginHref(listState.relogin)}>{m.kagariRelogin()}</a>
+				{/if}
 			</div>
 		</div>
 	{:else if listState.type === 'Empty'}

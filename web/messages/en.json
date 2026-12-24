@@ -1242,6 +1242,7 @@
   "kagariLoginExtendDaysLeft": "Login for {label} expires soon ({count}d left)",
   "kagariLoginExtendExpired": "Login for {label} has expired",
   "kagariLoginExtendButton": "Extend",
+  "kagariRelogin": "Sign in again",
   "settingsAppLogsExport": "Save logs",
   "emojiPickerRecent": "Recent",
   "kagariDeckMenuLabel": "Decks",

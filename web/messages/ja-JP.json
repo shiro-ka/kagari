@@ -1242,6 +1242,7 @@
   "kagariLoginExtendDaysLeft": "{label} のログインはあと {count} 日で切れます",
   "kagariLoginExtendExpired": "{label} のログインの期限が切れました",
   "kagariLoginExtendButton": "延ばす",
+  "kagariRelogin": "ログインし直す",
   "settingsAppLogsExport": "ログを保存",
   "emojiPickerRecent": "最近使ったもの",
   "kagariDeckMenuLabel": "デッキ",
