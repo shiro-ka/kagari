@@ -109,15 +109,15 @@ public class PostEventHandler(
 
     public override suspend fun deleteFromCache(postKey: MicroBlogKey) {
         database.connect {
-            database.statusDao().delete(
-                statusKey = postKey,
-                accountType = dbAccountType,
-            )
             database.pagingTimelineDao().deleteStatus(
                 accountType = dbAccountType,
                 statusId = DbStatus.createId(dbAccountType, postKey),
             )
             database.pagingTimelineDao().kagariDeleteReposts(DbStatus.createId(dbAccountType, postKey))
+            database.statusDao().delete(
+                statusKey = postKey,
+                accountType = dbAccountType,
+            )
         }
     }
 
