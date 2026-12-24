@@ -24,6 +24,7 @@ import dev.dimension.flare.ui.presenter.rememberKagariBluesky
 import dev.dimension.flare.web.shared.WebIgnore
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariInteractionGate")
 public class KagariInteractionGatePresenter(
@@ -64,7 +65,13 @@ public class KagariInteractionGatePresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 val source = dataSource ?: return onResult(false)
-                scope.kagariSubmit(busy = { saving = it }, onResult = onResult) {
+                scope.kagariSubmit(
+                    busy = { saving = it },
+                    onResult = { ok ->
+                        onResult(ok)
+                        if (ok) scope.launch { runCatching { source.postHandler.kagariReload(statusKey) } }
+                    },
+                ) {
                     saveBlueskyInteractionGate(source.pdsService(), source.accountKey, statusKey.id, gate)
                 }
             }
