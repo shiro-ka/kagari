@@ -114,7 +114,7 @@ internal suspend fun BlueskyDataSource.kagariSavePostEditRecord(
     return if (reverted.isSuccess) KagariPostEditFailure.Rejected else KagariPostEditFailure.RevertFailed
 }
 
-private suspend fun BlueskyService.kagariPostView(uri: String): PostView =
+internal suspend fun BlueskyService.kagariPostView(uri: String): PostView =
     getPosts(GetPostsQueryParams(persistentListOf(AtUri(uri))))
         .requireResponse()
         .posts

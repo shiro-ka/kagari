@@ -890,14 +890,20 @@ internal class BlueskyDataSource(
         val uri = event.uri
         val repostUri = event.repostUri
         if (repostUri != null) {
-            val created = repostUri.ifEmpty { kagariPendingReposts.awaitCreated(uri) ?: return }
-            service.deleteRecord(
-                DeleteRecordRequest(
-                    repo = Did(did = accountKey.id),
-                    collection = Nsid("app.bsky.feed.repost"),
-                    rkey = RKey(created.substringAfterLast('/')),
-                ),
-            ).requireResponse()
+            val created =
+                repostUri.ifEmpty {
+                    kagariPendingReposts.awaitCreated(uri)
+                        ?: service.kagariPostView(uri).viewer?.repost?.atUri
+                }
+            if (created != null) {
+                service.deleteRecord(
+                    DeleteRecordRequest(
+                        repo = Did(did = accountKey.id),
+                        collection = Nsid("app.bsky.feed.repost"),
+                        rkey = RKey(created.substringAfterLast('/')),
+                    ),
+                ).requireResponse()
+            }
             if (repostUri.isEmpty()) {
                 updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
             }
@@ -948,8 +954,12 @@ internal class BlueskyDataSource(
         val uri = event.uri
         val likedUri = event.likedUri
         if (likedUri != null) {
-            val created = likedUri.ifEmpty { kagariPendingLikes.awaitCreated(uri) ?: return }
-            deleteLikeRecord(created)
+            val created =
+                likedUri.ifEmpty {
+                    kagariPendingLikes.awaitCreated(uri)
+                        ?: pdsService().kagariPostView(uri).viewer?.like?.atUri
+                }
+            if (created != null) deleteLikeRecord(created)
             if (likedUri.isEmpty()) {
                 updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
             }
