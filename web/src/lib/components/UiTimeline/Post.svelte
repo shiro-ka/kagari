@@ -544,6 +544,11 @@
         cursor: pointer;
     }
 
+    .timeline-post:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+
     .timeline-post.detail {
         --post-padding-x: 1rem;
         --post-padding-y: 1rem;
