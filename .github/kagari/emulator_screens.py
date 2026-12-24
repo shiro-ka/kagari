@@ -250,6 +250,47 @@ def decks():
         record("home-long-press")
 
 
+def scroll_down(times=3):
+    for _ in range(times):
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
+        time.sleep(1)
+
+
+def deck_positions():
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    row = e.find("フォロー中", last=True, timeout=5, exact=True)
+    if row is None:
+        return
+    _, y = e.center(row)
+    e.adb("shell", "input", "swipe", "700", str(y), "40", str(y), "300")
+    time.sleep(3)
+    record("deck-position-removed")
+    back()
+    time.sleep(3)
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    if not e.tap("フォロー中", timeout=10, exact=True):
+        return
+    time.sleep(6)
+    scroll_down()
+    time.sleep(3)
+    record("deck-position-scrolled")
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    record("deck-position-other")
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    if not e.tap("フォロー中", timeout=10, exact=True):
+        return
+    time.sleep(4)
+    record("deck-position-back")
+
+
 def frame_settings():
     if not open_drawer():
         return False
@@ -299,7 +340,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_bar_styles):
+    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_positions, deck_bar_styles):
         try:
             step()
         except Exception as error:
