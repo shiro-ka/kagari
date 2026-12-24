@@ -601,7 +601,7 @@ internal fun List<ListNotificationsNotification>.render(
                     UiTimelineV2.UserList(
                         message =
                             UiTimelineV2.Message(
-                                user = null,
+                                user = items.first().author.render(accountKey),
                                 icon = reason.icon,
                                 type = reason.type,
                                 statusKey =
@@ -635,7 +635,7 @@ internal fun List<ListNotificationsNotification>.render(
                     UiTimelineV2.UserList(
                         message =
                             UiTimelineV2.Message(
-                                user = null,
+                                user = items.first().author.render(accountKey),
                                 icon = reason.icon,
                                 type = reason.type,
                                 statusKey =

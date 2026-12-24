@@ -95,6 +95,7 @@ class BlueskyNotificationRenderTest {
         val likeResult = listOf(likeNotification).render(accountKey, references).single()
         val likeUserList = assertIs<UiTimelineV2.UserList>(likeResult)
         assertNotNull(likeUserList.message)
+        assertEquals(likeUserList.users.first().key, likeUserList.message?.user?.key)
         val likePost = assertNotNull(likeUserList.post)
         assertEquals("reposted content", likePost.content.original.innerText)
     }
