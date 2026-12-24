@@ -632,7 +632,7 @@
 			width: 100%;
 			min-height: 100vh;
 			margin-inline: 0;
-			padding-bottom: 4rem;
+			padding-bottom: var(--app-bottom-bar-height);
 		}
 
 		.app-shell.deck-shell {
@@ -643,12 +643,9 @@
 			display: none;
 		}
 
-		.app-content {
-			min-height: calc(100vh - 4rem);
-		}
-
+		.app-content,
 		.content-stage {
-			min-height: calc(100vh - 4rem);
+			min-height: calc(100vh - var(--app-bottom-bar-height));
 		}
 
 		.mobile-dock {
@@ -685,15 +682,6 @@
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .app-shell {
 			--app-bottom-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
-		}
-
-		:global(html[data-bottom-bar-style^='Floating']) .app-shell {
-			padding-bottom: var(--app-bottom-bar-height);
-		}
-
-		:global(html[data-bottom-bar-style^='Floating']) .app-content,
-		:global(html[data-bottom-bar-style^='Floating']) .content-stage {
-			min-height: calc(100vh - var(--app-bottom-bar-height));
 		}
 
 		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock {

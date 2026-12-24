@@ -345,11 +345,11 @@
 
 	@media (max-width: 760px) {
 		.home-deck-page {
-			height: calc(100vh - 4rem);
+			height: calc(100vh - var(--app-bottom-bar-height));
 		}
 
 		.home-page {
-			min-height: calc(100vh - 4rem);
+			min-height: calc(100vh - var(--app-bottom-bar-height));
 		}
 	}
 </style>
