@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.paging.Pager
+import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.filter
 import androidx.paging.map
@@ -52,6 +54,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
     @Composable
     override fun body(): State {
         var query by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
         val allAccounts by accountRepository.allAccounts.collectAsUiState()
         val paging =
             remember(query) {
@@ -62,7 +65,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         config = pagingConfig,
                     ) {
                         database.pagingTimelineDao().searchHistoryPagingSource(query = "%$query%")
-                    }.flow.let {
+                    }.flow.cachedIn(scope).let {
                         UiState.Success(it)
                     }
                 }
@@ -76,7 +79,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         database
                             .pagingTimelineDao()
                             .getStatusHistoryPagingSource(pagingKey = LogStatusHistoryPresenter.PAGING_KEY)
-                    }.flow.combine(KagariUserMuteOverrides.flow) { pagingData, muteOverrides ->
+                    }.flow.cachedIn(scope).combine(KagariUserMuteOverrides.flow) { pagingData, muteOverrides ->
                         pagingData.map {
                             TimelinePagingMapper
                                 .toUi(
