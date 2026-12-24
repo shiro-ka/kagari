@@ -44,6 +44,7 @@
                 platformId: initialPlatformId,
                 host: initialHost,
                 methodType: initialMethodType,
+                reloginAccountId: initialReloginAccountId,
             });
             globalThis.location.href = url;
         },

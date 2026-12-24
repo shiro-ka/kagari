@@ -11,6 +11,7 @@ export type LoginOAuthContext = {
     platformId: string;
     host: string;
     methodType: LoginMethodType;
+    reloginAccountId?: string | null;
 };
 
 export const LOGIN_REDIRECT_URI = "https://kagari.pages.dev/callback";

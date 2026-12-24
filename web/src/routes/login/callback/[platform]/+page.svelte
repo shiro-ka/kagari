@@ -23,7 +23,7 @@
               context.host,
               context.methodType,
               LOGIN_REDIRECT_URI,
-              null,
+              context.reloginAccountId ?? null,
               () => {},
               () => {},
               () => {},
