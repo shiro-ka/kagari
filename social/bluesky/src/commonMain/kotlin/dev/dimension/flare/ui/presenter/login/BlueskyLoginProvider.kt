@@ -103,15 +103,17 @@ public data object BlueskyLoginProvider : LoginPlatformProvider {
         }
 
     override fun reloginMethodFlow(accountKey: MicroBlogKey): Flow<LoginMethodType?> =
-        koinGet<AccountService>()
-            .credentialFlow(accountKey, BlueskyCredential.serializer())
-            .map<BlueskyCredential, LoginMethodType?> { credential ->
-                when (credential) {
-                    is BlueskyCredential.Password -> LoginMethodType.Password
-                    is BlueskyCredential.OAuthCredential -> LoginMethodType.OAuth
-                }
-            }.catch { emit(null) }
+        blueskyReloginMethodFlow(koinGet<AccountService>().credentialFlow(accountKey, BlueskyCredential.serializer()))
 }
+
+internal fun blueskyReloginMethodFlow(credentials: Flow<BlueskyCredential>): Flow<LoginMethodType?> =
+    credentials
+        .map<BlueskyCredential, LoginMethodType?> { credential ->
+            when (credential) {
+                is BlueskyCredential.Password -> LoginMethodType.Password
+                is BlueskyCredential.OAuthCredential -> LoginMethodType.OAuth
+            }
+        }.catch { emit(null) }
 
 private class BlueskyPasswordLoginHandler(
     private val context: LoginContext,
