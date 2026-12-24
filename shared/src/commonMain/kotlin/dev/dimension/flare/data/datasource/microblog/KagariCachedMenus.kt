@@ -2,6 +2,7 @@ package dev.dimension.flare.data.datasource.microblog
 
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.connect
+import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
@@ -162,6 +163,13 @@ public class KagariCachedMenus(
         val accountKey = (accountType as? AccountType.Specific)?.accountKey ?: return
         database.kagariRewriteCachedPosts(dbAccountType, needle = accountKey.id) { post ->
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
+        }
+    }
+
+    public suspend fun removeFromStatusDetails(statusKey: MicroBlogKey) {
+        val dbAccountType = accountType as? DbAccountType ?: return
+        database.connect {
+            database.pagingTimelineDao().kagariDeleteFromStatusDetails(DbStatus.createId(dbAccountType, statusKey))
         }
     }
 

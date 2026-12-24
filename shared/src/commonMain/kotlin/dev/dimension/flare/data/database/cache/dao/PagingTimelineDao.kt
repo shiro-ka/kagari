@@ -585,6 +585,9 @@ internal interface PagingTimelineDao {
         limit: Int,
     ): List<DbPagingTimelineWithStatus>
 
+    @Query("DELETE FROM DbPagingTimeline WHERE statusId = :statusId AND pagingKey LIKE 'status_detail_%'")
+    suspend fun kagariDeleteFromStatusDetails(statusId: String)
+
     @Delete
     suspend fun delete(timeline: List<DbPagingTimeline>)
 
