@@ -1,5 +1,6 @@
 package dev.dimension.flare.ui.screen.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,8 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
@@ -32,6 +35,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Plus
+import compose.icons.fontawesomeicons.solid.Shield
 import compose.icons.fontawesomeicons.solid.UserSlash
 import compose.icons.fontawesomeicons.solid.VolumeXmark
 import dev.dimension.flare.R
@@ -40,6 +44,7 @@ import dev.dimension.flare.data.datasource.bluesky.KagariLabelVisibility
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.AvatarComponent
+import dev.dimension.flare.ui.component.AvatarComponentDefaults
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.model.UiState
@@ -216,7 +221,21 @@ internal fun KagariModerationScreen(
                 }.orEmpty()
             items(subscribedLabelers, key = { "labeler_${it.did}" }) { labeler ->
                 ListItem(
-                    leadingContent = { AvatarComponent(data = labeler.avatar.toUiImage()) },
+                    leadingContent = {
+                        if (labeler.avatar != null) {
+                            AvatarComponent(data = labeler.avatar.toUiImage())
+                        } else {
+                            FAIcon(
+                                imageVector = FontAwesomeIcons.Solid.Shield,
+                                contentDescription = null,
+                                modifier =
+                                    Modifier
+                                        .size(AvatarComponentDefaults.size)
+                                        .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape)
+                                        .padding(10.dp),
+                            )
+                        }
+                    },
                     supportingContent = { Text(text = "@${labeler.handle}") },
                     modifier = Modifier.clickable { toLabeler(labeler.did) },
                 ) {
