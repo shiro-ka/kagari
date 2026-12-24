@@ -6,7 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.mapper.saveToDatabase
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
-import dev.dimension.flare.data.datasource.microblog.kagariUserMutes
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.loader.PostLoader
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
@@ -62,7 +62,7 @@ public class PostHandler(
                         .pagingTimelineDao()
                         .get(pagingKey, accountType = dbAccountType),
                     translationDisplay.optionsFlow(translationDisplayFlow),
-                    database.kagariUserMutes(),
+                    KagariUserMuteOverrides.flow,
                 ) { status, timelineStatus, translationDisplayOptions, muteOverrides ->
                     (
                         timelineStatus?.let {

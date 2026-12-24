@@ -15,7 +15,7 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
-import dev.dimension.flare.data.datasource.microblog.kagariUserMutes
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
@@ -79,7 +79,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         database
                             .pagingTimelineDao()
                             .getStatusHistoryPagingSource(pagingKey = LogStatusHistoryPresenter.PAGING_KEY)
-                    }.flow.cachedIn(scope).combine(database.kagariUserMutes()) { pagingData, muteOverrides ->
+                    }.flow.cachedIn(scope).combine(KagariUserMuteOverrides.flow) { pagingData, muteOverrides ->
                         pagingData.map {
                             TimelinePagingMapper
                                 .toUi(
@@ -97,7 +97,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
             remember(paging, allAccounts) {
                 allAccounts.flatMap { accounts ->
                     paging.map { pagingData ->
-                        pagingData.combine(database.kagariUserMutes()) { data, muteOverrides ->
+                        pagingData.combine(KagariUserMuteOverrides.flow) { data, muteOverrides ->
                             data.map {
                                 TimelinePagingMapper
                                     .toUi(

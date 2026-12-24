@@ -6,6 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
 import dev.dimension.flare.data.repository.KagariHomeRefreshes
@@ -178,6 +179,7 @@ public class RelationHandler(
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = true)
                 dataSource.mute(userKey)
             }.onSuccess {
                 tryRun {
@@ -195,6 +197,7 @@ public class RelationHandler(
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = false)
             }
         }
 
@@ -203,13 +206,13 @@ public class RelationHandler(
             tryRun {
                 updateRelation(
                     userKey = userKey,
-                    defaultRelation = UiRelation(),
                     update = { relation ->
                         relation.copy(
                             muted = false,
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = false)
                 dataSource.unmute(userKey)
             }.onFailure {
                 updateRelation(
@@ -220,6 +223,7 @@ public class RelationHandler(
                         )
                     },
                 )
+                KagariUserMuteOverrides.set(accountType, userKey, muted = true)
             }
         }
 

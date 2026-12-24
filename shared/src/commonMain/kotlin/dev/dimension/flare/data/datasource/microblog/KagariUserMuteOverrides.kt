@@ -1,20 +1,27 @@
 package dev.dimension.flare.data.datasource.microblog
 
-import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
-internal fun CacheDatabase.kagariUserMutes(): Flow<Map<Pair<AccountType, MicroBlogKey>, Boolean>> =
-    userDao()
-        .getAllUserRelations()
-        .map { relations ->
-            relations.associate { (it.accountType as AccountType to it.userKey) to it.relation.muted }
-        }.distinctUntilChanged()
+internal object KagariUserMuteOverrides {
+    private val state = MutableStateFlow<Map<Pair<AccountType, MicroBlogKey>, Boolean>>(emptyMap())
+
+    val flow: StateFlow<Map<Pair<AccountType, MicroBlogKey>, Boolean>> = state.asStateFlow()
+
+    fun set(
+        accountType: AccountType,
+        userKey: MicroBlogKey,
+        muted: Boolean,
+    ) {
+        state.update { it + ((accountType to userKey) to muted) }
+    }
+}
 
 internal fun UiTimelineV2.kagariWithMuteOverrides(overrides: Map<Pair<AccountType, MicroBlogKey>, Boolean>): UiTimelineV2 {
     if (overrides.isEmpty()) return this
