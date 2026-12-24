@@ -10,12 +10,14 @@
 		buttonClass = 'btn btn-ghost btn-square rounded-box',
 		iconSize = 16,
 		dock = false,
+		yieldToDock = false,
 		onSwitched,
 	}: {
 		placement?: 'below' | 'right' | 'above';
 		buttonClass?: string;
 		iconSize?: number;
 		dock?: boolean;
+		yieldToDock?: boolean;
 		onSwitched?: () => void;
 	} = $props();
 
@@ -35,11 +37,10 @@
 		const appearance = environmentSettings.globalAppearance();
 		return appearance.type === 'Success' ? appearance.data.kagariDeckButton : 'Auto';
 	});
-	const visible = $derived(
-		!dock ||
-			(deckButton === 'Always' && decks.length >= 1) ||
-			(deckButton === 'Auto' && decks.length >= 2)
+	const dockShows = $derived(
+		(deckButton === 'Always' && decks.length >= 1) || (deckButton === 'Auto' && decks.length >= 2)
 	);
+	const visible = $derived(!dock || dockShows);
 	const activeIndex = $derived(decks.findIndex((deck) => deck.active));
 	const activeDeckName = $derived(
 		activeIndex >= 0 ? deckName(decks[activeIndex].name, activeIndex) : m.kagariDeckMenuLabel()
@@ -115,7 +116,7 @@
 </script>
 
 {#if visible}
-	<div class="deck-switcher-root" class:dock-deck={dock}>
+	<div class="deck-switcher-root" class:dock-deck={dock} class:yields-to-dock={yieldToDock && dockShows}>
 		<button
 			class="deck-switcher {buttonClass}"
 			bind:this={buttonElement}
@@ -249,6 +250,12 @@
 
 	.deck-switcher-root.dock-deck {
 		display: flex;
+	}
+
+	@media (max-width: 760px) {
+		.deck-switcher-root.yields-to-dock {
+			display: none;
+		}
 	}
 
 	.dock-deck .deck-switcher {

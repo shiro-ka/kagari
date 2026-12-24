@@ -195,7 +195,7 @@
 				</button>
 			{/if}
 
-			<KagariDeckSwitcher buttonClass="btn btn-ghost btn-square btn-sm rounded-box" />
+			<KagariDeckSwitcher buttonClass="btn btn-ghost btn-square btn-sm rounded-box" yieldToDock />
 
 			<a
 				class="btn btn-ghost btn-square btn-sm rounded-box"

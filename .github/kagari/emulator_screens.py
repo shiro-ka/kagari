@@ -245,6 +245,52 @@ def decks():
         if long_press("デッキ"):
             time.sleep(3)
             record("deck-long-press-from-notifications")
+    if long_press("ホーム"):
+        time.sleep(3)
+        record("home-long-press")
+
+
+def frame_settings():
+    if not open_drawer():
+        return False
+    if not e.tap("設定", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("画面の作り", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    return True
+
+
+def bar_style(label):
+    if not e.tap("下部バーのスタイル", timeout=5, exact=True):
+        return False
+    time.sleep(2)
+    if not e.tap(label, last=True, timeout=5, exact=True):
+        return False
+    time.sleep(2)
+    return True
+
+
+def deck_bar_styles():
+    for steps, name in (
+        (["フローティング(コンパクト)"], "deck-bar-compact"),
+        (["クラシック"], "deck-bar-classic"),
+        (["labels"], "deck-bar-classic-labels"),
+        (["フローティング"], "deck-bar-floating-labels"),
+    ):
+        if not frame_settings():
+            return
+        for step in steps:
+            if step == "labels":
+                if not e.tap("下部バーのテキストを表示", timeout=5, exact=True):
+                    return
+                time.sleep(2)
+            elif not bar_style(step):
+                return
+        record(f"{name}-settings")
+        reset_home()
+        record(name)
 
 
 def main():
@@ -253,7 +299,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks):
+    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_bar_styles):
         try:
             step()
         except Exception as error:
