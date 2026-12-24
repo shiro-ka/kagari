@@ -1548,7 +1548,7 @@ private fun render(
                     host = accountKey.host,
                 )
             val sourceLanguages = record.value.value.sourceLanguages()
-            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false)
+            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = isFromMe)
             val url =
                 buildString {
                     append("https://bsky.app/profile/")
