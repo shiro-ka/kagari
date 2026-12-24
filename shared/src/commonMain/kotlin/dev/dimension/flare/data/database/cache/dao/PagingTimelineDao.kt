@@ -590,13 +590,17 @@ internal interface PagingTimelineDao {
 
     @Query(
         "DELETE FROM DbPagingTimeline WHERE _id LIKE '%:kagari-pinned' " +
+            "AND pagingKey LIKE 'user_timeline%' || :accountKey || '%' || :accountKey " +
             "AND EXISTS(" +
             "SELECT 1 FROM DbStatus " +
             "WHERE DbStatus.id = DbPagingTimeline.statusId " +
             "AND DbStatus.accountType = :accountType" +
             ")",
     )
-    suspend fun kagariDeletePinnedRows(accountType: DbAccountType)
+    suspend fun kagariDeletePinnedRows(
+        accountType: DbAccountType,
+        accountKey: String,
+    )
 
     @Query(
         "DELETE FROM DbPagingTimeline WHERE statusId IN (" +

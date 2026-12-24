@@ -175,7 +175,7 @@ public class KagariCachedMenus(
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
         }
         database.connect {
-            database.pagingTimelineDao().kagariDeletePinnedRows(dbAccountType)
+            database.pagingTimelineDao().kagariDeletePinnedRows(dbAccountType, accountKey.toString())
         }
     }
 
