@@ -93,6 +93,7 @@ ksp {
             "dev.dimension.flare.ui.presenter.home.SearchPresenter",
             "dev.dimension.flare.ui.presenter.home.KagariWebSearchTabsPresenter",
             "dev.dimension.flare.ui.presenter.home.KagariWebSearchTabsEditPresenter",
+            "dev.dimension.flare.ui.presenter.home.KagariDecksPresenter",
             "dev.dimension.flare.ui.presenter.home.AllNotificationPresenter",
             "dev.dimension.flare.ui.presenter.home.AllNotificationBadgePresenter",
             "dev.dimension.flare.ui.presenter.home.SecondaryTabsPresenter",
