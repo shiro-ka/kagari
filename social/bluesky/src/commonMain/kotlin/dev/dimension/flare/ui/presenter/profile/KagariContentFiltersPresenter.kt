@@ -64,7 +64,7 @@ public class KagariContentFiltersPresenter(
             ) {
                 source.pdsService().kagariUpdateContentFilters(accountKey, change)
                 if (change is KagariContentFiltersChange.Subscription && change.subscribed) {
-                    source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid))
+                    runCatching { source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid)) }
                 }
                 runCatching { KagariCachedMenus(AccountType.Specific(accountKey)).forgetTimelines() }
             }
