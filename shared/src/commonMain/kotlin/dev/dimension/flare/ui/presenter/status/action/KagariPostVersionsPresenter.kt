@@ -17,8 +17,8 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.collectAsUiState
-import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.web.shared.WebPresenter
 
 @WebPresenter(name = "kagariPostVersions")
@@ -32,18 +32,22 @@ public class KagariPostVersionsPresenter(
     override fun body(): KagariPostVersionsState {
         val flow = remember(accountType) { accountServiceFlow(accountType, accountRepository) }
         val service by flow.collectAsUiState()
-        val dataSource = service.takeSuccess() as? KagariPostVersionsDataSource
         var versions by remember { mutableStateOf<UiState<List<KagariPostVersion>>>(UiState.Loading()) }
         var reloadKey by remember { mutableIntStateOf(0) }
-        LaunchedEffect(dataSource, reloadKey) {
-            val source = dataSource ?: return@LaunchedEffect
+        LaunchedEffect(service, reloadKey) {
+            val current = service
+            if (current is UiState.Error) {
+                versions = UiState.Error(current.throwable)
+                return@LaunchedEffect
+            }
+            if (current !is UiState.Success) return@LaunchedEffect
+            val source = current.data as? KagariPostVersionsDataSource
+            if (source == null) {
+                versions = UiState.Error(UnsupportedOperationException())
+                return@LaunchedEffect
+            }
             versions = UiState.Loading()
-            versions =
-                runCatching { source.kagariPostVersions(statusKey) }
-                    .fold(
-                        onSuccess = { UiState.Success(it) },
-                        onFailure = { UiState.Error(it) },
-                    )
+            versions = kagariLoadState { source.kagariPostVersions(statusKey) }
         }
 
         return object : KagariPostVersionsState {

@@ -131,26 +131,33 @@ internal class KagariAltSlot(
 
 internal fun kagariAltSlots(record: JsonObject): List<KagariAltSlot> =
     buildList {
-        fun walk(element: JsonElement) {
-            when (element) {
-                is JsonObject -> {
-                    element.forEach { (key, child) ->
-                        if (key == "alt" && child is JsonPrimitive && child.isString) {
-                            add(KagariAltSlot(alt = child.content, isVideo = "video" in element))
-                        } else {
-                            walk(child)
-                        }
-                    }
-                }
-
-                is JsonArray -> {
-                    element.forEach(::walk)
-                }
-
-                else -> {}
-            }
+        record["embed"]?.kagariMapAlts { alt, owner ->
+            add(KagariAltSlot(alt = alt, isVideo = "video" in owner))
+            alt
         }
-        record["embed"]?.let(::walk)
+    }
+
+private fun JsonElement.kagariMapAlts(onAlt: (alt: String, owner: JsonObject) -> String): JsonElement =
+    when (this) {
+        is JsonObject -> {
+            JsonObject(
+                mapValues { (key, child) ->
+                    if (key == "alt" && child is JsonPrimitive && child.isString) {
+                        JsonPrimitive(onAlt(child.content, this))
+                    } else {
+                        child.kagariMapAlts(onAlt)
+                    }
+                },
+            )
+        }
+
+        is JsonArray -> {
+            JsonArray(map { it.kagariMapAlts(onAlt) })
+        }
+
+        else -> {
+            this
+        }
     }
 
 internal fun kagariEditedPostRecord(
@@ -164,35 +171,12 @@ internal fun kagariEditedPostRecord(
         facets?.let { kagariMoveFacets(it, oldText, text) ?: return null }
     val remainingAlts = alts.iterator()
 
-    fun replaceAlts(element: JsonElement): JsonElement =
-        when (element) {
-            is JsonObject -> {
-                JsonObject(
-                    element.mapValues { (key, child) ->
-                        if (key == "alt" && child is JsonPrimitive && child.isString) {
-                            if (remainingAlts.hasNext()) JsonPrimitive(remainingAlts.next()) else child
-                        } else {
-                            replaceAlts(child)
-                        }
-                    },
-                )
-            }
-
-            is JsonArray -> {
-                JsonArray(element.map(::replaceAlts))
-            }
-
-            else -> {
-                element
-            }
-        }
-
     return JsonObject(
         record.mapValues { (key, value) ->
             when (key) {
                 "text" -> JsonPrimitive(text)
                 "facets" -> movedFacets ?: value
-                "embed" -> replaceAlts(value)
+                "embed" -> value.kagariMapAlts { alt, _ -> if (remainingAlts.hasNext()) remainingAlts.next() else alt }
                 else -> value
             }
         },

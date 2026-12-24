@@ -21,6 +21,7 @@ import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.collectAsUiState
 import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,15 +47,20 @@ public class KagariPostEditPresenter(
         var saving by remember { mutableStateOf(false) }
         var failure by remember { mutableStateOf<KagariPostEditFailure?>(null) }
         var reloadKey by remember { mutableIntStateOf(0) }
-        LaunchedEffect(dataSource, reloadKey) {
-            val editSource = dataSource ?: return@LaunchedEffect
+        LaunchedEffect(service, reloadKey) {
+            val current = service
+            if (current is UiState.Error) {
+                detail = UiState.Error(current.throwable)
+                return@LaunchedEffect
+            }
+            if (current !is UiState.Success) return@LaunchedEffect
+            val editSource = current.data as? KagariPostEditDataSource
+            if (editSource == null) {
+                detail = UiState.Error(UnsupportedOperationException())
+                return@LaunchedEffect
+            }
             detail = UiState.Loading()
-            detail =
-                runCatching { editSource.kagariPostEditDetail(statusKey) }
-                    .fold(
-                        onSuccess = { UiState.Success(it) },
-                        onFailure = { UiState.Error(it) },
-                    )
+            detail = kagariLoadState { editSource.kagariPostEditDetail(statusKey) }
             val loaded = detail.takeSuccess()
             if (loaded != null && Clock.System.now().toEpochMilliseconds() >= loaded.deadlineEpochMillis) {
                 failure = KagariPostEditFailure.Expired
