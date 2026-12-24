@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -54,6 +53,7 @@ import dev.dimension.flare.data.datasource.microblog.KagariProfileDraftImages
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImage
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImageChanges
 import dev.dimension.flare.ui.component.FAIcon
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.NetworkImage
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.takeSuccess
@@ -117,7 +117,7 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
 
     BackHandler(enabled = changed) { confirmDiscard = true }
 
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.kagari_profile_edit_title)) },
