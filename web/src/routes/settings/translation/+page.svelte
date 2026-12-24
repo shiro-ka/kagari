@@ -107,7 +107,6 @@
 							type="password"
 							autocomplete="off"
 							value={ai.deepLApiKey}
-							use:saveWhileTyping
 							onchange={(event) => ai.setDeepLApiKey(textValue(event))}
 						/>
 					</label>
@@ -134,7 +133,6 @@
 							type="password"
 							autocomplete="off"
 							value={ai.googleCloudApiKey}
-							use:saveWhileTyping
 							onchange={(event) => ai.setGoogleCloudApiKey(textValue(event))}
 						/>
 					</label>
@@ -150,7 +148,6 @@
 							class="input input-bordered w-full"
 							type="url"
 							value={ai.libreTranslateBaseUrl}
-							use:saveWhileTyping
 							onchange={(event) => ai.setLibreTranslateBaseUrl(textValue(event))}
 						/>
 					</label>
@@ -161,7 +158,6 @@
 							type="password"
 							autocomplete="off"
 							value={ai.libreTranslateApiKey}
-							use:saveWhileTyping
 							onchange={(event) => ai.setLibreTranslateApiKey(textValue(event))}
 						/>
 					</label>
@@ -269,7 +265,6 @@
 								class="textarea textarea-bordered min-h-20 w-full"
 								value={excludedLanguagesValue()}
 								placeholder={m.settingsTranslationExcludedLanguagesPlaceholder()}
-								use:saveWhileTyping
 								onchange={(event) => setExcludedLanguages(textValue(event))}
 							></textarea>
 						</label>
@@ -355,7 +350,7 @@
 									autocomplete="off"
 									value={field.value}
 									placeholder={field.placeholder}
-									use:saveWhileTyping
+									use:saveWhileTyping={!field.secret && field.id !== 'baseUrl'}
 									onchange={(event) => setImageTranslationField(field.id, textValue(event))}
 								/>
 							{/if}

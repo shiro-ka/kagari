@@ -165,7 +165,6 @@
 										type="url"
 										list={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}
 										value={ai.openAIServerUrl}
-										use:saveWhileTyping
 										onchange={(event) => setServerUrl(ai, textValue(event))}
 									/>
 									<datalist id={ai.isAgentConfig ? 'agent-server-suggestions' : 'openai-server-suggestions'}>
@@ -192,7 +191,6 @@
 										type="password"
 										autocomplete="off"
 										value={ai.openAIApiKey}
-										use:saveWhileTyping
 										onchange={(event) => ai.setOpenAIApiKey(textValue(event))}
 									/>
 								</label>

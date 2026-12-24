@@ -1,7 +1,8 @@
 const IDLE_MS = 500;
 
-export function saveWhileTyping(node: HTMLInputElement | HTMLTextAreaElement) {
+export function saveWhileTyping(node: HTMLInputElement | HTMLTextAreaElement, enabled = true) {
 	let timer: ReturnType<typeof setTimeout> | null = null;
+	let active = enabled;
 
 	const save = () => {
 		timer = null;
@@ -10,7 +11,7 @@ export function saveWhileTyping(node: HTMLInputElement | HTMLTextAreaElement) {
 
 	const onInput = () => {
 		if (timer !== null) clearTimeout(timer);
-		timer = setTimeout(save, IDLE_MS);
+		timer = active ? setTimeout(save, IDLE_MS) : null;
 	};
 
 	const onChange = (event: Event) => {
@@ -24,6 +25,13 @@ export function saveWhileTyping(node: HTMLInputElement | HTMLTextAreaElement) {
 	node.addEventListener('change', onChange);
 
 	return {
+		update(next = true) {
+			active = next;
+			if (!active && timer !== null) {
+				clearTimeout(timer);
+				timer = null;
+			}
+		},
 		destroy() {
 			if (timer !== null) clearTimeout(timer);
 			node.removeEventListener('input', onInput);
