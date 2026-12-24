@@ -44,6 +44,13 @@ class KagariDeckTest {
     }
 
     @Test
+    fun decksSurviveTheExportRoundTrip() {
+        val settings = TabSettingsV2(homeSlots = listOf(slot("a"))).kagariAddDeck("work").copy(homeSlots = listOf(slot("b")))
+        val json = JSON.encodeToString(TabSettingsV2.serializer(), settings)
+        assertEquals(settings, JSON.decodeFromString(TabSettingsV2.serializer(), json))
+    }
+
+    @Test
     fun switchingKeepsEachDecksColumns() {
         val first = TabSettingsV2(homeSlots = listOf(slot("a")))
         val added = first.kagariAddDeck("second").copy(homeSlots = listOf(slot("b"), slot("c")))
