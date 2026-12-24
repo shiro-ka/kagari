@@ -33,6 +33,7 @@ import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.data.repository.accountServiceFlow
 import dev.dimension.flare.data.repository.allAccountServicesFlow
 import dev.dimension.flare.data.repository.draftFileItem
+import dev.dimension.flare.data.repository.kagariSamePrefix
 import dev.dimension.flare.data.repository.newDraftGroupId
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -462,6 +463,7 @@ public class ComposePresenter(
         }
         val directSentAccounts = remember { mutableSetOf<MicroBlogKey>() }
         val directThreadProgress = remember { mutableMapOf<MicroBlogKey, Pair<Int, KagariPostedRef>>() }
+        val directThreadTexts = remember { mutableMapOf<MicroBlogKey, List<Pair<String, String?>>>() }
         var webDraftSavePhase by remember {
             mutableStateOf(ComposeDraftSavePhase.Idle)
         }
@@ -810,6 +812,22 @@ public class ComposePresenter(
                         }
                     }
                     val perAccount = threadItems.size
+                    val texts = threadItems.map { it.content to it.spoilerText }
+                    pendingAccounts.forEach { account ->
+                        val key = account.accountKey
+                        val progress = directThreadProgress[key]
+                        if (progress != null && !kagariSamePrefix(directThreadTexts[key].orEmpty(), texts, progress.first)) {
+                            directThreadProgress.remove(key)
+                        }
+                        if (perAccount > 1 && key !in directThreadProgress) {
+                            editingDraftGroupIdFlow.value?.let { groupId ->
+                                runCatching { draftRepository.kagariThreadResume(groupId, key, texts) }
+                                    .getOrNull()
+                                    ?.let { directThreadProgress[key] = it.next to it.posted }
+                            }
+                        }
+                        directThreadTexts[key] = texts
+                    }
                     val max = selectedAccounts.size * perAccount
                     var current =
                         (selectedAccounts.size - pendingAccounts.size) * perAccount +
@@ -853,6 +871,7 @@ public class ComposePresenter(
                     }.onSuccess {
                         directSentAccounts.clear()
                         directThreadProgress.clear()
+                        directThreadTexts.clear()
                         editingDraftGroupIdFlow.value?.let { groupId ->
                             runCatching { draftRepository.deleteGroup(groupId) }
                             editingDraftGroupIdFlow.value = null
