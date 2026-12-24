@@ -80,7 +80,10 @@
 		{#if words.type === 'Loading'}
 			<div class="mute-words-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else if words.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariMuteWordsFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => muteWords.retry()}>{m.actionRetry()}</button>
+			</div>
 		{:else}
 			<form class="mute-words-form rounded-box border border-base-300 bg-base-100" onsubmit={add}>
 				<input

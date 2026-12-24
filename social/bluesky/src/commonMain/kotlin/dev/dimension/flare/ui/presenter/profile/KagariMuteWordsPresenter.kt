@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,8 +34,10 @@ public class KagariMuteWordsPresenter(
         val bluesky = accountService.rememberKagariBluesky(AccountType.Specific(accountKey))
         var words by remember { mutableStateOf<UiState<List<KagariMuteWord>>>(UiState.Loading()) }
         var saving by remember { mutableStateOf(false) }
-        LaunchedEffect(bluesky) {
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(bluesky, attempt) {
             val source = bluesky ?: return@LaunchedEffect
+            words = UiState.Loading()
             words = kagariLoadState { source.pdsService().kagariLoadMuteWords(accountKey) }
         }
 
@@ -60,6 +63,10 @@ public class KagariMuteWordsPresenter(
             override val words: UiState<List<KagariMuteWord>> = words
             override val saving: Boolean = saving
 
+            override fun retry() {
+                attempt++
+            }
+
             override fun add(
                 word: KagariMuteWord,
                 onResult: (Boolean) -> Unit,
@@ -79,6 +86,8 @@ public class KagariMuteWordsPresenter(
 
 @Immutable
 public interface KagariMuteWordsState {
+    public fun retry()
+
     public val words: UiState<List<KagariMuteWord>>
     public val saving: Boolean
 

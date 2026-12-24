@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,8 +43,10 @@ public class KagariContentFiltersPresenter(
         var filters by remember { mutableStateOf<UiState<KagariContentFilters>>(UiState.Loading()) }
         var labelers by remember { mutableStateOf(kagariLabelersFor(accountKey).orEmpty()) }
         var saving by remember { mutableStateOf(false) }
-        LaunchedEffect(bluesky) {
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(bluesky, attempt) {
             val source = bluesky ?: return@LaunchedEffect
+            filters = UiState.Loading()
             filters = kagariLoadState { source.pdsService().kagariLoadContentFilters(accountKey) }
             runCatching { source.pdsService().kagariLoadLabelers(accountKey) }
                 .onSuccess { labelers = it }
@@ -73,6 +76,10 @@ public class KagariContentFiltersPresenter(
             override val filters: UiState<KagariContentFilters> = filters
             override val labelers: Map<String, KagariLabeler> = labelers
             override val saving: Boolean = saving
+
+            override fun retry() {
+                attempt++
+            }
 
             override fun setAdultContentEnabled(
                 enabled: Boolean,
@@ -120,6 +127,8 @@ public class KagariContentFiltersPresenter(
 
 @Immutable
 public interface KagariContentFiltersState {
+    public fun retry()
+
     public val filters: UiState<KagariContentFilters>
     public val labelers: Map<String, KagariLabeler>
     public val saving: Boolean

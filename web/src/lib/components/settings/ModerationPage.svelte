@@ -93,7 +93,10 @@
 		{#if modLists.lists.type === 'Loading'}
 			<div class="moderation-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else if modLists.lists.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => modLists.refresh()}>{m.actionRetry()}</button>
+			</div>
 		{:else if modLists.lists.data.length === 0}
 			<p class="moderation-note">{m.kagariModerationModListsEmpty()}</p>
 		{:else}
@@ -147,7 +150,10 @@
 		{#if filters.type === 'Loading'}
 			<div class="moderation-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else if filters.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => contentFilters.retry()}>{m.actionRetry()}</button>
+			</div>
 		{:else}
 			<div class="list rounded-box border border-base-300 bg-base-100">
 				<label class="list-row moderation-row">

@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,8 +131,16 @@ internal fun KagariLoadingBox(padding: PaddingValues) {
 internal fun KagariMessageBox(
     message: String,
     padding: PaddingValues,
+    onRetry: (() -> Unit)? = null,
 ) {
     Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-        Text(text = message)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text = message)
+            if (onRetry != null) {
+                TextButton(onClick = onRetry) {
+                    Text(text = stringResource(R.string.kagari_retry))
+                }
+            }
+        }
     }
 }

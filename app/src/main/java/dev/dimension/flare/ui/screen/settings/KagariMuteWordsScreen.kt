@@ -92,7 +92,7 @@ internal fun KagariMuteWordsScreen(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = failed, padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_load_failed), padding = padding, onRetry = { state.retry() })
             }
 
             is UiState.Success -> {

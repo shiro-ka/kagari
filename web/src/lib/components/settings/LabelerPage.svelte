@@ -63,7 +63,10 @@
 
 	<div class="labeler-content">
 		{#if filters.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => contentFilters.retry()}>{m.actionRetry()}</button>
+			</div>
 		{:else if !labeler}
 			<div class="labeler-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else}

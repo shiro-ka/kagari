@@ -106,6 +106,7 @@ internal fun KagariModerationScreen(
     var creating by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val failed = stringResource(R.string.kagari_moderation_failed)
+    val loadFailed = stringResource(R.string.kagari_load_failed)
     val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
 
     if (creating) {
@@ -172,7 +173,10 @@ internal fun KagariModerationScreen(
             }
             when (val lists = modLists.lists) {
                 is UiState.Loading -> item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
-                is UiState.Error -> item { KagariMessageBox(message = failed, padding = PaddingValues(16.dp)) }
+                is UiState.Error ->
+                    item {
+                        KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { modLists.refresh() })
+                    }
                 is UiState.Success ->
                     if (lists.data.isEmpty()) {
                         item {
@@ -257,7 +261,7 @@ internal fun KagariModerationScreen(
                 }
 
                 is UiState.Error -> {
-                    item { KagariMessageBox(message = failed, padding = PaddingValues(16.dp)) }
+                    item { KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { state.retry() }) }
                 }
 
                 is UiState.Success -> {

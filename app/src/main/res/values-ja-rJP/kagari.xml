@@ -102,6 +102,8 @@
     <string name="kagari_moderation_warn">警告</string>
     <string name="kagari_moderation_hide">非表示</string>
     <string name="kagari_moderation_failed">設定を変えられませんでした。もう一度お試しください</string>
+    <string name="kagari_load_failed">読み込めませんでした</string>
+    <string name="kagari_retry">再試行</string>
     <string name="kagari_settings_show_hidden_replies">隠された返信を表示する</string>
     <string name="kagari_settings_show_hidden_replies_description">Bluesky のスレッドの一番下に、投稿者が非表示にした返信を出します</string>
     <string name="kagari_detach_quote_title">引用を外しますか？</string>

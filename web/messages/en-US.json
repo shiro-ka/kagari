@@ -1128,6 +1128,7 @@
   "kagariModerationWarn": "Warn",
   "kagariModerationHide": "Hide",
   "kagariModerationFailed": "Failed to update the setting, please try again",
+  "kagariLoadFailed": "Couldn't load",
   "settingsLanguageTitle": "Language",
   "settingsLanguageDescription": "Change kagari's language",
   "settingsLanguageBrowser": "Follow the browser",

@@ -68,7 +68,12 @@ internal fun KagariLabelerScreen(
     ) { padding ->
         val filters = state.filters
         when {
-            filters is UiState.Error -> KagariMessageBox(message = failed, padding = padding)
+            filters is UiState.Error ->
+                KagariMessageBox(
+                    message = stringResource(R.string.kagari_load_failed),
+                    padding = padding,
+                    onRetry = { state.retry() },
+                )
             filters !is UiState.Success || labeler == null -> KagariLoadingBox(padding = padding)
             else -> {
                 val value = filters.data

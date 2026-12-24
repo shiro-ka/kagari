@@ -1128,6 +1128,7 @@
   "kagariModerationWarn": "警告",
   "kagariModerationHide": "非表示",
   "kagariModerationFailed": "設定を変えられませんでした。もう一度お試しください",
+  "kagariLoadFailed": "読み込めませんでした",
   "settingsLanguageTitle": "言語",
   "settingsLanguageDescription": "kagari の言語を変更",
   "settingsLanguageBrowser": "ブラウザに合わせる",
