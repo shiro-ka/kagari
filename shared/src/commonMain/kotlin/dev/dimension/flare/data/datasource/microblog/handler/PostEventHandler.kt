@@ -117,6 +117,7 @@ public class PostEventHandler(
                 accountType = dbAccountType,
                 statusId = DbStatus.createId(dbAccountType, postKey),
             )
+            database.pagingTimelineDao().kagariDeleteReposts(DbStatus.createId(dbAccountType, postKey))
         }
     }
 

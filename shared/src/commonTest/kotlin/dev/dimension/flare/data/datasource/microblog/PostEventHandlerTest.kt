@@ -7,6 +7,7 @@ import dev.dimension.flare.common.TestFormatter
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbStatus
+import dev.dimension.flare.data.database.cache.model.DbStatusReference
 import dev.dimension.flare.data.database.createDatabaseDriver
 import dev.dimension.flare.data.datasource.microblog.handler.PostEventHandler
 import dev.dimension.flare.di.startKoin
@@ -14,6 +15,7 @@ import dev.dimension.flare.di.testSingle
 import dev.dimension.flare.memoryDatabaseBuilder
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.ui.humanizer.PlatformFormatter
 import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiHandle
@@ -359,6 +361,57 @@ class PostEventHandlerTest : RobolectricTest() {
             assertNull(saved)
             val exists = db.pagingTimelineDao().existsPaging(AccountType.Specific(accountKey), "home")
             assertTrue(!exists)
+        }
+
+    @Test
+    fun deleteFromCacheRemovesRepostRows() =
+        runTest {
+            startKoin {
+                modules(
+                    module {
+                        testSingle { db }
+                        testSingle<CoroutineScope> { this@runTest }
+                        testSingle<PlatformFormatter> { TestFormatter() }
+                    },
+                )
+            }
+
+            val accountType = AccountType.Specific(accountKey)
+            val repostKey = MicroBlogKey(id = postKey.id + "_reblog_someone", host = postKey.host)
+            val repost = createPost().copy(statusKey = repostKey)
+            db.statusDao().insert(
+                DbStatus(
+                    statusKey = repostKey,
+                    accountType = accountType,
+                    content = repost,
+                    renderHash = repost.renderHash,
+                    text = repost.searchText,
+                ),
+            )
+            db.statusReferenceDao().insertAll(
+                listOf(
+                    DbStatusReference(
+                        referenceType = ReferenceType.Retweet,
+                        statusId = DbStatus.createId(accountType, repostKey),
+                        referenceStatusId = DbStatus.createId(accountType, postKey),
+                    ),
+                ),
+            )
+            db.pagingTimelineDao().insertAll(
+                listOf(
+                    DbPagingTimeline(
+                        pagingKey = "home",
+                        statusId = DbStatus.createId(accountType, repostKey),
+                        sortId = 1L,
+                    ),
+                ),
+            )
+            assertTrue(db.pagingTimelineDao().existsPaging(accountType, "home"))
+
+            handler = PostEventHandler(accountType = accountType, handler = fakeRemoteHandler)
+            handler.deleteFromCache(postKey)
+
+            assertTrue(!db.pagingTimelineDao().existsPaging(accountType, "home"))
         }
 
     private suspend fun insertPost(post: UiTimelineV2.Post) {
