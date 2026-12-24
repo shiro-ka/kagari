@@ -1252,5 +1252,19 @@
   "kagariDeckRename": "Rename",
   "kagariDeckDelete": "Delete",
   "kagariDeckDeleteConfirm": "Delete?",
-  "kagariDeckSave": "Save"
+  "kagariDeckSave": "Save",
+  "kagariShortcutTitle": "Keyboard shortcuts",
+  "kagariShortcutMovePost": "Next / previous post",
+  "kagariShortcutMoveColumn": "Move between columns",
+  "kagariShortcutOpen": "Open the post",
+  "kagariShortcutLike": "Like",
+  "kagariShortcutRepost": "Repost",
+  "kagariShortcutQuote": "Quote",
+  "kagariShortcutReply": "Reply",
+  "kagariShortcutBookmark": "Bookmark",
+  "kagariShortcutCompose": "New post",
+  "kagariShortcutSearch": "Search",
+  "kagariShortcutHelp": "Show this list",
+  "kagariShortcutNote": "Shortcuts do not work while typing.",
+  "kagariShortcutClose": "Close"
 }

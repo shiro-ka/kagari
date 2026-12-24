@@ -25,6 +25,8 @@
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
+	import KagariShortcutHelp from '$lib/components/shortcuts/KagariShortcutHelp.svelte';
+	import { installKagariShortcuts } from '$lib/shortcuts/kagariShortcuts';
 	import { onMount } from 'svelte';
 	import '../app.css';
 
@@ -44,6 +46,15 @@
 	let backgroundSnapshotElement = $state<HTMLElement | null>(null);
 	let backgroundSnapshotHost = $state<HTMLDivElement | null>(null);
 	let shallowPath = $state<string | null>(null);
+	let shortcutHelp = $state<ReturnType<typeof KagariShortcutHelp> | null>(null);
+
+	onMount(() =>
+		installKagariShortcuts({
+			compose: () => openComposeUrl('/compose'),
+			search: () => void goto(appHref('/search')),
+			help: () => shortcutHelp?.open(),
+		}),
+	);
 	const presenterTabs = $derived(
 		homeTabs.tabs.type === 'Success'
 			? homeTabs.tabs.data
@@ -483,6 +494,7 @@
 			{/if}
 
 			<ActionHost />
+			<KagariShortcutHelp bind:this={shortcutHelp} />
 		</main>
 		{/if}
 		<StorageWarning />

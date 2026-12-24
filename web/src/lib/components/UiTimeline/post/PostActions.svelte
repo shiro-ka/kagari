@@ -126,6 +126,7 @@
 		<button
 			class={['btn btn-ghost btn-sm rounded-box action-button', actionColorClass(action.color)]}
 			type="button"
+			data-kagari-action={action.icon}
 			title={actionLabel(action)}
 			aria-label={actionLabel(action)}
 			onclick={() => performAction(action)}
@@ -188,6 +189,7 @@
 			<button
 				class={['rounded-box action-menu-button', actionColorClass(action.color)]}
 				type="button"
+				data-kagari-action={action.icon}
 				title={actionLabel(action)}
 				onclick={(event) => performMenuAction(event, action)}
 			>

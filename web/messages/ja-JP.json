@@ -1252,5 +1252,19 @@
   "kagariDeckRename": "名前を変える",
   "kagariDeckDelete": "削除",
   "kagariDeckDeleteConfirm": "削除する?",
-  "kagariDeckSave": "保存"
+  "kagariDeckSave": "保存",
+  "kagariShortcutTitle": "キーボードショートカット",
+  "kagariShortcutMovePost": "次の投稿 / 前の投稿",
+  "kagariShortcutMoveColumn": "列を移る",
+  "kagariShortcutOpen": "投稿を開く",
+  "kagariShortcutLike": "いいね",
+  "kagariShortcutRepost": "リポスト",
+  "kagariShortcutQuote": "引用",
+  "kagariShortcutReply": "返信",
+  "kagariShortcutBookmark": "ブックマーク",
+  "kagariShortcutCompose": "新しい投稿",
+  "kagariShortcutSearch": "検索",
+  "kagariShortcutHelp": "この一覧を出す",
+  "kagariShortcutNote": "文字を入力しているあいだは動きません。",
+  "kagariShortcutClose": "閉じる"
 }
