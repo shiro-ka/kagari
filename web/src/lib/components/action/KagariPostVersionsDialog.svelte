@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { createKagariPostVersionsPresenter } from '@flare/web-presenters/kagariPostVersions.svelte';
@@ -21,9 +21,20 @@
 	const versions = $derived(
 		presenter.versions.type === 'Success' ? (presenter.versions.data as unknown as Version[]) : null
 	);
+
+	let dialog: HTMLDialogElement | undefined = $state();
+	onMount(() => dialog?.showModal());
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog
+	bind:this={dialog}
+	class="modal"
+	aria-label={m.kagariPostVersionsTitle()}
+	oncancel={(event) => {
+		event.preventDefault();
+		onClose();
+	}}
+>
 	<div class="modal-box flex max-w-lg flex-col gap-3 rounded-box">
 		<h2 class="text-lg font-bold">{m.kagariPostVersionsTitle()}</h2>
 		{#if versions}
@@ -52,4 +63,4 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.close()} onclick={onClose}></button>
-</div>
+</dialog>
