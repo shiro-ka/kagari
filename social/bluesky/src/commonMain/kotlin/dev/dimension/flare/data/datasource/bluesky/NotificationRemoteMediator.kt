@@ -18,6 +18,7 @@ import dev.dimension.flare.ui.model.mapper.render
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlin.time.Clock
+import sh.christian.ozone.api.response.AtpResponse
 
 @OptIn(ExperimentalPagingApi::class)
 internal class NotificationRemoteMediator(
@@ -53,13 +54,18 @@ internal class NotificationRemoteMediator(
                         ).requireResponse()
                         .also {
                             if (reasons.isEmpty()) {
-                                service.updateSeen(
-                                    request =
-                                        UpdateSeenRequest(
-                                            seenAt = Clock.System.now(),
-                                        ),
-                                )
-                                onClearMarker.invoke()
+                                val seen =
+                                    runCatching {
+                                        service.updateSeen(
+                                            request =
+                                                UpdateSeenRequest(
+                                                    seenAt = Clock.System.now(),
+                                                ),
+                                        )
+                                    }.getOrNull()
+                                if (seen is AtpResponse.Success) {
+                                    onClearMarker.invoke()
+                                }
                             }
                         }
                 }
