@@ -49,4 +49,34 @@ class KagariPendingRecordsTest {
             assertEquals(2, calls)
             assertEquals("at://like/2", records.awaitCreated("at://post"))
         }
+
+    @Test
+    fun actionsOnTheSamePostRunInOrder() =
+        runTest {
+            val records = KagariPendingRecords()
+            val gate = CompletableDeferred<Unit>()
+            val log = mutableListOf<String>()
+            val first =
+                async {
+                    records.serial("at://post") {
+                        gate.await()
+                        log += "unlike"
+                    }
+                }
+            yield()
+            val second =
+                async {
+                    records.serial("at://post") {
+                        log += "like"
+                    }
+                }
+            yield()
+            records.serial("at://other") {
+                log += "other"
+            }
+            gate.complete(Unit)
+            first.await()
+            second.await()
+            assertEquals(listOf("other", "unlike", "like"), log)
+        }
 }
