@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -70,7 +71,7 @@
 				{#if labeler.avatar}
 					<img class="labeler-avatar" src={labeler.avatar} alt="" />
 				{:else}
-					<span class="labeler-avatar bg-base-300"></span>
+					<span class="labeler-avatar labeler-avatar-icon"><FaIcon name="Moderation" size={22} /></span>
 				{/if}
 				<span class="labeler-copy">
 					<span class="labeler-name">{labeler.name}</span>
@@ -173,6 +174,14 @@
 		height: 3.5rem;
 		border-radius: 999px;
 		object-fit: cover;
+	}
+
+	.labeler-avatar-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: color-mix(in oklab, var(--color-primary) 22%, var(--color-base-100));
+		color: var(--color-primary);
 	}
 
 	.labeler-description,

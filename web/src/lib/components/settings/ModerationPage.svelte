@@ -130,7 +130,7 @@
 							{#if labeler.avatar}
 								<img class="moderation-avatar" src={labeler.avatar} alt="" loading="lazy" />
 							{:else}
-								<span class="moderation-avatar bg-base-300"></span>
+								<span class="moderation-avatar moderation-avatar-icon"><FaIcon name="Moderation" size={16} /></span>
 							{/if}
 							<span class="moderation-copy">
 								<span class="moderation-title">{labeler.name}</span>
@@ -259,6 +259,14 @@
 		height: 2.5rem;
 		border-radius: 999px;
 		object-fit: cover;
+	}
+
+	.moderation-avatar-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: color-mix(in oklab, var(--color-primary) 22%, var(--color-base-100));
+		color: var(--color-primary);
 	}
 
 	.moderation-title {
