@@ -10,6 +10,7 @@ import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +32,8 @@ public fun kagariIsBluesky(platformId: String): Boolean = platformId == BLUESKY_
 
 internal class KagariAccountCache<T : Any> {
     private val values = MutableStateFlow<Map<MicroBlogKey, T>>(emptyMap())
+
+    val flow: StateFlow<Map<MicroBlogKey, T>> get() = values
 
     operator fun get(accountKey: MicroBlogKey): T? = values.value[accountKey]
 

@@ -3,10 +3,16 @@ package dev.dimension.flare.data.datasource.microblog
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.model.PlatformRegistry
+import dev.dimension.flare.ui.model.KagariPostJudge
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 internal fun CacheDatabase.kagariUserMutes(): Flow<Map<Pair<AccountType, MicroBlogKey>, Boolean>> =
@@ -16,30 +22,54 @@ internal fun CacheDatabase.kagariUserMutes(): Flow<Map<Pair<AccountType, MicroBl
             relations.associate { (it.accountType as AccountType to it.userKey) to it.relation.muted }
         }.distinctUntilChanged()
 
-internal fun UiTimelineV2.kagariWithMuteOverrides(overrides: Map<Pair<AccountType, MicroBlogKey>, Boolean>): UiTimelineV2 {
-    if (overrides.isEmpty()) return this
-    return when (this) {
-        is UiTimelineV2.Post -> {
-            kagariWithMuteOverrides(overrides)
-        }
-
-        is UiTimelineV2.TimelinePostItem -> {
-            kagariWithMuteOverrides(overrides)
-        }
-
-        else -> {
-            this
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun PlatformRegistry.kagariPostJudges(): Flow<Map<String, KagariPostJudge>> =
+    platforms.flatMapLatest { specs ->
+        val judges = specs.mapNotNull { spec -> spec.kagariPostJudge?.map { spec.platformId to it } }
+        if (judges.isEmpty()) {
+            flowOf(emptyMap())
+        } else {
+            combine(judges) { it.toMap() }
         }
     }
+
+internal class KagariDisplay(
+    val judges: Map<String, KagariPostJudge>,
+    val muteOverrides: Map<Pair<AccountType, MicroBlogKey>, Boolean>,
+)
+
+internal fun kagariDisplay(
+    database: CacheDatabase,
+    platformRegistry: PlatformRegistry,
+): Flow<KagariDisplay> = combine(platformRegistry.kagariPostJudges(), database.kagariUserMutes(), ::KagariDisplay)
+
+internal fun UiTimelineV2.kagariForDisplay(display: KagariDisplay): UiTimelineV2 =
+    kagariJudged(display.judges).kagariWithMuteOverrides(display.muteOverrides)
+
+internal fun UiTimelineV2.kagariJudged(judges: Map<String, KagariPostJudge>): UiTimelineV2 {
+    if (judges.isEmpty()) return this
+    return kagariMapPosts { post -> judges[post.platformId]?.judge(post) ?: post }
 }
 
-private fun UiTimelineV2.TimelinePostItem.kagariWithMuteOverrides(
-    overrides: Map<Pair<AccountType, MicroBlogKey>, Boolean>,
+internal fun UiTimelineV2.kagariWithMuteOverrides(overrides: Map<Pair<AccountType, MicroBlogKey>, Boolean>): UiTimelineV2 {
+    if (overrides.isEmpty()) return this
+    return kagariMapPosts { it.kagariWithMuteOverrides(overrides) }
+}
+
+private fun UiTimelineV2.kagariMapPosts(transform: (UiTimelineV2.Post) -> UiTimelineV2.Post): UiTimelineV2 =
+    when (this) {
+        is UiTimelineV2.Post -> transform(this)
+        is UiTimelineV2.TimelinePostItem -> kagariMapPosts(transform)
+        else -> this
+    }
+
+private fun UiTimelineV2.TimelinePostItem.kagariMapPosts(
+    transform: (UiTimelineV2.Post) -> UiTimelineV2.Post,
 ): UiTimelineV2.TimelinePostItem {
-    val nextPost = post.kagariWithMuteOverrides(overrides)
-    val nextRepost = presentation.repost?.kagariWithMuteOverrides(overrides)
-    val nextQuotes = presentation.quotes.map { it.kagariWithMuteOverrides(overrides) }
-    val nextParents = presentation.inlineParents.map { it.kagariWithMuteOverrides(overrides) }
+    val nextPost = transform(post)
+    val nextRepost = presentation.repost?.let(transform)
+    val nextQuotes = presentation.quotes.map(transform)
+    val nextParents = presentation.inlineParents.map { it.kagariMapPosts(transform) }
     val presentationChanged =
         nextRepost !== presentation.repost ||
             nextQuotes.indices.any { nextQuotes[it] !== presentation.quotes[it] } ||

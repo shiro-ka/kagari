@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.bluesky.KagariMuteWord
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadMuteWords
 import dev.dimension.flare.data.datasource.bluesky.kagariUpdateMuteWords
-import dev.dimension.flare.data.datasource.microblog.KagariCachedMenus
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -56,7 +55,6 @@ public class KagariMuteWordsPresenter(
                 },
             ) {
                 next = source.pdsService().kagariUpdateMuteWords(accountKey, add = add, remove = remove)
-                runCatching { KagariCachedMenus(AccountType.Specific(accountKey)).forgetTimelines() }
             }
         }
         return object : KagariMuteWordsState {

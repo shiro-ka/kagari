@@ -32,7 +32,8 @@ import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.app.AppDatabase
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
-import dev.dimension.flare.data.datasource.microblog.kagariUserMutes
+import dev.dimension.flare.data.datasource.microblog.kagariDisplay
+import dev.dimension.flare.data.datasource.microblog.kagariJudged
 import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.offsetPagingConfig
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
@@ -255,11 +256,12 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     ).cachedIn(sourceScope)
                                 }
                             }.flatMapLatest { pager ->
-                                combine(visibility, database.kagariUserMutes()) { visible, muteOverrides ->
+                                combine(visibility, kagariDisplay(database, platformRegistry)) { visible, display ->
                                     pager
+                                        .map { it.kagariJudged(display.judges) }
                                         .filter { (keepContextAnchor(it) || visible.isVisible(it)) && (enabled || it !is UiTimelineV2.Gap) }
                                         .map {
-                                            if (it is UiTimelineV2.Gap) it else transform(it.kagariWithMuteOverrides(muteOverrides))
+                                            if (it is UiTimelineV2.Gap) it else transform(it.kagariWithMuteOverrides(display.muteOverrides))
                                         }
                                 }
                             },

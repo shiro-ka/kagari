@@ -1,6 +1,7 @@
 package dev.dimension.flare.data.platform
 
 import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
+import dev.dimension.flare.data.datasource.bluesky.kagariBlueskyPostJudge
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.tab.TimelineCandidate
@@ -13,6 +14,7 @@ import dev.dimension.flare.model.PlatformDataSourceContext
 import dev.dimension.flare.model.PlatformDeepLink
 import dev.dimension.flare.model.PlatformMetadata
 import dev.dimension.flare.model.PlatformSpec
+import dev.dimension.flare.ui.model.KagariPostJudge
 import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.UiStrings
@@ -24,6 +26,7 @@ import dev.dimension.flare.ui.route.DeeplinkRoute
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 import kotlin.native.HiddenFromObjC
 
@@ -41,6 +44,8 @@ public data object BlueskyPlatformSpec :
             agentAliases = listOf("bsky", "blue sky", "蓝天"),
         )
     public override val order: Int = 30
+
+    override val kagariPostJudge: Flow<KagariPostJudge> get() = kagariBlueskyPostJudge
 
     override fun deepLinks(accountKey: MicroBlogKey): ImmutableList<PlatformDeepLink<*>> =
         buildList {

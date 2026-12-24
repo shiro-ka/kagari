@@ -4,6 +4,7 @@ import dev.dimension.flare.data.database.app.model.SubscriptionType
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.model.tab.TimelineSpec
+import dev.dimension.flare.ui.model.KagariPostJudge
 import dev.dimension.flare.ui.model.UiInstance
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.route.DeeplinkRoute
@@ -35,6 +36,9 @@ public interface PlatformSpec {
         get() = emptySet()
 
     public fun resolveInitialText(context: ComposeInitialTextContext): InitialText? = null
+
+    public val kagariPostJudge: Flow<KagariPostJudge>?
+        get() = null
 
     public val timelineSpecs: ImmutableList<TimelineSpec<out TimelineSpec.Data>>
     public val subscriptionTimelineSpecs: ImmutableList<SubscriptionTimelineSpec>

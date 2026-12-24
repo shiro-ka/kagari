@@ -44,6 +44,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.model.toAccountType
 import dev.dimension.flare.ui.model.ClickEvent
+import dev.dimension.flare.ui.model.KagariModerationSource
 import dev.dimension.flare.ui.model.UiCard
 import dev.dimension.flare.ui.model.UiDMItem
 import dev.dimension.flare.ui.model.UiHandle
@@ -67,9 +68,9 @@ import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.render.RenderContent
 import dev.dimension.flare.ui.render.RenderRun
 import dev.dimension.flare.ui.render.RenderTextStyle
-import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
-import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
-import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
+import dev.dimension.flare.data.datasource.bluesky.kagariJudgeNow
+import dev.dimension.flare.data.datasource.bluesky.kagariModerationLabels
+import dev.dimension.flare.data.datasource.bluesky.kagariMuteTexts
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditDeadline
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
 import dev.dimension.flare.ui.render.UiRichText
@@ -917,8 +918,6 @@ internal fun PostView.render(
             host = accountKey.host,
         )
 
-    val kagariLabels = kagariDecideLabels(accountKey, this.labels.orEmpty(), isFromMe)
-    val sensitive = kagariLabels.sensitive
     val url =
         buildString {
             append("https://bsky.app/profile/")
@@ -936,35 +935,40 @@ internal fun PostView.render(
 
     val sourceLanguages = record.sourceLanguages()
     val quote = findQuote(accountKey, this, downloadUrls)
+    val kagariSource =
+        KagariModerationSource(
+            labels = this.labels.orEmpty().kagariModerationLabels().toPersistentList(),
+            texts =
+                if (isFromMe) {
+                    persistentListOf()
+                } else {
+                    val quoted =
+                        when (val quotedEmbed = embed) {
+                            is PostViewEmbedUnion.RecordView -> quotedEmbed.value.record
+                            is PostViewEmbedUnion.RecordWithMediaView -> quotedEmbed.value.record.record
+                            else -> null
+                        } as? RecordViewRecordUnion.ViewRecord
+                    (
+                        kagariMuteTexts(record, sourceLanguages, author.viewer?.following != null) +
+                            quoted
+                                ?.value
+                                ?.let { kagariMuteTexts(it.value, it.value.sourceLanguages(), it.author.viewer?.following != null) }
+                                .orEmpty()
+                    ).toPersistentList()
+                },
+        )
+    val kagariJudged = kagariJudgeNow(accountKey, kagariSource, isFromMe)
     return UiTimelineV2.Post(
-        kagariHiddenLabel = kagariLabels.hiddenLabel,
-        kagariHiddenLabelBy = kagariLabels.hiddenLabelBy,
-        kagariWarnLabel = kagariLabels.warnLabel,
-        kagariWarnLabelBy = kagariLabels.warnLabelBy,
-        kagariMediaLabel = kagariLabels.mediaLabel,
-        kagariMediaLabelBy = kagariLabels.mediaLabelBy,
-        kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
-        kagariLabelBadges = kagariLabels.badges.toPersistentList(),
-        kagariMutedWord =
-            if (isFromMe) {
-                null
-            } else {
-                val quoted =
-                    when (val quotedEmbed = embed) {
-                        is PostViewEmbedUnion.RecordView -> quotedEmbed.value.record
-                        is PostViewEmbedUnion.RecordWithMediaView -> quotedEmbed.value.record.record
-                        else -> null
-                    } as? RecordViewRecordUnion.ViewRecord
-                kagariMatchMuteWord(
-                    kagariMuteWordsFor(accountKey),
-                    record,
-                    sourceLanguages,
-                    author.viewer?.following != null,
-                    quote = quoted?.value?.value,
-                    quoteLanguages = quoted?.value?.value?.sourceLanguages().orEmpty(),
-                    quoteAuthorFollowed = quoted?.value?.author?.viewer?.following != null,
-                )
-            },
+        kagariHiddenLabel = kagariJudged.hiddenLabel,
+        kagariHiddenLabelBy = kagariJudged.hiddenLabelBy,
+        kagariWarnLabel = kagariJudged.warnLabel,
+        kagariWarnLabelBy = kagariJudged.warnLabelBy,
+        kagariMediaLabel = kagariJudged.mediaLabel,
+        kagariMediaLabelBy = kagariJudged.mediaLabelBy,
+        kagariLabelSensitive = kagariJudged.labelSensitive,
+        kagariLabelBadges = kagariJudged.badges.toPersistentList(),
+        kagariMutedWord = kagariJudged.mutedWord,
+        kagariModeration = kagariSource,
         platformId = BLUESKY_PLATFORM_ID,
         user = user,
         images = findMedias(this, downloadUrls),
@@ -1167,7 +1171,7 @@ internal fun PostView.render(
                 ),
             ).toImmutableList(),
         createdAt = indexedAt.toUi(),
-        sensitive = sensitive,
+        sensitive = kagariJudged.sensitive,
         accountType = AccountType.Specific(accountKey),
         kagariEditedAt = editedAt?.toUi(),
         kagariEditHistory =
@@ -1589,7 +1593,12 @@ private fun render(
                     host = accountKey.host,
                 )
             val sourceLanguages = record.value.value.sourceLanguages()
-            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = isFromMe)
+            val kagariSource =
+                KagariModerationSource(
+                    labels = record.value.labels.orEmpty().kagariModerationLabels().toPersistentList(),
+                    embedded = true,
+                )
+            val embedLabels = kagariJudgeNow(accountKey, kagariSource, isFromMe)
             val url =
                 buildString {
                     append("https://bsky.app/profile/")
@@ -1847,16 +1856,11 @@ private fun render(
                     record.value.indexedAt
                         .toUi(),
                 kagariEditedAt = record.value.editedAt?.toUi(),
-                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
-                kagariLabelSensitive =
-                    embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
-                kagariMediaLabel = embedLabels.hiddenLabel ?: embedLabels.warnLabel ?: embedLabels.mediaLabel,
-                kagariMediaLabelBy =
-                    when {
-                        embedLabels.hiddenLabel != null -> embedLabels.hiddenLabelBy
-                        embedLabels.warnLabel != null -> embedLabels.warnLabelBy
-                        else -> embedLabels.mediaLabelBy
-                    },
+                sensitive = embedLabels.sensitive,
+                kagariLabelSensitive = embedLabels.labelSensitive,
+                kagariMediaLabel = embedLabels.mediaLabel,
+                kagariMediaLabelBy = embedLabels.mediaLabelBy,
+                kagariModeration = kagariSource,
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),
                 clickEvent =

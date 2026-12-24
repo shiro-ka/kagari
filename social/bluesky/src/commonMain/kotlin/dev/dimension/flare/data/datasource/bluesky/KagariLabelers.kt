@@ -32,6 +32,8 @@ private val kagariLabelers = KagariAccountCache<Map<String, KagariLabeler>>()
 
 internal fun kagariLabelersFor(accountKey: MicroBlogKey): Map<String, KagariLabeler>? = kagariLabelers[accountKey]
 
+internal val kagariLabelersFlow get() = kagariLabelers.flow
+
 internal fun kagariAcceptLabelers(accountKey: MicroBlogKey): String? {
     val filters = kagariContentFiltersFor(accountKey) ?: return null
     return (listOf("$KAGARI_BLUESKY_MODERATION_DID;redact") + filters.subscribedLabelers).joinToString(",")

@@ -6,8 +6,8 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.mapper.saveToDatabase
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
-import dev.dimension.flare.data.datasource.microblog.kagariUserMutes
-import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
+import dev.dimension.flare.data.datasource.microblog.kagariDisplay
+import dev.dimension.flare.data.datasource.microblog.kagariForDisplay
 import dev.dimension.flare.data.datasource.microblog.loader.PostLoader
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datastore.AppDataStore
@@ -18,6 +18,7 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ public class PostHandler(
     private val coroutineScope: CoroutineScope by koinInject()
     private val appDataStore: AppDataStore by koinInject()
     private val preTranslationService: PreTranslationService by koinInject()
+    private val platformRegistry: PlatformRegistry by koinInject()
 
     private val translationDisplayFlow by lazy {
         TranslationSettingsSupport.displayOptionsFlow(appDataStore)
@@ -62,8 +64,8 @@ public class PostHandler(
                         .pagingTimelineDao()
                         .get(pagingKey, accountType = dbAccountType),
                     translationDisplay.optionsFlow(translationDisplayFlow),
-                    database.kagariUserMutes(),
-                ) { status, timelineStatus, translationDisplayOptions, muteOverrides ->
+                    kagariDisplay(database, platformRegistry),
+                ) { status, timelineStatus, translationDisplayOptions, display ->
                     (
                         timelineStatus?.let {
                             TimelinePagingMapper.toUi(
@@ -78,7 +80,7 @@ public class PostHandler(
                                 translationDisplayOptions = translationDisplayOptions,
                             )
                         }
-                    )?.kagariWithMuteOverrides(muteOverrides)
+                    )?.kagariForDisplay(display)
                 }.filterNotNull()
                     .distinctUntilChanged()
             },

@@ -13,6 +13,7 @@ import dev.dimension.flare.ui.render.UiDateTime
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.route.DeeplinkRoute
 import dev.dimension.flare.web.shared.WebExport
+import dev.dimension.flare.web.shared.WebIgnore
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -351,6 +352,8 @@ public sealed class UiTimelineV2 {
         public val kagariCommunityNote: KagariCommunityNote? = null,
         public val kagariEditedAt: UiDateTime? = null,
         public val kagariEditHistory: ClickEvent? = null,
+        @property:WebIgnore
+        public val kagariModeration: KagariModerationSource? = null,
     ) : UiTimelineV2() {
         @WebExport
         val authorSubtitle: String
