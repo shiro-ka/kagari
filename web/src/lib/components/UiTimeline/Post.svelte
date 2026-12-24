@@ -293,6 +293,14 @@
                     </div>
                 {/if}
 
+                {#if post.kagariLabelBadges.length > 0 && !isQuote}
+                    <div class="label-badges">
+                        {#each post.kagariLabelBadges as badge}
+                            <span class="label-badge rounded-box bg-base-200">{badge}</span>
+                        {/each}
+                    </div>
+                {/if}
+
                 {#if hasContentWarning}
                     <div class="content-warning rounded-box border border-base-300">
                         {#each visibleContentWarnings as contentWarning}
@@ -621,6 +629,23 @@
         gap: 0.35rem;
         color: var(--post-text-muted);
         font-size: 0.8rem;
+    }
+
+    .label-badges {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .label-badge {
+        max-width: 100%;
+        overflow: hidden;
+        padding: 0.1rem 0.4rem;
+        color: var(--post-text-muted);
+        font-size: 0.75rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .content-warning {
