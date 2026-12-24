@@ -310,6 +310,32 @@ class MixedTimelinePageLoaderTest : RobolectricTest() {
         }
 
     @Test
+    fun aBrowserFetchErrorFromOneSourceKeepsTheOtherSourcesPosts() =
+        runTest {
+            for (policy in TimelineMergePolicy.entries) {
+                val offline = BrowserFetchFailure("offline")
+                val result =
+                    MixedTimelinePageLoader(listOf(offline, Source("good", listOf(page(3, 2, 1)))), policy)
+                        .load(20, PagingRequest.Refresh)
+                assertEquals(setOf("1", "2", "3"), result.data.map { it.statusKey.id }.toSet())
+                assertEquals(listOf<Throwable>(offline.failure), result.sourceFailures)
+            }
+        }
+
+    @Test
+    fun aBrowserFetchErrorFromEverySourceSurfacesTheOriginalError() =
+        runTest {
+            for (policy in TimelineMergePolicy.entries) {
+                val offline = BrowserFetchFailure("offline")
+                val thrown =
+                    assertFailsWith<Error> {
+                        MixedTimelinePageLoader(listOf(offline), policy).load(20, PagingRequest.Refresh)
+                    }
+                assertSame(offline.failure, thrown)
+            }
+        }
+
+    @Test
     fun anEmptyPageWithAContinuationIsNotExhaustion() =
         runTest {
             val sparse = Source("sparse", listOf(page(next = "more"), page(3)))
@@ -330,6 +356,17 @@ class MixedTimelinePageLoaderTest : RobolectricTest() {
                 listOf(listOf(a, b), listOf(b, a)).map { MixedTimelinePageLoader(it, policy).pagingKey }
             }
         assertEquals(keys.size, keys.toSet().size)
+    }
+
+    private class BrowserFetchFailure(
+        override val pagingKey: String,
+    ) : CacheableRemoteLoader<UiTimelineV2> {
+        val failure = Error("Fail to fetch")
+
+        override suspend fun load(
+            pageSize: Int,
+            request: PagingRequest,
+        ): PagingResult<UiTimelineV2> = throw failure
     }
 
     private class Source(
