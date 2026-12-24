@@ -332,6 +332,8 @@
     <string name="kagari_post_edit_expired">More than 5 minutes have passed since posting, so it can\'t be edited</string>
     <string name="kagari_post_edit_link_changed">The link, mention and tag parts can\'t be changed</string>
     <string name="kagari_post_edit_rejected">Bluesky didn\'t accept the edit. The post is unchanged</string>
+    <string name="kagari_post_edit_unconfirmed">Saved, but couldn\'t confirm that Bluesky shows the edit yet</string>
+    <string name="kagari_post_edit_revert_failed">Bluesky didn\'t accept the edit, and it couldn\'t be undone. The edited version is still saved</string>
     <string name="kagari_post_edit_failed">Couldn\'t save the edit</string>
     <string name="kagari_pixiv_bookmark_load_failed">Couldn\'t load the bookmark</string>
     <string name="kagari_pixiv_bookmark_retry">Retry</string>

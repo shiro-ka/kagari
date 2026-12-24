@@ -92,7 +92,7 @@ public class KagariPostEditPresenter(
                     val result =
                         runCatching { editSource.kagariSavePostEdit(statusKey, text, alts) }
                             .getOrElse { KagariPostEditFailure.Failed }
-                    if (result == null) {
+                    if (result == null || result == KagariPostEditFailure.Unconfirmed || result == KagariPostEditFailure.RevertFailed) {
                         runCatching { source.capabilities.post?.postHandler?.kagariReload(statusKey) }
                     }
                     withContext(Dispatchers.Main) {

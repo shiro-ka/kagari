@@ -1003,6 +1003,8 @@
   "kagariPostEditExpired": "More than 5 minutes have passed since posting, so it can't be edited",
   "kagariPostEditLinkChanged": "The link, mention and tag parts can't be changed",
   "kagariPostEditRejected": "Bluesky didn't accept the edit. The post is unchanged",
+  "kagariPostEditUnconfirmed": "Saved, but couldn't confirm that Bluesky shows the edit yet",
+  "kagariPostEditRevertFailed": "Bluesky didn't accept the edit, and it couldn't be undone. The edited version is still saved",
   "kagariPostEditFailed": "Couldn't save the edit",
   "kagariPostVersionsTitle": "Edit history",
   "kagariPostVersionsOriginal": "Original",

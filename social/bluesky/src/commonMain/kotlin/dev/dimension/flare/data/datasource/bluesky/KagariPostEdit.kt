@@ -90,22 +90,28 @@ internal suspend fun BlueskyDataSource.kagariSavePostEditRecord(
                     swapRecord = record.cid,
                 ),
             ).requireResponse()
+    var read = false
     repeat(KAGARI_POST_EDIT_POLLS) {
         delay(KAGARI_POST_EDIT_POLL_INTERVAL_MILLIS)
-        val current = runCatching { service.kagariPostView(statusKey.id) }.getOrNull()
-        if (current?.cid?.cid == written.cid.cid) return null
+        val current = runCatching { service.kagariPostView(statusKey.id) }.getOrNull() ?: return@repeat
+        if (current.cid.cid == written.cid.cid) return null
+        read = true
     }
-    service
-        .putRecord(
-            PutRecordRequest(
-                repo = repo,
-                collection = Nsid(KAGARI_POST_COLLECTION),
-                rkey = rkey,
-                record = record.value.bskyJson(),
-                swapRecord = written.cid,
-            ),
-        ).requireResponse()
-    return KagariPostEditFailure.Rejected
+    if (!read) return KagariPostEditFailure.Unconfirmed
+    val reverted =
+        runCatching {
+            service
+                .putRecord(
+                    PutRecordRequest(
+                        repo = repo,
+                        collection = Nsid(KAGARI_POST_COLLECTION),
+                        rkey = rkey,
+                        record = record.value.bskyJson(),
+                        swapRecord = written.cid,
+                    ),
+                ).requireResponse()
+        }
+    return if (reverted.isSuccess) KagariPostEditFailure.Rejected else KagariPostEditFailure.RevertFailed
 }
 
 private suspend fun BlueskyService.kagariPostView(uri: String): PostView =

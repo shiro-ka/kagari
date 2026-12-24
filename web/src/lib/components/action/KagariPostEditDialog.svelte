@@ -51,6 +51,10 @@
 				return m.kagariPostEditLinkChanged();
 			case 'Rejected':
 				return m.kagariPostEditRejected();
+			case 'Unconfirmed':
+				return m.kagariPostEditUnconfirmed();
+			case 'RevertFailed':
+				return m.kagariPostEditRevertFailed();
 			default:
 				return m.kagariPostEditFailed();
 		}

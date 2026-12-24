@@ -1003,6 +1003,8 @@
   "kagariPostEditExpired": "投稿から5分を過ぎたので、編集できません",
   "kagariPostEditLinkChanged": "リンク・メンション・タグの部分は変えられません",
   "kagariPostEditRejected": "Bluesky が編集を受け付けませんでした。投稿は元のままです",
+  "kagariPostEditUnconfirmed": "保存しましたが、Bluesky に反映されたかを確かめられませんでした",
+  "kagariPostEditRevertFailed": "Bluesky が編集を受け付けず、元に戻すこともできませんでした。編集した内容が残っています",
   "kagariPostEditFailed": "編集を保存できませんでした",
   "kagariPostVersionsTitle": "編集の履歴",
   "kagariPostVersionsOriginal": "元の投稿",
