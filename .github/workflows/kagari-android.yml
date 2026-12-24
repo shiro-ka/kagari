@@ -162,6 +162,7 @@ jobs:
           name: kagari-emulator
           path: emulator-out
           if-no-files-found: warn
+          retention-days: 3
 
   release:
     name: Publish release
