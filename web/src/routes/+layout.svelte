@@ -14,6 +14,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import SecondarySidebar from '$lib/components/secondary/SecondarySidebar.svelte';
 	import SidebarFooter from '$lib/components/secondary/SidebarFooter.svelte';
+	import SidebarTooltip from '$lib/components/secondary/SidebarTooltip.svelte';
 	import { createSecondaryTabsPresenter } from '@flare/web-presenters/secondaryTabs.svelte';
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
@@ -73,6 +74,7 @@
 		shallowPath ?? statusPopup?.basePath ?? appUrl(page.url).pathname
 	);
 	const activeTab = $derived(tabForPath(visiblePathname));
+	let sidebarElement = $state<HTMLElement | null>(null);
 	const deckHome = $derived(
 		activeTab === 'Home' && deckLayout.active && !selectedSecondaryTimeline
 	);
@@ -353,7 +355,7 @@
 			</main>
 		{:else}
 		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
-			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
+			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()} bind:this={sidebarElement}>
 				<div class="sidebar-brand">
 					<img class="brand-mark" src={kagariIcon} alt="kagari" />
 				</div>
@@ -363,7 +365,7 @@
 						<li>
 							<a
 								class:active-primary={isTabActive(tab)}
-								class="tooltip tooltip-right rounded-box"
+								class="rounded-box"
 								href={appHref(tabHref(tab))}
 								aria-label={tabTitle(tab)}
 								aria-current={isTabActive(tab) ? 'page' : undefined}
@@ -389,7 +391,7 @@
 						class="sidebar-tool rounded-box"
 						href={appHref('/tabs')}
 						aria-label={m.tabSettingsTitle()}
-						title={m.tabSettingsTitle()}
+						data-tip={m.tabSettingsTitle()}
 					>
 						<FaIcon name="Sliders" size={17} />
 					</a>
@@ -398,7 +400,7 @@
 				{#if hasSignedInAccount}
 					<a
 						class:btn-active={activeTab === 'Compose'}
-						class="btn btn-primary btn-square compose-nav-button tooltip tooltip-right"
+						class="btn btn-primary btn-square compose-nav-button"
 						href={appHref('/compose')}
 						aria-label={m.composeTitle()}
 						aria-current={activeTab === 'Compose' ? 'page' : undefined}
@@ -408,6 +410,8 @@
 						<FaIcon name="Edit" size={17} />
 					</a>
 				{/if}
+
+				<SidebarTooltip container={sidebarElement} />
 
 				<SidebarFooter
 					{secondaryTabs}

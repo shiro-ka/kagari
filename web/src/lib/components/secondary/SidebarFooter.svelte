@@ -76,7 +76,7 @@
 			<li>
 				<a
 					class:active-primary={isHrefActive(link.href)}
-					class="tooltip tooltip-right rounded-box"
+					class="rounded-box"
 					href={appHref(link.href)}
 					aria-label={link.title()}
 					aria-current={isHrefActive(link.href) ? 'page' : undefined}
@@ -93,7 +93,7 @@
 			{#each items as item (item.__webPresenterRef)}
 				<button
 					class:account-open={openItem === item}
-					class="sidebar-account tooltip tooltip-right"
+					class="sidebar-account"
 					type="button"
 					aria-label={userName(item)}
 					aria-haspopup="menu"
