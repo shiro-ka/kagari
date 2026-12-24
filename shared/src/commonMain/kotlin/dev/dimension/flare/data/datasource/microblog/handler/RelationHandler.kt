@@ -387,33 +387,50 @@ public class RelationHandler(
         userKeys: List<MicroBlogKey>,
         deleteUserHistory: Boolean,
     ) {
-        userKeys.forEach { userKey ->
-            deleteUserFromLocalCaches(
-                userKey = userKey,
-                deleteUserHistory = deleteUserHistory,
-            )
-        }
+        if (userKeys.isEmpty()) return
+        deleteUsersFromLocalCaches(
+            userKeys = userKeys.toSet(),
+            deleteUserHistory = deleteUserHistory,
+        )
     }
 
     private suspend fun deleteUserFromLocalCaches(
         userKey: MicroBlogKey,
         deleteUserHistory: Boolean,
     ) {
+        deleteUsersFromLocalCaches(
+            userKeys = setOf(userKey),
+            deleteUserHistory = deleteUserHistory,
+        )
+    }
+
+    private suspend fun deleteUsersFromLocalCaches(
+        userKeys: Set<MicroBlogKey>,
+        deleteUserHistory: Boolean,
+    ) {
         val dbAccountType = accountType as DbAccountType
+        val needle = userKeys.singleOrNull()?.id?.encodeToByteArray()
         val timelines = mutableListOf<DbPagingTimeline>()
         var afterId: String? = null
         do {
+            val dao = database.pagingTimelineDao()
             val page =
-                database
-                    .pagingTimelineDao()
-                    .kagariGetByAccountTypeContaining(
+                if (needle != null) {
+                    dao.kagariGetByAccountTypeContaining(
                         accountType = dbAccountType,
-                        needle = userKey.id.encodeToByteArray(),
+                        needle = needle,
                         afterId = afterId,
                         limit = CACHE_CLEANUP_PAGE_SIZE,
                     )
+                } else {
+                    dao.getByAccountTypeWithStatus(
+                        accountType = dbAccountType,
+                        afterId = afterId,
+                        limit = CACHE_CLEANUP_PAGE_SIZE,
+                    )
+                }
             page
-                .filter { it.containsUser(userKey) }
+                .filter { it.containsUser(userKeys) }
                 .mapTo(timelines) { it.timeline }
             afterId = page.lastOrNull()?.timeline?._id
         } while (page.size == CACHE_CLEANUP_PAGE_SIZE)
@@ -423,67 +440,69 @@ public class RelationHandler(
                 database.pagingTimelineDao().delete(timelines)
             }
             if (deleteUserHistory) {
-                database.userDao().deleteHistory(
-                    accountType = dbAccountType,
-                    userKey = userKey,
-                )
+                userKeys.forEach { userKey ->
+                    database.userDao().deleteHistory(
+                        accountType = dbAccountType,
+                        userKey = userKey,
+                    )
+                }
             }
         }
     }
 
-    private fun DbPagingTimelineWithStatus.containsUser(userKey: MicroBlogKey): Boolean =
-        timeline.message?.user?.key == userKey ||
+    private fun DbPagingTimelineWithStatus.containsUser(userKeys: Set<MicroBlogKey>): Boolean =
+        timeline.message?.user?.key in userKeys ||
             status.status.data.content
-                .containsUser(userKey) ||
+                .containsUser(userKeys) ||
             status.references.any { reference ->
                 reference.status
                     ?.data
                     ?.content
-                    ?.containsUser(userKey) == true
+                    ?.containsUser(userKeys) == true
             } ||
             presentationReferences.any { reference ->
                 reference.status?.let { parent ->
                     parent.status.data.content
-                        .containsUser(userKey) ||
+                        .containsUser(userKeys) ||
                         parent.references.any {
                             it.status
                                 ?.data
                                 ?.content
-                                ?.containsUser(userKey) == true
+                                ?.containsUser(userKeys) == true
                         }
                 } == true
             }
 
-    private fun UiTimelineV2.containsUser(userKey: MicroBlogKey): Boolean =
+    private fun UiTimelineV2.containsUser(userKeys: Set<MicroBlogKey>): Boolean =
         when (this) {
             is UiTimelineV2.Gap, is UiTimelineV2.Feed -> {
                 false
             }
 
             is UiTimelineV2.Message -> {
-                user?.key == userKey
+                user?.key in userKeys
             }
 
             is UiTimelineV2.Post -> {
-                user?.key == userKey
+                user?.key in userKeys
             }
 
             is UiTimelineV2.TimelinePostItem -> {
-                post.containsUser(userKey) ||
-                    presentation.message?.user?.key == userKey ||
-                    presentation.inlineParents.any { it.containsUser(userKey) } ||
-                    presentation.quotes.any { it.containsUser(userKey) } ||
-                    presentation.repost?.containsUser(userKey) == true
+                post.containsUser(userKeys) ||
+                    presentation.message?.user?.key in userKeys ||
+                    presentation.inlineParents.any { it.containsUser(userKeys) } ||
+                    presentation.quotes.any { it.containsUser(userKeys) } ||
+                    presentation.repost?.containsUser(userKeys) == true
             }
 
             is UiTimelineV2.User -> {
-                value.key == userKey || message?.user?.key == userKey
+                value.key in userKeys || message?.user?.key in userKeys
             }
 
             is UiTimelineV2.UserList -> {
-                users.any { it.key == userKey } ||
-                    message?.user?.key == userKey ||
-                    post?.containsUser(userKey) == true
+                users.any { it.key in userKeys } ||
+                    message?.user?.key in userKeys ||
+                    post?.containsUser(userKeys) == true
             }
         }
 }
