@@ -10,6 +10,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.model.UiTimelineV2
+import dev.dimension.flare.ui.model.mapper.withPixivFollowState
 import dev.dimension.flare.ui.route.DeeplinkRoute
 import dev.dimension.flare.ui.route.KagariMuteThreadRoute
 import dev.dimension.flare.ui.route.KagariPinPostRoute
@@ -170,6 +171,29 @@ public class KagariCachedMenus(
         val dbAccountType = accountType as? DbAccountType ?: return
         database.connect {
             database.pagingTimelineDao().kagariDeleteFromStatusDetails(DbStatus.createId(dbAccountType, statusKey))
+        }
+    }
+
+    public suspend fun setPixivAuthorFollowed(
+        userKey: MicroBlogKey,
+        followed: Boolean,
+    ) {
+        val dbAccountType = accountType as? DbAccountType ?: return
+        val accountKey = (accountType as? AccountType.Specific)?.accountKey ?: return
+        database.kagariRewriteCachedPosts(dbAccountType, needle = userKey.id) { post ->
+            if (post.user?.key != userKey) {
+                post
+            } else {
+                post.copy(
+                    actions =
+                        post.actions.withPixivFollowState(
+                            statusKey = post.statusKey,
+                            accountKey = accountKey,
+                            userKey = userKey,
+                            followed = followed,
+                        ),
+                )
+            }
         }
     }
 
