@@ -181,10 +181,13 @@ public class RelationHandler(
                 )
                 KagariUserMuteOverrides.set(accountType, userKey, muted = true)
                 dataSource.mute(userKey)
-                deleteUserFromLocalCaches(
-                    userKey = userKey,
-                    deleteUserHistory = false,
-                )
+            }.onSuccess {
+                tryRun {
+                    deleteUserFromLocalCaches(
+                        userKey = userKey,
+                        deleteUserHistory = false,
+                    )
+                }
             }.onFailure {
                 updateRelation(
                     userKey = userKey,
