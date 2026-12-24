@@ -58,7 +58,7 @@
     <string name="settings_accounts_title">Accounts</string>
     <string name="settings_accounts_subtitle">Manage logged-in accounts</string>
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_appearance_subtitle">Customize the look and feel of Flare</string>
+    <string name="settings_appearance_subtitle">Customize the look and feel of kagari</string>
     <string name="settings_appearance_theme_group_title">Theme</string>
     <string name="settings_appearance_theme_group_subtitle">Colors, font size, and avatar shape</string>
     <string name="settings_appearance_layout_group_title">Layout</string>
@@ -70,7 +70,7 @@
     <string name="settings_storage_title">Storage</string>
     <string name="settings_storage_subtitle">Manage cached files, logs, and backups</string>
     <string name="settings_about_title">About</string>
-    <string name="settings_about_subtitle">Learn more about Flare</string>
+    <string name="settings_about_subtitle">Learn more about kagari</string>
     <string name="settings_side_panel">Side Panel customization</string>
     <string name="settings_side_panel_description">Customize the side panel</string>
     <string name="settings_local_filter_title">Local Filters</string>
@@ -90,7 +90,7 @@
     <string name="settings_ai_config_server_url_requirement">The URL must end with a trailing slash and support a compatible v1/chat/completions API.</string>
     <string name="settings_ai_config_server_self_host_description">Use the official service or your own compatible server</string>
     <string name="settings_ai_config_type">AI Type</string>
-    <string name="settings_ai_config_type_description">Choose which AI backend Flare uses</string>
+    <string name="settings_ai_config_type_description">Choose which AI backend kagari uses</string>
     <string name="settings_ai_config_type_select">Select</string>
     <string name="settings_ai_config_type_on_device">On-device AI</string>
     <string name="settings_ai_config_type_on_device_description">Run supported AI models locally on this device</string>
@@ -144,7 +144,7 @@
     <string name="settings_translation_ai_test_original">Sample text</string>
     <string name="settings_translation_ai_test_result">Translated text</string>
     <string name="settings_language_title">Language</string>
-    <string name="settings_language_description">Change Flare\'s app language</string>
+    <string name="settings_language_description">Change kagari\'s app language</string>
     <string name="settings_rss_management_title">Subscription Management</string>
     <string name="settings_rss_management_description">Manage subscriptions</string>
     <string name="settings_nostr_relays_manage">Nostr relays</string>
@@ -158,7 +158,7 @@
     <string name="login_expired_message">Tap to log in again</string>
     <string name="login_expired_relogin">Log in again</string>
 
-    <string name="service_select_welcome_title">Welcome to Flare</string>
+    <string name="service_select_welcome_title">Welcome to kagari</string>
     <string name="service_select_welcome_message">Enter a server to get started.</string>
 
     <string name="mastodon_login_verify_message">Verifying your credentials…</string>
@@ -310,7 +310,7 @@
     <string name="settings_appearance_deck_mode">Deck mode</string>
     <string name="settings_appearance_deck_mode_description">Use a deck layout for supported timelines</string>
     <string name="settings_appearance_in_app_browser">In-app browser</string>
-    <string name="settings_appearance_in_app_browser_description">Open external links inside Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Open external links inside kagari</string>
     <string name="settings_appearance_full_width_post">Full-width posts</string>
     <string name="settings_appearance_full_width_post_description">Let posts span the full available width</string>
     <string name="settings_appearance_absolute_timestamp">Absolute timestamp</string>
@@ -734,7 +734,7 @@
     <string name="settings_link_open_defaults_title">Link opening</string>
     <string name="settings_link_open_defaults_description">Choose defaults for supported links by host</string>
     <string name="settings_link_open_default_title">Default for %1$s links</string>
-    <string name="settings_link_open_default_description">Choose how supported links open when Flare can handle them</string>
+    <string name="settings_link_open_default_description">Choose how supported links open when kagari can handle them</string>
     <string name="settings_link_open_default_ask_every_time">Ask every time</string>
     <string name="fanbox_supported_title">Supporting</string>
     <string name="fanbox_recommended_creators_title">Recommended creators</string>
@@ -811,7 +811,7 @@
     <string name="settings_post_action_fixed_width">Fixed button width</string>
     <string name="settings_post_action_fixed_width_description">Keep action buttons with counts at a consistent width</string>
     <string name="settings_refresh_home_timeline_on_launch">Refresh home timeline on launch</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Fetch new posts when Flare opens</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Fetch new posts when kagari opens</string>
     <string name="settings_translation_prefer_platform">Prefer platform translations</string>
     <string name="settings_translation_prefer_platform_description">Use a platform-provided translation when one is available during auto-translate.</string>
     <string name="settings_translation_show_original_with_translation">Show original with translation</string>
@@ -951,7 +951,7 @@
     <string name="plugin_uninstall_confirm_message">Delete %1$s and its accounts, credentials, and account data from this device? This takes effect immediately.</string>
     <string name="plugin_confirm_install">Install</string>
     <string name="plugin_issues">Plugin issues</string>
-    <string name="plugin_operation_failed">The plugin operation failed. Try again or restart Flare.</string>
+    <string name="plugin_operation_failed">The plugin operation failed. Try again or restart kagari.</string>
     <string name="plugin_issue_index_corrupt">The plugin index is damaged. Rebuild it to recover valid packages.</string>
     <string name="plugin_issue_files_missing">Plugin files are missing or have changed.</string>
     <string name="plugin_issue_platform_conflict">This plugin uses a platform ID that is already registered.</string>
@@ -1039,7 +1039,7 @@
     <string name="plugin_extension_authorize">Allow access</string>
     <string name="plugin_extension_revoke">Remove account access</string>
     <string name="plugin_extension_authorize_message">Allow this plugin to act as %1$s on these websites:\n%2$s\n\nThe plugin may use this account to post, follow people, or make other account changes. Automatic running must be turned on separately.</string>
-    <string name="plugin_extension_foreground_notice">Tasks run only while you are using Flare.</string>
+    <string name="plugin_extension_foreground_notice">Tasks run only while you are using kagari.</string>
     <string name="plugin_extension_no_accounts">No accounts are available yet. Sign in to a platform supported by this plugin first.</string>
     <string name="plugin_extension_automatic">Run automatically each day</string>
     <string name="plugin_extension_run">Run now</string>
@@ -1059,7 +1059,7 @@
     <string name="plugin_extension_authorized">Access allowed</string>
     <string name="plugin_extension_revoke_title">Remove account access?</string>
     <string name="plugin_extension_revoke_message">This plugin will no longer be able to use %1$s. Automatic tasks for this account will also be turned off.</string>
-    <string name="plugin_extension_automatic_description">Try once each day when you open or return to Flare. Retry failed or interrupted tasks manually. Timezone: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Try once each day when you open or return to kagari. Retry failed or interrupted tasks manually. Timezone: %1$s.</string>
     <string name="plugin_extension_no_history">No tasks have run yet.</string>
     <string name="plugin_installed">Installed</string>
     <string name="plugin_marketplace">Marketplace</string>

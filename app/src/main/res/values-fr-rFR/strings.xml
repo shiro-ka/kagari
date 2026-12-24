@@ -91,7 +91,7 @@
     <string name="settings_accounts_title">Comptes</string>
     <string name="settings_accounts_subtitle">Gérer les comptes connectés</string>
     <string name="settings_appearance_title">Apparence</string>
-    <string name="settings_appearance_subtitle">Personnaliser l\'aspect visuel de Flare</string>
+    <string name="settings_appearance_subtitle">Personnaliser l\'aspect visuel de kagari</string>
     <string name="settings_appearance_theme_group_title">Thème</string>
     <string name="settings_appearance_theme_group_subtitle">Couleurs, taille de police et forme de l\'avatar</string>
     <string name="settings_appearance_layout_group_title">Mise en page</string>
@@ -103,7 +103,7 @@
     <string name="settings_storage_title">Stockage</string>
     <string name="settings_storage_subtitle">Gérer le cache, les journaux et les sauvegardes</string>
     <string name="settings_about_title">À propos</string>
-    <string name="settings_about_subtitle">En savoir plus sur Flare</string>
+    <string name="settings_about_subtitle">En savoir plus sur kagari</string>
     <string name="settings_about_description">Un client open-source assisté par IA pour les plateformes sociales décentralisées.</string>
     <string name="settings_about_source_code">Code source</string>
     <string name="settings_about_telegram">Télégramme</string>
@@ -132,7 +132,7 @@
     <string name="settings_ai_config_server_url_requirement">L\'URL doit se terminer par un slash et supporter une API compatible v1/chat/completions.</string>
     <string name="settings_ai_config_server_self_host_description">Utilisez le service officiel ou votre propre serveur compatible</string>
     <string name="settings_ai_config_type">Type d\'IA</string>
-    <string name="settings_ai_config_type_description">Choisir quel moteur d\'IA Flare utilise</string>
+    <string name="settings_ai_config_type_description">Choisir quel moteur d\'IA kagari utilise</string>
     <string name="settings_ai_config_type_select">Sélectionner</string>
     <string name="settings_ai_config_type_on_device">IA sur l\'appareil</string>
     <string name="settings_ai_config_type_on_device_description">Exécuter des modèles d\'IA supportés localement sur cet appareil</string>
@@ -188,7 +188,7 @@
     <string name="settings_translation_ai_test_original">Texte d\'échantillon</string>
     <string name="settings_translation_ai_test_result">Texte traduit</string>
     <string name="settings_language_title">Langue</string>
-    <string name="settings_language_description">Changer la langue de l\'application Flare</string>
+    <string name="settings_language_description">Changer la langue de l\'application kagari</string>
     <string name="settings_rss_management_title">Gestion des abonnements</string>
     <string name="settings_rss_management_description">Gérer les abonnements</string>
     <string name="settings_nostr_relays_manage">Relais Nostr</string>
@@ -200,7 +200,7 @@
     <string name="login_expired">Session de connexion expirée</string>
     <string name="login_expired_message">Appuyez pour vous reconnecter</string>
     <string name="login_expired_relogin">Se reconnecter</string>
-    <string name="service_select_welcome_title">Bienvenue sur Flare</string>
+    <string name="service_select_welcome_title">Bienvenue sur kagari</string>
     <string name="service_select_welcome_message">Saisissez un serveur pour commencer.</string>
     <string name="mastodon_login_verify_message">Vérification de vos identifiants…</string>
     <string name="status_title">Statut</string>
@@ -339,7 +339,7 @@
     <string name="settings_appearance_deck_mode">Mode Deck</string>
     <string name="settings_appearance_deck_mode_description">Utiliser une mise en page en colonnes (Decks)</string>
     <string name="settings_appearance_in_app_browser">Navigateur intégré</string>
-    <string name="settings_appearance_in_app_browser_description">Ouvrir les liens externes dans Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Ouvrir les liens externes dans kagari</string>
     <string name="settings_appearance_full_width_post">Posts pleine largeur</string>
     <string name="settings_appearance_full_width_post_description">Laisser les posts occuper toute la largeur disponible</string>
     <string name="settings_appearance_absolute_timestamp">Horodatage absolu</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Ouverture des liens</string>
     <string name="settings_link_open_defaults_description">Choisissez les valeurs par défaut des liens pris en charge par hôte</string>
     <string name="settings_link_open_default_title">Par défaut pour les liens %1$s</string>
-    <string name="settings_link_open_default_description">Choisissez comment les liens pris en charge s’ouvrent lorsque Flare peut les gérer</string>
+    <string name="settings_link_open_default_description">Choisissez comment les liens pris en charge s’ouvrent lorsque kagari peut les gérer</string>
     <string name="settings_link_open_default_ask_every_time">Demander à chaque fois</string>
     <string name="fanbox_supported_title">Soutien</string>
     <string name="fanbox_recommended_creators_title">Créateurs recommandés</string>
@@ -748,7 +748,7 @@
     <string name="settings_post_action_fixed_width">Largeur fixe des boutons</string>
     <string name="settings_post_action_fixed_width_description">Garder les boutons d\'action avec des nombres à une largeur cohérente</string>
     <string name="settings_refresh_home_timeline_on_launch">Rafraîchir la page d\'accueil au lancement</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Récupérer les nouveaux messages lorsque Flare s\'ouvre</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Récupérer les nouveaux messages lorsque kagari s\'ouvre</string>
     <string name="settings_translation_prefer_platform">Préférer les traductions de la plateforme</string>
     <string name="settings_translation_prefer_platform_description">Utilisez une traduction fournie par la plate-forme quand on est disponible pendant la traduction automatique.</string>
     <string name="settings_translation_show_original_with_translation">Afficher l\'original avec la traduction</string>
@@ -871,7 +871,7 @@
     <string name="plugin_extension_counts">Réussies : %1$d · Ignorées : %2$d · Échecs : %3$d</string>
     <string name="plugin_permission_account_http_origin">Requêtes authentifiées pour %1$s vers %2$s</string>
     <string name="plugin_extension_revoke_message">Cette extension ne pourra plus utiliser %1$s. Les tâches automatiques de ce compte seront également désactivées.</string>
-    <string name="plugin_extension_automatic_description">Une tentative par jour à l’ouverture de Flare ou au retour dans l’application. Relancez manuellement les tâches en échec ou interrompues. Fuseau horaire : %1$s.</string>
+    <string name="plugin_extension_automatic_description">Une tentative par jour à l’ouverture de kagari ou au retour dans l’application. Relancez manuellement les tâches en échec ou interrompues. Fuseau horaire : %1$s.</string>
     <string name="plugin_marketplace">Marché</string>
     <string name="plugin_marketplace_empty">Aucun plugin disponible pour le moment</string>
     <string name="plugin_marketplace_failed">Impossible de charger le marché</string>
@@ -928,7 +928,7 @@
     <string name="plugin_uninstall_confirm_title">Désinstaller le plugin ?</string>
     <string name="plugin_confirm_install">Installer</string>
     <string name="plugin_issues">Problèmes de plugin</string>
-    <string name="plugin_operation_failed">L\'opération du plugin a échoué. Réessayez ou redémarrez Flare.</string>
+    <string name="plugin_operation_failed">L\'opération du plugin a échoué. Réessayez ou redémarrez kagari.</string>
     <string name="plugin_issue_index_corrupt">L\'index des plugins est endommagé. Reconstruisez-le pour récupérer les paquets valides.</string>
     <string name="plugin_issue_files_missing">Les fichiers du plugin sont manquants ou ont été modifiés.</string>
     <string name="plugin_issue_platform_conflict">Ce plugin utilise un identifiant de plateforme déjà enregistré.</string>
@@ -977,7 +977,7 @@
     <string name="rss_open_mode_unknown">Impossible de recommander un mode d\'ouverture. Vous pouvez en choisir un.</string>
     <string name="rss_detail_unavailable">Impossible de charger cet article. Vous pouvez ouvrir la page d\'origine.</string>
     <string name="search_unavailable">Aucun résultat trouvé</string>
-    <string name="plugin_extension_foreground_notice">Les tâches ne s\'exécutent que lorsque vous utilisez Flare.</string>
+    <string name="plugin_extension_foreground_notice">Les tâches ne s\'exécutent que lorsque vous utilisez kagari.</string>
     <string name="plugin_extension_automatic">Exécuter automatiquement chaque jour</string>
     <string name="plugin_extension_run">Exécuter maintenant</string>
     <string name="plugin_extension_history">Historique des exécutions</string>

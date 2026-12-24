@@ -99,7 +99,7 @@
     <string name="settings_accounts_title">Účty</string>
     <string name="settings_accounts_subtitle">Spravovat přihlášené účty</string>
     <string name="settings_appearance_title">Vzhled</string>
-    <string name="settings_appearance_subtitle">Přizpůsobit vzhled a chování Flare</string>
+    <string name="settings_appearance_subtitle">Přizpůsobit vzhled a chování kagari</string>
     <string name="settings_appearance_theme_group_title">Motiv</string>
     <string name="settings_appearance_theme_group_subtitle">Barvy, velikost písma a tvar avataru</string>
     <string name="settings_appearance_layout_group_title">Rozvržení</string>
@@ -111,7 +111,7 @@
     <string name="settings_storage_title">Úložiště</string>
     <string name="settings_storage_subtitle">Spravovat mezipaměť, protokoly a zálohy</string>
     <string name="settings_about_title">O aplikaci</string>
-    <string name="settings_about_subtitle">Další informace o Flare</string>
+    <string name="settings_about_subtitle">Další informace o kagari</string>
     <string name="settings_about_description">Open-source klient poháněný AI pro decentralizované sociální platformy.</string>
     <string name="settings_about_source_code">Zdrojový kód</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -140,7 +140,7 @@
     <string name="settings_ai_config_server_url_requirement">URL musí končit lomítkem a podporovat kompatibilní rozhraní API v1/chat/completions.</string>
     <string name="settings_ai_config_server_self_host_description">Použijte oficiální službu nebo vlastní kompatibilní server</string>
     <string name="settings_ai_config_type">Typ AI</string>
-    <string name="settings_ai_config_type_description">Vyberte, který AI backend Flare používá</string>
+    <string name="settings_ai_config_type_description">Vyberte, který AI backend kagari používá</string>
     <string name="settings_ai_config_type_select">Vybrat</string>
     <string name="settings_ai_config_type_on_device">AI v zařízení</string>
     <string name="settings_ai_config_type_on_device_description">Spouštět podporované modely AI lokálně na tomto zařízení</string>
@@ -196,7 +196,7 @@
     <string name="settings_translation_ai_test_original">Ukázkový text</string>
     <string name="settings_translation_ai_test_result">Přeložený text</string>
     <string name="settings_language_title">Jazyk</string>
-    <string name="settings_language_description">Změnit jazyk aplikace Flare</string>
+    <string name="settings_language_description">Změnit jazyk aplikace kagari</string>
     <string name="settings_rss_management_title">Správa odběrů</string>
     <string name="settings_rss_management_description">Spravovat odběry</string>
     <string name="settings_nostr_relays_manage">Nostr relé</string>
@@ -208,7 +208,7 @@
     <string name="login_expired">Platnost přihlášení vypršela</string>
     <string name="login_expired_message">Klepnutím se znovu přihlaste</string>
     <string name="login_expired_relogin">Znovu se přihlásit</string>
-    <string name="service_select_welcome_title">Vítejte ve Flare</string>
+    <string name="service_select_welcome_title">Vítejte ve kagari</string>
     <string name="service_select_welcome_message">Zadejte server, abyste mohli začít.</string>
     <string name="mastodon_login_verify_message">Ověřování vašich údajů…</string>
     <string name="status_title">Příspěvek</string>
@@ -347,7 +347,7 @@
     <string name="settings_appearance_deck_mode">Režim Deck</string>
     <string name="settings_appearance_deck_mode_description">Použít rozvržení Deck pro podporované časové osy</string>
     <string name="settings_appearance_in_app_browser">Prohlížeč v aplikaci</string>
-    <string name="settings_appearance_in_app_browser_description">Otevírat externí odkazy uvnitř Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Otevírat externí odkazy uvnitř kagari</string>
     <string name="settings_appearance_full_width_post">Příspěvky na celou šířku</string>
     <string name="settings_appearance_full_width_post_description">Umožnit příspěvkům využít celou dostupnou šířku</string>
     <string name="settings_appearance_absolute_timestamp">Absolutní časové razítko</string>
@@ -673,7 +673,7 @@
     <string name="settings_link_open_defaults_title">Otevírání odkazů</string>
     <string name="settings_link_open_defaults_description">Vyberte výchozí chování podporovaných odkazů podle hostitele</string>
     <string name="settings_link_open_default_title">Výchozí pro odkazy %1$s</string>
-    <string name="settings_link_open_default_description">Vyberte, jak se mají otevírat podporované odkazy, které Flare umí zpracovat</string>
+    <string name="settings_link_open_default_description">Vyberte, jak se mají otevírat podporované odkazy, které kagari umí zpracovat</string>
     <string name="settings_link_open_default_ask_every_time">Pokaždé se zeptat</string>
     <string name="fanbox_supported_title">Podporováno</string>
     <string name="fanbox_recommended_creators_title">Doporučení tvůrci</string>
@@ -749,7 +749,7 @@
     <string name="settings_post_action_fixed_width">Pevná šířka tlačítka</string>
     <string name="settings_post_action_fixed_width_description">Zachovat akční tlačítka s počtem na konzistentní šířce</string>
     <string name="settings_refresh_home_timeline_on_launch">Obnovit časovou osu domů při spuštění</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Načíst nové příspěvky, když je Flare otevřen</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Načíst nové příspěvky, když je kagari otevřen</string>
     <string name="settings_translation_prefer_platform">Preferovat překlady platformy</string>
     <string name="settings_translation_prefer_platform_description">Pokud je k dispozici během automatického překladu, použijte překlad poskytovaný pomocí platformy.</string>
     <string name="settings_translation_show_original_with_translation">Zobrazit originál s překladem</string>
@@ -877,7 +877,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Zadejte základní URL API, např. https://api.openai.com/v1. Agent přidá vybranou cestu API.</string>
     <string name="plugin_extension_authorize_message">Umožňte tomuto pluginu jednat jako %1$s na těchto webech:\n%2$s\n\nPlugin může použít tento účet k publikování, sledování lidí nebo k jiným změnám účtu. Automatické spouštění musí být zapnuto zvlášť.</string>
     <string name="plugin_permission_account_http_origin">Autentifikované požadavky účtu pro %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Zkuste jednou denně při otevření nebo návratu do Flare. Ručně zkuste selhání nebo přerušení úkolů. Časová zóna: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Zkuste jednou denně při otevření nebo návratu do kagari. Ručně zkuste selhání nebo přerušení úkolů. Časová zóna: %1$s.</string>
     <string name="plugin_marketplace">Trh</string>
     <string name="plugin_marketplace_empty">Žádné pluginy nejsou k dispozici</string>
     <string name="plugin_marketplace_failed">Nelze načíst trhovec</string>
@@ -928,7 +928,7 @@
     <string name="plugin_uninstall_confirm_message">Vymazat %1$s a jeho účty, údaje a údaje o účtech z tohoto zařízení? Tato změna platí okamžitě.</string>
     <string name="plugin_confirm_install">Instalovat</string>
     <string name="plugin_issues">Problémy s pluginem</string>
-    <string name="plugin_operation_failed">Operace pluginu selhala. Zkuste to znovu nebo restartujte Flare.</string>
+    <string name="plugin_operation_failed">Operace pluginu selhala. Zkuste to znovu nebo restartujte kagari.</string>
     <string name="plugin_issue_index_corrupt">Index pluginů je poškozen. Přepište ho, abyste obnovili platné balíčky.</string>
     <string name="plugin_issue_files_missing">Chybí soubory pluginu nebo se změnily.</string>
     <string name="plugin_issue_platform_conflict">Tento plugin používá ID platformy, které je již zaregistrováno.</string>
@@ -973,7 +973,7 @@
     <string name="rss_detail_unavailable">Tento článek se nelze načíst. Můžete otevřít původní stránku.</string>
     <string name="plugin_extension_title">Úlohy pluginu</string>
     <string name="plugin_extension_revoke">Odstranit přístup účtu</string>
-    <string name="plugin_extension_foreground_notice">Úlohy se spouštějí pouze, když používáte Flare.</string>
+    <string name="plugin_extension_foreground_notice">Úlohy se spouštějí pouze, když používáte kagari.</string>
     <string name="plugin_extension_automatic">Spouštět automaticky každý den</string>
     <string name="plugin_extension_run">Spustit nyní</string>
     <string name="plugin_extension_history">Historie spuštění</string>

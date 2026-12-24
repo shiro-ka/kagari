@@ -97,7 +97,7 @@
     <string name="settings_accounts_title">Konti</string>
     <string name="settings_accounts_subtitle">Administrer loggede konti</string>
     <string name="settings_appearance_title">Udseende</string>
-    <string name="settings_appearance_subtitle">Tilpas hvordan Flare ser ud og føles</string>
+    <string name="settings_appearance_subtitle">Tilpas hvordan kagari ser ud og føles</string>
     <string name="settings_appearance_theme_group_title">Tema</string>
     <string name="settings_appearance_theme_group_subtitle">Farver, skriftstørrelse og avatar-form</string>
     <string name="settings_appearance_layout_group_title">Layout</string>
@@ -109,7 +109,7 @@
     <string name="settings_storage_title">Lager</string>
     <string name="settings_storage_subtitle">Administrer cachede filer, logs og sikkerhedskopier</string>
     <string name="settings_about_title">Om</string>
-    <string name="settings_about_subtitle">Lær mere om Flare</string>
+    <string name="settings_about_subtitle">Lær mere om kagari</string>
     <string name="settings_about_description">En open source, AI-drevet klient til decentraliserede sociale platforme.</string>
     <string name="settings_about_source_code">Kildekode</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -138,7 +138,7 @@
     <string name="settings_ai_config_server_url_requirement">URL\'en skal slutte med en skråstreg og understøtte en kompatibel v1/chat/completions API.</string>
     <string name="settings_ai_config_server_self_host_description">Brug den officielle tjeneste eller din egen kompatible server</string>
     <string name="settings_ai_config_type">AI-type</string>
-    <string name="settings_ai_config_type_description">Vælg hvilken AI-backend Flare bruger</string>
+    <string name="settings_ai_config_type_description">Vælg hvilken AI-backend kagari bruger</string>
     <string name="settings_ai_config_type_select">Vælg</string>
     <string name="settings_ai_config_type_on_device">AI på enheden</string>
     <string name="settings_ai_config_type_on_device_description">Kør understøttede AI-modeller lokalt på denne enhed</string>
@@ -194,7 +194,7 @@
     <string name="settings_translation_ai_test_original">Prøvetekst</string>
     <string name="settings_translation_ai_test_result">Oversat tekst</string>
     <string name="settings_language_title">Sprog</string>
-    <string name="settings_language_description">Skift Flares app-sprog</string>
+    <string name="settings_language_description">Skift kagaris app-sprog</string>
     <string name="settings_rss_management_title">Abonnementsstyring</string>
     <string name="settings_rss_management_description">Administrer abonnementer</string>
     <string name="settings_nostr_relays_manage">Nostr-relæer</string>
@@ -206,7 +206,7 @@
     <string name="login_expired">Login-session udløbet</string>
     <string name="login_expired_message">Tryk for at logge ind igen</string>
     <string name="login_expired_relogin">Log ind igen</string>
-    <string name="service_select_welcome_title">Velkommen til Flare</string>
+    <string name="service_select_welcome_title">Velkommen til kagari</string>
     <string name="service_select_welcome_message">Indtast en server for at komme i gang.</string>
     <string name="mastodon_login_verify_message">Verificerer dine legitimationsoplysninger…</string>
     <string name="status_title">Indlæg</string>
@@ -345,7 +345,7 @@
     <string name="settings_appearance_deck_mode">Deck-tilstand</string>
     <string name="settings_appearance_deck_mode_description">Brug et deck-layout til understøttede tidslinjer</string>
     <string name="settings_appearance_in_app_browser">In-app browser</string>
-    <string name="settings_appearance_in_app_browser_description">Åbn eksterne links inde i Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Åbn eksterne links inde i kagari</string>
     <string name="settings_appearance_full_width_post">Indlæg i fuld bredde</string>
     <string name="settings_appearance_full_width_post_description">Lad indlæg spænde over den fulde tilgængelige bredde</string>
     <string name="settings_appearance_absolute_timestamp">Absolut tidsstempel</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Åbning af links</string>
     <string name="settings_link_open_defaults_description">Vælg standarder for understøttede links efter vært</string>
     <string name="settings_link_open_default_title">Standard for %1$s-links</string>
-    <string name="settings_link_open_default_description">Vælg, hvordan understøttede links åbnes, når Flare kan håndtere dem</string>
+    <string name="settings_link_open_default_description">Vælg, hvordan understøttede links åbnes, når kagari kan håndtere dem</string>
     <string name="settings_link_open_default_ask_every_time">Spørg hver gang</string>
     <string name="fanbox_supported_title">Støtter</string>
     <string name="fanbox_recommended_creators_title">Anbefalede skabere</string>
@@ -748,7 +748,7 @@
     <string name="settings_post_action_fixed_width">Fast knapbredde</string>
     <string name="settings_post_action_fixed_width_description">Behold handlingsknapper med antal på en ensartet bredde</string>
     <string name="settings_refresh_home_timeline_on_launch">Opdater tidslinjen for hjemmet ved start</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Hent nye indlæg, når Flare åbner</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Hent nye indlæg, når kagari åbner</string>
     <string name="settings_translation_prefer_platform">Foretræk oversættelser af platform</string>
     <string name="settings_translation_prefer_platform_description">Brug en platformsbaseret oversættelse, når en er tilgængelig under auto-oversættelse.</string>
     <string name="settings_translation_show_original_with_translation">Vis original med oversættelse</string>
@@ -874,7 +874,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Indtast API-base-URL, f.eks. https://api.openai.com/v1. Agenten tilføjer den valgte API-sti.</string>
     <string name="plugin_extension_authorize_message">Tillad denne plugin at handle som %1$s på disse hjemmesider:\n%2$s\n\n Pluginet kan bruge denne konto til at poste, følge folk eller foretage andre kontoforandringer. Automatisk kørsel skal slås til separat.</string>
     <string name="plugin_permission_account_http_origin">Autentificerede kontoforespørgsler til %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Prøv én gang hver dag, når du åbner eller vender tilbage til Flare. Genstart fejlede eller afbrudte opgaver manuelt. Tidszone: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Prøv én gang hver dag, når du åbner eller vender tilbage til kagari. Genstart fejlede eller afbrudte opgaver manuelt. Tidszone: %1$s.</string>
     <string name="plugin_marketplace">Markedsplads</string>
     <string name="plugin_marketplace_empty">Ingen plugins tilgængelige endnu</string>
     <string name="plugin_marketplace_failed">Kunne ikke indlæse markedet</string>
@@ -926,7 +926,7 @@
     <string name="plugin_uninstall_confirm_message">Slet %1$s og dets konti, legitimationsoplysninger og kontodata fra denne enhed? Dette træder i kraft øjeblikkeligt.</string>
     <string name="plugin_confirm_install">Installer</string>
     <string name="plugin_issues">Pluginproblemer</string>
-    <string name="plugin_operation_failed">Plugin-operationen mislykkedes. Prøv igen eller genstart Flare.</string>
+    <string name="plugin_operation_failed">Plugin-operationen mislykkedes. Prøv igen eller genstart kagari.</string>
     <string name="plugin_issue_index_corrupt">Plugin-indekset er beskadiget. Genopbyg det for at gendanne gyldige pakker.</string>
     <string name="plugin_issue_files_missing">Pluginfiler mangler eller er ændret.</string>
     <string name="plugin_issue_platform_conflict">Dette plugin bruger en platform-ID, der allerede er registreret.</string>
@@ -969,7 +969,7 @@
     <string name="plugin_github_repository">URL til arkiv på GitHub</string>
     <string name="plugin_extension_title">Plugin-opgaver</string>
     <string name="plugin_extension_revoke">Fjern kontoadgang</string>
-    <string name="plugin_extension_foreground_notice">Opgaver køres kun, mens du bruger Flare.</string>
+    <string name="plugin_extension_foreground_notice">Opgaver køres kun, mens du bruger kagari.</string>
     <string name="plugin_extension_no_accounts">Ingen konti tilgængelige endnu. Log ind på en platform, der understøttes af denne plugin først.</string>
     <string name="plugin_extension_automatic">Kør automatisk hver dag</string>
     <string name="plugin_extension_run">Kør nu</string>

@@ -101,7 +101,7 @@
     <string name="settings_accounts_title">الحسابات</string>
     <string name="settings_accounts_subtitle">إدارة الحسابات المسجلة</string>
     <string name="settings_appearance_title">المظهر</string>
-    <string name="settings_appearance_subtitle">تخصيص شكل وأسلوب Flare</string>
+    <string name="settings_appearance_subtitle">تخصيص شكل وأسلوب kagari</string>
     <string name="settings_appearance_theme_group_title">السمة</string>
     <string name="settings_appearance_theme_group_subtitle">الألوان، حجم الخط، وشكل الصورة الرمزية</string>
     <string name="settings_appearance_layout_group_title">التخطيط</string>
@@ -113,7 +113,7 @@
     <string name="settings_storage_title">التخزين</string>
     <string name="settings_storage_subtitle">إدارة الملفات المؤقتة والسجلات والنسخ الاحتياطي</string>
     <string name="settings_about_title">حول</string>
-    <string name="settings_about_subtitle">تعرف على المزيد حول Flare</string>
+    <string name="settings_about_subtitle">تعرف على المزيد حول kagari</string>
     <string name="settings_about_description">عميل مفتوح المصدر مدعوم بالذكاء الاصطناعي لمنصات التواصل الاجتماعي اللامركزية.</string>
     <string name="settings_about_source_code">كود المصدر</string>
     <string name="settings_about_telegram">تيليجرام</string>
@@ -142,7 +142,7 @@
     <string name="settings_ai_config_server_url_requirement">يجب أن ينتهي الرابط بشرطة مائلة وأن يدعم واجهة برمجة تطبيقات متوافقة مع v1/chat/completions.</string>
     <string name="settings_ai_config_server_self_host_description">استخدم الخدمة الرسمية أو خادمك المتوافق الخاص</string>
     <string name="settings_ai_config_type">نوع الذكاء الاصطناعي</string>
-    <string name="settings_ai_config_type_description">اختر محرك الذكاء الاصطناعي الذي يستخدمه Flare</string>
+    <string name="settings_ai_config_type_description">اختر محرك الذكاء الاصطناعي الذي يستخدمه kagari</string>
     <string name="settings_ai_config_type_select">اختر</string>
     <string name="settings_ai_config_type_on_device">ذكاء اصطناعي على الجهاز</string>
     <string name="settings_ai_config_type_on_device_description">تشغيل نماذج الذكاء الاصطناعي المدعومة محليًا على هذا الجهاز</string>
@@ -198,7 +198,7 @@
     <string name="settings_translation_ai_test_original">النص الأصلي</string>
     <string name="settings_translation_ai_test_result">النص المترجم</string>
     <string name="settings_language_title">اللغة</string>
-    <string name="settings_language_description">تغيير لغة تطبيق Flare</string>
+    <string name="settings_language_description">تغيير لغة تطبيق kagari</string>
     <string name="settings_rss_management_title">إدارة الاشتراكات</string>
     <string name="settings_rss_management_description">إدارة الاشتراكات</string>
     <string name="settings_nostr_relays_manage">مرحلات Nostr</string>
@@ -210,7 +210,7 @@
     <string name="login_expired">انتهت جلسة تسجيل الدخول</string>
     <string name="login_expired_message">انقر لتسجيل الدخول مرة أخرى</string>
     <string name="login_expired_relogin">تسجيل الدخول مرة أخرى</string>
-    <string name="service_select_welcome_title">مرحبًا بك في Flare</string>
+    <string name="service_select_welcome_title">مرحبًا بك في kagari</string>
     <string name="service_select_welcome_message">أدخل خادمًا للبدء.</string>
     <string name="mastodon_login_verify_message">جاري التحقق من بيانات الاعتماد…</string>
     <string name="status_title">منشور</string>
@@ -349,7 +349,7 @@
     <string name="settings_appearance_deck_mode">وضع المنصة (Deck)</string>
     <string name="settings_appearance_deck_mode_description">استخدام تخطيط المنصة للجداول الزمنية المدعومة</string>
     <string name="settings_appearance_in_app_browser">متصفح داخل التطبيق</string>
-    <string name="settings_appearance_in_app_browser_description">فتح الروابط الخارجية داخل Flare</string>
+    <string name="settings_appearance_in_app_browser_description">فتح الروابط الخارجية داخل kagari</string>
     <string name="settings_appearance_full_width_post">منشورات بعرض كامل</string>
     <string name="settings_appearance_full_width_post_description">السماح للمنشورات بشغل كامل العرض المتاح</string>
     <string name="settings_appearance_absolute_timestamp">طابع زمني مطلق</string>
@@ -675,7 +675,7 @@
     <string name="settings_link_open_defaults_title">فتح الروابط</string>
     <string name="settings_link_open_defaults_description">اختر الإعدادات الافتراضية للروابط المدعومة حسب المضيف</string>
     <string name="settings_link_open_default_title">الإعداد الافتراضي لروابط %1$s</string>
-    <string name="settings_link_open_default_description">اختر كيف تُفتح الروابط المدعومة عندما يستطيع Flare التعامل معها</string>
+    <string name="settings_link_open_default_description">اختر كيف تُفتح الروابط المدعومة عندما يستطيع kagari التعامل معها</string>
     <string name="settings_link_open_default_ask_every_time">السؤال في كل مرة</string>
     <string name="fanbox_supported_title">قيد الدعم</string>
     <string name="fanbox_recommended_creators_title">منشئون موصى بهم</string>
@@ -752,7 +752,7 @@
     <string name="settings_post_action_fixed_width">عرض زر ثابت</string>
     <string name="settings_post_action_fixed_width_description">الاحتفاظ بأزرار الإجراء مع العد في عرض متسق</string>
     <string name="settings_refresh_home_timeline_on_launch">تحديث الجدول الزمني الرئيسي عند الإطلاق</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">جلب مشاركات جديدة عندما يفتح الشعار</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">جلب مشاركات جديدة عندما يفتح kagari</string>
     <string name="settings_translation_prefer_platform">تفضيل ترجمات المنصة</string>
     <string name="settings_translation_prefer_platform_description">استخدام الترجمة التي توفرها المنصة عندما يكون واحد منها متاحا أثناء الترجمة التلقائية.</string>
     <string name="settings_translation_show_original_with_translation">إظهار النسخة الأصلية مع الترجمة</string>
@@ -903,7 +903,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">أدخل عنوان URL الأساسي لواجهة برمجة التطبيقات، مثل https://api.openai.com/v1. يضيف الوكيل مسار واجهة برمجة التطبيقات المحدد.</string>
     <string name="plugin_extension_authorize_message">السماح لهذه الإضافة بالتصرف باسم %1$s على المواقع التالية:\n%2$s\n\nقد تستخدم الإضافة هذا الحساب لنشر منشورات أو متابعة أشخاص أو تنفيذ إجراءات أخرى على الحساب. يجب تفعيل التشغيل التلقائي بشكل منفصل.</string>
     <string name="plugin_permission_account_http_origin">طلبات الحساب الموثق لـ %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">حاول مرة واحدة كل يوم عند فتح Flare أو العودة إليه. أعد تشغيل المهام الفاشلة أو المتقطعة يدويًا. المنطقة الزمنية: %1$s.</string>
+    <string name="plugin_extension_automatic_description">حاول مرة واحدة كل يوم عند فتح kagari أو العودة إليه. أعد تشغيل المهام الفاشلة أو المتقطعة يدويًا. المنطقة الزمنية: %1$s.</string>
     <string name="plugin_marketplace">السوق</string>
     <string name="plugin_marketplace_empty">لا توجد إضافات متاحة بعد</string>
     <string name="plugin_marketplace_failed">تعذر تحميل السوق</string>
@@ -934,7 +934,7 @@
     <string name="plugin_uninstall_confirm_message">هل تريد حذف %1$s والحسابات المرتبطة به وبيانات اعتمادها وبياناتها من هذا الجهاز؟ يسري الحذف فورًا.</string>
     <string name="plugin_confirm_install">تثبيت</string>
     <string name="plugin_issues">مشاكل الإضافة</string>
-    <string name="plugin_operation_failed">فشل تشغيل الإضافة. حاول مرة أخرى أو أعد تشغيل Flare.</string>
+    <string name="plugin_operation_failed">فشل تشغيل الإضافة. حاول مرة أخرى أو أعد تشغيل kagari.</string>
     <string name="plugin_issue_index_corrupt">فهرس الإضافات تالف. أعد بناؤه لاستعادة الحزم الصالحة.</string>
     <string name="plugin_issue_files_missing">ملفات الإضافة مفقودة أو تم تغييرها.</string>
     <string name="plugin_issue_platform_conflict">تستخدم هذه الإضافة معرف منصة مسجل بالفعل.</string>
@@ -967,7 +967,7 @@
     <string name="plugin_extension_title">عناصر تحكم المهام، التفويض وسجل التشغيل مهام الإضافة</string>
     <string name="plugin_extension_authorize">عناصر تحكم المهام، التفويض وسجل التشغيل السماح بالوصول</string>
     <string name="plugin_extension_revoke">عناصر تحكم المهام، التفويض وسجل التشغيل إزالة وصول الحساب</string>
-    <string name="plugin_extension_foreground_notice">يتم تشغيل المهام فقط أثناء استخدامك لـ Flare.</string>
+    <string name="plugin_extension_foreground_notice">يتم تشغيل المهام فقط أثناء استخدامك لـ kagari.</string>
     <string name="plugin_extension_no_accounts">عناصر تحكم المهام، التفويض وسجل التشغيل لا توجد حسابات متاحة بعد. قم بتسجيل الدخول إلى منصة يدعمها هذا الإضافة أولاً.</string>
     <string name="plugin_extension_automatic">التشغيل تلقائيًا كل يوم</string>
     <string name="plugin_extension_run">تشغيل الآن</string>

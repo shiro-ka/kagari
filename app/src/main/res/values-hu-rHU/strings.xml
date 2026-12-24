@@ -53,7 +53,7 @@
     <string name="settings_accounts_title">Fiókok</string>
     <string name="settings_accounts_subtitle">Bejelentkezett fiókok kezelése</string>
     <string name="settings_appearance_title">Megjelenés</string>
-    <string name="settings_appearance_subtitle">A Flare megjelenésének testreszabása</string>
+    <string name="settings_appearance_subtitle">A kagari megjelenésének testreszabása</string>
     <string name="settings_appearance_theme_group_title">Téma</string>
     <string name="settings_appearance_theme_group_subtitle">Színek, betűméret és profilkép alakja</string>
     <string name="settings_appearance_layout_group_title">Elrendezés</string>
@@ -65,7 +65,7 @@
     <string name="settings_storage_title">Tárhely</string>
     <string name="settings_storage_subtitle">Gyorsítótár, naplók és biztonsági mentések</string>
     <string name="settings_about_title">Névjegy</string>
-    <string name="settings_about_subtitle">Tudj meg többet a Flare-ről</string>
+    <string name="settings_about_subtitle">Tudj meg többet a kagari-ről</string>
     <string name="settings_about_description">Nyílt forráskódú, MI-vel segített kliens decentralizált közösségi platformokhoz.</string>
     <string name="settings_about_source_code">Forráskód</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -94,7 +94,7 @@
     <string name="settings_ai_config_server_url_requirement">Az URL-nek perrjellel kell végződnie, és támogatnia kell egy kompatibilis v1/chat/completions API-t.</string>
     <string name="settings_ai_config_server_self_host_description">Használd a hivatalos szolgáltatást vagy saját kompatibilis szerveredet</string>
     <string name="settings_ai_config_type">MI típusa</string>
-    <string name="settings_ai_config_type_description">Válaszd ki, melyik MI motor használja a Flare</string>
+    <string name="settings_ai_config_type_description">Válaszd ki, melyik MI motor használja a kagari</string>
     <string name="settings_ai_config_type_select">Kiválasztás</string>
     <string name="settings_ai_config_type_on_device">Eszközön futó MI</string>
     <string name="settings_ai_config_type_on_device_description">Támogatott MI modellek futtatása helyben ezen az eszközön</string>
@@ -146,7 +146,7 @@
     <string name="settings_translation_ai_test_original">Minta szöveg</string>
     <string name="settings_translation_ai_test_result">Lefordított szöveg</string>
     <string name="settings_language_title">Nyelv</string>
-    <string name="settings_language_description">A Flare alkalmazás nyelvének módosítása</string>
+    <string name="settings_language_description">A kagari alkalmazás nyelvének módosítása</string>
     <string name="settings_rss_management_title">Feliratkozások kezelése</string>
     <string name="settings_rss_management_description">Feliratkozások kezelése</string>
     <string name="settings_nostr_relays_manage">Nostr relék</string>
@@ -158,7 +158,7 @@
     <string name="login_expired">A bejelentkezési munkamenet lejárt</string>
     <string name="login_expired_message">Érintsd meg az ismételt bejelentkezéshez</string>
     <string name="login_expired_relogin">Bejelentkezés újra</string>
-    <string name="service_select_welcome_title">Üdvözöl a Flare</string>
+    <string name="service_select_welcome_title">Üdvözöl a kagari</string>
     <string name="service_select_welcome_message">A kezdéshez add meg a szerver címét.</string>
     <string name="mastodon_login_verify_message">Hitelesítő adatok ellenőrzése…</string>
     <string name="status_title">Bejegyzés</string>
@@ -295,7 +295,7 @@
     <string name="settings_appearance_deck_mode">Deck mód</string>
     <string name="settings_appearance_deck_mode_description">Többoszlopos elrendezés a támogatott idővonalakon</string>
     <string name="settings_appearance_in_app_browser">Alkalmazáson belüli böngésző</string>
-    <string name="settings_appearance_in_app_browser_description">Külső linkek megnyitása a Flare-en belül</string>
+    <string name="settings_appearance_in_app_browser_description">Külső linkek megnyitása a kagari-en belül</string>
     <string name="settings_appearance_full_width_post">Teljes szélességű bejegyzések</string>
     <string name="settings_appearance_full_width_post_description">Bejegyzések megjelenítése a teljes rendelkezésre álló szélességben</string>
     <string name="settings_appearance_absolute_timestamp">Abszolút időbélyeg</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Linkek megnyitása</string>
     <string name="settings_link_open_defaults_description">Válaszd ki a támogatott linkek alapértelmezéseit gazdagép szerint</string>
     <string name="settings_link_open_default_title">Alapértelmezett a(z) %1$s linkekhez</string>
-    <string name="settings_link_open_default_description">Válaszd ki, hogyan nyíljanak meg a támogatott linkek, amikor a Flare tudja kezelni őket</string>
+    <string name="settings_link_open_default_description">Válaszd ki, hogyan nyíljanak meg a támogatott linkek, amikor a kagari tudja kezelni őket</string>
     <string name="settings_link_open_default_ask_every_time">Kérdezzen rá minden alkalommal</string>
     <string name="fanbox_supported_title">Támogatva</string>
     <string name="fanbox_recommended_creators_title">Ajánlott alkotók</string>
@@ -749,7 +749,7 @@
     <string name="settings_post_action_fixed_width">Rögzített gombszélesség</string>
     <string name="settings_post_action_fixed_width_description">A számlálóval rendelkező műveletgombok azonos szélességének megtartása</string>
     <string name="settings_refresh_home_timeline_on_launch">Kezdő idővonal frissítése indításkor</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Új bejegyzések lekérése a Flare megnyitásakor</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Új bejegyzések lekérése a kagari megnyitásakor</string>
     <string name="settings_translation_prefer_platform">Platformfordítások előnyben részesítése</string>
     <string name="settings_translation_prefer_platform_description">Automatikus fordításkor a platform által biztosított fordítás használata, ha elérhető.</string>
     <string name="settings_translation_show_original_with_translation">Eredeti megjelenítése a fordítással</string>
@@ -864,7 +864,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Adja meg az API alap URL-t, például https://api.openai.com/v1. Az Ügynök hozzáadja a kiválasztott API útvonalat.</string>
     <string name="plugin_extension_authorize_message">Engedélyezze ennek a pluginnek, hogy %1$s néven cselekedjen ezeken a weboldalakon:\n%2$s\n\nA plugin ezt a fiókot használhat bejegyzésekhez, követéshez vagy más fiók módosításokhoz. Az automatikus futtatást külön kell bekapcsolni.</string>
     <string name="plugin_permission_account_http_origin">%1$s hitelesített fiók kérése: %2$s</string>
-    <string name="plugin_extension_automatic_description">Próbálja meg naponta egyszer, amikor megnyitja vagy visszatér a Flare-hez. Manuálisan próbálja újra a sikertelen vagy megszakított feladatokat. Időzóna: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Próbálja meg naponta egyszer, amikor megnyitja vagy visszatér a kagari-hez. Manuálisan próbálja újra a sikertelen vagy megszakított feladatokat. Időzóna: %1$s.</string>
     <string name="plugin_marketplace">Piaci hely</string>
     <string name="plugin_marketplace_empty">Még nincs elérhető plugin</string>
     <string name="plugin_marketplace_failed">Nem sikerült betölteni az áruházat</string>
@@ -918,7 +918,7 @@
     <string name="plugin_uninstall_confirm_message">Törlés az %1$s-ből és annak fiókaiból, hitelesítő adataiból és fiókadataiból erről a készülékről? Ez azonnal érvényesül.</string>
     <string name="plugin_confirm_install">Telepítés</string>
     <string name="plugin_issues">Plugin problémák</string>
-    <string name="plugin_operation_failed">A plugin művelete sikertelen. Próbálja újra, vagy indítsa újra az Flare-et.</string>
+    <string name="plugin_operation_failed">A plugin művelete sikertelen. Próbálja újra, vagy indítsa újra az kagari-et.</string>
     <string name="plugin_issue_index_corrupt">A plugin index sérült. Újraépítse, hogy visszaállítsa a valid csomagokat.</string>
     <string name="plugin_issue_files_missing">Hiányoznak vagy megváltoztak a plugin fájlok.</string>
     <string name="plugin_issue_platform_conflict">Ez a plugin egy már regisztrált platform ID-t használ.</string>
@@ -964,7 +964,7 @@
     <string name="plugin_extension_title">Plugin feladatok</string>
     <string name="plugin_extension_authorize">Hozzáférés engedélyezése</string>
     <string name="plugin_extension_revoke">Megszüntetni a fiók hozzáférését</string>
-    <string name="plugin_extension_foreground_notice">A feladatok csak akkor futnak, ha használod az Flare-et.</string>
+    <string name="plugin_extension_foreground_notice">A feladatok csak akkor futnak, ha használod az kagari-et.</string>
     <string name="plugin_extension_no_accounts">Még nincs elérhető fiók. Jelentkezzen be először egy e bővítmény által támogatott platformra.</string>
     <string name="plugin_extension_automatic">Automatikusan futtatni naponta</string>
     <string name="plugin_extension_run">Most futtatni</string>

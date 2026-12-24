@@ -81,7 +81,7 @@
     <string name="settings_accounts_title">Λογαριασμοί</string>
     <string name="settings_accounts_subtitle">Διαχείριση συνδεδεμένων λογαριασμών</string>
     <string name="settings_appearance_title">Εμφάνιση</string>
-    <string name="settings_appearance_subtitle">Προσαρμόστε την εμφάνιση και την αίσθηση του Flare</string>
+    <string name="settings_appearance_subtitle">Προσαρμόστε την εμφάνιση και την αίσθηση του kagari</string>
     <string name="settings_appearance_theme_group_title">Θέμα</string>
     <string name="settings_appearance_theme_group_subtitle">Χρώματα, μέγεθος γραμματοσειράς και σχήμα avatar</string>
     <string name="settings_appearance_layout_group_title">Διάταξη</string>
@@ -93,7 +93,7 @@
     <string name="settings_storage_title">Αποθηκευτικός χώρος</string>
     <string name="settings_storage_subtitle">Διαχείριση προσωρινών αρχείων, αρχείων καταγραφής και αντιγράφων ασφαλείας</string>
     <string name="settings_about_title">Πληροφορίες</string>
-    <string name="settings_about_subtitle">Μάθετε περισσότερα για το Flare</string>
+    <string name="settings_about_subtitle">Μάθετε περισσότερα για το kagari</string>
     <string name="settings_about_description">Ένας ανοιχτού κώδικα πελάτης με τεχνητή νοημοσύνη για αποκεντρωμένες κοινωνικές πλατφόρμες.</string>
     <string name="settings_about_source_code">Πηγαίος κώδικας</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -122,7 +122,7 @@
     <string name="settings_ai_config_server_url_requirement">Το URL πρέπει να τελειώνει με κάθετο και να υποστηρίζει μια συμβατή v1/chat/completions API.</string>
     <string name="settings_ai_config_server_self_host_description">Χρησιμοποιήστε την επίσημη υπηρεσία ή τον δικό σας συμβατό διακομιστή</string>
     <string name="settings_ai_config_type">Τύπος AI</string>
-    <string name="settings_ai_config_type_description">Επιλέξτε ποιο AI backend χρησιμοποιεί το Flare</string>
+    <string name="settings_ai_config_type_description">Επιλέξτε ποιο AI backend χρησιμοποιεί το kagari</string>
     <string name="settings_ai_config_type_select">Επιλογή</string>
     <string name="settings_ai_config_type_on_device">AI στη συσκευή</string>
     <string name="settings_ai_config_type_on_device_description">Εκτέλεση υποστηριζόμενων μοντέλων AI τοπικά σε αυτήν τη συσκευή</string>
@@ -178,7 +178,7 @@
     <string name="settings_translation_ai_test_original">Δείγμα κειμένου</string>
     <string name="settings_translation_ai_test_result">Μεταφρασμένο κείμενο</string>
     <string name="settings_language_title">Γλώσσα</string>
-    <string name="settings_language_description">Αλλαγή γλώσσας της εφαρμογής Flare</string>
+    <string name="settings_language_description">Αλλαγή γλώσσας της εφαρμογής kagari</string>
     <string name="settings_rss_management_title">Διαχείριση Συνδρομών</string>
     <string name="settings_rss_management_description">Διαχείριση συνδρομών</string>
     <string name="settings_nostr_relays_manage">Nostr ρελέ</string>
@@ -190,7 +190,7 @@
     <string name="login_expired">Η συνεδρία σύνδεσης έληξε</string>
     <string name="login_expired_message">Πατήστε για να συνδεθείτε ξανά</string>
     <string name="login_expired_relogin">Σύνδεση ξανά</string>
-    <string name="service_select_welcome_title">Καλώς ήρθατε στο Flare</string>
+    <string name="service_select_welcome_title">Καλώς ήρθατε στο kagari</string>
     <string name="service_select_welcome_message">Εισάγετε έναν διακομιστή για να ξεκινήσετε.</string>
     <string name="mastodon_login_verify_message">Επαλήθευση των διαπιστευτηρίων σας…</string>
     <string name="status_title">Δημοσίευση</string>
@@ -329,7 +329,7 @@
     <string name="settings_appearance_deck_mode">Λειτουργία καταστρώματος (Deck mode)</string>
     <string name="settings_appearance_deck_mode_description">Χρήση διάταξης καταστρώματος για υποστηριζόμενα χρονολόγια</string>
     <string name="settings_appearance_in_app_browser">Πρόγραμμα περιήγησης εντός εφαρμογής</string>
-    <string name="settings_appearance_in_app_browser_description">Άνοιγμα εξωτερικών συνδέσμων εντός του Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Άνοιγμα εξωτερικών συνδέσμων εντός του kagari</string>
     <string name="settings_appearance_full_width_post">Δημοσιεύσεις πλήρους πλάτους</string>
     <string name="settings_appearance_full_width_post_description">Επιτρέψτε στις δημοσιεύσεις να εκτείνονται σε όλο το διαθέσιμο πλάτος</string>
     <string name="settings_appearance_absolute_timestamp">Απόλυτη χρονική σήμανση</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Άνοιγμα συνδέσμων</string>
     <string name="settings_link_open_defaults_description">Επιλέξτε προεπιλογές για υποστηριζόμενους συνδέσμους ανά κεντρικό υπολογιστή</string>
     <string name="settings_link_open_default_title">Προεπιλογή για συνδέσμους %1$s</string>
-    <string name="settings_link_open_default_description">Επιλέξτε πώς ανοίγουν οι υποστηριζόμενοι σύνδεσμοι όταν το Flare μπορεί να τους χειριστεί</string>
+    <string name="settings_link_open_default_description">Επιλέξτε πώς ανοίγουν οι υποστηριζόμενοι σύνδεσμοι όταν το kagari μπορεί να τους χειριστεί</string>
     <string name="settings_link_open_default_ask_every_time">Ερώτηση κάθε φορά</string>
     <string name="fanbox_supported_title">Υποστηρίζω</string>
     <string name="fanbox_recommended_creators_title">Προτεινόμενοι δημιουργοί</string>
@@ -748,7 +748,7 @@
     <string name="settings_post_action_fixed_width">Πλάτος σταθερού κουμπιού</string>
     <string name="settings_post_action_fixed_width_description">Διατηρήστε τα κουμπιά δράσης με μετρήσεις σε σταθερό πλάτος</string>
     <string name="settings_refresh_home_timeline_on_launch">Ανανέωση της αρχικής χρονοστήλης κατά την εκκίνηση</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Λήψη νέων δημοσιεύσεων όταν ανοίγει το Flare</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Λήψη νέων δημοσιεύσεων όταν ανοίγει το kagari</string>
     <string name="settings_translation_prefer_platform">Προτίμηση μεταφράσεων πλατφόρμας</string>
     <string name="settings_translation_prefer_platform_description">Χρησιμοποιήστε μια πλατφόρμα που παρέχεται μετάφραση όταν μία είναι διαθέσιμη κατά την αυτόματη μετάφραση.</string>
     <string name="settings_translation_show_original_with_translation">Εμφάνιση πρωτότυπου με μετάφραση</string>
@@ -864,7 +864,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Εισάγετε τη βασική URL του API, π.χ. https://api.openai.com/v1. Το Agent προσθέτει τηλεία του API που επιλέχθηκε.</string>
     <string name="plugin_extension_authorize_message">Να επιτραπεί σε αυτό το πρόσθετο να ενεργεί ως %1$s στους παρακάτω ιστότοπους;\n%2$s\n\nΤο πρόσθετο μπορεί να χρησιμοποιεί τον λογαριασμό για να δημοσιεύει, να ακολουθεί άτομα ή να εκτελεί άλλες ενέργειες στον λογαριασμό. Η αυτόματη εκτέλεση πρέπει να ενεργοποιηθεί ξεχωριστά.</string>
     <string name="plugin_permission_account_http_origin">Απαιτήσεις λογαριασμού που έχουν πιστοποιηθεί για %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Δοκιμάστε μία φορά την ημέρα όταν ανοίγετε ή επιστρέφετε στο Flare. Επαναλάβετε χειροκίνητα τις αποτυχημένες ή διακομισμένες εργασίες. Ζώνη ώρας: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Δοκιμάστε μία φορά την ημέρα όταν ανοίγετε ή επιστρέφετε στο kagari. Επαναλάβετε χειροκίνητα τις αποτυχημένες ή διακομισμένες εργασίες. Ζώνη ώρας: %1$s.</string>
     <string name="plugin_marketplace">Κατάλογος πρόσθετων</string>
     <string name="plugin_marketplace_empty">Δεν υπάρχουν ακόμα διαθέσιμα πρόσθετα</string>
     <string name="plugin_marketplace_failed">Αδυναμία φόρτωσης της αγοράς</string>
@@ -925,7 +925,7 @@
     <string name="plugin_uninstall_confirm_message">Να διαγραφούν από αυτήν τη συσκευή το %1$s και οι σχετικοί λογαριασμοί, τα διαπιστευτήρια και τα δεδομένα τους; Η διαγραφή ισχύει αμέσως.</string>
     <string name="plugin_confirm_install">Εγκατάσταση</string>
     <string name="plugin_issues">Προβλήματα plugins</string>
-    <string name="plugin_operation_failed">Η λειτουργία του plugin απέτυχε. Δοκιμάστε ξανά ή επανεκκινήστε το Flare.</string>
+    <string name="plugin_operation_failed">Η λειτουργία του plugin απέτυχε. Δοκιμάστε ξανά ή επανεκκινήστε το kagari.</string>
     <string name="plugin_issue_index_corrupt">Ο δείκτης των plugins έχει καταστραφεί. Δημιουργήστε ξανά για να ανακτήσετε έγκυρα πακέτα.</string>
     <string name="plugin_issue_files_missing">Τα αρχεία του plugin λείπουν ή έχουν αλλάξει.</string>
     <string name="plugin_issue_platform_conflict">Αυτό το plugin χρησιμοποιεί έναν αναγνωριστικό πλατφόρμα που είναι ήδη καταχωρημένος.</string>
@@ -971,7 +971,7 @@
     <string name="rss_open_mode_unknown">Δεν μπορούσαμε να συστήσουμε λειτουργία ανοίγματος. Μπορείτε να επιλέξετε μία.</string>
     <string name="rss_detail_unavailable">Αυτό το άρθρο δεν μπορούσε να φορτωθεί. Μπορείτε να ανοίξετε τη αρχική σελίδα.</string>
     <string name="plugin_extension_revoke">Αφαίρεση πρόσβασης λογαριασμού</string>
-    <string name="plugin_extension_foreground_notice">Οι εργασίες εκτελούνται μόνο όσο χρησιμοποιείτε το Flare.</string>
+    <string name="plugin_extension_foreground_notice">Οι εργασίες εκτελούνται μόνο όσο χρησιμοποιείτε το kagari.</string>
     <string name="plugin_extension_automatic">Εκτέλεση αυτόματα κάθε ημέρα</string>
     <string name="plugin_extension_run">Εκτέλεση τώρα</string>
     <string name="plugin_extension_history">Ιστορικό εκτέλεσης</string>

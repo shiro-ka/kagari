@@ -53,7 +53,7 @@
     <string name="settings_accounts_title">Rekeninge</string>
     <string name="settings_accounts_subtitle">Bestuur aangemelde rekeninge</string>
     <string name="settings_appearance_title">Voorkoms</string>
-    <string name="settings_appearance_subtitle">Pasmaak die voorkoms en gevoel van Flare</string>
+    <string name="settings_appearance_subtitle">Pasmaak die voorkoms en gevoel van kagari</string>
     <string name="settings_appearance_theme_group_title">Tema</string>
     <string name="settings_appearance_theme_group_subtitle">Kleure, lettergrootte en avatar-vorm</string>
     <string name="settings_appearance_layout_group_title">Uitleg</string>
@@ -65,7 +65,7 @@
     <string name="settings_storage_title">Berging</string>
     <string name="settings_storage_subtitle">Bestuur gekasde lêers, logboeke en rugsteun</string>
     <string name="settings_about_title">Oor</string>
-    <string name="settings_about_subtitle">Kom meer te wete oor Flare</string>
+    <string name="settings_about_subtitle">Kom meer te wete oor kagari</string>
     <string name="settings_about_description">\'n Oopbron, KI-aangedrewe kliënt vir gedesentraliseerde sosiale platforms.</string>
     <string name="settings_about_source_code">Bronkode</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -94,7 +94,7 @@
     <string name="settings_ai_config_server_url_requirement">Die URL moet eindig met \'n skuinsstreep en \'n versoenbare v1/chat/completions-API ondersteun.</string>
     <string name="settings_ai_config_server_self_host_description">Gebruik die amptelike diens of jou eie versoenbare bediener</string>
     <string name="settings_ai_config_type">KI-tipe</string>
-    <string name="settings_ai_config_type_description">Kies watter KI-agterkant Flare gebruik</string>
+    <string name="settings_ai_config_type_description">Kies watter KI-agterkant kagari gebruik</string>
     <string name="settings_ai_config_type_select">Kies</string>
     <string name="settings_ai_config_type_on_device">KI op toestel</string>
     <string name="settings_ai_config_type_on_device_description">Begin ondersteunde KI-modelle plaaslik op hierdie toestel</string>
@@ -142,7 +142,7 @@
     <string name="settings_translation_ai_test_original">Monsterteks</string>
     <string name="settings_translation_ai_test_result">Vertaalde teks</string>
     <string name="settings_language_title">Taal</string>
-    <string name="settings_language_description">Verander Flare se toepassingstaal</string>
+    <string name="settings_language_description">Verander kagari se toepassingstaal</string>
     <string name="settings_rss_management_title">Intekenbestuur</string>
     <string name="settings_rss_management_description">Bestuur intekeninge</string>
     <string name="settings_nostr_relays_manage">Nostr-relais</string>
@@ -154,7 +154,7 @@
     <string name="login_expired">Sessie het verval</string>
     <string name="login_expired_message">Tik om weer aan te meld</string>
     <string name="login_expired_relogin">Meld weer aan</string>
-    <string name="service_select_welcome_title">Welkom by Flare</string>
+    <string name="service_select_welcome_title">Welkom by kagari</string>
     <string name="service_select_welcome_message">Voer \'n bediener in om te begin.</string>
     <string name="mastodon_login_verify_message">Verifieer tans jou geloofsbriewe…</string>
     <string name="status_title">Pos</string>
@@ -291,7 +291,7 @@
     <string name="settings_appearance_deck_mode">Dek-modus</string>
     <string name="settings_appearance_deck_mode_description">Gebruik \'n dek-uitleg vir ondersteunde tydlyne</string>
     <string name="settings_appearance_in_app_browser">In-toepassing blaaier</string>
-    <string name="settings_appearance_in_app_browser_description">Maak eksterne skakels binne Flare oop</string>
+    <string name="settings_appearance_in_app_browser_description">Maak eksterne skakels binne kagari oop</string>
     <string name="settings_appearance_full_width_post">Volwydte-poste</string>
     <string name="settings_appearance_full_width_post_description">Laat poste oor die volle beskikbare wydte strek</string>
     <string name="settings_appearance_absolute_timestamp">Absolute tydstempel</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Skakelopening</string>
     <string name="settings_link_open_defaults_description">Kies verstekke vir ondersteunde skakels volgens gasheer</string>
     <string name="settings_link_open_default_title">Verstek vir %1$s-skakels</string>
-    <string name="settings_link_open_default_description">Kies hoe ondersteunde skakels oopmaak wanneer Flare dit kan hanteer</string>
+    <string name="settings_link_open_default_description">Kies hoe ondersteunde skakels oopmaak wanneer kagari dit kan hanteer</string>
     <string name="settings_link_open_default_ask_every_time">Vra elke keer</string>
     <string name="fanbox_supported_title">Ondersteun</string>
     <string name="fanbox_recommended_creators_title">Aanbevole skeppers</string>
@@ -749,7 +749,7 @@
     <string name="settings_post_action_fixed_width">Vaste knoppiewydte</string>
     <string name="settings_post_action_fixed_width_description">Hou aksieknoppies met tellings op ’n konsekwente wydte</string>
     <string name="settings_refresh_home_timeline_on_launch">Dateer tuistydlyn op wanneer dit begin</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Haal nuwe plasings wanneer Flare oopmaak</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Haal nuwe plasings wanneer kagari oopmaak</string>
     <string name="settings_translation_prefer_platform">Verkies platformvertalings</string>
     <string name="settings_translation_prefer_platform_description">Gebruik ’n vertaling wat deur die platform verskaf word wanneer een tydens outomatiese vertaling beskikbaar is.</string>
     <string name="settings_translation_show_original_with_translation">Wys oorspronklike met vertaling</string>
@@ -899,7 +899,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Voer die API-basis URL in, soos https://api.openai.com/v1. Die Agent voeg die geselekteerde API-pad by.</string>
     <string name="plugin_extension_authorize_message">Laat hierdie inprop toe om as %1$s op die volgende webwerwe op te tree:\n%2$s\n\nDie inprop kan hierdie rekening gebruik om plasings te publiseer, mense te volg of ander handelinge met die rekening uit te voer. Outomatiese uitvoering moet afsonderlik aangeskakel word.</string>
     <string name="plugin_permission_account_http_origin">Gegradasie rekening versoeke vir %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Probeer een keer per dag wanneer jy Flare oopmaak of terugkom. Probeer mislukte of onderbreekde take handmatig weer. Tydsone: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Probeer een keer per dag wanneer jy kagari oopmaak of terugkom. Probeer mislukte of onderbreekde take handmatig weer. Tydsone: %1$s.</string>
     <string name="plugin_marketplace">Inpropwinkel</string>
     <string name="plugin_marketplace_empty">Geen inproppe beskikbaar nie</string>
     <string name="plugin_marketplace_failed">Kon die markspel nie laai nie</string>
@@ -930,7 +930,7 @@
     <string name="plugin_uninstall_confirm_message">Verwyder %1$s en die gekoppelde rekeninge, aanmeldbewyse en rekeningdata van hierdie toestel? Dit tree onmiddellik in werking.</string>
     <string name="plugin_confirm_install">Installeer</string>
     <string name="plugin_issues">Pluginprobleme</string>
-    <string name="plugin_operation_failed">Die plugin-operasie het misluk. Probeer weer of herlaai Flare.</string>
+    <string name="plugin_operation_failed">Die plugin-operasie het misluk. Probeer weer of herlaai kagari.</string>
     <string name="plugin_issue_index_corrupt">Die plugin-indeks is beskadig. Herbou dit om geldige pakkette te herstel.</string>
     <string name="plugin_issue_files_missing">Pluginlêers ontbreek of het verander.</string>
     <string name="plugin_issue_platform_conflict">Hierdie plugin gebruik \'n platform-ID wat reeds geregistreer is.</string>
@@ -963,7 +963,7 @@
     <string name="plugin_extension_title">Inproptake</string>
     <string name="plugin_extension_authorize">Toetsing toelaat</string>
     <string name="plugin_extension_revoke">Verwyder rekeningtoegang</string>
-    <string name="plugin_extension_foreground_notice">Take hardloop slegs terwyl jy Flare gebruik.</string>
+    <string name="plugin_extension_foreground_notice">Take hardloop slegs terwyl jy kagari gebruik.</string>
     <string name="plugin_extension_no_accounts">Geen rekeninge beskikbaar nie. Log eers in op \'n platform wat deur hierdie plugin ondersteun word.</string>
     <string name="plugin_extension_automatic">Hardloop elke dag outomaties</string>
     <string name="plugin_extension_run">Hardloop nou</string>

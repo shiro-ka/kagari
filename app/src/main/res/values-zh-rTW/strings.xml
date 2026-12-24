@@ -61,7 +61,7 @@
     <string name="settings_accounts_title">帳號</string>
     <string name="settings_accounts_subtitle">管理已登入的帳號</string>
     <string name="settings_appearance_title">外觀</string>
-    <string name="settings_appearance_subtitle">自訂 Flare 的外觀與感覺</string>
+    <string name="settings_appearance_subtitle">自訂 kagari 的外觀與感覺</string>
     <string name="settings_appearance_theme_group_title">主題</string>
     <string name="settings_appearance_theme_group_subtitle">顏色、字體大小與頭像形狀</string>
     <string name="settings_appearance_layout_group_title">佈局</string>
@@ -73,7 +73,7 @@
     <string name="settings_storage_title">儲存空間</string>
     <string name="settings_storage_subtitle">管理快取檔案、紀錄與備份</string>
     <string name="settings_about_title">關於</string>
-    <string name="settings_about_subtitle">了解更多關於 Flare 的資訊</string>
+    <string name="settings_about_subtitle">了解更多關於 kagari 的資訊</string>
     <string name="settings_about_description">一款開源、AI 驅動的去中心化社交平台用戶端。</string>
     <string name="settings_about_source_code">原始碼</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -102,7 +102,7 @@
     <string name="settings_ai_config_server_url_requirement">URL 必須以斜線結尾，且支援相容的 v1/chat/completions API。</string>
     <string name="settings_ai_config_server_self_host_description">使用官方服務或您自己相容的伺服器</string>
     <string name="settings_ai_config_type">AI 類型</string>
-    <string name="settings_ai_config_type_description">選擇 Flare 使用的 AI 後端</string>
+    <string name="settings_ai_config_type_description">選擇 kagari 使用的 AI 後端</string>
     <string name="settings_ai_config_type_select">選擇</string>
     <string name="settings_ai_config_type_on_device">裝置端 AI</string>
     <string name="settings_ai_config_type_on_device_description">在裝置上本地執行支援的 AI 模型</string>
@@ -162,7 +162,7 @@
     <string name="settings_translation_ai_test_original">範例文字</string>
     <string name="settings_translation_ai_test_result">翻譯結果</string>
     <string name="settings_language_title">語言</string>
-    <string name="settings_language_description">更改 Flare 的應用程式語言</string>
+    <string name="settings_language_description">更改 kagari 的應用程式語言</string>
     <string name="settings_rss_management_title">訂閱管理</string>
     <string name="settings_rss_management_description">管理訂閱內容</string>
     <string name="settings_nostr_relays_manage">Nostr 轉送站</string>
@@ -174,7 +174,7 @@
     <string name="login_expired">登入工作階段已過期</string>
     <string name="login_expired_message">點擊以重新登入</string>
     <string name="login_expired_relogin">重新登入</string>
-    <string name="service_select_welcome_title">歡迎使用 Flare</string>
+    <string name="service_select_welcome_title">歡迎使用 kagari</string>
     <string name="service_select_welcome_message">輸入伺服器位址以開始。</string>
     <string name="mastodon_login_verify_message">正在驗證您的認證資訊…</string>
     <string name="status_title">貼文</string>
@@ -317,7 +317,7 @@
     <string name="settings_appearance_deck_mode">多欄模式</string>
     <string name="settings_appearance_deck_mode_description">為支援的時間軸使用多欄佈局</string>
     <string name="settings_appearance_in_app_browser">內建瀏覽器</string>
-    <string name="settings_appearance_in_app_browser_description">在 Flare 內部開啟外部連結</string>
+    <string name="settings_appearance_in_app_browser_description">在 kagari 內部開啟外部連結</string>
     <string name="settings_appearance_full_width_post">全寬貼文</string>
     <string name="settings_appearance_full_width_post_description">讓貼文佔滿所有可用寬度</string>
     <string name="settings_appearance_absolute_timestamp">絕對時間戳記</string>
@@ -671,7 +671,7 @@
     <string name="settings_behavior_title">行為</string>
     <string name="settings_behavior_description">時間軸重新整理、瀏覽器與連結處理偏好</string>
     <string name="settings_refresh_home_timeline_on_launch">啟動時重新整理首頁時間軸</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">開啟 Flare 時取得新內容</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">開啟 kagari 時取得新內容</string>
     <string name="settings_home_timeline_auto_refresh_interval">自動重新整理首頁時間軸</string>
     <string name="settings_home_timeline_auto_refresh_interval_description">首頁開啟時，定時重新整理目前選取的時間軸</string>
     <string name="settings_auto_refresh_disabled">關閉</string>
@@ -710,7 +710,7 @@
     <string name="settings_mxga_never_refreshed">尚未重新整理</string>
     <string name="settings_mxga_learn_more">什麼是 MXGA？</string>
     <string name="settings_link_open_default_title">%1$s 連結的預設方式</string>
-    <string name="settings_link_open_default_description">選擇 Flare 可處理的支援連結如何開啟</string>
+    <string name="settings_link_open_default_description">選擇 kagari 可處理的支援連結如何開啟</string>
     <string name="settings_link_open_default_ask_every_time">每次詢問</string>
     <string name="fanbox_supported_title">支援中</string>
     <string name="fanbox_recommended_creators_title">推薦創作者</string>
@@ -945,7 +945,7 @@
     <string name="plugin_uninstall_confirm_title">是否解除安裝外掛程式？</string>
     <string name="plugin_confirm_install">安裝</string>
     <string name="plugin_issues">外掛程式問題</string>
-    <string name="plugin_operation_failed">外掛程式操作失敗。請重試或重新啟動 Flare。</string>
+    <string name="plugin_operation_failed">外掛程式操作失敗。請重試或重新啟動 kagari。</string>
     <string name="plugin_issue_index_corrupt">外掛程式索引已損壞。請重建以恢復有效的套件。</string>
     <string name="plugin_issue_files_missing">外掛程式檔案遺失或已更改。</string>
     <string name="plugin_issue_platform_conflict">此外掛程式使用已註冊的平台 ID。</string>
@@ -975,7 +975,7 @@
     <string name="plugin_extension_authorize">允許存取</string>
     <string name="plugin_extension_revoke">移除帳號存取權</string>
     <string name="plugin_extension_authorize_message">允許此外掛程式以 %1$s 的身分在下列網站上執行操作：\n%2$s\n\n外掛程式可能使用此帳號發文、追蹤使用者，或執行其他帳號操作。自動執行需另外開啟。</string>
-    <string name="plugin_extension_foreground_notice">任務只會在使用 Flare 時執行。</string>
+    <string name="plugin_extension_foreground_notice">任務只會在使用 kagari 時執行。</string>
     <string name="plugin_extension_no_accounts">目前沒有可用的帳號。請先登入此外掛程式支援的平台。</string>
     <string name="plugin_extension_automatic">每天自動執行</string>
     <string name="plugin_extension_run">立即執行</string>
@@ -995,7 +995,7 @@
     <string name="plugin_extension_authorized">已允許存取</string>
     <string name="plugin_extension_revoke_title">要移除帳號存取權嗎？</string>
     <string name="plugin_extension_revoke_message">此外掛程式將無法再使用 %1$s。此帳號的自動任務也會關閉。</string>
-    <string name="plugin_extension_automatic_description">每天在開啟或返回 Flare 時嘗試執行一次。失敗或中斷的任務請手動重試。時區：%1$s。</string>
+    <string name="plugin_extension_automatic_description">每天在開啟或返回 kagari 時嘗試執行一次。失敗或中斷的任務請手動重試。時區：%1$s。</string>
     <string name="plugin_extension_no_history">尚未執行任何任務。</string>
     <string name="unable_to_open_link">無法開啟此連結</string>
     <string name="rss_detail_unavailable">此文章無法載入。您可以開啟原始頁面。</string>

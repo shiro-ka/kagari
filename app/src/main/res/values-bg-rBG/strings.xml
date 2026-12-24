@@ -53,7 +53,7 @@
     <string name="settings_accounts_title">Профили</string>
     <string name="settings_accounts_subtitle">Управление на вписаните профили</string>
     <string name="settings_appearance_title">Външен вид</string>
-    <string name="settings_appearance_subtitle">Персонализиране на изгледа и усещането на Flare</string>
+    <string name="settings_appearance_subtitle">Персонализиране на изгледа и усещането на kagari</string>
     <string name="settings_appearance_theme_group_title">Тема</string>
     <string name="settings_appearance_theme_group_subtitle">Цветове, размер на шрифта и форма на аватара</string>
     <string name="settings_appearance_layout_group_title">Оформление</string>
@@ -65,7 +65,7 @@
     <string name="settings_storage_title">Хранилище</string>
     <string name="settings_storage_subtitle">Управление на кеширани файлове, лог файлове и резервни копия</string>
     <string name="settings_about_title">Относно</string>
-    <string name="settings_about_subtitle">Научете повече за Flare</string>
+    <string name="settings_about_subtitle">Научете повече за kagari</string>
     <string name="settings_about_description">Клиент с отворен код, задвижван от AI, за децентрализирани социални платформи.</string>
     <string name="settings_about_source_code">Изходен код</string>
     <string name="settings_about_telegram">Телеграм</string>
@@ -94,7 +94,7 @@
     <string name="settings_ai_config_server_url_requirement">URL адресът трябва да завършва с наклонена черта и да поддържа съвместим v1/chat/completions API.</string>
     <string name="settings_ai_config_server_self_host_description">Използвайте официалната услуга или собствен съвместим сървър</string>
     <string name="settings_ai_config_type">Тип ИИ</string>
-    <string name="settings_ai_config_type_description">Изберете кой ИИ бекенд да използва Flare</string>
+    <string name="settings_ai_config_type_description">Изберете кой ИИ бекенд да използва kagari</string>
     <string name="settings_ai_config_type_select">Избор</string>
     <string name="settings_ai_config_type_on_device">ИИ на устройството</string>
     <string name="settings_ai_config_type_on_device_description">Изпълнение на поддържани ИИ модели локално на това устройство</string>
@@ -146,7 +146,7 @@
     <string name="settings_translation_ai_test_original">Примерен текст</string>
     <string name="settings_translation_ai_test_result">Преведен текст</string>
     <string name="settings_language_title">Език</string>
-    <string name="settings_language_description">Промяна на езика на приложението Flare</string>
+    <string name="settings_language_description">Промяна на езика на приложението kagari</string>
     <string name="settings_rss_management_title">Управление на абонаментите</string>
     <string name="settings_rss_management_description">Управление на абонаменти</string>
     <string name="settings_nostr_relays_manage">Nostr релета</string>
@@ -158,7 +158,7 @@
     <string name="login_expired">Сесията за вход изтече</string>
     <string name="login_expired_message">Докоснете за повторно вписване</string>
     <string name="login_expired_relogin">Повторно вписване</string>
-    <string name="service_select_welcome_title">Добре дошли във Flare</string>
+    <string name="service_select_welcome_title">Добре дошли във kagari</string>
     <string name="service_select_welcome_message">Въведете адрес на сървър, за да започнете.</string>
     <string name="mastodon_login_verify_message">Удостоверяване на вашите данни…</string>
     <string name="status_title">Публикация</string>
@@ -295,7 +295,7 @@
     <string name="settings_appearance_deck_mode">Режим \"Deck\"</string>
     <string name="settings_appearance_deck_mode_description">Използване на оформления тип \"Deck\" за поддържаните времеви линии</string>
     <string name="settings_appearance_in_app_browser">Браузър в приложението</string>
-    <string name="settings_appearance_in_app_browser_description">Отваряне на външни връзки вътре във Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Отваряне на външни връзки вътре във kagari</string>
     <string name="settings_appearance_full_width_post">Публикации с пълна ширина</string>
     <string name="settings_appearance_full_width_post_description">Позволяване на публикациите да заемат цялата налична ширина</string>
     <string name="settings_appearance_absolute_timestamp">Абсолютно времево клеймо</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Отваряне на връзки</string>
     <string name="settings_link_open_defaults_description">Изберете подразбирания за поддържани връзки по хост</string>
     <string name="settings_link_open_default_title">По подразбиране за връзки %1$s</string>
-    <string name="settings_link_open_default_description">Изберете как да се отварят поддържаните връзки, когато Flare може да ги обработи</string>
+    <string name="settings_link_open_default_description">Изберете как да се отварят поддържаните връзки, когато kagari може да ги обработи</string>
     <string name="settings_link_open_default_ask_every_time">Питай всеки път</string>
     <string name="fanbox_supported_title">Подкрепям</string>
     <string name="fanbox_recommended_creators_title">Препоръчани автори</string>
@@ -749,7 +749,7 @@
     <string name="settings_post_action_fixed_width">Фиксирана ширина на бутона</string>
     <string name="settings_post_action_fixed_width_description">Поддържане на постоянна ширина на бутоните за действия с броячи</string>
     <string name="settings_refresh_home_timeline_on_launch">Обновяване на началната хронология при стартиране</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Извличане на нови публикации при отваряне на Flare</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Извличане на нови публикации при отваряне на kagari</string>
     <string name="settings_translation_prefer_platform">Предпочитане на преводите от платформата</string>
     <string name="settings_translation_prefer_platform_description">Използване на предоставен от платформата превод, когато е наличен при автоматичен превод.</string>
     <string name="settings_translation_show_original_with_translation">Показване на оригинала с превода</string>
@@ -875,7 +875,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Поставете основния URL на API, например https://api.openai.com/v1. Агентът добавя избрания път на API.</string>
     <string name="plugin_extension_authorize_message">Да се разреши ли на тази добавка да действа от името на %1$s в следните сайтове?\n%2$s\n\nДобавката може да използва този акаунт, за да публикува, да следва хора или да извършва други действия с акаунта. Автоматичното изпълнение трябва да се включи отделно.</string>
     <string name="plugin_permission_account_http_origin">Авторизиран профил изисква заявки за %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Опитайте веднъж на ден, когато отворите или се върнете в Flare. Откарайте ръчно неуспешни или прекъснати задачи. Времева зона: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Опитайте веднъж на ден, когато отворите или се върнете в kagari. Откарайте ръчно неуспешни или прекъснати задачи. Времева зона: %1$s.</string>
     <string name="plugin_marketplace">Пазар</string>
     <string name="plugin_marketplace_empty">Все още няма налични плъгини</string>
     <string name="plugin_marketplace_failed">Не успяхме да заредим пазара</string>
@@ -926,7 +926,7 @@
     <string name="plugin_uninstall_confirm_message">Искате ли да изтриете %1$s и неговите акаунти, данни за вход и данни за акаунта от това устройство? Това влиза в сила незабавно.</string>
     <string name="plugin_confirm_install">Инсталирай</string>
     <string name="plugin_issues">Проблеми с плагина</string>
-    <string name="plugin_operation_failed">Операцията на плагина не успя. Опитайте отново или рестартирайте Flare.</string>
+    <string name="plugin_operation_failed">Операцията на плагина не успя. Опитайте отново или рестартирайте kagari.</string>
     <string name="plugin_issue_index_corrupt">Индексът на плагина е поврежден. Преизградете го, за да възстановите валидни пакети.</string>
     <string name="plugin_issue_files_missing">Файловете на плагина липсват или са променени.</string>
     <string name="plugin_issue_platform_conflict">Този плагин използва идентификатор на платформа, който вече е регистриран.</string>
@@ -971,7 +971,7 @@
     <string name="rss_detail_unavailable">Този материал не може да бъде зареден. Можете да отворите оригиналната страница.</string>
     <string name="plugin_extension_title">Задачи на плагина</string>
     <string name="plugin_extension_revoke">Премахване на достъпа на акаунта</string>
-    <string name="plugin_extension_foreground_notice">Задачите се изпълняват само докато използвате Flare.</string>
+    <string name="plugin_extension_foreground_notice">Задачите се изпълняват само докато използвате kagari.</string>
     <string name="plugin_extension_automatic">Изпълнявай автоматично всеки ден</string>
     <string name="plugin_extension_run">Изпълни сега</string>
     <string name="plugin_extension_history">История на изпълненията</string>

@@ -53,7 +53,7 @@
     <string name="settings_accounts_title">Comptes</string>
     <string name="settings_accounts_subtitle">Gestiona els comptes iniciats</string>
     <string name="settings_appearance_title">Aparença</string>
-    <string name="settings_appearance_subtitle">Personalitza l\'aspecte de Flare</string>
+    <string name="settings_appearance_subtitle">Personalitza l\'aspecte de kagari</string>
     <string name="settings_appearance_theme_group_title">Tema</string>
     <string name="settings_appearance_theme_group_subtitle">Colors, mida de font i forma de l\'avatar</string>
     <string name="settings_appearance_layout_group_title">Disseny</string>
@@ -65,7 +65,7 @@
     <string name="settings_storage_title">Emmagatzematge</string>
     <string name="settings_storage_subtitle">Gestiona els fitxers a la memòria cau, els registres i les còpies de seguretat</string>
     <string name="settings_about_title">Sobre l\'aplicació</string>
-    <string name="settings_about_subtitle">Més informació sobre Flare</string>
+    <string name="settings_about_subtitle">Més informació sobre kagari</string>
     <string name="settings_about_description">Un client de codi obert i impulsat per IA per a plataformes socials descentralitzades.</string>
     <string name="settings_about_source_code">Codi font</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -94,7 +94,7 @@
     <string name="settings_ai_config_server_url_requirement">L\'URL ha d\'acabar amb una barra inclinada i admetre una API v1/chat/completions compatible.</string>
     <string name="settings_ai_config_server_self_host_description">Utilitza el servei oficial o el teu propi servidor compatible</string>
     <string name="settings_ai_config_type">Tipus d\'IA</string>
-    <string name="settings_ai_config_type_description">Tria quin motor d\'IA utilitza Flare</string>
+    <string name="settings_ai_config_type_description">Tria quin motor d\'IA utilitza kagari</string>
     <string name="settings_ai_config_type_select">Selecciona</string>
     <string name="settings_ai_config_type_on_device">IA al dispositiu</string>
     <string name="settings_ai_config_type_on_device_description">Executa models d\'IA compatibles localment en aquest dispositiu</string>
@@ -142,7 +142,7 @@
     <string name="settings_translation_ai_test_original">Text de mostra</string>
     <string name="settings_translation_ai_test_result">Text traduït</string>
     <string name="settings_language_title">Idioma</string>
-    <string name="settings_language_description">Canvia l\'idioma de l\'aplicació Flare</string>
+    <string name="settings_language_description">Canvia l\'idioma de l\'aplicació kagari</string>
     <string name="settings_rss_management_title">Gestió de subscripcions</string>
     <string name="settings_rss_management_description">Gestiona les subscripcions</string>
     <string name="settings_nostr_relays_manage">Repetidors Nostr (relays)</string>
@@ -154,7 +154,7 @@
     <string name="login_expired">La sessió ha caducat</string>
     <string name="login_expired_message">Toca per tornar a iniciar la sessió</string>
     <string name="login_expired_relogin">Torna a iniciar la sessió</string>
-    <string name="service_select_welcome_title">Benvingut/da a Flare</string>
+    <string name="service_select_welcome_title">Benvingut/da a kagari</string>
     <string name="service_select_welcome_message">Introduïu un servidor per començar.</string>
     <string name="mastodon_login_verify_message">S\'estan verificant les teves credencials…</string>
     <string name="status_title">Publicació</string>
@@ -291,7 +291,7 @@
     <string name="settings_appearance_deck_mode">Mode de baralla (Deck)</string>
     <string name="settings_appearance_deck_mode_description">Utilitza un disseny de baralla per a les línies de temps compatibles</string>
     <string name="settings_appearance_in_app_browser">Navegador intern</string>
-    <string name="settings_appearance_in_app_browser_description">Obre enllaços externs dins de Flare</string>
+    <string name="settings_appearance_in_app_browser_description">Obre enllaços externs dins de kagari</string>
     <string name="settings_appearance_full_width_post">Publicacions d\'amplada completa</string>
     <string name="settings_appearance_full_width_post_description">Permet que les publicacions ocupin tota l\'amplada disponible</string>
     <string name="settings_appearance_absolute_timestamp">Marca de temps absoluta</string>
@@ -671,7 +671,7 @@
     <string name="settings_link_open_defaults_title">Obertura d\'enllaços</string>
     <string name="settings_link_open_defaults_description">Tria valors per defecte dels enllaços compatibles per amfitrió</string>
     <string name="settings_link_open_default_title">Valor per defecte per als enllaços %1$s</string>
-    <string name="settings_link_open_default_description">Tria com s\'obren els enllaços compatibles quan Flare els pot gestionar</string>
+    <string name="settings_link_open_default_description">Tria com s\'obren els enllaços compatibles quan kagari els pot gestionar</string>
     <string name="settings_link_open_default_ask_every_time">Pregunta-ho sempre</string>
     <string name="fanbox_supported_title">Donant suport</string>
     <string name="fanbox_recommended_creators_title">Creadors recomanats</string>
@@ -749,7 +749,7 @@
     <string name="settings_post_action_fixed_width">Amplada fixa dels botons</string>
     <string name="settings_post_action_fixed_width_description">Mantén una amplada uniforme per als botons d\'acció amb comptadors</string>
     <string name="settings_refresh_home_timeline_on_launch">Actualitza la cronologia d\'inici en iniciar</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Obtén publicacions noves quan s\'obre Flare</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">Obtén publicacions noves quan s\'obre kagari</string>
     <string name="settings_translation_prefer_platform">Prefereix les traduccions de la plataforma</string>
     <string name="settings_translation_prefer_platform_description">Utilitza una traducció proporcionada per la plataforma quan n\'hi hagi una disponible durant la traducció automàtica.</string>
     <string name="settings_translation_show_original_with_translation">Mostra l\'original amb la traducció</string>
@@ -875,7 +875,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">Introduïu l\'URL base de l\'API, com https://api.openai.com/v1. L\'Agent afegeix el camí API seleccionat.</string>
     <string name="plugin_extension_authorize_message">Voleu permetre que aquest connector actuï com a %1$s als llocs web següents?\n%2$s\n\nEl connector pot fer servir aquest compte per publicar, seguir persones o fer altres accions amb el compte. L’execució automàtica s’ha d’activar per separat.</string>
     <string name="plugin_permission_account_http_origin">Sol·licituds de compte autenticat per a %1$s: %2$s</string>
-    <string name="plugin_extension_automatic_description">Intenteu una vegada cada dia quan obriu o torneu a Flare. Reintenteu manualment les tasques fallides o interrompudes. Zona horària: %1$s.</string>
+    <string name="plugin_extension_automatic_description">Intenteu una vegada cada dia quan obriu o torneu a kagari. Reintenteu manualment les tasques fallides o interrompudes. Zona horària: %1$s.</string>
     <string name="plugin_marketplace">Catàleg de connectors</string>
     <string name="plugin_marketplace_empty">Encara no hi ha cap connector disponible</string>
     <string name="plugin_marketplace_failed">No s\'ha pogut carregar el mercat</string>
@@ -926,7 +926,7 @@
     <string name="plugin_uninstall_confirm_message">Voleu suprimir %1$s i els comptes associats, les credencials i les dades d’aquests comptes del dispositiu? La supressió és immediata.</string>
     <string name="plugin_confirm_install">Instalar</string>
     <string name="plugin_issues">Problemes del plugin</string>
-    <string name="plugin_operation_failed">L\'operació del plugin ha fallat. Intenta de nou o reinicia Flare.</string>
+    <string name="plugin_operation_failed">L\'operació del plugin ha fallat. Intenta de nou o reinicia kagari.</string>
     <string name="plugin_issue_index_corrupt">El format de credencials ha canviat. Les comptes existents poden necessitar iniciar sessió de nou, fins i tot després de tornar a la versió instal·lada.</string>
     <string name="plugin_issue_files_missing">Els fitxers del plugin falten o han canviat.</string>
     <string name="plugin_issue_platform_conflict">No s\'ha pogut carregar aquesta plataforma de plugin.</string>
@@ -973,7 +973,7 @@
     <string name="settings_accounts_remove_failed">No s\'ha pogut eliminar aquest compte. Si us plau, intenteu de nou.</string>
     <string name="search_unavailable">La cerca no està disponible per a aquest compte</string>
     <string name="plugin_extension_revoke">Eliminar accés al compte</string>
-    <string name="plugin_extension_foreground_notice">Les tasques s\'executen només mentre utilitzes Flare.</string>
+    <string name="plugin_extension_foreground_notice">Les tasques s\'executen només mentre utilitzes kagari.</string>
     <string name="plugin_extension_automatic">Executar automàticament cada dia</string>
     <string name="plugin_extension_run">Executar ara</string>
     <string name="plugin_extension_history">Historial d\'execució</string>

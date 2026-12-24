@@ -52,7 +52,7 @@
     <string name="settings_accounts_title">계정</string>
     <string name="settings_accounts_subtitle">로그인된 계정 관리</string>
     <string name="settings_appearance_title">모양</string>
-    <string name="settings_appearance_subtitle">Flare의 디자인 사용자 정의</string>
+    <string name="settings_appearance_subtitle">kagari의 디자인 사용자 정의</string>
     <string name="settings_appearance_theme_group_title">테마</string>
     <string name="settings_appearance_theme_group_subtitle">색상, 글꼴 크기 및 아바타 모양</string>
     <string name="settings_appearance_layout_group_title">레이아웃</string>
@@ -64,7 +64,7 @@
     <string name="settings_storage_title">저장공간</string>
     <string name="settings_storage_subtitle">캐시된 파일, 로그 및 백업 관리</string>
     <string name="settings_about_title">정보</string>
-    <string name="settings_about_subtitle">Flare에 대해 자세히 알아보기</string>
+    <string name="settings_about_subtitle">kagari에 대해 자세히 알아보기</string>
     <string name="settings_about_description">탈중앙화 소셜 플랫폼을 위한 오픈 소스 AI 기반 클라이언트입니다.</string>
     <string name="settings_about_source_code">소스 코드</string>
     <string name="settings_about_telegram">텔레그램</string>
@@ -92,7 +92,7 @@
     <string name="settings_ai_config_server_url_requirement">URL은 후행 슬래시(/)로 끝나야 하며 호환되는 v1/chat/completions API를 지원해야 합니다.</string>
     <string name="settings_ai_config_server_self_host_description">공식 서비스 또는 자체 호환 서버 사용</string>
     <string name="settings_ai_config_type">AI 유형</string>
-    <string name="settings_ai_config_type_description">Flare가 사용할 AI 백엔드 선택</string>
+    <string name="settings_ai_config_type_description">kagari가 사용할 AI 백엔드 선택</string>
     <string name="settings_ai_config_type_select">선택</string>
     <string name="settings_ai_config_type_on_device">온디바이스 AI</string>
     <string name="settings_ai_config_type_on_device_description">이 기기에서 로컬로 지원되는 AI 모델 실행</string>
@@ -143,7 +143,7 @@
     <string name="settings_translation_ai_test_original">샘플 텍스트</string>
     <string name="settings_translation_ai_test_result">번역된 텍스트</string>
     <string name="settings_language_title">언어</string>
-    <string name="settings_language_description">Flare 앱 언어 변경</string>
+    <string name="settings_language_description">kagari 앱 언어 변경</string>
     <string name="settings_rss_management_title">구독 관리</string>
     <string name="settings_rss_management_description">구독을 관리합니다</string>
     <string name="settings_nostr_relays_manage">Nostr 릴레이</string>
@@ -155,7 +155,7 @@
     <string name="login_expired">로그인 세션 만료</string>
     <string name="login_expired_message">다시 로그인하려면 탭하세요</string>
     <string name="login_expired_relogin">다시 로그인</string>
-    <string name="service_select_welcome_title">Flare에 오신 것을 환영합니다</string>
+    <string name="service_select_welcome_title">kagari에 오신 것을 환영합니다</string>
     <string name="service_select_welcome_message">시작하려면 서버를 입력해 주세요.</string>
     <string name="mastodon_login_verify_message">자격 증명 확인 중…</string>
     <string name="status_title">게시물</string>
@@ -292,7 +292,7 @@
     <string name="settings_appearance_deck_mode">덱 모드</string>
     <string name="settings_appearance_deck_mode_description">지원되는 타임라인에 덱 레이아웃 사용</string>
     <string name="settings_appearance_in_app_browser">인앱 브라우저</string>
-    <string name="settings_appearance_in_app_browser_description">Flare 내에서 외부 링크 열기</string>
+    <string name="settings_appearance_in_app_browser_description">kagari 내에서 외부 링크 열기</string>
     <string name="settings_appearance_full_width_post">전체 너비 게시물</string>
     <string name="settings_appearance_full_width_post_description">게시물이 사용 가능한 전체 너비를 차지하도록 허용</string>
     <string name="settings_appearance_absolute_timestamp">절대 타임스탬프</string>
@@ -670,7 +670,7 @@
     <string name="settings_link_open_defaults_title">링크 열기</string>
     <string name="settings_link_open_defaults_description">호스트별 지원 링크 기본값 선택</string>
     <string name="settings_link_open_default_title">%1$s 링크 기본값</string>
-    <string name="settings_link_open_default_description">Flare가 처리할 수 있는 지원 링크를 여는 방법을 선택하세요</string>
+    <string name="settings_link_open_default_description">kagari가 처리할 수 있는 지원 링크를 여는 방법을 선택하세요</string>
     <string name="settings_link_open_default_ask_every_time">항상 묻기</string>
     <string name="fanbox_supported_title">지원 중</string>
     <string name="fanbox_recommended_creators_title">추천 크리에이터</string>
@@ -748,7 +748,7 @@
     <string name="settings_post_action_fixed_width">고정 버튼 너비</string>
     <string name="settings_post_action_fixed_width_description">개수가 표시된 작업 버튼의 너비를 일정하게 유지</string>
     <string name="settings_refresh_home_timeline_on_launch">시작할 때 홈 타임라인 새로 고침</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">Flare가 열릴 때 새 게시물 가져오기</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">kagari가 열릴 때 새 게시물 가져오기</string>
     <string name="settings_translation_prefer_platform">플랫폼 번역 우선</string>
     <string name="settings_translation_prefer_platform_description">자동 번역 중 플랫폼에서 제공하는 번역이 있으면 사용합니다.</string>
     <string name="settings_translation_show_original_with_translation">번역과 함께 원문 표시</string>
@@ -863,7 +863,7 @@
     <string name="settings_ai_config_agent_server_url_requirement">API 기본 URL을 https://api.openai.com/v1와 같이 입력하십시오. 에이전트가 선택한 API 경로를 추가합니다.</string>
     <string name="plugin_extension_authorize_message">이 플러그인이 다음 웹사이트에서 %1$s로 활동하도록 허용합니다:\n%2$s\n\n 이 플러그인은 이 계정을 사용하여 게시, 팔로우 또는 기타 계정 변경을 수행할 수 있습니다. 자동 실행은 별도로 켜야 합니다.</string>
     <string name="plugin_permission_account_http_origin">%1$s에 대한 인증된 계정 요청: %2$s</string>
-    <string name="plugin_extension_automatic_description">Flare를 열거나 다시 방문할 때 하루에 한 번 시도해 주십시오. 실패했거나 중단된 작업은 수동으로 다시 시도하십시오. 시간대: %1$s.</string>
+    <string name="plugin_extension_automatic_description">kagari를 열거나 다시 방문할 때 하루에 한 번 시도해 주십시오. 실패했거나 중단된 작업은 수동으로 다시 시도하십시오. 시간대: %1$s.</string>
     <string name="plugin_marketplace">마켓플레이스</string>
     <string name="plugin_marketplace_empty">아직 사용 가능한 플러그인이 없습니다</string>
     <string name="plugin_marketplace_failed">마켓플레이스를 로드할 수 없습니다</string>
@@ -924,7 +924,7 @@
     <string name="plugin_uninstall_confirm_message">이 장치에서 %1$s 및 해당 계정, 자격 증명 및 계정 데이터를 삭제하시겠습니까? 이는 즉시 적용됩니다.</string>
     <string name="plugin_confirm_install">설치</string>
     <string name="plugin_issues">플러그인 문제</string>
-    <string name="plugin_operation_failed">플러그인 작업에 실패했습니다. 다시 시도하거나 Flare를 다시 시작하십시오.</string>
+    <string name="plugin_operation_failed">플러그인 작업에 실패했습니다. 다시 시도하거나 kagari를 다시 시작하십시오.</string>
     <string name="plugin_issue_index_corrupt">플러그인 인덱스가 손상되었습니다. 유효한 패키지를 복구하려면 다시 빌드하십시오.</string>
     <string name="plugin_issue_files_missing">플러그인 파일이 누락되었거나 변경되었습니다.</string>
     <string name="plugin_issue_platform_conflict">이 플러그인은 이미 등록된 플랫폼 ID를 사용합니다.</string>
@@ -970,7 +970,7 @@
     <string name="rss_detail_unavailable">이 기사를 로드할 수 없습니다. 원본 페이지를 열 수 있습니다.</string>
     <string name="plugin_extension_title">플러그인 작업</string>
     <string name="plugin_extension_revoke">계정 액세스 제거</string>
-    <string name="plugin_extension_foreground_notice">Flare를 사용하는 동안에만 작업이 실행됩니다.</string>
+    <string name="plugin_extension_foreground_notice">kagari를 사용하는 동안에만 작업이 실행됩니다.</string>
     <string name="plugin_extension_automatic">매일 자동으로 실행</string>
     <string name="plugin_extension_run">지금 실행</string>
     <string name="plugin_extension_history">실행 기록</string>

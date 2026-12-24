@@ -69,7 +69,7 @@
     <string name="mastodon_visibility_private_description">Samo pratioci mogu videti ovu objavu</string>
     <string name="mastodon_visibility_direct_description">Samo pomenuti korisnici mogu videti ovu objavu</string>
     <string name="settings_notifications_title">Obaveštenja</string>
-    <string name="settings_notifications_subtitle">Prilagodite kako vas Flare obaveštava</string>
+    <string name="settings_notifications_subtitle">Prilagodite kako vas kagari obaveštava</string>
     <string name="status_loadmore_end">Nema više objava</string>
     <string name="status_loadmore_error">Greška pri učitavanju objava</string>
     <string name="status_loadmore_error_retry">Pokušaj ponovo</string>
@@ -350,9 +350,9 @@
     <string name="mastodon_trending_statuses">Popularne objave</string>
     <string name="mastodon_federated_timeline">Federisana vremenska linija</string>
     <string name="mastodon_local_timeline">Lokalna vremenska linija</string>
-    <string name="service_select_welcome_title">Dobrodošli u Flare</string>
+    <string name="service_select_welcome_title">Dobrodošli u kagari</string>
     <string name="service_select_welcome_message">Unesite server da biste počeli.</string>
-    <string name="service_select_welcome_hint">Flare podržava Mastodon, Misskey, Bluesky, Nostr i X.</string>
+    <string name="service_select_welcome_hint">kagari podržava Mastodon, Misskey, Bluesky, Nostr i X.</string>
     <string name="service_select_welcome_list_hint">Ili izaberite neki od ovih servera</string>
     <string name="bluesky_login_username_hint">Korisničko ime</string>
     <string name="bluesky_login_password_hint">Lozinka</string>
@@ -379,7 +379,7 @@
     <string name="service_select_instance_input_placeholder">URL instance</string>
     <string name="service_select_next_button">Dalje</string>
     <string name="service_select_empty_message">Instanci nisu pronađene</string>
-    <string name="service_select_compatibility_warning">Ovaj server koristi %1$s, Flare će raditi u režimu kompatibilnosti. Neke funkcije možda neće raditi ispravno.</string>
+    <string name="service_select_compatibility_warning">Ovaj server koristi %1$s, kagari će raditi u režimu kompatibilnosti. Neke funkcije možda neće raditi ispravno.</string>
     <string name="login_agreement">Prijavljivanjem prihvatate %1$s.</string>
     <string name="eula_privacy_policy">EULA i Politiku privatnosti</string>
     <string name="home_tab_home_title">Početna</string>

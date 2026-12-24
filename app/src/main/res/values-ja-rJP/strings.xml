@@ -81,7 +81,7 @@
     <string name="settings_accounts_title">アカウント</string>
     <string name="settings_accounts_subtitle">ログイン済みのアカウントを管理</string>
     <string name="settings_appearance_title">外観</string>
-    <string name="settings_appearance_subtitle">Flare の見た目をカスタマイズ</string>
+    <string name="settings_appearance_subtitle">kagari の見た目をカスタマイズ</string>
     <string name="settings_appearance_theme_group_title">テーマ</string>
     <string name="settings_appearance_theme_group_subtitle">色、フォントサイズ、アイコンの形</string>
     <string name="settings_appearance_layout_group_title">レイアウト</string>
@@ -93,7 +93,7 @@
     <string name="settings_storage_title">ストレージ</string>
     <string name="settings_storage_subtitle">キャッシュ、ログ、バックアップの管理</string>
     <string name="settings_about_title">このアプリについて</string>
-    <string name="settings_about_subtitle">Flare について詳しく知る</string>
+    <string name="settings_about_subtitle">kagari について詳しく知る</string>
     <string name="settings_about_description">分散型SNSプラットフォーム向けのオープンソースAI搭載クライアントです。</string>
     <string name="settings_about_source_code">ソースコード</string>
     <string name="settings_about_telegram">Telegram</string>
@@ -122,7 +122,7 @@
     <string name="settings_ai_config_server_url_requirement">URL は末尾をスラッシュにし、互換性のある v1/chat/completions API をサポートしている必要があります。</string>
     <string name="settings_ai_config_server_self_host_description">公式サービスまたは互換性のある独自のサーバーを使用する</string>
     <string name="settings_ai_config_type">AI の種類</string>
-    <string name="settings_ai_config_type_description">Flare が使用する AI バックエンドを選択</string>
+    <string name="settings_ai_config_type_description">kagari が使用する AI バックエンドを選択</string>
     <string name="settings_ai_config_type_select">選択</string>
     <string name="settings_ai_config_type_on_device">デバイス上の AI</string>
     <string name="settings_ai_config_type_on_device_description">このデバイス上でサポートされている AI モデルをローカルで実行する</string>
@@ -178,7 +178,7 @@
     <string name="settings_translation_ai_test_original">サンプルテキスト</string>
     <string name="settings_translation_ai_test_result">翻訳後のテキスト</string>
     <string name="settings_language_title">言語</string>
-    <string name="settings_language_description">Flare のアプリ言語を変更</string>
+    <string name="settings_language_description">kagari のアプリ言語を変更</string>
     <string name="settings_rss_management_title">購読管理</string>
     <string name="settings_rss_management_description">購読を管理する</string>
     <string name="settings_nostr_relays_manage">Nostr リレー</string>
@@ -190,7 +190,7 @@
     <string name="login_expired">ログインセッションの期限切れ</string>
     <string name="login_expired_message">タップして再度ログイン</string>
     <string name="login_expired_relogin">再度ログイン</string>
-    <string name="service_select_welcome_title">Flare へようこそ</string>
+    <string name="service_select_welcome_title">kagari へようこそ</string>
     <string name="service_select_welcome_message">サーバーのアドレスを入力して始めましょう。</string>
     <string name="mastodon_login_verify_message">認証情報を確認中…</string>
     <string name="status_title">投稿</string>
@@ -329,7 +329,7 @@
     <string name="settings_appearance_deck_mode">デッキモード</string>
     <string name="settings_appearance_deck_mode_description">サポートされているタイムラインでデッキレイアウトを使用する</string>
     <string name="settings_appearance_in_app_browser">アプリ内ブラウザ</string>
-    <string name="settings_appearance_in_app_browser_description">Flare 内で外部リンクを開く</string>
+    <string name="settings_appearance_in_app_browser_description">kagari 内で外部リンクを開く</string>
     <string name="settings_appearance_full_width_post">全幅投稿</string>
     <string name="settings_appearance_full_width_post_description">投稿を全幅で表示できるようにする</string>
     <string name="settings_appearance_absolute_timestamp">絶対タイムスタンプ</string>
@@ -675,7 +675,7 @@
     <string name="settings_link_open_defaults_title">リンクの開き方</string>
     <string name="settings_link_open_defaults_description">対応リンクの既定動作をホストごとに選択</string>
     <string name="settings_link_open_default_title">%1$s リンクの既定</string>
-    <string name="settings_link_open_default_description">Flare が処理できる対応リンクをどのように開くかを選択</string>
+    <string name="settings_link_open_default_description">kagari が処理できる対応リンクをどのように開くかを選択</string>
     <string name="settings_link_open_default_ask_every_time">毎回確認</string>
     <string name="fanbox_supported_title">支援中</string>
     <string name="fanbox_recommended_creators_title">おすすめクリエイター</string>
@@ -751,7 +751,7 @@
     <string name="settings_post_action_fixed_width">固定ボタンの幅</string>
     <string name="settings_post_action_fixed_width_description">アクションボタンの幅を一定に保ちます</string>
     <string name="settings_refresh_home_timeline_on_launch">起動時にホームタイムラインを更新</string>
-    <string name="settings_refresh_home_timeline_on_launch_description">フレアが開いたときに新しい投稿を取得</string>
+    <string name="settings_refresh_home_timeline_on_launch_description">kagari を開いたときに新しい投稿を取得</string>
     <string name="settings_translation_prefer_platform">プラットフォームの翻訳を優先する</string>
     <string name="settings_translation_prefer_platform_description">自動翻訳時にプラットフォーム提供の翻訳を使用します。</string>
     <string name="settings_translation_show_original_with_translation">翻訳済みのオリジナルを表示</string>
@@ -875,7 +875,7 @@
     <string name="plugin_extension_counts">成功 %1$d 件・スキップ %2$d 件・失敗 %3$d 件</string>
     <string name="plugin_permission_account_http_origin">%1$s のアカウントで認証済みのリクエストを %2$s に送信する</string>
     <string name="plugin_extension_revoke_message">このプラグインは今後 %1$s を使用できなくなります。このアカウントの自動タスクも無効になります。</string>
-    <string name="plugin_extension_automatic_description">Flare を開くかアプリに戻ったときに、1 日に 1 回だけ実行を試みます。失敗または中断したタスクは手動で再実行してください。タイムゾーン：%1$s。</string>
+    <string name="plugin_extension_automatic_description">kagari を開くかアプリに戻ったときに、1 日に 1 回だけ実行を試みます。失敗または中断したタスクは手動で再実行してください。タイムゾーン：%1$s。</string>
     <string name="plugin_marketplace">マーケットプレイス</string>
     <string name="plugin_marketplace_empty">利用可能なプラグインはありません</string>
     <string name="plugin_marketplace_failed">マーケットプレイスを読み込めません</string>
@@ -931,7 +931,7 @@
     <string name="plugin_uninstall_confirm_title">プラグインをアンインストールしますか？</string>
     <string name="plugin_confirm_install">インストール</string>
     <string name="plugin_issues">プラグインの問題</string>
-    <string name="plugin_operation_failed">プラグインの操作に失敗しました。再試行するか、Flareを再起動してください。</string>
+    <string name="plugin_operation_failed">プラグインの操作に失敗しました。再試行するか、kagariを再起動してください。</string>
     <string name="plugin_issue_index_corrupt">プラグインインデックスが破損しています。有効なパッケージを復元するために再構築してください。</string>
     <string name="plugin_issue_files_missing">プラグインファイルが見つからないか、変更されました。</string>
     <string name="plugin_issue_platform_conflict">このプラグインは既に登録されているプラットフォームIDを使用しています。</string>
@@ -985,7 +985,7 @@
     <string name="rss_open_mode_unknown">開くモードを推奨できませんでした。選択できます。</string>
     <string name="rss_detail_unavailable">この記事を読み込めませんでした。元のページを開くことができます。</string>
     <string name="search_unavailable">このアカウントでは検索が利用できません</string>
-    <string name="plugin_extension_foreground_notice">タスクは Flare を使用している間のみ実行されます。</string>
+    <string name="plugin_extension_foreground_notice">タスクは kagari を使用している間のみ実行されます。</string>
     <string name="plugin_extension_user_action_required">ご注意が必要です。自動実行はオフになっています</string>
     <string name="plugin_extension_skipped">スキップ</string>
     <string name="settings_appearance_limit_single_media_height">単一メディアの高さを制限</string>
