@@ -128,26 +128,34 @@ internal suspend fun CacheDatabase.kagariRewriteCachedPosts(
     needle: String,
     transform: (UiTimelineV2.Post) -> UiTimelineV2.Post,
 ) {
-    val changed =
+    connect {
         statusDao()
             .kagariGetContaining(accountType, needle.encodeToByteArray())
-            .mapNotNull { status ->
-                val post = status.content as? UiTimelineV2.Post ?: return@mapNotNull null
+            .forEach { status ->
+                val post = status.content as? UiTimelineV2.Post ?: return@forEach
                 val next = transform(post)
-                if (next == post) null else status.statusKey to next
+                if (next != post) {
+                    statusDao().update(
+                        statusKey = status.statusKey,
+                        accountType = accountType,
+                        content = next,
+                        renderHash = next.renderHash,
+                        text = next.searchText,
+                    )
+                }
             }
-    if (changed.isEmpty()) return
-    connect {
-        changed.forEach { (statusKey, next) ->
-            statusDao().update(
-                statusKey = statusKey,
-                accountType = accountType,
-                content = next,
-                renderHash = next.renderHash,
-                text = next.searchText,
-            )
-        }
     }
+}
+
+internal fun kagariPinMenuNeedle(item: ActionMenu.Item): String? {
+    val url = (item.clickEvent as? ClickEvent.Deeplink)?.url ?: return null
+    val hex =
+        KagariPinPostRoute
+            .serializer()
+            .descriptor.serialName
+            .encodeToByteArray()
+            .joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+    return listOf(hex, hex.uppercase()).firstOrNull { it in url }
 }
 
 @HiddenFromObjC
@@ -162,7 +170,8 @@ public class KagariCachedMenus(
     ) {
         val dbAccountType = accountType as? DbAccountType ?: return
         val accountKey = (accountType as? AccountType.Specific)?.accountKey ?: return
-        database.kagariRewriteCachedPosts(dbAccountType, needle = accountKey.id) { post ->
+        val needle = kagariPinMenuNeedle(kagariPinPostItem(statusKey, accountType, pin = pinned)) ?: accountKey.id
+        database.kagariRewriteCachedPosts(dbAccountType, needle = needle) { post ->
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
         }
         database.connect {

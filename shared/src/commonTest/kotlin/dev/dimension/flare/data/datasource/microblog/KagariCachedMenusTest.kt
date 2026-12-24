@@ -5,6 +5,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 class KagariCachedMenusTest {
     private val accountKey = MicroBlogKey("me", "bsky.social")
@@ -24,6 +25,12 @@ class KagariCachedMenusTest {
             ),
             ActionMenu.Divider,
         )
+
+    @Test
+    fun thePinMenuLinkCarriesTheRouteName() {
+        assertNotNull(kagariPinMenuNeedle(kagariPinPostItem(first, accountType, pin = true)))
+        assertNotNull(kagariPinMenuNeedle(kagariPinPostItem(second, accountType, pin = false)))
+    }
 
     @Test
     fun pinningAPostTurnsItsItemIntoUnpin() {
