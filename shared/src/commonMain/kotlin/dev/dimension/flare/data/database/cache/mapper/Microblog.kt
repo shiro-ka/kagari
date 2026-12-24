@@ -203,12 +203,18 @@ private suspend fun loadChangedStatuses(
             .chunked(SQL_IN_BATCH_SIZE)
             .flatMap { database.statusDao().getVersions(it) }
             .associateBy { it.id }
+    val keepFull =
+        quotedOnlyIds
+            .filter { it in existingById }
+            .chunked(SQL_IN_BATCH_SIZE)
+            .flatMap { database.statusDao().kagariShownOutsideQuotes(it) }
+            .toSet()
     return DbChanges(
         inserted = incoming.filter { it.id !in existingById },
         updated =
             incoming.filter { status ->
                 val existing = existingById[status.id] ?: return@filter false
-                if (status.id in quotedOnlyIds) return@filter false
+                if (status.id in keepFull) return@filter false
                 existing.contentFingerprint != status.contentFingerprint ||
                     existing.renderHash != status.renderHash
             },

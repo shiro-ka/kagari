@@ -70,6 +70,17 @@ internal interface StatusDao {
     suspend fun getVersions(ids: List<String>): List<DbStatusVersion>
 
     @Query(
+        "SELECT id FROM DbStatus WHERE id IN (:ids) AND (" +
+            "EXISTS (SELECT 1 FROM DbPagingTimeline WHERE DbPagingTimeline.statusId = DbStatus.id) OR " +
+            "EXISTS (SELECT 1 FROM status_reference WHERE status_reference.referenceStatusId = DbStatus.id " +
+            "AND status_reference.referenceType != 'Quote') OR " +
+            "EXISTS (SELECT 1 FROM timeline_item_presentation_reference " +
+            "WHERE timeline_item_presentation_reference.referenceStatusId = DbStatus.id " +
+            "AND timeline_item_presentation_reference.presentationType != 'Quote'))",
+    )
+    suspend fun kagariShownOutsideQuotes(ids: List<String>): List<String>
+
+    @Query(
         "UPDATE DbStatus SET content = :content, contentFingerprint = :contentFingerprint, " +
             "renderHash = :renderHash, text = :text " +
             "WHERE statusKey = :statusKey AND accountType = :accountType",

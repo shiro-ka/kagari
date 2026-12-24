@@ -368,6 +368,46 @@ class MicroblogTest : RobolectricTest() {
         }
 
     @Test
+    fun aPostCachedOnlyAsAQuoteFollowsLaterQuotes() =
+        runTest {
+            val accountKey = MicroBlogKey(id = "account", host = "test.com")
+            val quotedUser = createUser(MicroBlogKey(id = "quoted-user-3", host = "test.com"), "Quoted User")
+            val quotingUser = createUser(MicroBlogKey(id = "quoting-user-3", host = "test.com"), "Quoting User")
+            val quotedKey = MicroBlogKey(id = "quoted-edited", host = "test.com")
+
+            suspend fun saveQuote(
+                quotingId: String,
+                text: String,
+            ) = saveToDatabase(
+                db,
+                listOf(
+                    TimelinePagingMapper.toDb(
+                        timelinePostItem(
+                            post =
+                                createPost(
+                                    accountKey = accountKey,
+                                    user = quotingUser,
+                                    statusKey = MicroBlogKey(id = quotingId, host = "test.com"),
+                                    text = "quoting",
+                                ),
+                            quotes =
+                                listOf(
+                                    createPost(accountKey = accountKey, user = quotedUser, statusKey = quotedKey, text = text),
+                                ),
+                        ),
+                        pagingKey = "home",
+                    ),
+                ),
+            )
+
+            saveQuote("quoting-3", "before edit")
+            saveQuote("quoting-4", "after edit")
+
+            val saved = requireNotNull(db.statusDao().get(quotedKey, AccountType.Specific(accountKey)).first()?.text)
+            assertTrue(saved.contains("after edit"))
+        }
+
+    @Test
     fun toUiResolvesQuoteNestedInsideParentReference() =
         runTest {
             val accountKey = MicroBlogKey(id = "account", host = "test.com")
