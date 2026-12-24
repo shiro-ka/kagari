@@ -16,6 +16,7 @@
         type UiInstance,
     } from "@flare/web-presenters/loginServiceSelect.svelte";
     import { createAccountsPresenter } from "@flare/web-presenters/accounts.svelte";
+    import { createKagariReloginMethodPresenter } from "@flare/web-presenters/kagariReloginMethod.svelte";
 
     type LoginMethodType =
         | "OAuth"
@@ -41,6 +42,11 @@
     );
 
     const accountsPresenter = createAccountsPresenter();
+    const reloginMethod = createKagariReloginMethodPresenter(
+        requestedHost,
+        requestedAccountId ?? "",
+    );
+    let reloginMethodApplied = false;
     let instanceInput = $state("");
     let selectedMethod = $state<LoginMethodType | null>(null);
     let reloginHost = $state<string | null>(null);
@@ -59,6 +65,15 @@
         untrack(() => {
             setInput(requestedHost);
             selectedMethod = requestedMethod ?? null;
+        });
+    });
+
+    $effect(() => {
+        const method = supportedMethods.find((item) => item === reloginMethod.method);
+        if (reloginMethodApplied || requestedMethod || reloginHost === null || !method) return;
+        reloginMethodApplied = true;
+        untrack(() => {
+            selectedMethod = method;
         });
     });
 

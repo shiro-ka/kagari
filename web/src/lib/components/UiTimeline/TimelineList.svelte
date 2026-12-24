@@ -31,11 +31,7 @@
 	} = $props();
 
 	function reloginHref(relogin: KagariRelogin): string {
-		const params = new URLSearchParams({ host: relogin.host });
-		if (relogin.platformId === 'Bluesky') {
-			params.set('method', 'OAuth');
-			params.set('account', relogin.id);
-		}
+		const params = new URLSearchParams({ host: relogin.host, account: relogin.id });
 		return appHref(`/login?${params.toString()}`);
 	}
 

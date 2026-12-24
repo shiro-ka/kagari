@@ -319,7 +319,11 @@ public fun ReloginScreenContent(
     }
     val methods = state.methods
     if (methods.isEmpty()) return
-    var selectedMethod by remember(target) { mutableStateOf(methods.first().type) }
+    var selectedMethod by remember(target, state.reloginMethod) {
+        mutableStateOf(
+            state.reloginMethod?.takeIf { method -> methods.any { it.type == method } } ?: methods.first().type,
+        )
+    }
     val selectedSpec = methods.firstOrNull { it.type == selectedMethod } ?: methods.first()
     val handler =
         remember(target, selectedMethod) {

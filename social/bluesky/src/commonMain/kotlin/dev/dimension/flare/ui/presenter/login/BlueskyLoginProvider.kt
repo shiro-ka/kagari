@@ -17,6 +17,7 @@ import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.data.platform.BlueskyCredential
 import dev.dimension.flare.data.platform.BlueskyPlatformSpec
 import dev.dimension.flare.data.repository.AccountService
+import dev.dimension.flare.di.koinGet
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.PlatformMetadata
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import sh.christian.ozone.api.response.AtpException
 import sh.christian.ozone.api.response.AtpResponse
 import sh.christian.ozone.oauth.OAuthApi
@@ -98,6 +101,16 @@ public data object BlueskyLoginProvider : LoginPlatformProvider {
             LoginMethodType.OAuth -> BlueskyOAuthLoginHandler(context)
             else -> error("Unsupported Bluesky login method: ${context.methodType}")
         }
+
+    override fun reloginMethodFlow(accountKey: MicroBlogKey): Flow<LoginMethodType?> =
+        koinGet<AccountService>()
+            .credentialFlow(accountKey, BlueskyCredential.serializer())
+            .map<BlueskyCredential, LoginMethodType?> { credential ->
+                when (credential) {
+                    is BlueskyCredential.Password -> LoginMethodType.Password
+                    is BlueskyCredential.OAuthCredential -> LoginMethodType.OAuth
+                }
+            }.catch { emit(null) }
 }
 
 private class BlueskyPasswordLoginHandler(
