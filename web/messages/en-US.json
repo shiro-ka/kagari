@@ -318,7 +318,7 @@
   "messageReactionFallback": "reacted to your post",
   "messageReply": "replied to you",
   "messageRepost": "reposted your post",
-  "messageRoleAssigned": "assigned you a role",
+  "messageRoleAssigned": "You have been assigned a role",
   "messageScheduledNotePostFailed": "scheduled note failed to post",
   "messageScheduledNotePosted": "scheduled note posted",
   "messageStarterpackJoined": "joined via a Starter Pack",
