@@ -269,7 +269,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                     }
                 }
             }.catch {
-                emitAll(PagingData.emptyFlow(isError = true))
+                emitAll(PagingData.emptyFlow(error = it))
             }.cachedIn(scope)
 
     private fun cachePager(
