@@ -7,7 +7,7 @@
     import { webCookieLoginAvailable } from "$lib/login/webCookie";
     import { appUrl } from "$lib/routing";
     import { page } from "$app/state";
-    import { onMount, untrack } from "svelte";
+    import { untrack } from "svelte";
     import { m } from "$lib/paraglide/messages.js";
     import {
         createLoginServiceSelectPresenter,
@@ -15,6 +15,7 @@
         type NodeData,
         type UiInstance,
     } from "@flare/web-presenters/loginServiceSelect.svelte";
+    import { createAccountsPresenter } from "@flare/web-presenters/accounts.svelte";
 
     type LoginMethodType =
         | "OAuth"
@@ -39,10 +40,26 @@
         (method) => method === requestedParams.get("method"),
     );
 
-    let instanceInput = $state(requestedHost);
-    let selectedMethod = $state<LoginMethodType | null>(requestedMethod ?? null);
-    onMount(() => {
-        if (requestedHost) serviceSelect.setFilter(requestedHost);
+    const accountsPresenter = createAccountsPresenter();
+    let instanceInput = $state("");
+    let selectedMethod = $state<LoginMethodType | null>(null);
+    let reloginHost = $state<string | null>(null);
+
+    $effect(() => {
+        const accounts = accountsPresenter.accounts;
+        if (reloginHost !== null || !requestedHost || !requestedAccountId) return;
+        if (accounts.type !== "Success") return;
+        const known = accounts.data.some(
+            (item) =>
+                item.account.accountKey.host === requestedHost &&
+                item.account.accountKey.id === requestedAccountId,
+        );
+        if (!known) return;
+        reloginHost = requestedHost;
+        untrack(() => {
+            setInput(requestedHost);
+            selectedMethod = requestedMethod ?? null;
+        });
     });
 
     const detectedPlatform = $derived(serviceSelect.detectedPlatformId);
@@ -244,7 +261,7 @@
                     platformId={node.platformId}
                     host={node.host}
                     methodType={activeMethod}
-                    reloginAccountId={node.host === requestedHost
+                    reloginAccountId={node.host === reloginHost
                         ? requestedAccountId
                         : null}
                 />
