@@ -165,6 +165,9 @@ public class KagariCachedMenus(
         database.kagariRewriteCachedPosts(dbAccountType, needle = accountKey.id) { post ->
             post.copy(actions = post.actions.kagariWithPinned(statusKey, pinned))
         }
+        database.connect {
+            database.pagingTimelineDao().kagariDeletePinnedRows(dbAccountType)
+        }
     }
 
     public suspend fun removeFromStatusDetails(statusKey: MicroBlogKey) {
