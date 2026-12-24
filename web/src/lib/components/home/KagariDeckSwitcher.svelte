@@ -3,6 +3,16 @@
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 
+	let {
+		placement = 'below',
+		buttonClass = 'btn btn-ghost btn-square rounded-box',
+		iconSize = 16,
+	}: {
+		placement?: 'below' | 'right';
+		buttonClass?: string;
+		iconSize?: number;
+	} = $props();
+
 	const presenter = createKagariDecksPresenter();
 
 	let menuElement = $state<HTMLElement | null>(null);
@@ -15,6 +25,9 @@
 
 	const decks = $derived(presenter.decks.type === 'Success' ? presenter.decks.data : []);
 	const activeIndex = $derived(decks.findIndex((deck) => deck.active));
+	const activeDeckName = $derived(
+		activeIndex >= 0 ? deckName(decks[activeIndex].name, activeIndex) : m.kagariDeckMenuLabel()
+	);
 
 	function deckName(name: string, index: number): string {
 		return name || m.kagariDeckDefaultName({ number: index + 1 });
@@ -24,9 +37,10 @@
 		if (!menuElement || !anchorElement) return;
 		const anchor = anchorElement.getBoundingClientRect();
 		const menu = menuElement.getBoundingClientRect();
-		const left = Math.max(8, Math.min(anchor.left, window.innerWidth - menu.width - 8));
-		menuElement.style.left = `${left}px`;
-		menuElement.style.top = `${Math.min(anchor.bottom + 4, window.innerHeight - menu.height - 8)}px`;
+		const left = placement === 'right' ? anchor.right + 8 : anchor.left;
+		const top = placement === 'right' ? anchor.top : anchor.bottom + 4;
+		menuElement.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.width - 8))}px`;
+		menuElement.style.top = `${Math.max(8, Math.min(top, window.innerHeight - menu.height - 8))}px`;
 	}
 
 	function toggleMenu(event: MouseEvent): void {
@@ -67,13 +81,13 @@
 </script>
 
 <button
-	class="deck-switcher btn btn-ghost btn-square rounded-box"
+	class="deck-switcher {buttonClass}"
 	type="button"
 	aria-label={m.kagariDeckMenuLabel()}
-	title={activeIndex >= 0 ? deckName(decks[activeIndex].name, activeIndex) : m.kagariDeckMenuLabel()}
+	title={activeDeckName}
 	onclick={toggleMenu}
 >
-	<FaIcon name="TableList" size={16} />
+	<FaIcon name="TableList" size={iconSize} />
 </button>
 
 <div

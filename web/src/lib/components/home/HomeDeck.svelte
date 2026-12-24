@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { appHref } from '$lib/routing';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
@@ -63,17 +64,19 @@
 			</div>
 		</section>
 	{/each}
-	<div class="deck-tools">
-		<KagariDeckSwitcher />
-		<a
-			class="btn btn-ghost btn-square rounded-box"
-			href={appHref('/tabs')}
-			aria-label={m.tabSettingsTitle()}
-			title={m.tabSettingsTitle()}
-		>
-			<FaIcon name="Sliders" size={16} />
-		</a>
-	</div>
+	{#if !deckLayout.wide}
+		<div class="deck-tools">
+			<KagariDeckSwitcher />
+			<a
+				class="btn btn-ghost btn-square rounded-box"
+				href={appHref('/tabs')}
+				aria-label={m.tabSettingsTitle()}
+				title={m.tabSettingsTitle()}
+			>
+				<FaIcon name="Sliders" size={16} />
+			</a>
+		</div>
+	{/if}
 </div>
 
 <style>

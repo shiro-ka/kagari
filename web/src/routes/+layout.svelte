@@ -25,6 +25,7 @@
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
+	import KagariDeckSwitcher from '$lib/components/home/KagariDeckSwitcher.svelte';
 	import KagariShortcutHelp from '$lib/components/shortcuts/KagariShortcutHelp.svelte';
 	import { installKagariShortcuts } from '$lib/shortcuts/kagariShortcuts';
 	import { onMount } from 'svelte';
@@ -381,6 +382,19 @@
 					{/each}
 				</ul>
 
+				<div class="sidebar-deck-tools">
+					<KagariDeckSwitcher placement="right" buttonClass="sidebar-tool rounded-box" iconSize={17} />
+					<a
+						class:active-primary={visiblePathname.startsWith('/tabs')}
+						class="sidebar-tool rounded-box"
+						href={appHref('/tabs')}
+						aria-label={m.tabSettingsTitle()}
+						title={m.tabSettingsTitle()}
+					>
+						<FaIcon name="Sliders" size={17} />
+					</a>
+				</div>
+
 				{#if hasSignedInAccount}
 					<a
 						class:btn-active={activeTab === 'Compose'}
@@ -585,6 +599,33 @@
 	}
 
 	.app-sidebar :global(.rail-menu a.active-primary) {
+		background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+		color: var(--color-primary);
+	}
+
+	.sidebar-deck-tools {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		padding-block: 0.5rem;
+		border-block: 1px solid var(--color-kagari-line);
+	}
+
+	.app-sidebar :global(.sidebar-tool) {
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		place-items: center;
+		color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+		cursor: pointer;
+	}
+
+	.app-sidebar :global(.sidebar-tool:hover) {
+		background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+	}
+
+	.app-sidebar :global(.sidebar-tool.active-primary) {
 		background: color-mix(in oklab, var(--color-primary) 12%, transparent);
 		color: var(--color-primary);
 	}

@@ -5,6 +5,7 @@
 	import type { UiText } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import KagariDeckSwitcher from '$lib/components/home/KagariDeckSwitcher.svelte';
 	import HomeDeck from '$lib/components/home/HomeDeck.svelte';
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
 	import LoginExtendBanner from '$lib/components/login/LoginExtendBanner.svelte';
@@ -193,6 +194,8 @@
 					</span>
 				</button>
 			{/if}
+
+			<KagariDeckSwitcher buttonClass="btn btn-ghost btn-square btn-sm rounded-box" />
 
 			<a
 				class="btn btn-ghost btn-square btn-sm rounded-box"
