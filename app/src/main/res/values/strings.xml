@@ -129,7 +129,7 @@
     <string name="status_insight_trace_agent_closing">Closing analysis…</string>
     <string name="ask_ai">Ask AI</string>
     <string name="agent_chat_title">AI Chat</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">No AI chat history yet.</string>
     <string name="agent_chat_input_placeholder">Ask anything…</string>
     <string name="agent_chat_send">Send</string>
@@ -992,7 +992,7 @@
     <string name="plugin_warning_tag_moved">This tag now points to a different commit</string>
     <string name="plugin_unverified_github_warning">This GitHub plugin has not been verified. Only install it if you trust the author.</string>
     <string name="plugin_add">Add plugin</string>
-    <string name="plugin_ai_create">Create with Flare AI</string>
+    <string name="plugin_ai_create">Create with kagari AI</string>
     <string name="plugin_ai_untitled">New plugin</string>
     <string name="plugin_ai_source_revision">Local AI-generated plugin · Revision %1$d</string>
     <string name="plugin_ai_stop">Cancel update</string>

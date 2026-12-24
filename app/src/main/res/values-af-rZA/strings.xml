@@ -562,7 +562,7 @@
     <string name="status_insight_trace_agent_closing">Sluit ontleding...</string>
     <string name="ask_ai">Vra AI</string>
     <string name="agent_chat_title">AI-klets</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Nog geen AI-kletsgeskiedenis nie.</string>
     <string name="agent_chat_input_placeholder">Vra enigiets...</string>
     <string name="agent_chat_thinking">Dink...</string>
@@ -849,7 +849,7 @@
     <string name="image_translation_original_file">Oorspronklike lêer</string>
     <string name="image_translation_use_shared_description">Deel die diens-URL, API-sleutel, model en pasgemaakte opskrifte. Die diens en model moet beelduitvoer ondersteun. Skakel af om beeldvertaling afsonderlik te konfigureer.</string>
     <string name="plugin_permission_cookie">Lees koekie %2$s van %1$s</string>
-    <string name="plugin_ai_create">Skep met Flare KI</string>
+    <string name="plugin_ai_create">Skep met kagari KI</string>
     <string name="plugin_ai_untitled">Nuwe plugin</string>
     <string name="plugin_ai_source_revision">Plaaslike KI-gegenereerde plugin · Hersiening %1$d</string>
     <string name="plugin_ai_stop">Annuleer opdatering</string>

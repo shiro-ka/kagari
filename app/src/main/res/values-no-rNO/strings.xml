@@ -76,7 +76,7 @@
     <string name="status_insight_trace_agent_closing">Avslutter analyse…</string>
     <string name="ask_ai">Spør AI</string>
     <string name="agent_chat_title">AI chat</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Ingen agent samtalelogg enda.</string>
     <string name="agent_chat_send">Sende</string>
     <string name="agent_chat_thinking">Tenker…</string>
@@ -815,7 +815,7 @@
     <string name="image_translation_original_file">Originalfil</string>
     <string name="image_translation_use_shared_description">Del tjeneste-URL, API-nøkkel, modell og egendefinerte headere. Tjenesten og modellen må støtte bildeutdata. Slå av for å konfigurere bildeoversettelse separat.</string>
     <string name="plugin_permission_cookie">Les informasjonskapsel %2$s fra %1$s</string>
-    <string name="plugin_ai_create">Opprett med Flare AI</string>
+    <string name="plugin_ai_create">Opprett med kagari AI</string>
     <string name="plugin_ai_untitled">Nytt programtillegg</string>
     <string name="plugin_ai_source_revision">Lokal AI-generert programtillegg · Revisjon %1$d</string>
     <string name="plugin_ai_stop">Avbryt oppdatering</string>

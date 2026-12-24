@@ -563,7 +563,7 @@
     <string name="status_insight_trace_agent_closing">Đang đóng phân tích...</string>
     <string name="ask_ai">Hỏi AI</string>
     <string name="agent_chat_title">Trò chuyện AI</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Chưa có lịch sử trò chuyện AI.</string>
     <string name="agent_chat_input_placeholder">Hỏi bất cứ điều gì...</string>
     <string name="agent_chat_thinking">Đang suy nghĩ...</string>
@@ -814,7 +814,7 @@
     <string name="image_translation_original_file">Tệp gốc</string>
     <string name="image_translation_use_shared_description">Chia sẻ URL dịch vụ, khóa API, mô hình và tiêu đề tùy chỉnh. Dịch vụ và mô hình phải hỗ trợ xuất hình ảnh. Tắt để cấu hình dịch thuật hình ảnh riêng.</string>
     <string name="plugin_permission_cookie">Đọc cookie %2$s từ %1$s</string>
-    <string name="plugin_ai_create">Tạo bằng AI Flare</string>
+    <string name="plugin_ai_create">Tạo bằng AI kagari</string>
     <string name="plugin_ai_untitled">Tiện ích mới</string>
     <string name="plugin_ai_source_revision">Tiện ích do AI tạo cục bộ · Phiên bản %1$d</string>
     <string name="plugin_ai_stop">Hủy cập nhật</string>

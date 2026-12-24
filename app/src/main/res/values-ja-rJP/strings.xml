@@ -68,7 +68,7 @@
     <string name="status_insight_trace_agent_failed">分析失敗</string>
     <string name="ask_ai">AIに聞く</string>
     <string name="agent_chat_title">AIチャット</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">AI チャット履歴はまだありません。</string>
     <string name="agent_chat_send">送信</string>
     <string name="draft_box_title">下書き</string>
@@ -823,7 +823,7 @@
     <string name="plugin_permission_auth_origin">ログイン時に %1$s にアクセスする</string>
     <string name="plugin_permission_cookie">%1$s から Cookie「%2$s」を読み取る</string>
     <string name="plugin_uninstall_confirm_message">%1$s と、関連するアカウント、認証情報、アカウントデータをこの端末から削除しますか？削除はすぐに反映されます。</string>
-    <string name="plugin_ai_create">Flare AIで作成</string>
+    <string name="plugin_ai_create">kagari AIで作成</string>
     <string name="plugin_ai_untitled">新しいプラグイン</string>
     <string name="plugin_ai_source_revision">ローカルAI生成プラグイン · リビジョン %1$d</string>
     <string name="plugin_ai_stop">更新をキャンセル</string>

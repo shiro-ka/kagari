@@ -560,7 +560,7 @@
     <string name="status_insight_trace_agent_closing">Tancant l’anàlisi...</string>
     <string name="ask_ai">Pregunta a la IA</string>
     <string name="agent_chat_title">Xat d’IA</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Encara no hi ha historial de xat d’IA.</string>
     <string name="agent_chat_input_placeholder">Pregunta qualsevol cosa...</string>
     <string name="agent_chat_thinking">Pensant...</string>
@@ -825,7 +825,7 @@
     <string name="image_translation_original_file">Fitxer original</string>
     <string name="image_translation_use_shared_description">Compartir l\'URL del servei, la clau API, el model i les capçaleres personalitzades. El servei i el model han de suportar la sortida d\'imatges. Desactivar per configurar la traducció d\'imatges separatament.</string>
     <string name="plugin_permission_cookie">Lectura de la galleta %2$s de %1$s</string>
-    <string name="plugin_ai_create">Crear amb IA Flare</string>
+    <string name="plugin_ai_create">Crear amb IA kagari</string>
     <string name="plugin_ai_untitled">Nou plugin</string>
     <string name="plugin_ai_source_revision">Plugin local generat per IA · Revisió %1$d</string>
     <string name="plugin_ai_stop">Cancel·lar actualització</string>

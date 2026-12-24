@@ -82,7 +82,7 @@
     <string name="status_insight_trace_agent_closing">Abschlussanalyse…</string>
     <string name="ask_ai">KI fragen</string>
     <string name="agent_chat_title">KI-Chat</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Noch kein Agenten-Chat-Verlauf.</string>
     <string name="agent_chat_input_placeholder">Fragen Sie irgendetwas…</string>
     <string name="agent_chat_send">Senden</string>
@@ -827,7 +827,7 @@
     <string name="plugin_permission_auth_origin">Bei der Anmeldung auf %1$s zugreifen</string>
     <string name="plugin_permission_cookie">Cookie %2$s von %1$s lesen</string>
     <string name="plugin_uninstall_confirm_message">%1$s und die zugehörigen Konten, Anmeldedaten und Kontodaten von diesem Gerät löschen? Das Löschen wird sofort wirksam.</string>
-    <string name="plugin_ai_create">Mit Flare KI erstellen</string>
+    <string name="plugin_ai_create">Mit kagari KI erstellen</string>
     <string name="plugin_ai_untitled">Neues Plugin</string>
     <string name="plugin_ai_source_revision">Lokales KI-generiertes Plugin · Revision %1$d</string>
     <string name="plugin_ai_stop">Update abbrechen</string>

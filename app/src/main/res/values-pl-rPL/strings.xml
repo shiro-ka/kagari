@@ -83,7 +83,7 @@
     <string name="status_insight_trace_agent_closing">Zamknięcie analizy…</string>
     <string name="ask_ai">Zapytaj SI</string>
     <string name="agent_chat_title">Czat SI</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Brak historii czatu agenta.</string>
     <string name="agent_chat_input_placeholder">Pytaj cokolwiek…</string>
     <string name="agent_chat_send">Wyślij</string>
@@ -817,7 +817,7 @@
     <string name="image_translation_original_file">Oryginalny plik</string>
     <string name="image_translation_use_shared_description">Udostępnij adres URL usługi, klucz API, model i niestandardowe nagłówki. Usługa i model muszą obsługiwać wyjście obrazów. Wyłącz, aby skonfigurować tłumaczenie obrazów osobno.</string>
     <string name="plugin_permission_cookie">Żądania konta dla %2$s: %1$s</string>
-    <string name="plugin_ai_create">Utwórz z Flare AI</string>
+    <string name="plugin_ai_create">Utwórz z kagari AI</string>
     <string name="plugin_ai_untitled">Nowa wtyczka</string>
     <string name="plugin_ai_source_revision">Lokalna wtyczka generowana przez AI · Rewizja %1$d</string>
     <string name="plugin_ai_stop">Anuluj aktualizację</string>

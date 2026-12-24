@@ -597,7 +597,7 @@
     <string name="status_insight_trace_agent_completed">正在完成分析...</string>
     <string name="status_insight_trace_agent_failed">分析失敗</string>
     <string name="status_insight_trace_agent_closing">正在關閉分析...</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">暫無 AI 聊天記錄。</string>
     <string name="agent_compose_confirmation_prompt">傳送 貼文?</string>
     <string name="settings_about_discord" translatable="false">Discord</string>
@@ -781,7 +781,7 @@
     <string name="proxy_webview_unsupported">此 Android WebView 不支援應用程式內代理。請更新 Android 系統 WebView 以使用全域代理設定。</string>
     <string name="plugin_install">從檔案加入…</string>
     <string name="plugin_add">新增外掛</string>
-    <string name="plugin_ai_create">使用 Flare AI 建立</string>
+    <string name="plugin_ai_create">使用 kagari AI 建立</string>
     <string name="plugin_ai_untitled">新外掛程式</string>
     <string name="plugin_ai_source_revision">本機 AI 產生 · 修訂版 %1$d</string>
     <string name="plugin_ai_stop">取消更新</string>

@@ -68,7 +68,7 @@
     <string name="status_insight_trace_agent_closing">Περάτωση της ανάλυσης…</string>
     <string name="ask_ai">Ερώτηση Τεχνητής Νοημοσύνης</string>
     <string name="agent_chat_title">AI Συνομιλία</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Δεν υπάρχει ιστορικό συνομιλίας πράκτορα ακόμα.</string>
     <string name="agent_chat_send">Αποστολή</string>
     <string name="draft_box_title">Πρόχειρα</string>
@@ -815,7 +815,7 @@
     <string name="image_translation_original_file">Αρχείο</string>
     <string name="image_translation_use_shared_description">Κοινοποίηση της URL της υπηρεσίας, του κλειδιού API, του μοντέλου και των προσαρμοσμένων κεφαλίδων. Η υπηρεσία και το μοντέλο πρέπει να υποστηρίζουν έξοδο εικόνων. Απενεργοποίηση για ξεχωριστή ρύθμιση μετάφρασης εικόνων.</string>
     <string name="plugin_permission_cookie">Διαβάστε την cookie %2$s από την %1$s</string>
-    <string name="plugin_ai_create">Δημιουργία με AI Flare</string>
+    <string name="plugin_ai_create">Δημιουργία με AI kagari</string>
     <string name="plugin_ai_untitled">Νέο plugin</string>
     <string name="plugin_ai_source_revision">Τοπικό plugin AI · Έκδοση %1$d</string>
     <string name="plugin_ai_stop">Ακύρωση ενημέρωσης</string>

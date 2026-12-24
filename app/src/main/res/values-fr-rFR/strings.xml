@@ -76,7 +76,7 @@
     <string name="status_insight_trace_agent_closing">Fermeture de l\'analyse…</string>
     <string name="ask_ai">Demander à l\'IA</string>
     <string name="agent_chat_title">Chat IA</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Aucun historique de chat d\'agent pour le moment.</string>
     <string name="agent_chat_input_placeholder">Demander quoi que ce soit…</string>
     <string name="agent_chat_send">Envoyer</string>
@@ -819,7 +819,7 @@
     <string name="plugin_permission_auth_origin">Accéder à %1$s pendant la connexion</string>
     <string name="plugin_permission_cookie">Lire le cookie %2$s sur %1$s</string>
     <string name="plugin_uninstall_confirm_message">Supprimer de cet appareil %1$s ainsi que les comptes associés, leurs identifiants et leurs données ? La suppression prend effet immédiatement.</string>
-    <string name="plugin_ai_create">Créer avec l\'IA Flare</string>
+    <string name="plugin_ai_create">Créer avec l\'IA kagari</string>
     <string name="plugin_ai_untitled">Nouveau plugin</string>
     <string name="plugin_ai_source_revision">Plugin IA local · Révision %1$d</string>
     <string name="plugin_ai_stop">Annuler la mise à jour</string>

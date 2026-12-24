@@ -77,7 +77,7 @@
     <string name="status_insight_trace_agent_closing">Loppuanalyysi…</string>
     <string name="ask_ai">Kysy AI</string>
     <string name="agent_chat_title">Ai Keskustelu</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Ei agenttikeskusteluhistoriaa vielä.</string>
     <string name="agent_chat_send">Lähetä</string>
     <string name="draft_box_title">Luonnokset</string>
@@ -815,7 +815,7 @@
     <string name="image_translation_original_file">Alkuperäinen tiedosto</string>
     <string name="image_translation_use_shared_description">Jaa palvelun URL-osoite, API-avain, malli ja mukautetut otsakkeet. Palvelun ja mallin on tuettava kuvatulostusta. Sammuta konfiguroidaksesi kuvakäännöksen erikseen.</string>
     <string name="plugin_permission_cookie">Lue eväste %2$s sivustolta %1$s</string>
-    <string name="plugin_ai_create">Luo Flare AI:lla</string>
+    <string name="plugin_ai_create">Luo kagari AI:lla</string>
     <string name="plugin_ai_untitled">Uusi lisäosa</string>
     <string name="plugin_ai_source_revision">Paikallinen AI-generoitu lisäosa · Versio %1$d</string>
     <string name="plugin_ai_stop">Peruuta päivitys</string>

@@ -567,7 +567,7 @@
     <string name="status_insight_trace_agent_closing">Затварање анализе...</string>
     <string name="ask_ai">Питај AI</string>
     <string name="agent_chat_title">AI ћаскање</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Још увек нема историје AI ћаскања.</string>
     <string name="agent_chat_input_placeholder">Питајте било шта...</string>
     <string name="agent_chat_thinking">Размишљање...</string>
@@ -816,7 +816,7 @@
     <string name="image_translation_original_file">Оригинална фотографија</string>
     <string name="image_translation_use_shared_description">Поделити URL сервиса, API кључ, модел и прилагођена заглавља. Сервис и модел морају да подржавају излаз слика. Искључити да би се превод слика конфигурисао одвојено.</string>
     <string name="plugin_permission_cookie">Читај куки %2$s са %1$s</string>
-    <string name="plugin_ai_create">Креирајте са Flare AI</string>
+    <string name="plugin_ai_create">Креирајте са kagari AI</string>
     <string name="plugin_ai_untitled">Нови додатак</string>
     <string name="plugin_ai_source_revision">Локални AI-генерисани додатак · Ревизија %1$d</string>
     <string name="plugin_ai_stop">Откажи ажурирање</string>

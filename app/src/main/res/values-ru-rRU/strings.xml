@@ -80,7 +80,7 @@
     <string name="status_insight_trace_agent_closing">Закрытие анализа…</string>
     <string name="ask_ai">Спросить ИИ</string>
     <string name="agent_chat_title">AI Чат</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Пока нет истории чата агента.</string>
     <string name="agent_chat_input_placeholder">Спросите что-нибудь…</string>
     <string name="agent_chat_send">Отправить</string>
@@ -817,7 +817,7 @@
     <string name="image_translation_original_file">Оригинальный файл</string>
     <string name="image_translation_use_shared_description">Поделиться URL-адресом сервиса, ключом API, моделью и пользовательскими заголовками. Сервис и модель должны поддерживать вывод изображений. Отключите, чтобы настроить перевод изображений отдельно.</string>
     <string name="plugin_permission_cookie">Запросы аутентифицированного аккаунта для %2$s: %1$s</string>
-    <string name="plugin_ai_create">Создать с ИИ Flare</string>
+    <string name="plugin_ai_create">Создать с ИИ kagari</string>
     <string name="plugin_ai_untitled">Новый плагин</string>
     <string name="plugin_ai_source_revision">Локальный ИИ-генерируемый плагин · Ревизия %1$d</string>
     <string name="plugin_ai_stop">Отмена обновления</string>

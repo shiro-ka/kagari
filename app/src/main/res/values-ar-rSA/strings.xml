@@ -86,7 +86,7 @@
     <string name="status_insight_trace_agent_closing">إغلاق التحليل…</string>
     <string name="ask_ai">اسأل AI</string>
     <string name="agent_chat_title">دردشة AI</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">لا يوجد وكيل سجل الدردشة حتى الآن.</string>
     <string name="agent_chat_input_placeholder">اسأل عن أي شيء…</string>
     <string name="agent_chat_send">إرسال</string>
@@ -853,7 +853,7 @@
     <string name="image_translation_original_file">ترجمة الصورة</string>
     <string name="image_translation_use_shared_description">شارك عنوان URL للخدمة ومفتاح API والنموذج وترويسات الطلب المخصصة. يجب أن تدعم الخدمة والنموذج إخراج الصور. قم بإيقاف التشغيل لتكوين ترجمة الصور بشكل منفصل.</string>
     <string name="plugin_permission_cookie">قراءة ملف تعريف الارتباط %2$s من %1$s</string>
-    <string name="plugin_ai_create">إنشاء باستخدام Flare AI</string>
+    <string name="plugin_ai_create">إنشاء باستخدام kagari AI</string>
     <string name="plugin_ai_untitled">إضافة جديدة</string>
     <string name="plugin_ai_source_revision">إضافة ذكاء اصطناعي محلية · المراجعة %1$d</string>
     <string name="plugin_ai_stop">إلغاء التحديث</string>

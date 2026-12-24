@@ -566,7 +566,7 @@
     <string name="status_insight_trace_agent_closing">סוגר ניתוח...</string>
     <string name="ask_ai">שאל AI</string>
     <string name="agent_chat_title">צ׳אט AI</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">אין עדיין היסטוריית צ׳אט AI.</string>
     <string name="agent_chat_input_placeholder">שאל כל דבר...</string>
     <string name="agent_chat_thinking">חושב...</string>
@@ -817,7 +817,7 @@
     <string name="image_translation_original_file">קובץ מקורי</string>
     <string name="image_translation_use_shared_description">שתף את כתובת השירות, מפתח ה-API, המודל וכותרות הבקשה המותאמות אישית. השירות והמודל חייבים לתמוך בפלט תמונות. כבה כדי להגדיר תרגום תמונות בנפרד.</string>
     <string name="plugin_permission_cookie">קריאת קובץ ההגדרות %2$s מ-%1$s</string>
-    <string name="plugin_ai_create">צור עם Flare AI</string>
+    <string name="plugin_ai_create">צור עם kagari AI</string>
     <string name="plugin_ai_untitled">תוסף חדש</string>
     <string name="plugin_ai_source_revision">תוסף AI מקומי · גרסה %1$d</string>
     <string name="plugin_ai_stop">בטל עדכון</string>

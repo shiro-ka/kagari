@@ -83,7 +83,7 @@
     <string name="status_insight_trace_agent_closing">Închidere analiza…</string>
     <string name="ask_ai">Întreabă AI</string>
     <string name="agent_chat_title">Chat AI</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Nici un agent de chat istoric.</string>
     <string name="agent_chat_input_placeholder">Întreabă orice…</string>
     <string name="agent_chat_send">Trimite</string>
@@ -816,7 +816,7 @@
     <string name="image_translation_original_file">Fișier original</string>
     <string name="image_translation_use_shared_description">Distribuie URL-ul serviciului, cheia API, modelul și anteturile personalizate. Serviciul și modelul trebuie să suporte ieșirea de imagini. Dezactivează pentru a configura traducerea imaginilor separat.</string>
     <string name="plugin_permission_cookie">Citește cookie-ul %2$s din %1$s</string>
-    <string name="plugin_ai_create">Creează cu AI Flare</string>
+    <string name="plugin_ai_create">Creează cu AI kagari</string>
     <string name="plugin_ai_untitled">Plugin nou</string>
     <string name="plugin_ai_source_revision">Plugin local generat de AI · Revizia %1$d</string>
     <string name="plugin_ai_stop">Anulează actualizarea</string>

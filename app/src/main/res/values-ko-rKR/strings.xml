@@ -563,7 +563,7 @@
     <string name="status_insight_trace_agent_closing">분석 종료 중...</string>
     <string name="ask_ai">AI에게 묻기</string>
     <string name="agent_chat_title">AI 채팅</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">아직 AI 채팅 기록이 없습니다.</string>
     <string name="agent_chat_input_placeholder">무엇이든 물어보세요...</string>
     <string name="agent_chat_thinking">생각 중...</string>
@@ -814,7 +814,7 @@
     <string name="image_translation_original_file">원본 파일</string>
     <string name="image_translation_use_shared_description">서비스 URL, API 키, 모델 및 사용자 지정 헤더를 공유합니다. 서비스와 모델은 이미지 출력을 지원해야 합니다. 이미지 번역을 별도로 구성하려면 끄십시오.</string>
     <string name="plugin_permission_cookie">%1$s에서 쿠키 %2$s 읽기</string>
-    <string name="plugin_ai_create">Flare AI로 생성</string>
+    <string name="plugin_ai_create">kagari AI로 생성</string>
     <string name="plugin_ai_untitled">새 플러그인</string>
     <string name="plugin_ai_source_revision">로컬 AI 생성 플러그인 · 버전 %1$d</string>
     <string name="plugin_ai_stop">업데이트 취소</string>

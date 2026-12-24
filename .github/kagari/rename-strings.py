@@ -12,7 +12,13 @@ total = 0
 for pattern in patterns:
     for path in sorted(root.glob(pattern)):
         text = path.read_text(encoding="utf-8")
-        new, count = word.subn("kagari", text)
+        new, count = re.subn(
+            r'(<string name="(?!settings_about_localization_description")[^"]+"[^>]*>)(.*?)(</string>)',
+            lambda m: m.group(1) + word.sub("kagari", m.group(2)) + m.group(3),
+            text,
+            flags=re.S,
+        )
+        count = len(word.findall(text)) - len(word.findall(new))
         if count:
             path.write_text(new, encoding="utf-8")
             total += count

@@ -84,7 +84,7 @@
     <string name="status_insight_trace_agent_closing">Uzavírací analýza…</string>
     <string name="ask_ai">Zeptat se na AI</string>
     <string name="agent_chat_title">AI chat</string>
-    <string name="agent_history_title">Flare AI</string>
+    <string name="agent_history_title">kagari AI</string>
     <string name="agent_history_empty">Historie konverzace agenta.</string>
     <string name="agent_chat_input_placeholder">Zeptejte se něčeho…</string>
     <string name="agent_chat_send">Odeslat</string>
@@ -827,7 +827,7 @@
     <string name="image_translation_original_file">Původní soubor</string>
     <string name="image_translation_use_shared_description">Sdílejte URL služby, API klíč, model a vlastní hlavičky. Služba a model musí podporovat výstup obrázků. Vypněte pro samostatnou konfiguraci překladu obrázků.</string>
     <string name="plugin_permission_cookie">Číst cookie %2$s z %1$s</string>
-    <string name="plugin_ai_create">Vytvořit s Flare AI</string>
+    <string name="plugin_ai_create">Vytvořit s kagari AI</string>
     <string name="plugin_ai_untitled">Nový plugin</string>
     <string name="plugin_ai_source_revision">Lokální AI-generovaný plugin · Revize %1$d</string>
     <string name="plugin_ai_stop">Zrušit aktualizaci</string>
