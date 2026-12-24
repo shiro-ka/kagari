@@ -98,7 +98,12 @@
 				</span>
 			{/if}
 			{#if !detailHeader && post.kagariEditedAt}
-				<span class="meta-icon" title={`${m.kagariStatusEdited()} ${post.kagariEditedAt.full}`}>
+				<span
+					class="meta-icon"
+					role="img"
+					aria-label={`${m.kagariStatusEdited()} ${post.kagariEditedAt.full}`}
+					title={`${m.kagariStatusEdited()} ${post.kagariEditedAt.full}`}
+				>
 					<FaIcon name="Edit" size={11} />
 				</span>
 			{/if}

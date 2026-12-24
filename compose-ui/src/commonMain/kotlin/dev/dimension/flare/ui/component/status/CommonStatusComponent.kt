@@ -50,10 +50,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -695,10 +697,10 @@ public fun CommonStatusComponent(
                         if (item.kagariEditedAt != null) {
                             PlatformText(
                                 text = stringResource(Res.string.kagari_status_edited),
-                                style = PlatformTheme.typography.postBody,
+                                style = PlatformTheme.typography.postBody.copy(textDecoration = TextDecoration.Underline),
                                 color = StatusComponentDefaults.secondaryColor,
                                 modifier =
-                                    Modifier.clickable {
+                                    Modifier.clickable(role = Role.Button) {
                                         item.kagariEditHistory?.onClicked?.invoke(
                                             ClickContext(
                                                 launcher = { url ->
