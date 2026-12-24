@@ -947,6 +947,8 @@ internal class TimelinePresenterFactory(
                             if (current != null) wasStored = true
                             if (current == null) {
                                 !wasStored
+                            } else if (item.isSystemHomeMixedTimeline) {
+                                current.isSystemHomeMixedTimeline
                             } else {
                                 current.contentSourceKey == item.contentSourceKey
                             }
