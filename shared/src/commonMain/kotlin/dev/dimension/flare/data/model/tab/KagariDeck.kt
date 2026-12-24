@@ -20,6 +20,15 @@ internal fun TabSettingsV2.kagariSyncedDecks(): Pair<List<KagariDeck>, String> {
     return decks.map { if (it.id == activeId) it.copy(slots = homeSlots) else it } to activeId
 }
 
+internal fun TabSettingsV2.kagariImport(imported: TabSettingsV2): TabSettingsV2 {
+    if (imported.kagariDecks.isNotEmpty() || kagariDecks.isEmpty()) return imported
+    val (decks, activeId) = kagariSyncedDecks()
+    return imported.copy(
+        kagariDecks = decks.map { if (it.id == activeId) it.copy(slots = imported.homeSlots) else it },
+        kagariActiveDeckId = activeId,
+    )
+}
+
 internal fun TabSettingsV2.kagariSwitchDeck(id: String): TabSettingsV2 {
     val (decks, activeId) = kagariSyncedDecks()
     if (id == activeId) return this

@@ -79,4 +79,24 @@ class KagariDeckTest {
         assertEquals("main", settings.kagariDecks.single().name)
         assertEquals(listOf("a"), settings.kagariDecks.single().slots.map { it.id })
     }
+
+    @Test
+    fun importingAFileWithoutDecksKeepsTheDecksAndReplacesTheActiveColumns() {
+        val current =
+            TabSettingsV2(homeSlots = listOf(slot("a")))
+                .kagariAddDeck("second")
+                .copy(homeSlots = listOf(slot("b")))
+        val imported = current.kagariImport(TabSettingsV2(homeSlots = listOf(slot("c"), slot("d"))))
+        assertEquals(listOf("c", "d"), imported.homeSlots.map { it.id })
+        assertEquals(current.kagariActiveDeckId, imported.kagariActiveDeckId)
+        assertEquals(listOf(listOf("a"), listOf("c", "d")), imported.kagariDecks.map { deck -> deck.slots.map { it.id } })
+        assertEquals(listOf("", "second"), imported.kagariDecks.map { it.name })
+    }
+
+    @Test
+    fun importingAFileWithDecksReplacesThem() {
+        val current = TabSettingsV2(homeSlots = listOf(slot("a"))).kagariAddDeck("second")
+        val file = TabSettingsV2(homeSlots = listOf(slot("x"))).kagariRenameDeck(KAGARI_FIRST_DECK_ID, "file")
+        assertEquals(file, current.kagariImport(file))
+    }
 }
