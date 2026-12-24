@@ -897,7 +897,7 @@ internal class BlueskyDataSource(
                     collection = Nsid("app.bsky.feed.repost"),
                     rkey = RKey(created.substringAfterLast('/')),
                 ),
-            )
+            ).requireResponse()
             if (repostUri.isEmpty()) {
                 updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
             }
@@ -1031,7 +1031,7 @@ internal class BlueskyDataSource(
                 collection = Nsid("app.bsky.feed.like"),
                 rkey = RKey(likedUri.substringAfterLast('/')),
             ),
-        )
+        ).requireResponse()
 
     override val searchOperations: Set<SearchOperation> =
         SearchOperation.entries.toSet() - SearchOperation.DiscoverPosts
