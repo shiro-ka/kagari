@@ -101,10 +101,39 @@ internal fun kagariMatchMuteWord(
     record: JsonContent,
     languages: List<String>,
     authorFollowed: Boolean,
+    quote: JsonContent? = null,
+    quoteLanguages: List<String> = emptyList(),
+    quoteAuthorFollowed: Boolean = false,
 ): String? {
     if (words.isEmpty()) return null
+    val now = Clock.System.now()
+    val records =
+        listOfNotNull(
+            kagariMuteTargets(record, languages, authorFollowed),
+            quote?.let { kagariMuteTargets(it, quoteLanguages, quoteAuthorFollowed) },
+        )
+    for (targets in records) {
+        for (target in targets) {
+            kagariMatchMuteWordIn(words, target, now)?.let { return it }
+        }
+    }
+    return null
+}
+
+private class KagariMuteTarget(
+    val text: String,
+    val tags: List<String>,
+    val languages: List<String>,
+    val authorFollowed: Boolean,
+)
+
+private fun kagariMuteTargets(
+    record: JsonContent,
+    languages: List<String>,
+    authorFollowed: Boolean,
+): List<KagariMuteTarget>? {
     val json = runCatching { record.decodeAs<JsonObject>() }.getOrNull() ?: return null
-    val text = (json["text"] as? JsonPrimitive)?.contentOrNull.orEmpty().lowercase()
+    val text = (json["text"] as? JsonPrimitive)?.contentOrNull.orEmpty()
     val tags =
         buildList {
             runCatching { json["tags"]?.jsonArray }.getOrNull()?.forEach { tag ->
@@ -119,13 +148,38 @@ internal fun kagariMatchMuteWord(
                 }
             }
         }
-    val exception = languages.firstOrNull()?.substringBefore('-')?.lowercase() in kagariSpacelessLanguages
-    val now = Clock.System.now()
+    return buildList {
+        add(KagariMuteTarget(text, tags, languages, authorFollowed))
+        val embed = runCatching { json["embed"]?.jsonObject }.getOrNull()
+        val media = runCatching { embed?.get("media")?.jsonObject }.getOrNull()
+        for (part in listOfNotNull(embed, media)) {
+            for (key in listOf("images", "items")) {
+                runCatching { part[key]?.jsonArray }.getOrNull()?.forEach { image ->
+                    val alt = runCatching { image.jsonObject.kagariString("alt") }.getOrNull()
+                    if (!alt.isNullOrBlank()) add(KagariMuteTarget(alt, emptyList(), languages, authorFollowed))
+                }
+            }
+            runCatching { part["external"]?.jsonObject }.getOrNull()?.let { external ->
+                val card = "${external.kagariString("title").orEmpty()} ${external.kagariString("description").orEmpty()}"
+                if (card.isNotBlank()) add(KagariMuteTarget(card, emptyList(), emptyList(), authorFollowed))
+            }
+        }
+    }
+}
+
+private fun kagariMatchMuteWordIn(
+    words: List<KagariMuteWord>,
+    target: KagariMuteTarget,
+    now: Instant,
+): String? {
+    val text = target.text.lowercase()
+    val tags = target.tags
+    val exception = target.languages.firstOrNull()?.substringBefore('-')?.lowercase() in kagariSpacelessLanguages
     for (word in words) {
         val muted = word.value.lowercase().removePrefix("#")
         if (muted.isEmpty()) continue
         if (word.expiresAt != null && word.expiresAt < now) continue
-        if (word.excludeFollowing && authorFollowed) continue
+        if (word.excludeFollowing && target.authorFollowed) continue
         if (muted in tags) return word.value
         if (word.tagOnly) continue
         if ((muted.length == 1 || exception) && text.contains(muted)) return word.value

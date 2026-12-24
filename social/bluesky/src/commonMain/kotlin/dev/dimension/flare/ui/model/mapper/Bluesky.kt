@@ -929,7 +929,21 @@ internal fun PostView.render(
             if (isFromMe) {
                 null
             } else {
-                kagariMatchMuteWord(kagariMuteWordsFor(accountKey), record, sourceLanguages, author.viewer?.following != null)
+                val quoted =
+                    when (val quotedEmbed = embed) {
+                        is PostViewEmbedUnion.RecordView -> quotedEmbed.value.record
+                        is PostViewEmbedUnion.RecordWithMediaView -> quotedEmbed.value.record.record
+                        else -> null
+                    } as? RecordViewRecordUnion.ViewRecord
+                kagariMatchMuteWord(
+                    kagariMuteWordsFor(accountKey),
+                    record,
+                    sourceLanguages,
+                    author.viewer?.following != null,
+                    quote = quoted?.value?.value,
+                    quoteLanguages = quoted?.value?.value?.sourceLanguages().orEmpty(),
+                    quoteAuthorFollowed = quoted?.value?.author?.viewer?.following != null,
+                )
             },
         platformId = BLUESKY_PLATFORM_ID,
         user = user,
