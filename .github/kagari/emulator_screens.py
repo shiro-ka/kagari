@@ -344,6 +344,7 @@ def screen_has(label):
 def write_note(name, text):
     with open(f"{e.OUT}/{name}.txt", "a") as f:
         f.write(text + "\n")
+    print(f"{name}: {text}", flush=True)
 
 
 def edge_back(distance=700):
