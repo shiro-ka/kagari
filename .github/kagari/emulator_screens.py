@@ -254,7 +254,7 @@ def scroll_down(times=3):
     for _ in range(times):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
         time.sleep(1)
-    e.adb("shell", "input", "swipe", "540", "1000", "540", "1250", "300")
+    e.adb("shell", "input", "swipe", "540", "900", "540", "1500", "150")
     time.sleep(2)
 
 
