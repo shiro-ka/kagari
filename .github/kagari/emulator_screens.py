@@ -1,4 +1,5 @@
 import os
+import subprocess
 import time
 
 import emulator_login as e
@@ -336,13 +337,103 @@ def deck_bar_styles():
         record(name)
 
 
+def screen_has(label):
+    return e.find(label, timeout=3, exact=True) is not None
+
+
+def write_note(name, text):
+    with open(f"{e.OUT}/{name}.txt", "a") as f:
+        f.write(text + "\n")
+
+
+def edge_back(distance=700):
+    e.adb("shell", "input", "swipe", "1075", "1200", str(1075 - distance), "1200", "300")
+    time.sleep(3)
+
+
+def open_draft_box_from_compose(name):
+    if not e.tap("投稿の作成", timeout=10):
+        return False
+    time.sleep(4)
+    if not e.tap("下書き", timeout=5, exact=True):
+        record(f"{name}-no-draft-button")
+        return False
+    time.sleep(3)
+    record(f"{name}-list")
+    return True
+
+
+def hard_reset():
+    e.adb("shell", "am", "force-stop", PACKAGE)
+    e.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}")
+    time.sleep(8)
+
+
+def enable_ime():
+    out = e.adb("shell", "ime", "list", "-a", "-s", capture=True).decode("utf-8", "replace")
+    for ime in out.split():
+        e.adb("shell", "ime", "enable", ime)
+    if out.split():
+        e.adb("shell", "ime", "set", out.split()[0])
+
+
+def draft_box_back():
+    e.adb("shell", "cmd", "overlay", "enable", "com.android.internal.systemui.navbar.gestural")
+    enable_ime()
+    time.sleep(3)
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    e.type_text("draftback", 0.1)
+    time.sleep(1)
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
+    e.tap("保存", timeout=5, exact=True)
+    time.sleep(3)
+    recorder = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "170", "/sdcard/draft-back.mp4"])
+    time.sleep(1)
+    try:
+        for kind in ("key", "edge", "edge-short", "arrow"):
+            hard_reset()
+            if not open_draft_box_from_compose(f"draft-{kind}"):
+                continue
+            if kind == "key":
+                back()
+            elif kind == "edge":
+                edge_back()
+            elif kind == "edge-short":
+                edge_back(120)
+            else:
+                e.tap("戻る", timeout=5, exact=True)
+                time.sleep(3)
+            record(f"draft-{kind}-after")
+            write_note("draft-back", f"{kind}: compose={screen_has('投稿を送信')} list={screen_has('下書き')}")
+        hard_reset()
+        if open_draft_box_from_compose("draft-open"):
+            e.tap("draftback", timeout=5)
+            time.sleep(4)
+            record("draft-open-compose")
+            write_note("draft-back", f"open: text={'draftback' in ''.join(e.field_texts())}")
+            edge_back()
+            record("draft-open-after-back")
+            write_note("draft-back", f"open-back: compose={screen_has('投稿を送信')} list={screen_has('下書き')}")
+    finally:
+        time.sleep(2)
+        e.adb("shell", "pkill", "-INT", "screenrecord")
+        time.sleep(4)
+        recorder.terminate()
+        e.adb("pull", "/sdcard/draft-back.mp4", f"{e.OUT}/draft-back.mp4")
+        e.disable_ime()
+        hard_reset()
+
+
 def main():
     os.makedirs(e.OUT, exist_ok=True)
     e.adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_positions, deck_bar_styles):
+    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_positions, deck_bar_styles):
         try:
             step()
         except Exception as error:
