@@ -213,7 +213,10 @@
 	);
 	const kagariThreadCanAdd = $derived(compose.kagariThreadEnabled && !composeBusy);
 	const canSubmit = $derived(
-		(kagariThreadMode ? kagariThreadReady : compose.canSend) && !composeBusy && !kagariTokimekiMediaConflict
+		(kagariThreadMode ? kagariThreadReady : compose.canSend) &&
+			!composeBusy &&
+			!kagariTokimekiMediaConflict &&
+			!(compose.kagariDefaultGateLoading && !kagariGateUserChanged)
 	);
 	const kagariIsQuote = $derived(composeStatus?.type === 'Quote');
 	const kagariFirstUrl = $derived(compose.kagariFirstLink ?? null);
