@@ -188,8 +188,6 @@ class BlueskyNotificationRenderTest {
     fun postReasons_renderMessageAndPost() {
         val reasons =
             listOf(
-                ListNotificationsNotificationReason.LikeViaRepost,
-                ListNotificationsNotificationReason.RepostViaRepost,
                 ListNotificationsNotificationReason.SubscribedPost,
                 ListNotificationsNotificationReason.ContactMatch,
                 ListNotificationsNotificationReason.Mention,
@@ -227,6 +225,73 @@ class BlueskyNotificationRenderTest {
                     ?.id,
             )
         }
+    }
+
+    @Test
+    fun likesAndRepostsViaARepost_renderTheOriginalPost() {
+        val postUri = AtUri("at://did:plc:post/app.bsky.feed.post/100")
+        val references =
+            persistentMapOf(
+                postUri to
+                    createPostView(
+                        uri = postUri.atUri,
+                        author = createProfileBasic("post-author", "post-author.bsky.social"),
+                        text = "reposted by me",
+                    ),
+            )
+        val likes =
+            listOf("1", "2").map { id ->
+                createNotification(
+                    reason = ListNotificationsNotificationReason.LikeViaRepost,
+                    uri = "at://did:plc:liker$id/app.bsky.feed.like/$id",
+                    author = createProfile("liker$id", "liker$id.bsky.social"),
+                    record =
+                        bskyJson.encodeAsJsonContent(
+                            Like(
+                                subject = StrongRef(uri = postUri, cid = Cid("cid-post")),
+                                createdAt = Instant.parse("2024-01-01T00:00:00Z"),
+                            ),
+                        ),
+                )
+            }
+        val repost =
+            createNotification(
+                reason = ListNotificationsNotificationReason.RepostViaRepost,
+                uri = "at://did:plc:reposter/app.bsky.feed.repost/3",
+                author = createProfile("reposter", "reposter.bsky.social"),
+                record =
+                    bskyJson.encodeAsJsonContent(
+                        Repost(
+                            subject = StrongRef(uri = postUri, cid = Cid("cid-post")),
+                            createdAt = Instant.parse("2024-01-01T00:00:00Z"),
+                        ),
+                    ),
+            )
+        val plainLike =
+            createNotification(
+                reason = ListNotificationsNotificationReason.Like,
+                uri = "at://did:plc:liker4/app.bsky.feed.like/4",
+                author = createProfile("liker4", "liker4.bsky.social"),
+                record =
+                    bskyJson.encodeAsJsonContent(
+                        Like(
+                            subject = StrongRef(uri = postUri, cid = Cid("cid-post")),
+                            createdAt = Instant.parse("2024-01-01T00:00:00Z"),
+                        ),
+                    ),
+            )
+
+        val rendered = (likes + repost + plainLike).render(accountKey, references)
+
+        assertEquals(3, rendered.size)
+        val viaLikes = assertIs<UiTimelineV2.UserList>(rendered[0])
+        assertEquals(2, viaLikes.users.size)
+        assertEquals("reposted by me", assertNotNull(viaLikes.post).content.original.innerText)
+        val viaRepost = assertIs<UiTimelineV2.UserList>(rendered[1])
+        assertEquals("reposted by me", assertNotNull(viaRepost.post).content.original.innerText)
+        val like = assertIs<UiTimelineV2.UserList>(rendered[2])
+        assertEquals(1, like.users.size)
+        assertEquals(3, rendered.map { it.statusKey }.distinct().size)
     }
 
     @Test

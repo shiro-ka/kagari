@@ -131,11 +131,15 @@ internal class NotificationRemoteMediator(
                         }
 
                         ListNotificationsNotificationReason.LikeViaRepost -> {
-                            it.uri
+                            it.record
+                                .decodeAs<Like>()
+                                .subject.uri
                         }
 
                         ListNotificationsNotificationReason.RepostViaRepost -> {
-                            it.uri
+                            it.record
+                                .decodeAs<Repost>()
+                                .subject.uri
                         }
 
                         ListNotificationsNotificationReason.SubscribedPost -> {

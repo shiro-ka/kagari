@@ -559,10 +559,17 @@ internal fun List<ListNotificationsNotification>.render(
                                 .subject.uri
                     }
 
-                    ListNotificationsNotificationReason.Like -> {
+                    ListNotificationsNotificationReason.Like, ListNotificationsNotificationReason.LikeViaRepost -> {
                         it.reason to
                             it.record
                                 .decodeAs<Like>()
+                                .subject.uri
+                    }
+
+                    ListNotificationsNotificationReason.RepostViaRepost -> {
+                        it.reason to
+                            it.record
+                                .decodeAs<Repost>()
                                 .subject.uri
                     }
 
@@ -578,15 +585,21 @@ internal fun List<ListNotificationsNotification>.render(
     return grouped.flatMap { (groupKey, items) ->
         val reason = groupKey.first
         when (reason) {
-            ListNotificationsNotificationReason.Repost, ListNotificationsNotificationReason.Like -> {
+            ListNotificationsNotificationReason.Repost,
+            ListNotificationsNotificationReason.Like,
+            ListNotificationsNotificationReason.RepostViaRepost,
+            ListNotificationsNotificationReason.LikeViaRepost,
+            -> {
                 val post =
                     items
                         .first()
                         .record
                         .let {
                             when (reason) {
-                                ListNotificationsNotificationReason.Repost -> it.decodeAs<Repost>().subject
-                                ListNotificationsNotificationReason.Like -> it.decodeAs<Like>().subject
+                                ListNotificationsNotificationReason.Repost,
+                                ListNotificationsNotificationReason.RepostViaRepost,
+                                -> it.decodeAs<Repost>().subject
+                                else -> it.decodeAs<Like>().subject
                             }
                         }.uri
                         .let {
@@ -595,7 +608,9 @@ internal fun List<ListNotificationsNotification>.render(
                 val idSuffix =
                     when (reason) {
                         ListNotificationsNotificationReason.Repost -> "_repost"
-                        ListNotificationsNotificationReason.Like -> "_like"
+                        ListNotificationsNotificationReason.RepostViaRepost -> "_repost_via_repost"
+                        ListNotificationsNotificationReason.LikeViaRepost -> "_like_via_repost"
+                        else -> "_like"
                     }
                 listOf(
                     UiTimelineV2.UserList(
@@ -664,8 +679,6 @@ internal fun List<ListNotificationsNotification>.render(
                 )
             }
 
-            ListNotificationsNotificationReason.LikeViaRepost,
-            ListNotificationsNotificationReason.RepostViaRepost,
             ListNotificationsNotificationReason.SubscribedPost,
             ListNotificationsNotificationReason.ContactMatch,
             ListNotificationsNotificationReason.Mention,
