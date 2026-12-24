@@ -224,14 +224,13 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                         scope = sourceScope,
                                         rememberPosition = isHomeTimeline && timelineTabItemId != null && enabled,
                                     ).cachedIn(sourceScope).flatMapLatest { pagingData ->
-                                        combine(translationSettingsFlow, gapActivity, KagariUserMuteOverrides.flow) {
+                                        combine(translationSettingsFlow, gapActivity) {
                                                 translationDisplayOptions,
                                                 activity,
-                                                muteOverrides,
                                             ->
                                                 withContext(PlatformDispatchers.IO) {
                                                     pagingData.map { item ->
-                                                        val ui = item.toUi(translationDisplayOptions).kagariWithMuteOverrides(muteOverrides)
+                                                        val ui = item.toUi(translationDisplayOptions)
                                                         if (ui is UiTimelineV2.Gap) {
                                                             val mediator = homeMediator.value
                                                             ui.copy(
@@ -256,11 +255,11 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     ).cachedIn(sourceScope)
                                 }
                             }.flatMapLatest { pager ->
-                                visibility.map { visible ->
+                                combine(visibility, KagariUserMuteOverrides.flow) { visible, muteOverrides ->
                                     pager
                                         .filter { (keepContextAnchor(it) || visible.isVisible(it)) && (enabled || it !is UiTimelineV2.Gap) }
                                         .map {
-                                            if (it is UiTimelineV2.Gap) it else transform(it)
+                                            if (it is UiTimelineV2.Gap) it else transform(it.kagariWithMuteOverrides(muteOverrides))
                                         }
                                 }
                             },

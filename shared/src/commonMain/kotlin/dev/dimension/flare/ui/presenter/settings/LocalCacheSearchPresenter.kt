@@ -13,6 +13,8 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.KagariUserMuteOverrides
+import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
 import dev.dimension.flare.data.model.ProxyRef
@@ -29,6 +31,7 @@ import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.status.LogStatusHistoryPresenter
 import dev.dimension.flare.web.shared.WebPresenter
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 @WebPresenter("localCacheSearch")
@@ -73,13 +76,14 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         database
                             .pagingTimelineDao()
                             .getStatusHistoryPagingSource(pagingKey = LogStatusHistoryPresenter.PAGING_KEY)
-                    }.flow.map {
-                        it.map {
-                            TimelinePagingMapper.toUi(
-                                item = it,
-                                pagingKey = it.timeline.pagingKey,
-                                translationDisplayOptions = localCacheTranslationDisplayOptions,
-                            )
+                    }.flow.combine(KagariUserMuteOverrides.flow) { pagingData, muteOverrides ->
+                        pagingData.map {
+                            TimelinePagingMapper
+                                .toUi(
+                                    item = it,
+                                    pagingKey = it.timeline.pagingKey,
+                                    translationDisplayOptions = localCacheTranslationDisplayOptions,
+                                ).kagariWithMuteOverrides(muteOverrides)
                         }
                     }
                 }
@@ -90,13 +94,14 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
             remember(paging, allAccounts) {
                 allAccounts.flatMap { accounts ->
                     paging.map { pagingData ->
-                        pagingData.map {
-                            it.map {
-                                TimelinePagingMapper.toUi(
-                                    item = it,
-                                    pagingKey = LOCAL_CACHE_SEARCH_PAGING_KEY,
-                                    translationDisplayOptions = localCacheTranslationDisplayOptions,
-                                )
+                        pagingData.combine(KagariUserMuteOverrides.flow) { data, muteOverrides ->
+                            data.map {
+                                TimelinePagingMapper
+                                    .toUi(
+                                        item = it,
+                                        pagingKey = LOCAL_CACHE_SEARCH_PAGING_KEY,
+                                        translationDisplayOptions = localCacheTranslationDisplayOptions,
+                                    ).kagariWithMuteOverrides(muteOverrides)
                             }
                         }
                     }
