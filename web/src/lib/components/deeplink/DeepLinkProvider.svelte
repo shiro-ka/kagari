@@ -41,11 +41,14 @@
 	}
 
 	function openExternalLink(url: string): void {
-		if (!/^https?:/i.test(url)) return;
+		const mail = /^mailto:/i.test(url);
+		if (!mail && !/^https?:/i.test(url)) return;
 		const link = document.createElement('a');
 		link.href = url;
-		link.target = '_blank';
-		link.rel = 'noopener noreferrer';
+		if (!mail) {
+			link.target = '_blank';
+			link.rel = 'noopener noreferrer';
+		}
 		link.click();
 	}
 </script>

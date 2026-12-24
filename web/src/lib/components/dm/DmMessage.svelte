@@ -112,6 +112,7 @@
 			<span>{m.kagariDmSending()}</span>
 		{:else if item.sendState === 'Failed'}
 			<button class="dm-failed text-error" type="button" onclick={onRetry}>{m.kagariDmSendFailed()}</button>
+			<button class="dm-failed" type="button" onclick={onDeleteForMe}>{m.kagariDmDeleteForMe()}</button>
 		{:else}
 			<time title={item.timestamp.full}>{item.timestamp.relative}</time>
 		{/if}
@@ -209,6 +210,8 @@
 	}
 
 	.dm-meta {
+		display: flex;
+		gap: 0.75rem;
 		font-size: 0.75rem;
 		opacity: 0.6;
 	}
