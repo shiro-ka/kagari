@@ -613,11 +613,16 @@ public fun List<ActionMenu>.kagariWithUserMuted(
     userKey: MicroBlogKey,
     handle: String,
     muted: Boolean,
-): ImmutableList<ActionMenu> =
-    map { menu ->
+): ImmutableList<ActionMenu> {
+    val shownHandle =
+        filterIsInstance<ActionMenu.Item>()
+            .firstOrNull { it.actionFamily == PostActionFamily.BlockUser }
+            ?.let { (it.text as? ActionMenu.Item.Text.Localized)?.parameters?.firstOrNull() }
+            ?: handle
+    return map { menu ->
         when {
             menu is ActionMenu.Item && menu.actionFamily == PostActionFamily.MuteUser -> {
-                userActionsMenu(accountKey, userKey, handle, muted).first()
+                userActionsMenu(accountKey, userKey, shownHandle, muted).first()
             }
 
             menu is ActionMenu.Group -> {
@@ -629,6 +634,7 @@ public fun List<ActionMenu>.kagariWithUserMuted(
             }
         }
     }.toPersistentList()
+}
 
 @HiddenFromObjC
 public fun userActionsMenu(
