@@ -298,12 +298,18 @@ private fun parseBluesky(
         if (feature != null) {
             when (feature) {
                 is FacetFeatureUnion.Link -> {
-                    appendText(
-                        facetText,
-                        RenderTextStyle(
-                            link = feature.value.uri.uri,
-                        ),
-                    )
+                    if (feature.value.uri.uri
+                            .kagariIsWebLink()
+                    ) {
+                        appendText(
+                            facetText,
+                            RenderTextStyle(
+                                link = feature.value.uri.uri,
+                            ),
+                        )
+                    } else {
+                        appendText(facetText)
+                    }
                 }
 
                 is FacetFeatureUnion.Mention -> {
@@ -1349,8 +1355,14 @@ internal fun ProfileViewDetailed.render(accountKey: MicroBlogKey): UiProfile {
     ).withProxy(ProxyRef.forAccount(accountKey))
 }
 
+internal fun String.kagariIsWebLink(): Boolean = startsWith("https://", ignoreCase = true) || startsWith("http://", ignoreCase = true)
+
 private fun findCard(postView: PostView): UiCard? =
-    if (postView.embed is PostViewEmbedUnion.ExternalView) {
+    if (postView.embed is PostViewEmbedUnion.ExternalView &&
+        (postView.embed as PostViewEmbedUnion.ExternalView)
+            .value.external.uri.uri
+            .kagariIsWebLink()
+    ) {
         val embed = postView.embed as PostViewEmbedUnion.ExternalView
         UiCard(
             url = embed.value.external.uri.uri,
@@ -1667,6 +1679,11 @@ private fun render(
                     record.value.embeds?.firstNotNullOfOrNull {
                         when (it) {
                             is RecordViewRecordEmbedUnion.ExternalView -> {
+                                if (!it.value.external.uri.uri
+                                        .kagariIsWebLink()
+                                ) {
+                                    return@firstNotNullOfOrNull null
+                                }
                                 UiCard(
                                     url = it.value.external.uri.uri,
                                     title = it.value.external.title,

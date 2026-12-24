@@ -206,6 +206,7 @@ internal fun kagariFindCardBesideQuote(postView: PostView): UiCard? {
     val media = embed.value.media as? RecordWithMediaViewMediaUnion.ExternalView ?: return null
     val external = media.value.external
     val url = external.uri.uri
+    if (!url.kagariIsWebLink()) return null
     return UiCard(
         url = url,
         title = external.title.takeIf { it.isNotEmpty() } ?: url,
