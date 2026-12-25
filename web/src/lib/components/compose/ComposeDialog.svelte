@@ -221,15 +221,25 @@
 	const kagariIsQuote = $derived(composeStatus?.type === 'Quote');
 	const kagariFirstUrl = $derived(compose.kagariFirstLink ?? null);
 	const kagariTextSegments = $derived(kagariSplitHighlights(text, compose.kagariLinkHighlights));
+	const kagariFirstEmbed = (index: number) => index === 0 && (kagariIsQuote || kagariTokimekiActive);
 	const kagariLinkCardAttaches = $derived(
 		selectedMedia.length === 0 &&
-			!kagariIsQuote &&
-			!kagariTokimekiActive &&
+			!kagariFirstEmbed(kagariThreadActive) &&
 			kagariFirstUrl !== null &&
 			kagariFirstUrl !== kagariDismissedLinkUrl
 	);
+	const kagariOthersHaveLinkCard = $derived(
+		kagariThreadPosts.some(
+			(post, index) =>
+				index !== kagariThreadActive &&
+				post.media.length === 0 &&
+				!post.noLinkCard &&
+				!kagariFirstEmbed(index) &&
+				/https?:\/\/\S/.test(post.text)
+		)
+	);
 	const kagariCardUrl = $derived(
-		compose.kagariLinkCardEnabled && selectedMedia.length === 0 && !kagariIsQuote && !kagariTokimekiActive
+		compose.kagariLinkCardEnabled && selectedMedia.length === 0 && !kagariFirstEmbed(kagariThreadActive)
 			? kagariFirstUrl
 			: null
 	);
@@ -239,7 +249,10 @@
 		kagariLinkCardRequestUrl ? compose.kagariLinkCardPreview : null
 	);
 	const kagariSelfLabelsVisible = $derived(
-		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 || kagariOthersHaveMedia || kagariLinkCardAttaches)
+		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 ||
+			kagariOthersHaveMedia ||
+			kagariLinkCardAttaches ||
+			kagariOthersHaveLinkCard)
 	);
 	const kagariMentionQuery = $derived(
 		compose.kagariMentionSearchEnabled && kagariCursorCollapsed

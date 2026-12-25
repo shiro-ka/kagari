@@ -1506,6 +1506,28 @@ private fun composePresenter(
     LaunchedEffect(kagariOthersHaveContent) { state.setKagariThreadOtherContent(kagariOthersHaveContent) }
     var showEmojiMenu by remember { mutableStateOf(false) }
     var showAccountSelectMenu by remember { mutableStateOf(false) }
+    val kagariSelfLabelsApply =
+        state.composeConfig.takeSuccess()?.selfLabels == true &&
+            kagariSelfLabelsApply(
+                kagariThread.posts
+                    .map { slot ->
+                        if (slot == null) {
+                            KagariLabelTarget(
+                                textFieldState.text,
+                                media.medias.isNotEmpty(),
+                                kagariLinkCard.isDismissed(kagariLinkCardUrl),
+                            )
+                        } else {
+                            KagariLabelTarget(slot.text, !slot.medias?.entries.isNullOrEmpty(), slot.noLinkCard)
+                        }
+                    }.filterIndexed { index, post ->
+                        (index == 0 && (pollState.enabled || kagariTokimekiPollActive)) ||
+                            post.text.isNotBlank() ||
+                            post.hasMedia
+                    },
+                state.composeStatus,
+                kagariTokimekiPollActive,
+            )
     val buildComposeData by rememberUpdatedState {
         fun composeMedias(items: List<MediaData>) =
             items.map {
@@ -1573,19 +1595,7 @@ private fun composePresenter(
                 },
             language = firstPost.language,
             interactionGate = interactionGate.composeValue(),
-            selfLabels =
-                selfLabels.composeValue(
-                    state.composeConfig.takeSuccess()?.selfLabels == true &&
-                        (
-                            media.medias.isNotEmpty() ||
-                                kagariThread.othersHaveMedia ||
-                                (
-                                    kagariHasLinkCard(textFieldState.text, false, state.composeStatus) &&
-                                        !kagariLinkCard.isDismissed(kagariLinkCardUrl) &&
-                                        !kagariTokimekiPollActive
-                                )
-                        ),
-                ),
+            selfLabels = selfLabels.composeValue(kagariSelfLabelsApply),
             kagariNoLinkCard = firstPost.kagariNoLinkCard,
             kagariTokimekiPoll =
                 kagariTokimekiPoll.composeValue(
@@ -1637,11 +1647,7 @@ private fun composePresenter(
         val interactionGate = interactionGate
         val selfLabels = selfLabels
         val kagariSelfLabelsEnabled = state.composeConfig.takeSuccess()?.selfLabels == true
-        val kagariLinkCardWarning =
-            kagariSelfLabelsEnabled &&
-                kagariHasLinkCard(textFieldState.text, media.medias.isNotEmpty(), state.composeStatus) &&
-                !kagariLinkCard.isDismissed(kagariLinkCardUrl) &&
-                !kagariTokimekiPollActive
+        val kagariLinkCardWarning = kagariSelfLabelsApply && media.medias.isEmpty()
         val kagariComposeLinks = kagariComposeLinks
         val kagariTokimekiPoll = kagariTokimekiPoll
         val kagariTokimekiPollEnabled = kagariTokimekiPollEnabled

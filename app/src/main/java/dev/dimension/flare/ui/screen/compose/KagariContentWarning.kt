@@ -42,6 +42,26 @@ internal fun kagariHasLinkCard(
     status: ComposeStatus?,
 ): Boolean = !hasMedia && status !is ComposeStatus.Quote && kagariLinkPattern.containsMatchIn(text)
 
+internal class KagariLabelTarget(
+    val text: CharSequence,
+    val hasMedia: Boolean,
+    val noLinkCard: Boolean,
+)
+
+internal fun kagariSelfLabelsApply(
+    posts: List<KagariLabelTarget>,
+    status: ComposeStatus?,
+    firstHasEmbed: Boolean,
+): Boolean =
+    posts.withIndex().any { (index, post) ->
+        post.hasMedia ||
+            (
+                !post.noLinkCard &&
+                    !(index == 0 && firstHasEmbed) &&
+                    kagariHasLinkCard(post.text, false, status.takeIf { index == 0 })
+            )
+    }
+
 internal class KagariSelfLabelState {
     var labels by mutableStateOf(emptyList<String>())
     var showDialog by mutableStateOf(false)
