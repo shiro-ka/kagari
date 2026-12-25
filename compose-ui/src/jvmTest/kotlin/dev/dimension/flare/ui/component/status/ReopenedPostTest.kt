@@ -19,7 +19,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.data.model.VideoAutoplay
+import dev.dimension.flare.data.model.appearance.GlobalAppearance
 import dev.dimension.flare.data.model.appearance.TimelineAppearance
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.platform.PlatformTextStyle
 import dev.dimension.flare.ui.humanizer.PlatformFormatter
@@ -99,6 +101,7 @@ class ReopenedPostTest {
         compose.setContent {
             FluentTheme {
                 CompositionLocalProvider(
+                    LocalGlobalAppearance provides GlobalAppearance(),
                     LocalTimelineAppearance provides
                         TimelineAppearance(
                             showMedia = false,
