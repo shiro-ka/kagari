@@ -347,8 +347,8 @@ def write_note(name, text):
     print(f"{name}: {text}", flush=True)
 
 
-def edge_back(distance=700):
-    e.adb("shell", "input", "swipe", "1075", "1200", str(1075 - distance), "1200", "300")
+def edge_back(distance=700, duration=300):
+    e.adb("shell", "input", "swipe", "1075", "1200", str(1075 - distance), "1200", str(duration))
     time.sleep(3)
 
 
@@ -407,7 +407,7 @@ def draft_back_round(prefix):
         elif kind == "edge":
             edge_back()
         elif kind == "edge-short":
-            edge_back(120)
+            edge_back(150, 2500)
         else:
             e.tap("戻る", timeout=5, exact=True)
             time.sleep(3)
