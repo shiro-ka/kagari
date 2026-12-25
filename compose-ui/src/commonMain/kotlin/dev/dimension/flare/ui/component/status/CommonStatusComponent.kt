@@ -227,7 +227,7 @@ public fun CommonStatusComponent(
         PlatformContentColor provides StatusComponentDefaults.contentColor,
     ) {
         val kagariFilteredText = kagariFilteredText(item)
-        var kagariRevealed by remember(item.statusKey) { mutableStateOf(false) }
+        var kagariRevealed by rememberSaveable(item.statusKey) { mutableStateOf(false) }
         if (kagariFilteredText != null && !kagariRevealed && !isDetail) {
             KagariFilteredPlaceholder(
                 text = kagariFilteredText,
@@ -747,7 +747,7 @@ internal fun StatusMediasComponent(
     onMediaClick: (Int) -> Unit,
 ) {
     val appearanceSettings = LocalTimelineAppearance.current
-    var showMedia by remember { mutableStateOf(false) }
+    var showMedia by rememberSaveable { mutableStateOf(false) }
     if (appearanceSettings.showMedia || showMedia) {
         if (!appearanceSettings.showMedia) {
             Row(
