@@ -23,6 +23,10 @@
 		recording = { id, index };
 	}
 
+	function focusOnMount(node: HTMLElement): void {
+		node.focus();
+	}
+
 	function capture(event: KeyboardEvent): void {
 		if (!recording) return;
 		event.preventDefault();
@@ -110,7 +114,7 @@
 							</button>
 						{/each}
 						{#if recording?.id === command.id && recording.index === -1}
-							<button class="shortcut-chip recording" type="button" onblur={() => (recording = null)}>
+							<button class="shortcut-chip recording" type="button" use:focusOnMount onblur={() => (recording = null)}>
 								{m.kagariShortcutPressKey()}
 							</button>
 						{:else}
