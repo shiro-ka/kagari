@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -128,7 +129,7 @@
 </div>
 
 {#if pending}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (pending = null)}>
 		<div class="modal-box max-w-sm rounded-box">
 			<h2 class="text-lg font-bold">{blocked ? m.actionDialogUnblockTitle() : m.actionDialogUnmuteTitle()}</h2>
 			<p class="py-4">{blocked ? m.actionDialogUnblockMessage() : m.actionDialogUnmuteMessage()}</p>
@@ -140,7 +141,7 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={() => (pending = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 <style>

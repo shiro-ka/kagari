@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
 	import { goto } from '$app/navigation';
@@ -2062,7 +2063,7 @@
 {/if}
 
 {#if showCloseConfirmDialog}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (showCloseConfirmDialog = false)}>
 		<div class="modal-box discard-dialog">
 			<h3>{m.composeDiscardConfirmTitle()}</h3>
 			<p>{m.composeDiscardConfirmMessage()}</p>
@@ -2112,7 +2113,7 @@
 {/if}
 
 {#if kagariGateDialogOpen}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariGateDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
 			<KagariGateReplyPicker
 				reply={kagariGateDraft}
@@ -2145,7 +2146,7 @@
 
 {#if kagariSelfLabelDialogOpen}
 	{@const adultLabel = kagariSelfLabels.find((item) => kagariAdultLabels.includes(item))}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariSelfLabelDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
 			<h3>{m.composeKagariCwDialogTitle()}</h3>
 			<p>{m.composeKagariCwDialogDescription()}</p>
@@ -2193,7 +2194,7 @@
 {/if}
 
 {#if kagariTokimekiDialogOpen}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariTokimekiDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
 			<h3>{m.composeKagariTokimekiAddPoll()}</h3>
 			{#each kagariTokimekiDraftOptions as option, index (index)}

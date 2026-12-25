@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
@@ -50,7 +51,7 @@
 	}
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box flex max-w-sm flex-col gap-3 rounded-box">
 		<h2 class="text-lg font-bold">{m.kagariSendViaChatTitle()}</h2>
 		<div class="send-chat-rooms">
@@ -117,7 +118,7 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>
 
 <style>
 	.send-chat-rooms {

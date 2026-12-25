@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -91,7 +92,7 @@
 </div>
 
 {#if deleteTarget}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (deleteTarget = null)}>
 		<div class="modal-box">
 			<h3 class="delete-title">{m.draftBoxDeleteConfirm()}</h3>
 			<div class="modal-action">

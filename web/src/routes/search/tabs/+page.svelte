@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -161,7 +162,7 @@
 </div>
 
 {#if showAddDialog}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (showAddDialog = false)}>
 		<div class="modal-box add-sheet">
 			<header class="add-sheet-header">
 				<button
@@ -204,7 +205,7 @@
 				showAddDialog = false;
 			}}
 		></button>
-	</div>
+	</dialog>
 {/if}
 
 <style>

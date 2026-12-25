@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
@@ -242,7 +243,7 @@
 	);
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box max-w-md rounded-box">
 		{#if presenter.ready && !presenter.supported}
 			<h2 class="text-lg font-bold">{m.reportTitle()}</h2>
@@ -363,4 +364,4 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>

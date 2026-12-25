@@ -27,7 +27,7 @@ function typing(target: EventTarget | null): boolean {
 }
 
 function blocked(): boolean {
-	return document.querySelector('dialog[open], [popover]:not([popover="manual"]):popover-open') !== null;
+	return document.querySelector('dialog[open], .modal-open, [popover]:not([popover="manual"]):popover-open') !== null;
 }
 
 function columns(): HTMLElement[] {

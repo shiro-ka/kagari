@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
@@ -139,7 +140,7 @@
 </script>
 
 {#if confirm}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={onClose}>
 		<div class="modal-box max-w-sm rounded-box">
 			<h2 class="text-lg font-bold">{confirm.title}</h2>
 			<p class="py-4">{confirm.message}</p>
@@ -157,9 +158,9 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-	</div>
+	</dialog>
 {:else if shareLinks.length > 0}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={onClose}>
 		<div class="modal-box max-w-md rounded-box">
 			<h2 class="text-lg font-bold">{m.actionShare()}</h2>
 			<ul class="share-links">
@@ -187,7 +188,7 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-	</div>
+	</dialog>
 {/if}
 
 <style>

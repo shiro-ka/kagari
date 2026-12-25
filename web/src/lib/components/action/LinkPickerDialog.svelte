@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import PlatformIcon from '$lib/components/PlatformIcon.svelte';
 	import UserDisplay from '$lib/components/user/UserDisplay.svelte';
@@ -40,7 +41,7 @@
 	});
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="link-picker-title">
+<dialog class="modal" use:modal={onClose} aria-labelledby="link-picker-title">
 	<div class="modal-box max-w-sm rounded-box link-picker">
 		<h2 class="text-lg font-bold" id="link-picker-title">{m.kagariLinkPickerTitle()}</h2>
 		<p class="link-picker-message">{m.kagariLinkPickerMessage()}</p>
@@ -77,7 +78,7 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>
 
 <style>
 	.link-picker {

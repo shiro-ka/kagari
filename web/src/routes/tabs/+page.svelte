@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { appHref } from '$lib/routing';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -734,7 +735,7 @@
 </div>
 
 {#if showAddDialog}
-	<div class="modal modal-open" class:modal-stack-top={!!groupForm} role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (showAddDialog = false)} class:modal-stack-top={!!groupForm}>
 		<div class="modal-box tab-picker-modal ios-sheet">
 			<header class="ios-sheet-header">
 				<button
@@ -842,11 +843,11 @@
 				showAddDialog = false;
 			}}
 		></button>
-	</div>
+	</dialog>
 {/if}
 
 {#if editForm}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (editForm = null)}>
 		<div class="modal-box tab-edit-modal">
 			<div class="desktop-dialog-title">
 				<div>
@@ -876,11 +877,11 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.close()} onclick={() => (editForm = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 {#if groupForm}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (groupForm = null)}>
 		<div class="modal-box group-edit-modal">
 			<div class="desktop-dialog-title">
 				<div>
@@ -912,7 +913,7 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.close()} onclick={() => (groupForm = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 {#snippet CandidateRow(tab: CandidateUiTimelineTabItem | UiTimelineTabItem)}
