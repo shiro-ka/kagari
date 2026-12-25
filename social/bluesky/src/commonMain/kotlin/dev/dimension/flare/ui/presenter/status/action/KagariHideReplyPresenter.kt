@@ -77,7 +77,8 @@ public class KagariHideReplyPresenter(
                     },
                 ) {
                     moderation.kagariSetReplyHidden(statusKey, hide)
-                    if (hide) runCatching { KagariCache(accountType).removeFromStatusDetails(statusKey) }
+                    val cache = KagariCache(accountType)
+                    if (hide) runCatching { cache.removeFromStatusDetails(statusKey) } else cache.refreshStatusDetails()
                 }
             }
         }

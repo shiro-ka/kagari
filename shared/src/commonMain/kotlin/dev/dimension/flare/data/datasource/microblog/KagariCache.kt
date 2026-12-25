@@ -3,6 +3,8 @@ package dev.dimension.flare.data.datasource.microblog
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbStatus
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
+import dev.dimension.flare.data.repository.KagariTimelineRefreshes
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
@@ -67,6 +69,12 @@ public class KagariCache(
         database.connect {
             database.pagingTimelineDao().kagariDeletePinnedRows(dbAccountType, accountKey.toString())
         }
+        val key = accountKey.toString()
+        KagariTimelineRefreshes.emit { pagingKey ->
+            pagingKey.startsWith("user_timeline") &&
+                pagingKey.endsWith(key) &&
+                pagingKey.indexOf(key) < pagingKey.length - key.length
+        }
     }
 
     public suspend fun removeFromStatusDetails(statusKey: MicroBlogKey) {
@@ -74,6 +82,11 @@ public class KagariCache(
         database.connect {
             database.pagingTimelineDao().kagariDeleteFromStatusDetails(DbStatus.createId(dbAccountType, statusKey))
         }
+    }
+
+    public fun refreshStatusDetails() {
+        val key = (accountType as? AccountType.Specific)?.accountKey?.toString() ?: return
+        KagariTimelineRefreshes.emit { it.startsWith(KAGARI_STATUS_DETAIL_PREFIX) && key in it }
     }
 
     public suspend fun setPixivAuthorFollowed(

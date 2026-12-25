@@ -133,6 +133,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
     private val viewport = MutableStateFlow<TimelineViewport?>(null)
     private val homeMediator = MutableStateFlow<TimelineRemoteMediator?>(null)
     private val startupRefresh = MutableStateFlow(false)
+    private val kagariPagingKey = MutableStateFlow<String?>(null)
     internal var sourceActive: Flow<Boolean> = flowOf(true)
     internal var sourceAccounts: Set<dev.dimension.flare.model.MicroBlogKey> = emptySet()
 
@@ -280,6 +281,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         flow {
             val allowLongText = allowLongTextTranslationDisplay(loader)
             val pageCache = TimelineDbPageCache()
+            kagariPagingKey.value = loader.pagingKey
             val notifyError: (Throwable) -> Unit = { e ->
                 if (e is LoginExpiredException) {
                     scope.launch(Dispatchers.Main.immediate) {
@@ -480,6 +482,11 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
             if (!isHomeTimeline) return@LaunchedEffect
             dev.dimension.flare.data.repository.KagariHomeRefreshes.accounts.collect { account ->
                 if (account in sourceAccounts) items.refresh()
+            }
+        }
+        LaunchedEffect(items) {
+            dev.dimension.flare.data.repository.KagariTimelineRefreshes.pagingKeys.collect { matches ->
+                if (kagariPagingKey.value?.let(matches) == true) items.refresh()
             }
         }
         LaunchedEffect(reading, target, items.itemSnapshotList, items.loadState.source) {
