@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - dev
+      - 'check/**'
 
 permissions:
   contents: read
@@ -38,6 +39,9 @@ jobs:
 
       - name: Bluesky tests
         run: set -o pipefail; ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*' --tests '*KagariPostEditTest*' --tests '*KagariPendingRecordsTest*' --tests '*KagariBlueskyJudgeTest*' --tests '*BlueskyRenderTest*' --tests '*BlueskyUiMappingTest*' --tests '*BlueskyReloginMethodTest*' 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+
+      - name: Fetch error tests
+        run: ./gradlew :shared:jvmTest --tests '*FetchErrorsTest*' --stacktrace
 
       - name: Build
         run: |
