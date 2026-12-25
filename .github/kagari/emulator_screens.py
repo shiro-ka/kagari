@@ -142,6 +142,84 @@ def muted_words():
                     record("muted-words-removed")
 
 
+def shown_texts():
+    root = e.dump()
+    return [n.get("text") or "" for n in root.iter("node")] if root is not None else []
+
+
+def words_on_screen():
+    skip = {"https", "http", "bsky", "social"}
+    found = []
+    for text in shown_texts():
+        if text.startswith("@") or "http" in text:
+            continue
+        found += [w for w in re.findall(r"(?<![A-Za-z@./])[A-Za-z]{4,}(?![A-Za-z./])", text) if w.lower() not in skip]
+    return found
+
+
+def edit_muted_word(word, add):
+    if not account_menu("ミュートワード", "mute-offline"):
+        return False
+    if add:
+        root = e.dump()
+        fields = [n for n in root.iter("node") if n.get("class") == "android.widget.EditText"]
+        x, y = e.center(fields[0])
+        e.adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(1)
+        e.type_text(word, 0.2)
+        time.sleep(1)
+        e.hide_ime()
+        done = word in e.field_texts() and e.tap("追加", timeout=5, exact=True)
+        time.sleep(6)
+        return done
+    node = e.find(word, timeout=5, exact=True)
+    if node is None:
+        return False
+    _, y = e.center(node)
+    buttons = [n for n in e.dump().iter("node") if n.get("clickable") == "true" and abs(e.center(n)[1] - y) < 80 and e.center(n)[0] > 800]
+    x, y = e.center(buttons[-1])
+    e.adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(6)
+    return True
+
+
+def muted_word_offline():
+    if not e.tap("フォロー中", timeout=10, exact=True):
+        return
+    time.sleep(6)
+    record("mute-offline-start")
+    words = words_on_screen()
+    if not words:
+        write_note("mute-offline", "英字の語が無い")
+        return
+    word = words[0].lower()
+    seen = lambda: [t[:50] for t in shown_texts() if word in t.lower()]
+    write_note("mute-offline", f"語: {word} / 足す前: {seen()}")
+    try:
+        write_note("mute-offline", f"足した: {edit_muted_word(word, True)}")
+        reset_home()
+        time.sleep(5)
+        write_note("mute-offline", f"足したあとのホーム: {seen()}")
+        record("mute-offline-muted")
+        e.adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+        time.sleep(3)
+        e.adb("shell", "am", "force-stop", PACKAGE)
+        time.sleep(2)
+        e.adb("shell", "am", "start", "-n", f"{PACKAGE}/{ACTIVITY}")
+        for i in range(8):
+            texts = shown_texts()
+            write_note("mute-offline", f"通信なし {i}: 文字 {len(texts)} 個 / 見えた {[t[:50] for t in texts if word in t.lower()]}")
+            if i in (1, 7):
+                record(f"mute-offline-{i}")
+            time.sleep(1)
+    finally:
+        e.adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+        time.sleep(15)
+        reset_home()
+        write_note("mute-offline", f"消した: {edit_muted_word(word, False)}")
+        record("mute-offline-removed")
+
+
 def moderation():
     if not account_menu(None, "moderation"):
         return
@@ -633,7 +711,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (muted_word_offline,):
         try:
             step()
         except Exception as error:
