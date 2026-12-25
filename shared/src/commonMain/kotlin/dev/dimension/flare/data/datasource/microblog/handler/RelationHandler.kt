@@ -164,7 +164,7 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
     public fun mute(userKey: MicroBlogKey): Job =
@@ -222,7 +222,7 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
     public suspend fun approveFollowRequest(userKey: MicroBlogKey) {

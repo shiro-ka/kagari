@@ -57,6 +57,7 @@ internal class KagariInteractionGateState(
 ) {
     var gate by mutableStateOf(InteractionGate())
     var lists by mutableStateOf<List<InteractionGateList>?>(null)
+        private set
     var listsFailed by mutableStateOf(false)
         private set
     var showDialog by mutableStateOf(false)
