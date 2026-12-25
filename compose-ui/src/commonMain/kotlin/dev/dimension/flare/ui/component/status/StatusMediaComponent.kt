@@ -144,9 +144,8 @@ internal fun StatusMediaComponent(
             null
         }
     val coverSensitive = sensitive && (!appearanceSettings.showSensitiveContent || post.kagariLabelSensitive)
-    var hideSensitive by rememberSaveable(coverSensitive) {
-        mutableStateOf(coverSensitive)
-    }
+    var revealed by rememberSaveable(post.statusKey) { mutableStateOf(false) }
+    val hideSensitive = coverSensitive && !revealed
     val showSensitiveButton = coverSensitive
     val usesCarousel =
         allowCarousel &&
@@ -330,7 +329,7 @@ internal fun StatusMediaComponent(
                             if (hideSensitive) {
                                 it
                                     .clickable {
-                                        hideSensitive = false
+                                        revealed = true
                                     }.semantics {
                                         contentDescription = showSensitiveMediaLabel
                                     }
@@ -373,7 +372,7 @@ internal fun StatusMediaComponent(
                                         .mediaBadgePadding(horizontal = 16.dp, vertical = 16.dp),
                             ) {
                                 PlatformIconButton(
-                                    onClick = { hideSensitive = true },
+                                    onClick = { revealed = false },
                                     modifier =
                                         Modifier
                                             .alpha(0.5f)

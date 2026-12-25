@@ -124,6 +124,33 @@ class ReopenedPostTest {
         cover.assertCountEquals(0)
     }
 
+    @Test
+    fun mediaIsCoveredAfterTurningSensitiveContentOff() {
+        var showSensitive by mutableStateOf(true)
+        val setOnTimeline =
+            showOnTimeline(showMedia = true, showSensitiveContent = { showSensitive }) {
+                StatusMediasComponent(
+                    item =
+                        samplePost().copy(
+                            images = persistentListOf(UiMedia.Image("file:///x.png", "file:///x.png", "Sample", 180f, 320f, true)),
+                            sensitive = true,
+                        ),
+                    isQuote = false,
+                    allowMediaCarousel = false,
+                    carouselLeadingPadding = 0.dp,
+                    carouselTrailingPadding = 0.dp,
+                    onMediaClick = {},
+                )
+            }
+        val cover = compose.onAllNodesWithContentDescription("Show sensitive media")
+        compose.waitForIdle()
+        cover.assertCountEquals(0)
+        setOnTimeline(false)
+        compose.runOnIdle { showSensitive = false }
+        setOnTimeline(true)
+        cover.assertCountEquals(1)
+    }
+
     private fun checkReturning(post: @Composable () -> Unit) {
         val setOnTimeline = showOnTimeline(showMedia = false, post = post)
         val closed = height()
@@ -137,6 +164,7 @@ class ReopenedPostTest {
 
     private fun showOnTimeline(
         showMedia: Boolean,
+        showSensitiveContent: () -> Boolean = { false },
         post: @Composable () -> Unit,
     ): (Boolean) -> Unit {
         var onTimeline by mutableStateOf(true)
@@ -147,7 +175,7 @@ class ReopenedPostTest {
                     LocalTimelineAppearance provides
                         TimelineAppearance(
                             showMedia = showMedia,
-                            showSensitiveContent = false,
+                            showSensitiveContent = showSensitiveContent(),
                             showPlatformLogo = false,
                             videoAutoplay = VideoAutoplay.NEVER,
                         ),
