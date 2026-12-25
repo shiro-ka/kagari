@@ -64,6 +64,16 @@ jobs:
           ./gradlew :app:testDebugUnitTest --tests '*KagariSelfLabelsTest*' --stacktrace
           ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --tests '*TimelinePresenterBindingTest.systemHomeMixed*' --tests '*MixedTimelinePageLoaderTest*' --tests '*PluginPageReloadTest.directSend*' --stacktrace
 
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kagari-test-results
+          path: |
+            */build/test-results/**/*.xml
+            social/*/build/test-results/**/*.xml
+          retention-days: 3
+
       - name: Write signing config
         if: env.RELEASE_BUILD == 'true'
         env:
