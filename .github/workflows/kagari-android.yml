@@ -64,7 +64,7 @@ jobs:
         run: |
           ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --tests '*TimelineNewPostsScrollTest.returning*' --stacktrace
           ./gradlew :app:testDebugUnitTest --tests '*KagariSelfLabelsTest*' --stacktrace
-          ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --tests '*TimelinePresenterBindingTest.systemHomeMixed*' --tests '*MixedTimelinePageLoaderTest*' --tests '*PluginPageReloadTest.directSend*' --stacktrace
+          ./gradlew :shared:jvmTest --tests '*FetchErrorsTest*' --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --tests '*TimelinePresenterBindingTest.systemHomeMixed*' --tests '*MixedTimelinePageLoaderTest*' --tests '*PluginPageReloadTest.directSend*' --stacktrace
 
       - name: Upload test results
         if: failure()

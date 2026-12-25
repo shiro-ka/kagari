@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.IOException
 import kotlin.uuid.Uuid
 
 @OptIn(InternalAPI::class)
@@ -233,6 +234,13 @@ public object ProxyNetwork {
         }
     }
 }
+
+internal suspend fun <T> fetchErrorsAsIOException(block: suspend () -> T): T =
+    try {
+        block()
+    } catch (error: Error) {
+        throw IOException(error.message, error)
+    }
 
 internal expect fun createPlatformHttpClientEngine(
     connection: ProxyConnection,
