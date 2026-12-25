@@ -11,6 +11,7 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.createTestFileSystem
 import dev.dimension.flare.createTestRootPath
 import dev.dimension.flare.data.database.app.AppDatabase
+import dev.dimension.flare.data.database.app.model.DraftTargetStatus
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.createDatabaseDriver
 import dev.dimension.flare.data.datasource.microblog.ComposeConfig
@@ -20,6 +21,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.DataSourceCapabilityProvider
 import dev.dimension.flare.data.datasource.microblog.DataSourceCapabilitySet
 import dev.dimension.flare.data.datasource.microblog.DirectMessageDataSource
+import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
 import dev.dimension.flare.data.datasource.microblog.NotificationCapability
 import dev.dimension.flare.data.datasource.microblog.ProfileCapability
@@ -239,6 +241,72 @@ class PluginPageReloadTest {
             assertEquals(1, drafts.visibleDrafts.first().size)
         }
 
+    @Test
+    fun directSendStopsAtTheFirstFailedAccountAndKeepsTheRestAsADraft() =
+        withFixture {
+            val otherKey = MicroBlogKey("bob", accountKey.host)
+            val first = Source("first", canCompose = true, failPublish = true)
+            val second = Source("second", canCompose = true, sourceAccountKey = otherKey)
+            twoAccounts(first, second, otherKey)
+            val state = observe(ComposePresenter(accountType))
+            state.await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }.sendDirectText("post", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Error }
+            assertEquals(emptyList(), second.published)
+            val draft = drafts.visibleDrafts.first { it.size == 1 }.single()
+            assertEquals(setOf(accountKey, otherKey), draft.targets.map { it.accountKey }.toSet())
+        }
+
+    @Test
+    fun directSendShowsNoDraftWhileSendingAndLeavesNoneAfterSuccess() =
+        withFixture {
+            var draftsWhileSending = -1
+            val source = Source("only", canCompose = true)
+            source.beforePublish = { draftsWhileSending = drafts.visibleDrafts.first().size + drafts.sendingDrafts.first().size }
+            attach(source)
+            val state = observe(ComposePresenter(accountType))
+            state.await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }.sendDirectText("post", listOf(accountKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Success }
+            assertEquals(listOf("post"), source.published)
+            assertEquals(0, draftsWhileSending)
+            assertEquals(0, drafts.visibleDrafts.first().size)
+        }
+
+    @Test
+    fun directSendResumesAThreadFromThePostThatFailed() =
+        withFixture {
+            val source = Source("thread", canCompose = true, threads = true, failThreadAt = 1)
+            attach(source)
+            val thread = """{"thread":[{"content":"two"},{"content":"three"}]}"""
+            val state = observe(ComposePresenter(accountType))
+            state
+                .await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }
+                .sendDirectText("one", listOf(accountKey), thread)
+            val failed = state.await { it.directSendState.phase == ComposeDirectSendPhase.Error }
+            assertEquals(1, failed.directSendState.current)
+            assertEquals(3, failed.directSendState.max)
+            assertEquals(listOf("one"), source.published)
+            source.failThreadAt = -1
+            failed.sendDirectText("one", listOf(accountKey), thread)
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Success }
+            assertEquals(listOf("one", "two", "three"), source.published)
+            assertEquals(0, drafts.visibleDrafts.first().size)
+        }
+
+    @Test
+    fun startingAnotherSessionTurnsAPostStillBeingSentIntoAFailedDraft() =
+        withFixture {
+            drafts.saveDraft(
+                SaveDraftInput(
+                    groupId = "sending",
+                    content = ComposeData("post").toDraftContent(),
+                    targets = listOf(SaveDraftTarget(accountKey, status = DraftTargetStatus.SENDING)),
+                ),
+            )
+            assertEquals(0, drafts.visibleDrafts.first().size)
+            drafts.markSendingAsFailed()
+            assertEquals(1, drafts.visibleDrafts.first().size)
+        }
+
     private suspend fun Fixture.twoAccounts(
         first: Source,
         second: Source,
@@ -259,6 +327,7 @@ class PluginPageReloadTest {
     private fun ComposeState.sendDirectText(
         text: String,
         accounts: List<MicroBlogKey>,
+        options: String = "",
     ) = sendDirect(
         content = text,
         accountKeys = accounts,
@@ -271,7 +340,7 @@ class PluginPageReloadTest {
         pollExpiredAfter = 0,
         pollMultiple = false,
         mediaItemsJson = "",
-        kagariOptionsJson = "",
+        kagariOptionsJson = options,
     )
 
     @Test
@@ -581,6 +650,9 @@ class PluginPageReloadTest {
         private val sourceAccountKey: MicroBlogKey = accountKey,
         val published: MutableList<String> = mutableListOf(),
         var failPublish: Boolean = false,
+        private val threads: Boolean = false,
+        var failThreadAt: Int = -1,
+        var beforePublish: suspend () -> Unit = {},
     ) : MicroblogDataSource by UnavailableMicroblogDataSource,
         DataSourceCapabilityProvider {
         val polls = MutableStateFlow(0)
@@ -615,14 +687,25 @@ class PluginPageReloadTest {
                         object : ComposeDataSource, MicroblogDataSource by this {
                             override val accountKey = sourceAccountKey
 
-                            override fun composeConfig(type: ComposeType) = ComposeConfig(visibility = composeVisibility)
+                            override fun composeConfig(type: ComposeType) = ComposeConfig(visibility = composeVisibility, kagariThread = threads)
 
                             override suspend fun publish(
                                 data: ComposeData,
                                 progress: () -> Unit,
                             ) {
+                                beforePublish()
                                 if (failPublish) error("offline")
                                 published += data.content
+                            }
+
+                            override suspend fun kagariPublishThreadItem(
+                                data: ComposeData,
+                                parent: KagariPostedRef?,
+                                progress: () -> Unit,
+                            ): KagariPostedRef {
+                                if (published.size == failThreadAt) error("offline")
+                                published += data.content
+                                return KagariPostedRef("posted-${published.size}")
                             }
                         }
                     } else {
