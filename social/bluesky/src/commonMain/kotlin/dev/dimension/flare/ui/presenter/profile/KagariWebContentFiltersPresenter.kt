@@ -63,6 +63,7 @@ public class KagariWebContentFiltersPresenter(
             }
         return object : KagariWebContentFiltersState {
             override val filters: UiState<KagariWebContentFilters> = filters
+            override val labelerFailed: Boolean = state.labelerFailed
             override val saving: Boolean = state.saving
 
             override fun retry() {
@@ -149,6 +150,7 @@ public data class KagariWebLabelerLabel(
 @Immutable
 public interface KagariWebContentFiltersState {
     public val filters: UiState<KagariWebContentFilters>
+    public val labelerFailed: Boolean
     public val saving: Boolean
 
     public fun retry()

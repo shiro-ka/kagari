@@ -62,7 +62,7 @@
 	</AppTopBar>
 
 	<div class="labeler-content">
-		{#if filters.type === 'Error'}
+		{#if filters.type === 'Error' || (!labeler && contentFilters.labelerFailed)}
 			<div class="alert alert-error">
 				<span>{m.kagariLoadFailed()}</span>
 				<button class="btn btn-ghost btn-sm" type="button" onclick={() => contentFilters.retry()}>{m.actionRetry()}</button>

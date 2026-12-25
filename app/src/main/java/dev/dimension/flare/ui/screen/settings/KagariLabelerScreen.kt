@@ -51,7 +51,7 @@ internal fun KagariLabelerScreen(
     val state by producePresenter(key = "KagariLabeler_${accountKey}_$labelerDid") {
         remember(accountKey) { KagariContentFiltersPresenter(accountKey) }.invoke()
     }
-    LaunchedEffect(labelerDid, state.labelers.containsKey(labelerDid)) {
+    LaunchedEffect(labelerDid) {
         state.loadLabeler(labelerDid)
     }
     val failed = stringResource(R.string.kagari_moderation_failed)
@@ -68,7 +68,7 @@ internal fun KagariLabelerScreen(
     ) { padding ->
         val filters = state.filters
         when {
-            filters is UiState.Error ->
+            filters is UiState.Error || (labeler == null && state.labelerFailed) ->
                 KagariMessageBox(
                     message = stringResource(R.string.kagari_load_failed),
                     padding = padding,
