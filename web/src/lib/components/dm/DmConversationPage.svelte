@@ -157,7 +157,7 @@
 		{:else if items.type === 'Error'}
 			<div class="dm-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<span>{items.message ?? m.kagariLoadFailed()}</span>
 					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>

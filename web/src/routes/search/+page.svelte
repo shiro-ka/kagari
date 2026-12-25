@@ -163,7 +163,7 @@
 						{/each}
 					{:else if search.users.type === 'Error'}
 						<div class="alert alert-error rounded-box">
-							<span>{search.users.message ?? m.timelineUnableToLoadTimeline()}</span>
+							<span>{search.users.message ?? m.kagariLoadFailed()}</span>
 						</div>
 					{:else}
 						{#each userIndexes() as index (index)}

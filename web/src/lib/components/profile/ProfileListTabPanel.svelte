@@ -78,7 +78,7 @@
 	{:else if items.type === 'Error'}
 		<div class="profile-list-state">
 			<div class="alert alert-error">
-				<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<span>{items.message ?? m.kagariLoadFailed()}</span>
 				<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 			</div>
 		</div>
@@ -111,7 +111,7 @@
 		{:else if items.appendState.type === 'Error'}
 			<div class="profile-list-state">
 				<div class="alert alert-error">
-					<span>{items.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+					<span>{items.appendState.message ?? m.kagariLoadFailed()}</span>
 					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>

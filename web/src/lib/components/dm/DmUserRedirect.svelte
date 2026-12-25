@@ -45,7 +45,7 @@
 	<div class="dm-redirect-state">
 		{#if lookup.roomKey.type === 'Error'}
 			<div class="alert alert-error">
-				<span>{lookup.roomKey.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<span>{lookup.roomKey.message ?? m.kagariLoadFailed()}</span>
 				<button class="btn btn-sm" type="button" onclick={() => location.reload()}>{m.actionRetry()}</button>
 			</div>
 		{:else}

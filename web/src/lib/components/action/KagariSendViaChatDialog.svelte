@@ -60,7 +60,7 @@
 			{:else if rooms.type === 'Error'}
 				<div class="send-chat-state">
 					<div class="alert alert-error">
-						<span>{rooms.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<span>{rooms.message ?? m.kagariLoadFailed()}</span>
 						<button class="btn btn-sm" type="button" onclick={() => rooms.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>

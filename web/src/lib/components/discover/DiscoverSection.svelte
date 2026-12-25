@@ -4,7 +4,7 @@
 
 type SectionState =
 	| { type: 'Loading' }
-	| { type: 'Error'; message: string | null }
+	| { type: 'Error'; message: string | null; retry(): void }
 	| { type: 'Empty' }
 	| { type: 'Success'; itemCount?: number };
 
@@ -26,7 +26,8 @@ type SectionState =
 		</div>
 		{#if state.type === 'Error'}
 			<div class="alert alert-error rounded-box">
-				<span>{state.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<span>{state.message ?? m.kagariLoadFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => state.retry()}>{m.actionRetry()}</button>
 			</div>
 		{:else}
 			{@render children()}

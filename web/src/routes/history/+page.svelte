@@ -117,7 +117,7 @@
 				<div class="skeleton h-16 w-full"></div>
 			{:else if activeUserState.type === 'Error'}
 				<div class="alert alert-error">
-					<span>{activeUserState.message ?? m.profileUnableToLoad()}</span>
+					<span>{activeUserState.message ?? m.kagariLoadFailed()}</span>
 				</div>
 			{:else if activeUserState.type === 'Empty'}
 				<div class="empty-user-state">{m.timelineEmpty()}</div>

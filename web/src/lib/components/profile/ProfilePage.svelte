@@ -168,9 +168,9 @@
         hasProfileRoute &&
         lookupState.lookupRouteKey === lookupRouteKey &&
         lookupState.user.type === "Error"
-            ? (lookupState.user.message ?? m.profileUnableToLoad())
+            ? (lookupState.user.message ?? m.kagariProfileEditLoadFailed())
             : hasResolvedProfileRoute && hasCurrentProfileState && profileState.userState.type === "Error"
-            ? (profileState.userState.message ?? m.profileUnableToLoad())
+            ? (profileState.userState.message ?? m.kagariProfileEditLoadFailed())
             : null,
     );
     const followButtonState = $derived(
@@ -707,7 +707,7 @@
                 <div class="alert alert-error">
                     <span
                         >{profileState.tabs.message ??
-                            m.profileUnableToLoadTabs()}</span
+                            m.kagariLoadFailed()}</span
                     >
                     <button class="btn btn-sm" type="button" onclick={() => profileState.retryTabs()}>
                         {m.actionRetry()}

@@ -55,7 +55,7 @@
 			{:else if myFeeds.type === 'Error'}
 				<div class="feeds-state">
 					<div class="alert alert-error">
-						<span>{myFeeds.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<span>{myFeeds.message ?? m.kagariLoadFailed()}</span>
 						<button class="btn btn-sm" type="button" onclick={() => myFeeds.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>
@@ -93,7 +93,7 @@
 			{:else if popularFeeds.type === 'Error'}
 				<div class="feeds-state">
 					<div class="alert alert-error">
-						<span>{popularFeeds.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<span>{popularFeeds.message ?? m.kagariLoadFailed()}</span>
 						<button class="btn btn-sm" type="button" onclick={() => popularFeeds.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>
@@ -131,7 +131,7 @@
 				{:else if popularFeeds.appendState.type === 'Error'}
 					<div class="feeds-state">
 						<div class="alert alert-error">
-							<span>{popularFeeds.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+							<span>{popularFeeds.appendState.message ?? m.kagariLoadFailed()}</span>
 							<button class="btn btn-sm" type="button" onclick={() => popularFeeds.retry()}>{m.actionRetry()}</button>
 						</div>
 					</div>

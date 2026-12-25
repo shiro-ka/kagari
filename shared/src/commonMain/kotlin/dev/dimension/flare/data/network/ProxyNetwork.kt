@@ -239,7 +239,7 @@ internal suspend fun <T> fetchErrorsAsIOException(block: suspend () -> T): T =
     try {
         block()
     } catch (error: Error) {
-        throw IOException(error.message, error)
+        throw IOException(null, error)
     }
 
 internal expect fun createPlatformHttpClientEngine(
