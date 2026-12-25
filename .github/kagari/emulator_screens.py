@@ -378,6 +378,60 @@ def enable_ime():
         e.adb("shell", "ime", "set", out.split()[0])
 
 
+def toggle_compose_full_screen():
+    if not open_drawer():
+        return False
+    if not e.tap("設定", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("画面の作り", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("投稿画面を全画面で開く", timeout=5, exact=True):
+        return False
+    time.sleep(2)
+    return True
+
+
+def draft_state():
+    return f"compose={screen_has('投稿を送信')} list={screen_has('draftback')}"
+
+
+def draft_back_round(prefix):
+    for kind in ("key", "edge", "edge-short", "arrow"):
+        hard_reset()
+        if not open_draft_box_from_compose(f"{prefix}-{kind}"):
+            continue
+        if kind == "key":
+            back()
+        elif kind == "edge":
+            edge_back()
+        elif kind == "edge-short":
+            edge_back(120)
+        else:
+            e.tap("戻る", timeout=5, exact=True)
+            time.sleep(3)
+        record(f"{prefix}-{kind}-after")
+        write_note("draft-back", f"{prefix} {kind}: {draft_state()}")
+        if kind == "edge":
+            edge_back()
+            record(f"{prefix}-{kind}-after-2")
+            write_note("draft-back", f"{prefix} {kind} 2: {draft_state()}")
+    hard_reset()
+    if open_draft_box_from_compose(f"{prefix}-open"):
+        e.tap("draftback", timeout=5)
+        time.sleep(4)
+        record(f"{prefix}-open-compose")
+        write_note("draft-back", f"{prefix} open: text={'draftback' in ''.join(e.field_texts())}")
+        e.hide_ime()
+        edge_back()
+        record(f"{prefix}-open-after-back")
+        write_note("draft-back", f"{prefix} open-back: {draft_state()}")
+        edge_back()
+        record(f"{prefix}-open-after-back-2")
+        write_note("draft-back", f"{prefix} open-back 2: {draft_state()}")
+
+
 def draft_box_back():
     e.adb("shell", "cmd", "overlay", "enable", "com.android.internal.systemui.navbar.gestural")
     enable_ime()
@@ -391,41 +445,25 @@ def draft_box_back():
     time.sleep(2)
     e.tap("保存", timeout=5, exact=True)
     time.sleep(3)
-    recorder = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "170", "/sdcard/draft-back.mp4"])
+    recorder = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "180", "/sdcard/draft-back.mp4"])
     time.sleep(1)
     try:
-        for kind in ("key", "edge", "edge-short", "arrow"):
-            hard_reset()
-            if not open_draft_box_from_compose(f"draft-{kind}"):
-                continue
-            if kind == "key":
-                back()
-            elif kind == "edge":
-                edge_back()
-            elif kind == "edge-short":
-                edge_back(120)
-            else:
-                e.tap("戻る", timeout=5, exact=True)
-                time.sleep(3)
-            record(f"draft-{kind}-after")
-            write_note("draft-back", f"{kind}: compose={screen_has('投稿を送信')} list={screen_has('下書き')}")
-        hard_reset()
-        if open_draft_box_from_compose("draft-open"):
-            e.tap("draftback", timeout=5)
-            time.sleep(4)
-            record("draft-open-compose")
-            write_note("draft-back", f"open: text={'draftback' in ''.join(e.field_texts())}")
-            edge_back()
-            record("draft-open-after-back")
-            write_note("draft-back", f"open-back: compose={screen_has('投稿を送信')} list={screen_has('下書き')}")
+        draft_back_round("draft")
     finally:
         time.sleep(2)
         e.adb("shell", "pkill", "-INT", "screenrecord")
         time.sleep(4)
         recorder.terminate()
         e.adb("pull", "/sdcard/draft-back.mp4", f"{e.OUT}/draft-back.mp4")
-        e.disable_ime()
-        hard_reset()
+    hard_reset()
+    if toggle_compose_full_screen():
+        try:
+            draft_back_round("draft-full")
+        finally:
+            hard_reset()
+            toggle_compose_full_screen()
+    e.disable_ime()
+    hard_reset()
 
 
 def main():
