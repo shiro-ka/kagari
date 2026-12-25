@@ -51,6 +51,14 @@
 		routeUrl = null;
 	}
 
+	function showOnTop(node: HTMLElement) {
+		try {
+			node.showPopover();
+		} catch {
+			node.style.zIndex = '1000';
+		}
+	}
+
 	function showNotice(message: string) {
 		notice = message;
 		clearTimeout(noticeTimer);
@@ -83,15 +91,30 @@
 		{:else if kind === 'link-picker'}
 			<LinkPickerDialog {routeUrl} onClose={close} />
 		{:else if kind === 'mastodon-report' || kind === 'misskey-report'}
-			<ReportDialog {routeUrl} onClose={close} />
+			<ReportDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{:else}
-			<ActionDialog {routeUrl} onClose={close} />
+			<ActionDialog {routeUrl} onClose={close} onNotice={showNotice} />
 		{/if}
 	{/key}
 {/if}
 
 {#if notice}
-	<div class="toast toast-center toast-bottom z-50">
+	<div class="action-notice" popover="manual" use:showOnTop>
 		<div class="alert" role="status">{notice}</div>
 	</div>
 {/if}
+
+<style>
+	.action-notice {
+		position: fixed;
+		inset: auto 0 calc(1rem + env(safe-area-inset-bottom, 0px)) 0;
+		margin: 0 auto;
+		width: fit-content;
+		max-width: calc(100vw - 2rem);
+		border: 0;
+		padding: 0;
+		background: transparent;
+		color: inherit;
+		overflow: visible;
+	}
+</style>

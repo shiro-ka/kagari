@@ -122,8 +122,8 @@ public class RelationHandler(
             }
         }
 
-    public fun block(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun block(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 updateRelation(
                     userKey = userKey,
@@ -149,7 +149,7 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
     public fun unblock(userKey: MicroBlogKey): Deferred<Result<Unit>> =
@@ -167,8 +167,8 @@ public class RelationHandler(
             }.map { }
         }
 
-    public fun mute(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun mute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 updateRelation(
                     userKey = userKey,
@@ -197,7 +197,7 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
     public fun unmute(userKey: MicroBlogKey): Deferred<Result<Unit>> =

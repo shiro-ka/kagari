@@ -8,9 +8,20 @@
 	import { createMuteUserPresenter } from '@flare/web-presenters/muteUser.svelte';
 	import { createUnmuteUserPresenter } from '@flare/web-presenters/unmuteUser.svelte';
 
-	let { routeUrl, onClose }: { routeUrl: string; onClose: () => void } = $props();
+	let {
+		routeUrl,
+		onClose,
+		onNotice
+	}: { routeUrl: string; onClose: () => void; onNotice: (message: string) => void } = $props();
 
-	type Confirm = { title: string; message: string; label: string; danger: boolean; run: () => void };
+	type Confirm = {
+		title: string;
+		message: string;
+		label: string;
+		danger: boolean;
+		failed: string;
+		run: (done: (ok: boolean) => void) => void;
+	};
 	type ShareLink = { label: string; url: string };
 
 	const url = new URL(
@@ -36,7 +47,8 @@
 					message: m.actionDialogDeleteMessage(),
 					label: m.actionDelete(),
 					danger: true,
-					run: () => presenter.delete()
+					failed: m.actionDeleteFailed(),
+					run: (done) => presenter.kagariDelete(done)
 				};
 			}
 			case 'block': {
@@ -46,7 +58,8 @@
 					message: m.actionDialogBlockMessage(),
 					label: m.actionBlock(),
 					danger: true,
-					run: () => presenter.confirm()
+					failed: m.kagariModerationFailed(),
+					run: (done) => presenter.kagariConfirm(done)
 				};
 			}
 			case 'unblock': {
@@ -56,7 +69,8 @@
 					message: m.actionDialogUnblockMessage(),
 					label: m.actionUnblock(),
 					danger: false,
-					run: () => presenter.confirm()
+					failed: m.kagariModerationReleaseFailed(),
+					run: (done) => presenter.kagariConfirm(done)
 				};
 			}
 			case 'mute': {
@@ -66,7 +80,8 @@
 					message: m.actionDialogMuteMessage(),
 					label: m.actionMute(),
 					danger: true,
-					run: () => presenter.confirm()
+					failed: m.kagariModerationFailed(),
+					run: (done) => presenter.kagariConfirm(done)
 				};
 			}
 			case 'unmute': {
@@ -76,7 +91,8 @@
 					message: m.actionDialogUnmuteMessage(),
 					label: m.actionUnmute(),
 					danger: false,
-					run: () => presenter.confirm()
+					failed: m.kagariModerationReleaseFailed(),
+					run: (done) => presenter.kagariConfirm(done)
 				};
 			}
 			default:
@@ -96,7 +112,12 @@
 	}
 
 	function runConfirm(): void {
-		confirm?.run();
+		const current = confirm;
+		if (current) {
+			current.run((ok) => {
+				if (!ok) onNotice(current.failed);
+			});
+		}
 		onClose();
 	}
 
@@ -106,6 +127,7 @@
 			copiedUrl = link.url;
 		} catch {
 			copiedUrl = null;
+			onNotice(m.actionCopyFailed());
 		}
 	}
 

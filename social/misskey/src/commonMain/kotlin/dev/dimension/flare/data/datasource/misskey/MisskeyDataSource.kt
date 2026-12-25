@@ -711,7 +711,7 @@ internal class MisskeyDataSource(
         userKey: MicroBlogKey,
         statusKey: MicroBlogKey?,
         comment: String,
-    ) {
+    ): Boolean =
         tryRun {
             val status =
                 statusKey
@@ -742,8 +742,7 @@ internal class MisskeyDataSource(
                     comment = actualComment,
                 ),
             )
-        }
-    }
+        }.isSuccess
 
     override fun searchStatus(query: String) =
         SearchStatusRemoteMediator(

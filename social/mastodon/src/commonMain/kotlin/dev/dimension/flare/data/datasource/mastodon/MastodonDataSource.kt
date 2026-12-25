@@ -462,7 +462,7 @@ internal open class MastodonDataSource(
     suspend fun report(
         userKey: MicroBlogKey,
         statusKey: MicroBlogKey?,
-    ) {
+    ): Boolean =
         tryRun {
             service.report(
                 PostReport(
@@ -470,8 +470,7 @@ internal open class MastodonDataSource(
                     statusIds = statusKey?.let { listOf(it.id) },
                 ),
             )
-        }
-    }
+        }.isSuccess
 
     override fun discoverUsers(): RemoteLoader<UiProfile> =
         TrendsUserLoader(

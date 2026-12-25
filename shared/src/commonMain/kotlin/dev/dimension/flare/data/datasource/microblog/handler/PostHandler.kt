@@ -21,13 +21,13 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlin.native.HiddenFromObjC
 
 @HiddenFromObjC
@@ -103,8 +103,8 @@ public class PostHandler(
         }
     }
 
-    public fun delete(postKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun delete(postKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 loader.deleteStatus(postKey)
             }.onSuccess {
@@ -121,7 +121,7 @@ public class PostHandler(
                     )
                     database.statusReferenceDao().delete(DbStatus.createId(dbAccountType, postKey))
                 }
-            }
+            }.map { }
         }
 }
 

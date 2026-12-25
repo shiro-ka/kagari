@@ -5,7 +5,11 @@
 	import { createMastodonReportPresenter } from '@flare/web-presenters/mastodonReport.svelte';
 	import { createMisskeyReportPresenter } from '@flare/web-presenters/misskeyReport.svelte';
 
-	let { routeUrl, onClose }: { routeUrl: string; onClose: () => void } = $props();
+	let {
+		routeUrl,
+		onClose,
+		onNotice
+	}: { routeUrl: string; onClose: () => void; onNotice: (message: string) => void } = $props();
 
 	const url = new URL(
 		untrack(() => routeUrl),
@@ -22,17 +26,17 @@
 	const report = withComment
 		? (() => {
 				const presenter = createMisskeyReportPresenter(accountType, userKey, statusKey);
-				return (comment: string) => presenter.report(comment);
+				return (comment: string, done: (ok: boolean) => void) => presenter.kagariReport(comment, done);
 			})()
 		: (() => {
 				const presenter = createMastodonReportPresenter(accountType, userKey, statusKey);
-				return () => presenter.report();
+				return (_comment: string, done: (ok: boolean) => void) => presenter.kagariReport(done);
 			})();
 
 	let comment = $state('');
 
 	function submit(): void {
-		report(comment);
+		report(comment, (ok) => onNotice(ok ? m.kagariReportSent() : m.kagariReportFailed()));
 		onClose();
 	}
 </script>

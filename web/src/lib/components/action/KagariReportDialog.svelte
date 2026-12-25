@@ -229,6 +229,7 @@
 		if (!labeler || !reason) return;
 		presenter.send(labeler, reason, details, (ok) => {
 			if (ok) {
+				onNotice(m.kagariReportSent());
 				onClose();
 			} else {
 				onNotice(m.kagariReportFailed());
