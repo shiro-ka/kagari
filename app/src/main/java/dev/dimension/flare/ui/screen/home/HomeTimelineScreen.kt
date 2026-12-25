@@ -7,7 +7,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -159,7 +158,6 @@ import dev.dimension.flare.ui.theme.isLightTheme
 import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import moe.tlaster.precompose.molecule.producePresenter
 
@@ -684,15 +682,10 @@ private fun KagariTimelineItemContentBody(
         val density = LocalDensity.current
         LaunchedEffect(state.lazyListState, timelinePadding, density) {
             var previous = timelinePadding.calculateBottomPadding()
-            var draggedSinceShown = false
-            launch {
-                state.lazyListState.interactionSource.interactions.first { it is DragInteraction.Start }
-                draggedSinceShown = true
-            }
             snapshotFlow { timelinePadding.calculateBottomPadding() }.collect { bottom ->
                 val shift = with(density) { (bottom - previous).toPx() }
                 previous = bottom
-                if (draggedSinceShown && !latestState.showsNewestEdge) {
+                if (!latestState.showsNewestEdge) {
                     state.lazyListState.dispatchRawDelta(shift)
                 }
             }
