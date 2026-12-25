@@ -77,6 +77,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,6 +149,7 @@ import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.first
 import moe.tlaster.precompose.molecule.producePresenter
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -246,7 +249,7 @@ internal fun ComposeScreen(
             }
         }
     BackHandler(state.hasTextContent) {
-        showCloseConfirmDialog = true
+        if (state.kagariConfirmClose()) showCloseConfirmDialog = true else onBack()
     }
     Column(
         modifier =
@@ -287,7 +290,7 @@ internal fun ComposeScreen(
             navigationIcon = {
                 IconButton(
                     onClick = {
-                        if (state.hasTextContent) {
+                        if (state.kagariConfirmClose()) {
                             showCloseConfirmDialog = true
                         } else {
                             onBack()
@@ -1293,6 +1296,7 @@ private fun composePresenter(
     val notification = koinInject<InAppNotification>()
     val pollEnabled by rememberUpdatedState(pollState.enabled)
     val kagariThread = remember { KagariThreadComposeState() }
+    val kagariDraftBaseline = remember { KagariDraftBaseline() }
     val media =
         remember(context) {
             ComposeMediaState(
@@ -1413,6 +1417,7 @@ private fun composePresenter(
             pollState.setPoll(draft.data.poll)
             contentWarningState.takeSuccess()?.setText(draft.data.spoilerText)
             languageState.takeSuccess()?.setSelectedLanguages(draft.data.language)
+            kagariDraftBaseline.pending = true
             state.consumeLoadedDraft()
         }
     }
@@ -1587,6 +1592,19 @@ private fun composePresenter(
                 ),
         )
     }
+    val kagariCurrentDraftKey = {
+        kagariDraftKey(
+            buildComposeData(),
+            kagariThread.posts.map { slot -> slot?.medias?.medias ?: media.medias },
+        )
+    }
+    LaunchedEffect(kagariDraftBaseline.pending) {
+        if (kagariDraftBaseline.pending) {
+            snapshotFlow { media.hasPendingImports }.first { !it }
+            withFrameNanos { }
+            kagariDraftBaseline.take(kagariCurrentDraftKey())
+        }
+    }
     val currentState by rememberUpdatedState(state)
     object {
         val remainingLength =
@@ -1655,6 +1673,8 @@ private fun composePresenter(
                 if (dispatched) onDispatched()
             }
         }
+
+        fun kagariConfirmClose() = hasTextContent && !kagariDraftBaseline.matches(kagariCurrentDraftKey())
 
         fun saveDraft(onDispatched: (Boolean) -> Unit) {
             media.dispatchWhenReady({ callback -> currentState.saveDraft(buildComposeData(), callback) }, onDispatched)

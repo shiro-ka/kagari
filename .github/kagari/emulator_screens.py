@@ -394,7 +394,7 @@ def toggle_compose_full_screen():
 
 
 def draft_state():
-    return f"compose={screen_has('投稿を送信')} list={screen_has('draftback')}"
+    return f"compose={screen_has('投稿を送信')} list={screen_has('draftback')} ask={screen_has('下書きを保存しますか？')}"
 
 
 def draft_back_round(prefix):
@@ -430,6 +430,18 @@ def draft_back_round(prefix):
         edge_back()
         record(f"{prefix}-open-after-back-2")
         write_note("draft-back", f"{prefix} open-back 2: {draft_state()}")
+    hard_reset()
+    if open_draft_box_from_compose(f"{prefix}-edit"):
+        e.tap("draftback", timeout=5)
+        time.sleep(4)
+        e.type_text("x", 0.1)
+        time.sleep(1)
+        e.hide_ime()
+        edge_back()
+        record(f"{prefix}-edit-after-back")
+        write_note("draft-back", f"{prefix} edit-back: {draft_state()}")
+        e.tap("キャンセル", timeout=5, exact=True)
+        time.sleep(3)
 
 
 def draft_box_back():
@@ -443,6 +455,7 @@ def draft_box_back():
     time.sleep(1)
     e.tap("戻る", timeout=5, exact=True)
     time.sleep(2)
+    write_note("draft-back", f"new-post close: {draft_state()}")
     e.tap("保存", timeout=5, exact=True)
     time.sleep(3)
     recorder = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "180", "/sdcard/draft-back.mp4"])
