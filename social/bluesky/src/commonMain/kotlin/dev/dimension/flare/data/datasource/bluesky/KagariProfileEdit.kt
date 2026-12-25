@@ -84,49 +84,51 @@ internal class KagariBlueskyProfileEditor(
         }
         val createdUris = mutableListOf<String>()
         val refs =
-            after.links.map { link ->
-                val same = before.links.firstOrNull { it.uri != null && it.uri == link.uri }
-                if (same != null && same.url == link.url && same.title == link.title && same.cid != null) {
-                    same.uri!! to same.cid
-                } else {
-                    val created =
-                        service
-                            .createRecord(
-                                CreateRecordRequest(
-                                    repo = repo,
-                                    collection = Nsid(LINK_COLLECTION),
-                                    record =
-                                        buildJsonObject {
-                                            put("\$type", LINK_COLLECTION)
-                                            put("url", link.url)
-                                            if (link.title.isNotBlank()) put("title", link.title)
-                                            put("createdAt", Clock.System.now().toString())
-                                        }.bskyJson(),
-                                ),
-                            ).requireResponse()
-                    createdUris += created.uri.atUri
-                    created.uri.atUri to created.cid.cid
-                }
-            }
-        if (refs.isEmpty()) {
-            updated.remove("links")
-        } else {
-            updated["links"] =
-                JsonArray(
-                    refs.map { (uri, cid) ->
-                        buildJsonObject {
-                            put("uri", uri)
-                            put("cid", cid)
+            try {
+                val made =
+                    after.links.map { link ->
+                        val same = before.links.firstOrNull { it.uri != null && it.uri == link.uri }
+                        if (same != null && same.url == link.url && same.title == link.title && same.cid != null) {
+                            same.uri!! to same.cid
+                        } else {
+                            val created =
+                                service
+                                    .createRecord(
+                                        CreateRecordRequest(
+                                            repo = repo,
+                                            collection = Nsid(LINK_COLLECTION),
+                                            record =
+                                                buildJsonObject {
+                                                    put("\$type", LINK_COLLECTION)
+                                                    put("url", link.url)
+                                                    if (link.title.isNotBlank()) put("title", link.title)
+                                                    put("createdAt", Clock.System.now().toString())
+                                                }.bskyJson(),
+                                        ),
+                                    ).requireResponse()
+                            createdUris += created.uri.atUri
+                            created.uri.atUri to created.cid.cid
                         }
-                    },
-                )
-        }
-        try {
-            service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
-        } catch (cause: Exception) {
-            createdUris.forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
-            throw cause
-        }
+                    }
+                if (made.isEmpty()) {
+                    updated.remove("links")
+                } else {
+                    updated["links"] =
+                        JsonArray(
+                            made.map { (uri, cid) ->
+                                buildJsonObject {
+                                    put("uri", uri)
+                                    put("cid", cid)
+                                }
+                            },
+                        )
+                }
+                service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
+                made
+            } catch (cause: Exception) {
+                createdUris.forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
+                throw cause
+            }
         val keptUris = refs.map { it.first }.toSet()
         before.links
             .mapNotNull { it.uri }

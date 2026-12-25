@@ -113,27 +113,37 @@ internal suspend fun BlueskyService.kagariCreateStarterPack(
                     }.bskyJson(),
             ),
         ).requireResponse().uri
-    createRecord(
-        CreateRecordRequest(
-            repo = repo,
-            collection = Nsid("app.bsky.graph.listitem"),
-            record = Listitem(subject = repo, list = list, createdAt = now).bskyJson(),
-        ),
-    ).requireResponse()
-    return createRecord(
-        CreateRecordRequest(
-            repo = repo,
-            collection = Nsid(KAGARI_STARTER_PACK_COLLECTION),
-            record =
-                buildJsonObject {
-                    put("\$type", KAGARI_STARTER_PACK_COLLECTION)
-                    put("name", name)
-                    description?.let { put("description", it) }
-                    put("list", list.atUri)
-                    put("createdAt", now.toString())
-                }.bskyJson(),
-        ),
-    ).requireResponse().uri.atUri
+    var item: AtUri? = null
+    try {
+        item =
+            createRecord(
+                CreateRecordRequest(
+                    repo = repo,
+                    collection = Nsid("app.bsky.graph.listitem"),
+                    record = Listitem(subject = repo, list = list, createdAt = now).bskyJson(),
+                ),
+            ).requireResponse().uri
+        return createRecord(
+            CreateRecordRequest(
+                repo = repo,
+                collection = Nsid(KAGARI_STARTER_PACK_COLLECTION),
+                record =
+                    buildJsonObject {
+                        put("\$type", KAGARI_STARTER_PACK_COLLECTION)
+                        put("name", name)
+                        description?.let { put("description", it) }
+                        put("list", list.atUri)
+                        put("createdAt", now.toString())
+                    }.bskyJson(),
+            ),
+        ).requireResponse().uri.atUri
+    } catch (cause: Exception) {
+        item?.let { uri ->
+            runCatching { kagariDeleteRecord(repo, "app.bsky.graph.listitem", RKey(uri.atUri.substringAfterLast('/'))) }
+        }
+        runCatching { kagariDeleteRecord(repo, KAGARI_LIST_COLLECTION, RKey(list.atUri.substringAfterLast('/'))) }
+        throw cause
+    }
 }
 
 internal suspend fun BlueskyService.kagariUpdateStarterPack(
