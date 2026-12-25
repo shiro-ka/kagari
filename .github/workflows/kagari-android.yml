@@ -12,6 +12,7 @@ on:
       - main
       - dev
       - prerelease
+      - 'check/**'
 
 permissions:
   contents: read
@@ -136,7 +137,7 @@ jobs:
   emulator:
     name: Emulator
     needs: apk
-    if: ${{ github.ref != 'refs/heads/prerelease' }}
+    if: ${{ github.ref != 'refs/heads/prerelease' && !startsWith(github.ref, 'refs/heads/check/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
