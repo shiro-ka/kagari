@@ -941,6 +941,7 @@
   "kagariProfileEditSaving": "保存中…",
   "kagariProfileEditSaved": "プロフィールを保存しました",
   "kagariProfileEditFailed": "プロフィールを保存できませんでした。もう一度お試しください",
+  "kagariProfileImageFailed": "画像を読み込めませんでした",
   "kagariProfileEditLoadFailed": "プロフィールを読み込めませんでした",
   "kagariProfileEditName": "表示名",
   "kagariProfileEditDescription": "自己紹介",

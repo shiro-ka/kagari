@@ -941,6 +941,7 @@
   "kagariProfileEditSaving": "Saving…",
   "kagariProfileEditSaved": "Profile saved",
   "kagariProfileEditFailed": "Failed to save your profile, please try again",
+  "kagariProfileImageFailed": "Couldn't read the image",
   "kagariProfileEditLoadFailed": "Couldn't load your profile",
   "kagariProfileEditName": "Display name",
   "kagariProfileEditDescription": "Bio",
