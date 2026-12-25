@@ -142,7 +142,10 @@ internal fun KagariBlueskyProfileEditScreen(
                     )
                 }
                 IconButton(onClick = { links.removeAt(index) }) {
-                    FAIcon(imageVector = FontAwesomeIcons.Solid.Trash, contentDescription = null)
+                    FAIcon(
+                        imageVector = FontAwesomeIcons.Solid.Trash,
+                        contentDescription = stringResource(R.string.kagari_profile_edit_remove_link),
+                    )
                 }
             }
         }

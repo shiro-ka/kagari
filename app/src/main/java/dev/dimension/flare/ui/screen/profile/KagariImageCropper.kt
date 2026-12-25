@@ -172,7 +172,7 @@ internal fun KagariImageCropper(
                 },
                 navigationIcon = {
                     IconButton(onClick = onCancel) {
-                        FAIcon(imageVector = FontAwesomeIcons.Solid.Xmark, contentDescription = null)
+                        FAIcon(imageVector = FontAwesomeIcons.Solid.Xmark, contentDescription = stringResource(R.string.kagari_close))
                     }
                 },
                 actions = {

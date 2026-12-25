@@ -110,4 +110,5 @@
     <string name="kagari_login_oauth_lifetime_hint">OAuth では2週間ごとにログインし直す必要があります。</string>
     <string name="kagari_login_app_password_hint">アプリパスワードは、kagari を開いていれば切れません。DM を使うなら、作るときに「DM へのアクセスを許可」を付けてください。</string>
     <string name="kagari_status_edited">編集済み</string>
+    <string name="kagari_dm_message_menu">メッセージのメニュー</string>
 </resources>

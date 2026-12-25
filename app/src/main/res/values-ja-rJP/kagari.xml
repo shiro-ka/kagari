@@ -135,6 +135,11 @@
     <string name="kagari_profile_edit_link_url">URL（https://）</string>
     <string name="kagari_profile_edit_link_title">見出し（なくてもよい）</string>
     <string name="kagari_profile_edit_add_link">リンクを足す</string>
+    <string name="kagari_profile_edit_remove_link">リンクを外す</string>
+    <string name="kagari_profile_edit_change_avatar">アイコンを変える</string>
+    <string name="kagari_profile_edit_change_banner">ヘッダー画像を変える</string>
+    <string name="kagari_profile_edit_remove_banner">ヘッダー画像を外す</string>
+    <string name="kagari_close">閉じる</string>
     <string name="kagari_profile_edit_discard_title">変えたものを捨てますか？</string>
     <string name="kagari_profile_edit_discard">捨てる</string>
     <string name="kagari_profile_edit_remaining">残り %1$d</string>

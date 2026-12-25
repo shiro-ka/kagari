@@ -43,6 +43,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
@@ -136,7 +139,7 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                 title = { Text(text = stringResource(R.string.kagari_profile_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = ::close) {
-                        FAIcon(imageVector = FontAwesomeIcons.Solid.Xmark, contentDescription = null)
+                        FAIcon(imageVector = FontAwesomeIcons.Solid.Xmark, contentDescription = stringResource(R.string.kagari_close))
                     }
                 },
                 actions = {
@@ -179,6 +182,8 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                             .padding(padding)
                             .verticalScroll(rememberScrollState()),
                 ) {
+                    val changeBanner = stringResource(R.string.kagari_profile_edit_change_banner)
+                    val changeAvatar = stringResource(R.string.kagari_profile_edit_change_avatar)
                     val bannerUrl = current.data.bannerUrl?.takeUnless { images.bannerRemoved }
                     Box(
                         modifier =
@@ -186,17 +191,19 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                                 .fillMaxWidth()
                                 .aspectRatio(KagariCropShape.Banner.aspect)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable { pick(KagariCropShape.Banner) },
+                                .clickable(role = Role.Button) { pick(KagariCropShape.Banner) }
+                                .semantics { contentDescription = changeBanner },
                     ) {
                         KagariProfileImagePreview(bitmap = images.banner, url = bannerUrl)
                         if (images.banner != null || bannerUrl != null) {
                             KagariPickBadge(
                                 icon = FontAwesomeIcons.Solid.Trash,
+                                contentDescription = stringResource(R.string.kagari_profile_edit_remove_banner),
                                 modifier =
                                     Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(8.dp)
-                                        .clickable {
+                                        .clickable(role = Role.Button) {
                                             images.banner = null
                                             images.bannerRemoved = current.data.bannerUrl != null
                                         },
@@ -212,7 +219,8 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                                 .size(80.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable { pick(KagariCropShape.Avatar) },
+                                .clickable(role = Role.Button) { pick(KagariCropShape.Avatar) }
+                                .semantics { contentDescription = changeAvatar },
                     ) {
                         KagariProfileImagePreview(bitmap = images.avatar, url = current.data.avatarUrl)
                         KagariPickBadge(modifier = Modifier.align(Alignment.BottomEnd))
@@ -286,6 +294,7 @@ private fun KagariProfileImagePreview(
 private fun KagariPickBadge(
     modifier: Modifier = Modifier,
     icon: ImageVector = FontAwesomeIcons.Solid.Image,
+    contentDescription: String? = null,
 ) {
     Box(
         modifier =
@@ -297,7 +306,7 @@ private fun KagariPickBadge(
     ) {
         FAIcon(
             imageVector = icon,
-            contentDescription = null,
+            contentDescription = contentDescription,
             modifier = Modifier.size(14.dp),
             tint = MaterialTheme.colorScheme.onPrimary,
         )

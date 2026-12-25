@@ -201,7 +201,7 @@ internal fun KagariMuteWordsScreen(
                                     }
                                 },
                             ) {
-                                FAIcon(imageVector = FontAwesomeIcons.Solid.Trash, contentDescription = null)
+                                FAIcon(imageVector = FontAwesomeIcons.Solid.Trash, contentDescription = stringResource(R.string.delete))
                             }
                         }
                         HorizontalDivider()

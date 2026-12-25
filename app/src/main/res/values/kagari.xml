@@ -136,6 +136,11 @@
     <string name="kagari_profile_edit_link_url">URL (https://)</string>
     <string name="kagari_profile_edit_link_title">Title (optional)</string>
     <string name="kagari_profile_edit_add_link">Add a link</string>
+    <string name="kagari_profile_edit_remove_link">Remove link</string>
+    <string name="kagari_profile_edit_change_avatar">Change avatar</string>
+    <string name="kagari_profile_edit_change_banner">Change banner</string>
+    <string name="kagari_profile_edit_remove_banner">Remove banner</string>
+    <string name="kagari_close">Close</string>
     <string name="kagari_profile_edit_discard_title">Discard your changes?</string>
     <string name="kagari_profile_edit_discard">Discard</string>
     <string name="kagari_profile_edit_remaining">%1$d left</string>
