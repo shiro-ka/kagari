@@ -136,8 +136,13 @@ public class DMConversationPresenter(
             }
 
             override fun leave() {
-                directMessageState.onSuccess {
-                    if (it.supportsLeavingDirectMessage) it.leaveDirectMessage(roomKey)
+                kagariLeave {}
+            }
+
+            override fun kagariLeave(onResult: (Boolean) -> Unit) {
+                val dataSource = directMessage?.takeIf { it.supportsLeavingDirectMessage } ?: return onResult(false)
+                scope.launch {
+                    onResult(dataSource.leaveDirectMessage(roomKey).await().isSuccess)
                 }
             }
 
@@ -176,9 +181,13 @@ public class DMConversationPresenter(
                 }
             }
 
-            override fun kagariDeleteForMe(key: MicroBlogKey) {
-                directMessageState.onSuccess {
-                    it.deleteDirectMessage(roomKey, key)
+            override fun kagariDeleteForMe(
+                key: MicroBlogKey,
+                onResult: (Boolean) -> Unit,
+            ) {
+                val dataSource = directMessage ?: return onResult(false)
+                scope.launch {
+                    onResult(dataSource.deleteDirectMessage(roomKey, key).await().isSuccess)
                 }
             }
         }
@@ -208,6 +217,8 @@ public interface DMConversationState {
 
     public fun leave()
 
+    public fun kagariLeave(onResult: (Boolean) -> Unit)
+
     public val kagariCanReact: Boolean
 
     public fun kagariReact(
@@ -217,7 +228,10 @@ public interface DMConversationState {
         onResult: (Boolean) -> Unit,
     )
 
-    public fun kagariDeleteForMe(key: MicroBlogKey)
+    public fun kagariDeleteForMe(
+        key: MicroBlogKey,
+        onResult: (Boolean) -> Unit,
+    )
 
     public val kagariRoom: UiDMRoom?
 

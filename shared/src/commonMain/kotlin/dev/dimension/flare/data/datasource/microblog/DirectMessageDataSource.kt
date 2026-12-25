@@ -16,6 +16,7 @@ import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import kotlin.native.HiddenFromObjC
 import kotlin.time.Clock
@@ -60,9 +61,7 @@ public interface DirectMessageDataSource : AuthenticatedMicroblogDataSource {
     public fun deleteDirectMessage(
         roomKey: MicroBlogKey,
         messageKey: MicroBlogKey,
-    ) {
-        directMessageHandler.delete(roomKey, messageKey)
-    }
+    ): Deferred<Result<Unit>> = directMessageHandler.delete(roomKey, messageKey)
 
     public fun getDirectMessageConversationInfo(roomKey: MicroBlogKey): CacheData<UiDMRoom> = directMessageHandler.roomInfo(roomKey)
 
@@ -73,9 +72,7 @@ public interface DirectMessageDataSource : AuthenticatedMicroblogDataSource {
     public val directMessageBadgeCount: CacheData<Int>
         get() = directMessageHandler.badgeCount
 
-    public fun leaveDirectMessage(roomKey: MicroBlogKey) {
-        directMessageHandler.leave(roomKey)
-    }
+    public fun leaveDirectMessage(roomKey: MicroBlogKey): Deferred<Result<Unit>> = directMessageHandler.leave(roomKey)
 
     public fun createDirectMessageRoom(userKey: MicroBlogKey): Flow<UiState<MicroBlogKey>> = directMessageHandler.createRoom(userKey)
 

@@ -923,6 +923,7 @@
   "kagariDmSend": "Send",
   "kagariDmSending": "Sending…",
   "kagariDmSendFailed": "Not sent. Click to retry",
+  "kagariDmActionFailed": "Something went wrong",
   "kagariDmAccept": "Accept",
   "kagariDmMute": "Mute conversation",
   "kagariDmUnmute": "Unmute conversation",

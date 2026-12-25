@@ -923,6 +923,7 @@
   "kagariDmSend": "送信",
   "kagariDmSending": "送信中…",
   "kagariDmSendFailed": "送れませんでした。クリックでもう一度",
+  "kagariDmActionFailed": "うまくいきませんでした",
   "kagariDmAccept": "承認する",
   "kagariDmMute": "会話をミュート",
   "kagariDmUnmute": "会話のミュートを解除",

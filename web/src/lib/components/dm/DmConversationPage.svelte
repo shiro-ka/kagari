@@ -39,6 +39,11 @@
 	let menuOpen = $state(false);
 	let leaveDialog = $state<HTMLDialogElement | null>(null);
 	let roomActionPending = $state(false);
+	let actionFailed = $state(false);
+
+	function finished(ok: boolean) {
+		if (!ok) actionFailed = true;
+	}
 
 	function send(event: SubmitEvent) {
 		event.preventDefault();
@@ -57,8 +62,10 @@
 
 	function accept() {
 		roomActionPending = true;
-		conversation.kagariAccept(() => {
+		actionFailed = false;
+		conversation.kagariAccept((ok) => {
 			roomActionPending = false;
+			finished(ok);
 		});
 	}
 
@@ -66,8 +73,10 @@
 		if (!room) return;
 		menuOpen = false;
 		roomActionPending = true;
-		conversation.kagariSetMuted(!room.kagariMuted, () => {
+		actionFailed = false;
+		conversation.kagariSetMuted(!room.kagariMuted, (ok) => {
 			roomActionPending = false;
+			finished(ok);
 		});
 	}
 
@@ -78,8 +87,13 @@
 
 	function leave() {
 		leaveDialog?.close();
-		conversation.leave();
-		void goto(appHref(`/${encodeURIComponent(routeAccountKey)}/dm`), { replaceState: true });
+		roomActionPending = true;
+		actionFailed = false;
+		conversation.kagariLeave((ok) => {
+			roomActionPending = false;
+			if (ok) void goto(appHref(`/${encodeURIComponent(routeAccountKey)}/dm`), { replaceState: true });
+			else finished(ok);
+		});
 	}
 </script>
 
@@ -121,6 +135,12 @@
 		{/snippet}
 	</AppTopBar>
 
+	{#if actionFailed}
+		<div class="alert alert-error dm-action-failed" role="alert">
+			<span>{m.kagariDmActionFailed()}</span>
+		</div>
+	{/if}
+
 	<div class="dm-scroller">
 		{#if items.type === 'Loading'}
 			<div class="dm-state">
@@ -145,8 +165,8 @@
 							{item}
 							canReact={conversation.kagariCanReact}
 							onRetry={() => conversation.retry(item.key)}
-							onReact={(value, add) => conversation.kagariReact(item.key, value, add, () => {})}
-							onDeleteForMe={() => conversation.kagariDeleteForMe(item.key)}
+							onReact={(value, add) => conversation.kagariReact(item.key, value, add, finished)}
+							onDeleteForMe={() => conversation.kagariDeleteForMe(item.key, finished)}
 						/>
 					{:else}
 						<div class="skeleton dm-placeholder"></div>
@@ -217,6 +237,10 @@
 		z-index: 20;
 		width: max-content;
 		min-width: 12rem;
+	}
+
+	.dm-action-failed {
+		margin: 0.75rem 1rem 0;
 	}
 
 	.dm-scroller {
