@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import time
 
@@ -356,35 +357,56 @@ def newest_at_bottom():
     time.sleep(2)
     record("newest-at-bottom-settings")
     reset_home()
-    e.tap("フォロー中", timeout=10, exact=True)
+    for tab, tab_name in (("フォロー中", "following"), ("みつけよう", "discover")):
+        if e.tap(tab, timeout=10, exact=True):
+            newest_at_bottom_tab(f"newest-at-bottom-{tab_name}")
+
+
+def newest_at_bottom_tab(prefix):
     time.sleep(6)
     for _ in range(6):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
         time.sleep(1)
     time.sleep(3)
-    record("newest-at-bottom-before")
+    record(f"{prefix}-before")
     for place in ("edge", "scrolled"):
         if place == "scrolled":
             e.adb("shell", "input", "swipe", "540", "900", "540", "1300", "600")
             time.sleep(3)
         for target in ("post", "profile"):
-            open_and_return(f"newest-at-bottom-{place}-{target}", target)
+            open_and_return(f"{prefix}-{place}-{target}", target)
 
 
-def timeline_marks(suffixes=("分前", "時間前", "日前")):
+def timeline_marks(suffixes=("分前", "時間前", "日前", "昨日", "月", "日")):
     root = e.dump()
     if root is None:
         return []
     return [n for n in root.iter("node") if (n.get("text") or "").endswith(suffixes) and 350 < e.center(n)[1] < 1900]
 
 
+def element_positions():
+    root = e.dump()
+    if root is None:
+        return []
+    found = []
+    for n in root.iter("node"):
+        text = n.get("text") or n.get("content-desc") or ""
+        if not text or text.endswith("前") or text in ("ホーム", "通知", "見つける", "投稿の作成", "デッキ"):
+            continue
+        top = int(re.findall(r"\d+", n.get("bounds") or "0")[1])
+        if 300 < top < 2200:
+            found.append((text[:16], top))
+    return found
+
+
 def open_and_return(name, target):
     marks = timeline_marks()
     if not marks:
-        write_note(name, "押す投稿が見つからない")
+        write_note("newest-at-bottom", f"{name}: 押す投稿が見つからない")
         return
     x, y = e.center(marks[-1])
-    before = [e.center(n)[1] for n in marks]
+    record(f"{name}-before")
+    before = element_positions()
     e.adb("shell", "input", "tap", str(x if target == "post" else 90), str(y if target == "post" else y + 35))
     time.sleep(5)
     record(f"{name}-opened")
@@ -392,8 +414,15 @@ def open_and_return(name, target):
     back()
     time.sleep(4)
     record(f"{name}-after")
-    after = [e.center(n)[1] for n in timeline_marks()]
-    write_note("newest-at-bottom", f"{name}: 開いた={opened} 前={before} 後={after} 同じ={before == after}")
+    after = element_positions()
+    if not opened or not before:
+        result = "比べられない"
+    elif before == after:
+        result = "同じ"
+    else:
+        old = dict(before)
+        result = f"ずれた {sorted({top - old[text] for text, top in after if text in old})}"
+    write_note("newest-at-bottom", f"{name}: {result}(開いた={opened} 要素={len(before)}と{len(after)})")
 
 
 def screen_has(label):
