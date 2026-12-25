@@ -457,13 +457,6 @@
 			{:else if kind === 'behavior'}
 				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(
-						'Search',
-						m.kagariSettingsSearchTop(),
-						m.kagariSettingsSearchTopDescription(),
-						globalAppearance.kagariSearchTop,
-						(event) => appearanceSettings.updateKagariSearchTop(checked(event))
-					)}
-					{@render ToggleRow(
 						'World',
 						m.settingsAppearanceInAppBrowser(),
 						m.settingsAppearanceInAppBrowserDescription(),

@@ -43,7 +43,7 @@
     <string name="kagari_embed_blocked">ブロックされています</string>
     <string name="kagari_embed_removed_by_author">投稿者が削除しました</string>
     <string name="kagari_embed_removed_by_you">あなたが削除しました</string>
-    <string name="kagari_profile_tab_videos">ビデオ</string>
+    <string name="kagari_profile_tab_videos">動画</string>
     <string name="kagari_tab_bluesky_discover">みつけよう</string>
     <string name="kagari_profile_tab_starter_packs">スターターパック</string>
     <string name="kagari_menu_send_via_chat">チャットで送信</string>
@@ -76,7 +76,7 @@
     <string name="kagari_menu_labeler_settings">ラベラーの設定</string>
     <string name="kagari_menu_view_count">閲覧数</string>
     <string name="kagari_pixiv_ranking_day_title">デイリー</string>
-    <string name="kagari_pixiv_ranking_week_r18g_title">R-18G</string>
+    <string name="kagari_pixiv_ranking_week_r18g_title">ウィークリー R-18G</string>
     <string name="kagari_pixiv_tab_section_user">ユーザー</string>
     <string name="kagari_pixiv_tab_section_ranking">ランキング</string>
     <string name="kagari_pixiv_tab_section_ranking_r18">ランキング(R-18)</string>

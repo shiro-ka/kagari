@@ -260,10 +260,6 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
             update(AppearanceKeys.KagariAvailableReactionsFirst, value)
         }
 
-        public fun updateKagariSearchTop(value: Boolean) {
-            update(AppearanceKeys.KagariSearchTop, value)
-        }
-
         public fun updatePureColorMode(value: Boolean) {
             update(AppearanceKeys.PureColorMode, value)
         }

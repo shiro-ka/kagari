@@ -95,7 +95,7 @@
 								<UserDisplay {user} />
 							</div>
 							{#if released.includes(keyText(user))}
-								<span class="moderation-list-released">{m.kagariModerationReleased()}</span>
+								<span class="moderation-list-released">{blocked ? m.kagariModerationUnblocked() : m.kagariModerationUnmuted()}</span>
 							{:else}
 								<button
 									class="btn btn-outline btn-sm"
@@ -103,7 +103,7 @@
 									disabled={releasing.includes(keyText(user))}
 									onclick={() => (pending = user)}
 								>
-									{m.kagariModerationRelease()}
+									{blocked ? m.kagariModerationUnblock() : m.kagariModerationUnmute()}
 								</button>
 							{/if}
 						{:else}

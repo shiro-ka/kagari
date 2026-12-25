@@ -208,7 +208,7 @@
     <string name="bluesky_login_oauth_button">OAuth でログイン</string>
     <string name="bluesky_login_use_password_button">パスワードを使用</string>
     <string name="bluesky_login_oauth_hint">Bluesky OAuth はまだ不安定な場合があります。問題が発生した場合は、パスワードログインを使用してください。</string>
-    <string name="report_title">通報</string>
+    <string name="report_title">報告</string>
     <string name="report_description">この投稿の何が問題ですか？</string>
     <string name="report_reason_spam_title">スパム</string>
     <string name="report_reason_violation_title">法に触れる、または緊急</string>
@@ -224,8 +224,8 @@
     <string name="report_reason_other_description">これらの選択肢に含まれない問題</string>
     <string name="delete_status_title">削除</string>
     <string name="delete_status_message">この投稿を削除しますか？</string>
-    <string name="mastodon_report_title">通報</string>
-    <string name="mastodon_report_description">本当にこれを通報しますか？</string>
+    <string name="mastodon_report_title">報告</string>
+    <string name="mastodon_report_description">本当にこれを報告しますか？</string>
     <string name="more">さらに表示</string>
     <string name="discover_search_placeholder">検索</string>
     <string name="discover_users">おすすめユーザー</string>
@@ -282,8 +282,8 @@
     <string name="settings_appearance_expand_content_warning_description">コンテンツの警告で非表示になった投稿コンテンツを常に表示する</string>
     <string name="settings_appearance_expand_media">メディアのアスペクト比を維持</string>
     <string name="settings_appearance_expand_media_description">タイムライン上でメディアを元のアスペクト比で表示する</string>
-    <string name="settings_appearance_video_autoplay">ビデオの自動再生</string>
-    <string name="settings_appearance_video_autoplay_description">投稿内のビデオを自動的に再生する</string>
+    <string name="settings_appearance_video_autoplay">動画の自動再生</string>
+    <string name="settings_appearance_video_autoplay_description">投稿内の動画を自動的に再生する</string>
     <string name="settings_appearance_video_autoplay_wifi">Wi-Fi のみ</string>
     <string name="settings_appearance_video_autoplay_always">常に</string>
     <string name="settings_appearance_video_autoplay_never">しない</string>
@@ -523,8 +523,8 @@
     <string name="mute_user_description">本当にこのユーザーをミュートしますか？</string>
     <string name="unmute_user_title">ユーザーのミュートを解除</string>
     <string name="unmute_user_description">本当にこのユーザーのミュートを解除しますか？</string>
-    <string name="report_user_title">ユーザーを通報</string>
-    <string name="report_user_description">本当にこのユーザーを通報しますか？</string>
+    <string name="report_user_title">ユーザーを報告</string>
+    <string name="report_user_description">本当にこのユーザーを報告しますか？</string>
     <string name="settings_storage_export_data">データをエクスポート</string>
     <string name="settings_storage_export_data_description">アカウントや資格情報を含むすべてのデータをエクスポートします。ファイルを安全に保管してください。</string>
     <string name="settings_storage_import_data">データをインポート</string>
@@ -558,7 +558,7 @@
     <string name="tab_settings_filter_quote">引用</string>
     <string name="tab_settings_filter_text_only">テキストのみ</string>
     <string name="tab_settings_filter_image">画像</string>
-    <string name="tab_settings_filter_video">ビデオ</string>
+    <string name="tab_settings_filter_video">動画</string>
     <string name="status_share_sheet_theme_title">テーマ</string>
     <string name="channel_title">チャンネル</string>
     <string name="channel_item_follow">フォロー</string>
@@ -682,13 +682,13 @@
     <string name="clear_search">検索をクリア</string>
     <string name="collapsed">折りたたみ済み</string>
     <string name="compose_add_media">画像または動画を追加</string>
-    <string name="compose_add_poll_option">アンケートオプションを追加</string>
+    <string name="compose_add_poll_option">投票の選択肢を追加</string>
     <string name="compose_change_visibility">投稿の可視性を変更します。現在: %1$s</string>
     <string name="compose_disable_content_warning">コンテンツ警告を削除</string>
-    <string name="compose_disable_poll">アンケートを削除</string>
+    <string name="compose_disable_poll">投票を削除</string>
     <string name="compose_edit_alt_text">代替テキストを編集</string>
     <string name="compose_enable_content_warning">コンテンツ警告を追加</string>
-    <string name="compose_enable_poll">アンケートを追加</string>
+    <string name="compose_enable_poll">投票を追加</string>
     <string name="compose_hide_emoji_picker">絵文字ピッカーを隠す</string>
     <string name="compose_image_no_alt">画像、代替テキストが提供されていません</string>
     <string name="compose_remove_media">メディアを削除</string>
@@ -697,7 +697,7 @@
     <string name="compose_select_accounts_current">投稿アカウントを選択してください。選択済み: %1$s</string>
     <string name="compose_send">投稿を送信</string>
     <string name="compose_show_emoji_picker">絵文字ピッカーを表示</string>
-    <string name="compose_video_no_alt">ビデオ、代替テキストはありません</string>
+    <string name="compose_video_no_alt">動画、代替テキストはありません</string>
     <string name="draft_box_attachment_no_description">添付ファイル、説明がありません</string>
     <string name="draft_box_posting_account">投稿アカウント: %1$s</string>
     <string name="expanded">展開済み</string>
@@ -748,7 +748,7 @@
     <string name="settings_mxga_never_refreshed">まだ更新されていません</string>
     <string name="settings_mxga_refresh_title">MXGA ルールを更新</string>
     <string name="settings_mxga_refreshing">更新中…</string>
-    <string name="settings_post_action_fixed_width">固定ボタンの幅</string>
+    <string name="settings_post_action_fixed_width">ボタンの幅を固定</string>
     <string name="settings_post_action_fixed_width_description">アクションボタンの幅を一定に保ちます</string>
     <string name="settings_refresh_home_timeline_on_launch">起動時にホームタイムラインを更新</string>
     <string name="settings_refresh_home_timeline_on_launch_description">kagari を開いたときに新しい投稿を取得</string>
@@ -1012,7 +1012,7 @@
     <string name="visibility_friends_description">あなたをフォローしている人、およびあなたがフォローしている人だけがこの投稿を見ることができます</string>
     <string name="visibility_self">自分のみ</string>
     <string name="visibility_self_description">あなただけがこの投稿を見ることができます</string>
-    <string name="compose_poll_unsupported_accounts">選んだアカウントの中に、アンケートを投稿できないものがあります。</string>
+    <string name="compose_poll_unsupported_accounts">選んだアカウントの中に、投票を投稿できないものがあります。</string>
     <string name="compose_poll_option_limits">選択肢は2〜%1$d個、それぞれ%2$d文字までです。</string>
     <string name="settings_ai_config_custom_headers">カスタムヘッダー</string>
     <string name="settings_ai_config_header_add">ヘッダーを追加</string>

@@ -101,10 +101,26 @@ internal fun KagariModerationListScreen(
         },
         trailingContent = { profile ->
             if (profile.key in released) {
-                Text(text = stringResource(R.string.kagari_moderation_released))
+                Text(
+                    text =
+                        stringResource(
+                            when (kind) {
+                                KagariModerationListKind.Muted -> R.string.kagari_moderation_unmuted
+                                KagariModerationListKind.Blocked -> R.string.kagari_moderation_unblocked
+                            },
+                        ),
+                )
             } else {
                 OutlinedButton(onClick = { pending = profile.key }) {
-                    Text(text = stringResource(R.string.kagari_moderation_release))
+                    Text(
+                        text =
+                            stringResource(
+                                when (kind) {
+                                    KagariModerationListKind.Muted -> R.string.kagari_moderation_unmute
+                                    KagariModerationListKind.Blocked -> R.string.kagari_moderation_unblock
+                                },
+                            ),
+                    )
                 }
             }
         },

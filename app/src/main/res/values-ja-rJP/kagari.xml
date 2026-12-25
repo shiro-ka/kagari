@@ -20,7 +20,7 @@
     <string name="kagari_gate_summary_separator">・</string>
     <string name="kagari_gate_quote_allowed">引用を許可</string>
     <string name="kagari_gate_quote_disabled">引用を許可しない</string>
-    <string name="kagari_gate_edit_title">返信と引用の設定</string>
+    <string name="kagari_gate_edit_title">リアクションの設定</string>
     <string name="kagari_gate_quote_allow">引用を許可する</string>
     <string name="kagari_hide_reply_title">この返信を非表示にしますか？</string>
     <string name="kagari_hide_reply_message">この返信はスレッドの一番下の「非表示の返信」に移ります。この返信に続く返信の通知も、あなたとほかの人の両方で届かなくなります。</string>
@@ -81,8 +81,10 @@
     <string name="kagari_moderation_blocked_title">ブロックしたアカウント</string>
     <string name="kagari_moderation_muted_empty">ミュートしたアカウントはありません</string>
     <string name="kagari_moderation_blocked_empty">ブロックしたアカウントはありません</string>
-    <string name="kagari_moderation_release">解除</string>
-    <string name="kagari_moderation_released">解除しました</string>
+    <string name="kagari_moderation_unmute">解除</string>
+    <string name="kagari_moderation_unmuted">解除しました</string>
+    <string name="kagari_moderation_unblock">解除</string>
+    <string name="kagari_moderation_unblocked">解除しました</string>
     <string name="kagari_moderation_release_failed">解除できませんでした。もう一度お試しください</string>
     <string name="kagari_moderation_title">モデレーション</string>
     <string name="kagari_moderation_section_mute">ミュートとブロック</string>
@@ -165,7 +167,7 @@
     <string name="kagari_starter_pack_failed">スターターパックを読み込めませんでした</string>
     <string name="kagari_starter_pack_by">%1$s によるスターターパック</string>
     <string name="kagari_starter_pack_follow_all">すべてフォロー</string>
-    <string name="kagari_starter_pack_follow_all_confirm">%1$d人をフォローします</string>
+    <string name="kagari_starter_pack_follow_all_confirm">%1$d人をフォローしますか？</string>
     <string name="kagari_starter_pack_follow">フォロー</string>
     <string name="kagari_starter_pack_following">フォロー中</string>
     <string name="kagari_starter_pack_follow_failed">フォローできなかった人がいます</string>
@@ -184,8 +186,8 @@
     <string name="kagari_dm_copy">メッセージのテキストをコピー</string>
     <string name="kagari_dm_delete_for_me">自分の画面から消す</string>
     <string name="kagari_dm_reaction_input">絵文字でリアクション</string>
-    <string name="kagari_dm_reaction_failed">リアクションを付けられませんでした</string>
-    <string name="kagari_dm_requests">チャットの要求</string>
+    <string name="kagari_dm_reaction_failed">リアクションを変えられませんでした</string>
+    <string name="kagari_dm_requests">リクエスト</string>
     <string name="kagari_dm_mute">会話をミュート</string>
     <string name="kagari_dm_unmute">会話のミュートを解除</string>
     <string name="kagari_dm_action_failed">うまくいきませんでした</string>
@@ -199,10 +201,8 @@
     <string name="kagari_profile_list_empty_feeds">フィードはまだありません</string>
     <string name="kagari_profile_list_empty_starter_packs">まだスターターパックはありません</string>
     <string name="kagari_profile_list_empty_lists">リストはまだありません</string>
-    <string name="kagari_search_top">トップ</string>
+    <string name="kagari_search_top">話題</string>
     <string name="kagari_search_latest">最新</string>
-    <string name="kagari_settings_search_top">検索をトップで開く</string>
-    <string name="kagari_settings_search_top_description">Bluesky の投稿の検索を、最新ではなくトップの並びで開きます</string>
     <string name="kagari_scroll_to_start">先頭へ戻る</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click">pixiv の画像を押したら作品のページを開く</string>
     <string name="kagari_settings_pixiv_open_post_on_media_click_description">pixiv の作品の画像を押したとき、ビューアーではなく作品のページを開きます。</string>
@@ -234,7 +234,7 @@
     <string name="kagari_report_category_sexual_adult_content_description">ラベルなし、虐待的、または合意のない成人向けコンテンツ</string>
     <string name="kagari_report_category_harassment_hate_title">嫌がらせまたはヘイト</string>
     <string name="kagari_report_category_harassment_hate_description">虐待または差別的な行動</string>
-    <string name="kagari_report_category_violence_physical_harm_title">暴力行為（暴力）</string>
+    <string name="kagari_report_category_violence_physical_harm_title">暴力行為</string>
     <string name="kagari_report_category_violence_physical_harm_description">暴力的または脅迫的なコンテンツ</string>
     <string name="kagari_report_category_child_safety_title">児童の安全</string>
     <string name="kagari_report_category_child_safety_description">未成年者への危害または危険行為</string>
@@ -260,7 +260,7 @@
     <string name="kagari_report_reason_harassment_targeted">特定個人への執拗な嫌がらせ</string>
     <string name="kagari_report_reason_harassment_hate_speech">ヘイトスピーチ</string>
     <string name="kagari_report_reason_harassment_doxxing">ドクシング（個人情報晒し）</string>
-    <string name="kagari_report_reason_harassment_other">その他嫌がらせや憎悪的なコンテンツ</string>
+    <string name="kagari_report_reason_harassment_other">その他の嫌がらせや憎悪的なコンテンツ</string>
     <string name="kagari_report_reason_violence_animal">動物の福祉</string>
     <string name="kagari_report_reason_violence_threats">脅迫または扇動</string>
     <string name="kagari_report_reason_violence_graphic_content">露骨な暴力的コンテンツ</string>
@@ -335,9 +335,9 @@
     <string name="kagari_post_edit_revert_failed">Bluesky が編集を受け付けず、元に戻すこともできませんでした。編集した内容が残っています</string>
     <string name="kagari_post_edit_failed">編集を保存できませんでした</string>
     <string name="kagari_pixiv_bookmark_load_failed">ブックマークを読み込めませんでした</string>
-    <string name="kagari_pixiv_bookmark_retry">再読み込み</string>
+    <string name="kagari_pixiv_bookmark_retry">再試行</string>
     <string name="kagari_pixiv_ranking_day_title">デイリー</string>
-    <string name="kagari_pixiv_ranking_week_r18g_title">R-18G</string>
+    <string name="kagari_pixiv_ranking_week_r18g_title">ウィークリー R-18G</string>
     <string name="kagari_edit_tab_with_badge">小さいアイコンを表示</string>
     <string name="kagari_edit_tab_icon">アイコン</string>
     <string name="kagari_edit_tab_badge_icon">小さいアイコン</string>
@@ -389,7 +389,7 @@
     <string name="kagari_thread_add">スレッドに投稿を足す</string>
     <string name="kagari_thread_remove">この投稿を消す</string>
     <string name="kagari_thread_next_hint">続きを書く</string>
-    <string name="kagari_thread_media_count">画像 %1$d枚</string>
+    <string name="kagari_thread_media_count">メディア %1$d件</string>
     <string name="kagari_moderation_section_labelers">ラベラー</string>
     <string name="kagari_moderation_labelers_note">ラベラーは投稿やアカウントにラベルを付けます。ラベラーのプロフィールから購読すると、そのラベルで投稿を隠したり警告を出したりできます。</string>
     <string name="kagari_labeler_subscribe">購読する</string>
@@ -456,6 +456,6 @@
     <string name="kagari_settings_deck_button_auto">デッキが2つ以上のとき</string>
     <string name="kagari_settings_deck_button_always">いつも</string>
     <string name="kagari_settings_deck_button_never">出さない</string>
-    <string name="kagari_report_user_unsupported">このアカウントでは、ユーザーの通報にまだ対応していません。</string>
+    <string name="kagari_report_user_unsupported">このアカウントでは、ユーザーの報告にまだ対応していません。</string>
     <string name="kagari_separator">・</string>
 </resources>
