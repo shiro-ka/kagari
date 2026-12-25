@@ -29,10 +29,12 @@ import dev.dimension.flare.data.model.tab.TimelineSlotContent
 import dev.dimension.flare.data.model.tab.UiTimelineTabItem
 import dev.dimension.flare.data.model.tab.findById
 import dev.dimension.flare.data.model.tab.isSystemHomeMixedTimeline
+import dev.dimension.flare.data.model.tab.kagariMapDeckSlots
 import dev.dimension.flare.data.model.tab.migrateTabSettingsV1ToV2
 import dev.dimension.flare.data.model.tab.withSystemHomeMixedTimelineEnabled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -194,9 +196,12 @@ public class SettingsRepository internal constructor(
                 .first()
                 .homeSlots
                 .map(timelineResolver::toTabItem)
-        val after = tabSettingsV2Store.updateData(block).homeSlots.map(timelineResolver::toTabItem)
+        val updated = tabSettingsV2Store.updateData(block)
+        val after = updated.homeSlots.map(timelineResolver::toTabItem)
+        val otherDecks = updated.kagariDecks.flatMap { it.slots }.map(timelineResolver::toTabItem)
         before.forEach { previous ->
-            if (after.findById(previous.id)?.contentSourceKey != previous.contentSourceKey) {
+            val current = after.findById(previous.id) ?: otherDecks.findById(previous.id)
+            if (current?.contentSourceKey != previous.contentSourceKey) {
                 appDataStore.homeTimelinePreferences.updateData { it.copy(positions = it.positions - previous.id) }
             }
         }
@@ -209,22 +214,43 @@ public class SettingsRepository internal constructor(
                     homeSlots
                         .mapNotNull { it.removeSource(sourceId) }
                         .distinctBy { it.id },
+                kagariDecks =
+                    kagariMapDeckSlots { slots ->
+                        slots.mapNotNull { it.removeSource(sourceId) }.distinctBy { it.id }
+                    },
             )
         }
     }
 
     internal suspend fun replaceHomeTimelineTabs(tabs: List<UiTimelineTabItem>) {
-        updateTabSettingsV2 {
-            val normalizedTabs =
-                tabs.withSystemHomeMixedTimelineEnabled(
-                    enabled = tabs.any { it.isSystemHomeMixedTimeline },
-                )
-            copy(
-                homeSlots =
-                    normalizedTabs
-                        .distinctBy { it.id }
-                        .map { timelineResolver.toSlot(it) },
+        updateTabSettingsV2 { kagariWithHomeTabs(tabs) }
+    }
+
+    private fun TabSettingsV2.kagariWithHomeTabs(tabs: List<UiTimelineTabItem>): TabSettingsV2 {
+        val normalizedTabs =
+            tabs.withSystemHomeMixedTimelineEnabled(
+                enabled = tabs.any { it.isSystemHomeMixedTimeline },
             )
+        return copy(
+            homeSlots =
+                normalizedTabs
+                    .distinctBy { it.id }
+                    .map { timelineResolver.toSlot(it) },
+        )
+    }
+
+    private val kagariDeckMutex = Mutex()
+    private val kagariUnsavedHomeTabs = MutableStateFlow<List<UiTimelineTabItem>?>(null)
+
+    internal fun kagariKeepHomeTabs(tabs: List<UiTimelineTabItem>) {
+        kagariUnsavedHomeTabs.value = tabs
+    }
+
+    internal suspend fun kagariEditDecks(block: TabSettingsV2.() -> TabSettingsV2 = { this }) {
+        kagariDeckMutex.withLock {
+            val unsaved = kagariUnsavedHomeTabs.value
+            updateTabSettingsV2 { (if (unsaved == null) this else kagariWithHomeTabs(unsaved)).block() }
+            kagariUnsavedHomeTabs.compareAndSet(unsaved, null)
         }
     }
 

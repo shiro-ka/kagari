@@ -56,22 +56,22 @@ public class KagariDecksPresenter : PresenterBase<KagariDecksState>() {
             override val decks: UiState<ImmutableList<UiKagariDeck>> = decks
 
             override fun switchTo(id: String) {
-                scope.launch { settingsRepository.updateTabSettingsV2 { kagariSwitchDeck(id) } }
+                scope.launch { settingsRepository.kagariEditDecks { kagariSwitchDeck(id) } }
             }
 
             override fun addFromCurrent(name: String) {
-                scope.launch { settingsRepository.updateTabSettingsV2 { kagariAddDeck(name) } }
+                scope.launch { settingsRepository.kagariEditDecks { kagariAddDeck(name) } }
             }
 
             override fun rename(
                 id: String,
                 name: String,
             ) {
-                scope.launch { settingsRepository.updateTabSettingsV2 { kagariRenameDeck(id, name) } }
+                scope.launch { settingsRepository.kagariEditDecks { kagariRenameDeck(id, name) } }
             }
 
             override fun remove(id: String) {
-                scope.launch { settingsRepository.updateTabSettingsV2 { kagariRemoveDeck(id) } }
+                scope.launch { settingsRepository.kagariEditDecks { kagariRemoveDeck(id) } }
             }
         }
     }
