@@ -44,7 +44,9 @@
 						<span class="text-sm opacity-70">
 							{version.edited ? m.kagariPostVersionsEdited() : m.kagariPostVersionsOriginal()} · {version.time.full}
 						</span>
-						<p class="whitespace-pre-wrap break-words">{version.text}</p>
+						{#if version.text}
+							<p class="whitespace-pre-wrap break-words">{version.text}</p>
+						{/if}
 					</li>
 				{/each}
 			</ol>

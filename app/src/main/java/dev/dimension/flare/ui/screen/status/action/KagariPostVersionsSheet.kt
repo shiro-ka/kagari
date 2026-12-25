@@ -95,11 +95,13 @@ private fun KagariPostVersionItem(version: KagariPostVersion) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SelectionContainer {
-            Text(
-                text = version.text,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+        if (version.text.isNotEmpty()) {
+            SelectionContainer {
+                Text(
+                    text = version.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
     }
 }
