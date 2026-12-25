@@ -17,8 +17,11 @@ import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.model.mapper.render
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
-import kotlin.time.Clock
 import sh.christian.ozone.api.response.AtpResponse
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalPagingApi::class)
 internal class NotificationRemoteMediator(
@@ -45,6 +48,7 @@ internal class NotificationRemoteMediator(
         val response =
             when (request) {
                 PagingRequest.Refresh -> {
+                    val requestedAt = Clock.System.now()
                     service
                         .listNotifications(
                             ListNotificationsQueryParams(
@@ -52,14 +56,18 @@ internal class NotificationRemoteMediator(
                                 limit = pageSize.toLong(),
                             ),
                         ).requireResponse()
-                        .also {
+                        .also { page ->
                             if (reasons.isEmpty()) {
                                 val seen =
                                     runCatching {
                                         service.updateSeen(
                                             request =
                                                 UpdateSeenRequest(
-                                                    seenAt = Clock.System.now(),
+                                                    seenAt =
+                                                        kagariMarkReadAt(
+                                                            newestAt = page.notifications.maxOfOrNull { it.indexedAt },
+                                                            requestedAt = requestedAt,
+                                                        ),
                                                 ),
                                         )
                                     }.getOrNull()
@@ -172,4 +180,12 @@ internal class NotificationRemoteMediator(
             nextKey = response.cursor,
         )
     }
+}
+
+internal fun kagariMarkReadAt(
+    newestAt: Instant?,
+    requestedAt: Instant,
+): Instant {
+    val safe = requestedAt - 10.seconds
+    return newestAt?.let { maxOf(it + 1.milliseconds, safe) } ?: safe
 }
