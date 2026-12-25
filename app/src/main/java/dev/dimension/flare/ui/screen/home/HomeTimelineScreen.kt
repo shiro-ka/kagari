@@ -665,7 +665,9 @@ private fun KagariTimelineItemContentBody(
                     (WindowInsets.safeContent.asPaddingValues().calculateTopPadding() - contentPadding.calculateTopPadding())
                         .coerceAtLeast(0.dp),
             )
-    val switchState = remember(item) { KagariTimelineSwitchPresenter(item) }.invoke()
+    val switchState by producePresenter("timeline_switch_${item.id}_${item.contentSourceKey}") {
+        remember(item) { KagariTimelineSwitchPresenter(item) }.invoke()
+    }
     val showSwitch = switchState.options.isNotEmpty()
     val state =
         rememberTimelineItemPresenterWithLazyListState(
