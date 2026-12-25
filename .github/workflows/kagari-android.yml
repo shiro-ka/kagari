@@ -28,6 +28,7 @@ jobs:
     env:
       JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
       RELEASE_BUILD: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prerelease' }}
+      KAGARI_TRACE: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
         with:

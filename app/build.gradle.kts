@@ -54,6 +54,7 @@ android {
                 ?.toIntOrNull() ?: 1
         versionName =
             System.getenv("BUILD_VERSION") ?: fdroidProp.getProperty("versionName") ?: "0.0.0"
+        buildConfigField("boolean", "KAGARI_TRACE", (System.getenv("KAGARI_TRACE") == "true").toString())
     }
 
     val file = rootProject.file("signing.properties")
