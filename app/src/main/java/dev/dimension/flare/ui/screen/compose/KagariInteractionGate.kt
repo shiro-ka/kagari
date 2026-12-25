@@ -57,6 +57,7 @@ internal class KagariInteractionGateState(
 ) {
     var gate by mutableStateOf(InteractionGate())
     var lists by mutableStateOf<List<InteractionGateList>?>(null)
+    var listsFailed by mutableStateOf(false)
         private set
     var showDialog by mutableStateOf(false)
         private set
@@ -88,10 +89,19 @@ internal class KagariInteractionGateState(
     fun openDialog() {
         val config = configProvider() ?: return
         showDialog = true
-        if (lists == null) {
-            scope.launch {
-                lists = runCatching { config.loadLists() }.getOrDefault(emptyList())
-            }
+        if (lists == null) loadLists(config)
+    }
+
+    fun retryLists() {
+        configProvider()?.let { loadLists(it) }
+    }
+
+    private fun loadLists(config: InteractionGateConfig) {
+        listsFailed = false
+        scope.launch {
+            runCatching { config.loadLists() }
+                .onSuccess { lists = it }
+                .onFailure { listsFailed = true }
         }
     }
 
@@ -204,6 +214,8 @@ internal fun KagariReplyGateRow(
         KagariGateDialog(
             initial = state.gate,
             lists = state.lists,
+            listsFailed = state.listsFailed,
+            onRetryLists = state::retryLists,
             showReply = true,
             showQuote = false,
             showSaveDefault = true,
@@ -276,6 +288,8 @@ private fun replySummary(reply: InteractionGate.Reply): String =
 internal fun KagariGateDialog(
     initial: InteractionGate,
     lists: List<InteractionGateList>?,
+    listsFailed: Boolean,
+    onRetryLists: () -> Unit,
     showReply: Boolean,
     showQuote: Boolean,
     showSaveDefault: Boolean,
@@ -351,6 +365,21 @@ internal fun KagariGateDialog(
                 }
                 if (showLists) {
                     when {
+                        lists == null && listsFailed ->
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.kagari_gate_lists_failed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = onRetryLists) {
+                                    Text(stringResource(R.string.kagari_retry))
+                                }
+                            }
                         lists == null -> CircularProgressIndicator(modifier = Modifier.padding(8.dp).size(24.dp))
                         lists.isEmpty() ->
                             Text(

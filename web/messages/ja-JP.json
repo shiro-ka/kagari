@@ -707,6 +707,7 @@
   "kagariGateMentioned": "投稿でメンションした人",
   "kagariGateLists": "リストから選ぶ（{count}件）",
   "kagariGateListsEmpty": "キュレーションリストがありません",
+  "kagariGateListsFailed": "リストを読み込めませんでした",
   "kagariGateSaveDefault": "次回もこの設定にする",
   "kagariGateSave": "保存",
   "kagariGateSummaryFollowers": "フォロワー",

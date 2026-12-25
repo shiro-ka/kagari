@@ -33,6 +33,8 @@ internal fun KagariInteractionGateDialog(
             KagariGateDialog(
                 initial = current.data,
                 lists = state.lists,
+                listsFailed = state.listsFailed,
+                onRetryLists = state::retryLists,
                 showReply = !state.isReply,
                 showQuote = true,
                 showSaveDefault = false,
@@ -47,7 +49,7 @@ internal fun KagariInteractionGateDialog(
         is UiState.Error ->
             KagariMessageDialog(
                 title = stringResource(R.string.kagari_gate_edit_title),
-                message = current.throwable.message.orEmpty(),
+                message = stringResource(R.string.kagari_load_failed),
                 onDismissRequest = onBack,
             )
         is UiState.Loading ->
@@ -58,7 +60,7 @@ internal fun KagariInteractionGateDialog(
     }
     if (failed) {
         KagariMessageDialog(
-            message = stringResource(R.string.kagari_gate_edit_failed),
+            message = stringResource(R.string.kagari_load_failed),
             onDismissRequest = { failed = false },
         )
     }

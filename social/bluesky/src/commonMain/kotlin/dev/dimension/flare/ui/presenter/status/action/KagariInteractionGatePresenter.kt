@@ -40,6 +40,8 @@ public class KagariInteractionGatePresenter(
         var current by remember { mutableStateOf<UiState<InteractionGate>>(UiState.Loading()) }
         var isReply by remember { mutableStateOf(false) }
         var lists by remember { mutableStateOf<List<InteractionGateList>?>(null) }
+        var listsFailed by remember { mutableStateOf(false) }
+        var listsAttempt by remember { mutableStateOf(0) }
         var saving by remember { mutableStateOf(false) }
         LaunchedEffect(dataSource) {
             val source = dataSource ?: return@LaunchedEffect
@@ -49,15 +51,23 @@ public class KagariInteractionGatePresenter(
                         .also { isReply = it.isReply }
                         .gate
                 }
-            lists =
-                runCatching {
-                    blueskyInteractionGateConfig(source.accountKey, source::pdsService).loadLists()
-                }.getOrDefault(emptyList())
+        }
+        LaunchedEffect(dataSource, listsAttempt) {
+            val source = dataSource ?: return@LaunchedEffect
+            listsFailed = false
+            runCatching { blueskyInteractionGateConfig(source.accountKey, source::pdsService).loadLists() }
+                .onSuccess { lists = it }
+                .onFailure { listsFailed = true }
         }
         return object : KagariInteractionGateState {
             override val current: UiState<InteractionGate> = current
             override val isReply: Boolean = isReply
             override val lists: List<InteractionGateList>? = lists
+            override val listsFailed: Boolean = listsFailed
+
+            override fun retryLists() {
+                listsAttempt++
+            }
             override val saving: Boolean = saving
 
             override fun save(
@@ -84,7 +94,10 @@ public interface KagariInteractionGateState {
     public val current: UiState<InteractionGate>
     public val isReply: Boolean
     public val lists: List<InteractionGateList>?
+    public val listsFailed: Boolean
     public val saving: Boolean
+
+    public fun retryLists()
 
     @WebIgnore
     public fun save(

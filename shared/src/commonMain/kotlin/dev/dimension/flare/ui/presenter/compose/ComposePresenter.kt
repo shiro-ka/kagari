@@ -495,6 +495,7 @@ public class ComposePresenter(
         var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         var kagariDefaultGateSaveFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         var kagariGateLists by remember(kagariGateConfig) { mutableStateOf<List<InteractionGateList>?>(null) }
+        var kagariGateListsFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         LaunchedEffect(kagariGateConfig) {
             val config = kagariGateConfig ?: return@LaunchedEffect
             for (attempt in 0 until 3) {
@@ -702,6 +703,7 @@ public class ComposePresenter(
             kagariDefaultGateFailed = kagariDefaultGateFailed,
             kagariDefaultGateSaveFailed = kagariDefaultGateSaveFailed,
             kagariGateLists = kagariGateLists,
+            kagariGateListsFailed = kagariGateListsFailed,
             kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
             kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
             kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
@@ -1025,19 +1027,26 @@ public class ComposePresenter(
                 val gate =
                     runCatching { webComposeKagariOptionsJson.decodeFromString<InteractionGate>(gateJson) }
                         .getOrNull() ?: return
+                val previous = kagariDefaultGate
                 kagariDefaultGate = gate
                 kagariDefaultGateFailed = false
                 kagariDefaultGateSaveFailed = false
                 scope.launch {
-                    runCatching { config.saveDefault(gate) }.onFailure { kagariDefaultGateSaveFailed = true }
+                    runCatching { config.saveDefault(gate) }.onFailure {
+                        kagariDefaultGate = previous
+                        kagariDefaultGateSaveFailed = true
+                    }
                 }
             }
 
             override fun kagariLoadGateLists() {
                 val config = kagariGateConfig ?: return
                 if (kagariGateLists != null) return
+                kagariGateListsFailed = false
                 scope.launch {
-                    kagariGateLists = runCatching { config.loadLists() }.getOrDefault(emptyList())
+                    runCatching { config.loadLists() }
+                        .onSuccess { kagariGateLists = it }
+                        .onFailure { kagariGateListsFailed = true }
                 }
             }
 
@@ -1620,6 +1629,7 @@ public abstract class ComposeState(
     public val kagariDefaultGateFailed: Boolean,
     public val kagariDefaultGateSaveFailed: Boolean,
     public val kagariGateLists: List<InteractionGateList>?,
+    public val kagariGateListsFailed: Boolean,
     public val kagariSelfLabelsEnabled: Boolean,
     public val kagariTokimekiPollEnabled: Boolean,
     public val kagariThreadEnabled: Boolean,

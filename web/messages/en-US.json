@@ -707,6 +707,7 @@
   "kagariGateMentioned": "People you mention",
   "kagariGateLists": "Select from your lists ({count})",
   "kagariGateListsEmpty": "You have no curation lists",
+  "kagariGateListsFailed": "Couldn't load your lists",
   "kagariGateSaveDefault": "Save these options for next time",
   "kagariGateSave": "Save",
   "kagariGateSummaryFollowers": "Followers",

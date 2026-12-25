@@ -13,13 +13,17 @@
 	let {
 		reply,
 		lists,
+		listsFailed = false,
 		onchange,
 		onShowLists,
+		onRetryLists = onShowLists,
 	}: {
 		reply: KagariGateReply;
 		lists: KagariGateListItem[] | null;
+		listsFailed?: boolean;
 		onchange: (reply: KagariGateReply) => void;
 		onShowLists: () => void;
+		onRetryLists?: () => void;
 	} = $props();
 
 	let showLists = $state(false);
@@ -95,7 +99,12 @@
 	{m.kagariGateLists({ count: some.lists.length })}
 </button>
 {#if showLists}
-	{#if lists == null}
+	{#if lists == null && listsFailed}
+		<div class="flex items-center gap-2 px-3">
+			<p class="flex-1 text-sm text-error">{m.kagariGateListsFailed()}</p>
+			<button class="btn btn-ghost btn-xs" type="button" onclick={onRetryLists}>{m.actionRetry()}</button>
+		</div>
+	{:else if lists == null}
 		<span class="loading loading-spinner loading-sm m-2"></span>
 	{:else if lists.length === 0}
 		<p class="px-3 text-sm opacity-70">{m.kagariGateListsEmpty()}</p>

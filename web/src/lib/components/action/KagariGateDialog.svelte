@@ -66,8 +66,10 @@
 					<KagariGateReplyPicker
 						{reply}
 						lists={presenter.lists}
+						listsFailed={presenter.listsFailed}
 						onchange={(next) => (reply = next)}
 						onShowLists={() => {}}
+						onRetryLists={() => presenter.retryLists()}
 					/>
 					<div class="divider my-1"></div>
 				{/if}
@@ -77,7 +79,7 @@
 				</label>
 			</div>
 		{:else if presenter.current.type === 'Error'}
-			<p class="py-4">{m.kagariGateEditFailed()}</p>
+			<p class="py-4">{m.kagariLoadFailed()}</p>
 		{:else}
 			<div class="grid place-items-center py-6">
 				<span class="loading loading-spinner"></span>

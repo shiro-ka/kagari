@@ -2109,6 +2109,7 @@
 			<KagariGateReplyPicker
 				reply={kagariGateDraft}
 				lists={compose.kagariGateLists ?? null}
+				listsFailed={compose.kagariGateListsFailed}
 				onchange={(next) => (kagariGateDraft = next)}
 				onShowLists={() => compose.kagariLoadGateLists()}
 			/>

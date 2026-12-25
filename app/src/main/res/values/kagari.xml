@@ -11,6 +11,7 @@
     <string name="kagari_gate_mentioned">People you mention</string>
     <string name="kagari_gate_lists">Select from your lists (%1$d)</string>
     <string name="kagari_gate_lists_empty">You have no curation lists</string>
+    <string name="kagari_gate_lists_failed">Couldn\'t load your lists</string>
     <string name="kagari_gate_save_default">Save these options for next time</string>
     <string name="kagari_gate_save">Save</string>
     <string name="kagari_gate_summary_followers">Followers</string>
