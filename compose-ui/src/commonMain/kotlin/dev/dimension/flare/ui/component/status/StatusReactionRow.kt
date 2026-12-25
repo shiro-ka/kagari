@@ -75,7 +75,7 @@ internal fun StatusReactionRow(
         val visible =
             if (collapsed && layout == KagariReactionLayout.FirstSixteen && itemCount > KAGARI_REACTION_LIMIT) {
                 val mine = mineIndex.takeIf { it in KAGARI_REACTION_LIMIT until itemCount }
-                List(KAGARI_REACTION_LIMIT) { it } + listOfNotNull(mine)
+                (List(KAGARI_REACTION_LIMIT) { it } + listOfNotNull(mine)).takeIf { it.size < itemCount }
             } else {
                 null
             }

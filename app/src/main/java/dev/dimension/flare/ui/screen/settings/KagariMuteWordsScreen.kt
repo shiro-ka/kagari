@@ -234,5 +234,5 @@ private fun kagariMuteWordSummary(word: KagariMuteWord): String {
             }
     }
     if (word.excludeFollowing) parts += stringResource(R.string.kagari_mute_words_exclude_following)
-    return parts.joinToString("・")
+    return parts.joinToString(stringResource(R.string.kagari_separator))
 }

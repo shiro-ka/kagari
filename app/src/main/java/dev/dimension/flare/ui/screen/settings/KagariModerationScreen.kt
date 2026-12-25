@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -195,7 +197,7 @@ internal fun KagariModerationScreen(
                                     stringResource(R.string.kagari_mod_list_mine).takeIf { list.mine },
                                     stringResource(R.string.kagari_mod_list_muted).takeIf { list.muted },
                                     stringResource(R.string.kagari_mod_list_blocked).takeIf { list.blocked },
-                                ).joinToString(" · ")
+                                ).joinToString(stringResource(R.string.kagari_separator))
                             ListItem(
                                 leadingContent = { AvatarComponent(data = list.avatar.toUiImage()) },
                                 supportingContent = { Text(text = status) },
@@ -268,6 +270,13 @@ internal fun KagariModerationScreen(
                     val value = filters.data
                     item {
                         ListItem(
+                            modifier =
+                                Modifier.toggleable(
+                                    value = value.adultContentEnabled,
+                                    enabled = !state.saving,
+                                    role = Role.Switch,
+                                    onValueChange = { state.setAdultContentEnabled(it, onResult) },
+                                ),
                             supportingContent =
                                 if (value.adultContentEnabled) {
                                     null
@@ -278,7 +287,7 @@ internal fun KagariModerationScreen(
                                 Switch(
                                     checked = value.adultContentEnabled,
                                     enabled = !state.saving,
-                                    onCheckedChange = { state.setAdultContentEnabled(it, onResult) },
+                                    onCheckedChange = null,
                                 )
                             },
                         ) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
+import dev.dimension.flare.common.graphemeCount
 
 @Composable
 internal fun KagariStarterPackEditDialog(
@@ -36,14 +37,14 @@ internal fun KagariStarterPackEditDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(KAGARI_STARTER_PACK_NAME_LIMIT) },
+                    onValueChange = { if (it.graphemeCount() <= KAGARI_STARTER_PACK_NAME_LIMIT) name = it },
                     label = { Text(stringResource(R.string.kagari_starter_pack_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = description,
-                    onValueChange = { description = it.take(KAGARI_STARTER_PACK_DESCRIPTION_LIMIT) },
+                    onValueChange = { if (it.graphemeCount() <= KAGARI_STARTER_PACK_DESCRIPTION_LIMIT) description = it },
                     label = { Text(stringResource(R.string.kagari_starter_pack_description)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),

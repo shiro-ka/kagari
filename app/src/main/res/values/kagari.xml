@@ -458,4 +458,5 @@
     <string name="kagari_settings_deck_button_always">Always</string>
     <string name="kagari_settings_deck_button_never">Never</string>
     <string name="kagari_report_user_unsupported">Reporting users isn\'t supported for this account yet.</string>
+    <string name="kagari_separator">\u0020·\u0020</string>
 </resources>

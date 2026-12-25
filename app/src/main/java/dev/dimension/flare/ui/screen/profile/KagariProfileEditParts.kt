@@ -53,6 +53,7 @@ import compose.icons.fontawesomeicons.solid.Image
 import compose.icons.fontawesomeicons.solid.Trash
 import compose.icons.fontawesomeicons.solid.Xmark
 import dev.dimension.flare.R
+import dev.dimension.flare.common.graphemeCount
 import dev.dimension.flare.data.datasource.microblog.KagariProfileDraftImages
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImage
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImageChanges
@@ -321,16 +322,17 @@ internal fun KagariCountedField(
     onValueChange: (String) -> Unit,
     singleLine: Boolean = true,
 ) {
+    val length = remember(value) { value.graphemeCount() }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(text = label) },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        isError = value.length > max,
+        isError = length > max,
         supportingText = {
             Text(
-                text = stringResource(R.string.kagari_profile_edit_remaining, max - value.length),
+                text = stringResource(R.string.kagari_profile_edit_remaining, max - length),
                 modifier = Modifier.fillMaxWidth(),
             )
         },

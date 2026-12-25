@@ -27,6 +27,7 @@ import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Plus
 import compose.icons.fontawesomeicons.solid.Trash
 import dev.dimension.flare.R
+import dev.dimension.flare.common.graphemeCount
 import dev.dimension.flare.data.datasource.bluesky.KagariProfileLink
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.FAIcon
@@ -91,9 +92,9 @@ internal fun KagariBlueskyProfileEditScreen(
         edited = edited,
         fieldsValid =
             linksValid &&
-                displayName.length <= KAGARI_NAME_MAX &&
-                description.length <= KAGARI_DESCRIPTION_MAX &&
-                pronouns.length <= KAGARI_PRONOUNS_MAX,
+                displayName.graphemeCount() <= KAGARI_NAME_MAX &&
+                description.graphemeCount() <= KAGARI_DESCRIPTION_MAX &&
+                pronouns.graphemeCount() <= KAGARI_PRONOUNS_MAX,
         onBack = onBack,
     ) {
         KagariCountedField(

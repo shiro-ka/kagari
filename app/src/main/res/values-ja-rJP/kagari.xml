@@ -457,4 +457,5 @@
     <string name="kagari_settings_deck_button_always">いつも</string>
     <string name="kagari_settings_deck_button_never">出さない</string>
     <string name="kagari_report_user_unsupported">このアカウントでは、ユーザーの通報にまだ対応していません。</string>
+    <string name="kagari_separator">・</string>
 </resources>

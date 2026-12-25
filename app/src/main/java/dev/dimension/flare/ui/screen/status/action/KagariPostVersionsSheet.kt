@@ -91,7 +91,7 @@ private fun KagariPostVersionItem(version: KagariPostVersion) {
             text =
                 stringResource(
                     if (version.edited) R.string.kagari_post_versions_edited else R.string.kagari_post_versions_original,
-                ) + " · " + version.time.full,
+                ) + stringResource(R.string.kagari_separator) + version.time.full,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

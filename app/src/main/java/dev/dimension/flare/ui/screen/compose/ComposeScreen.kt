@@ -1496,6 +1496,10 @@ private fun composePresenter(
         if (index == active) return
         val removed = kagariThread.posts.getOrNull(index) ?: return
         removed.medias?.let(media::discard)
+        if (index == 0) {
+            pollState.setPoll(null)
+            kagariTokimekiPoll.restore(null)
+        }
         kagariThread.posts = kagariThread.posts.filterIndexed { i, _ -> i != index }
         if (index < active) {
             kagariThread.active = active - 1
