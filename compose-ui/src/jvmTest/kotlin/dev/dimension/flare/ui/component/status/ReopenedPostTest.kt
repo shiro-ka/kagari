@@ -11,8 +11,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -96,7 +98,47 @@ class ReopenedPostTest {
             )
         }
 
+    @Test
+    fun revealedSensitiveMediaStaysRevealedAfterReturning() {
+        val setOnTimeline =
+            showOnTimeline(showMedia = true) {
+                StatusMediasComponent(
+                    item =
+                        samplePost().copy(
+                            images = persistentListOf(UiMedia.Image("file:///x.png", "file:///x.png", "Sample", 180f, 320f, true)),
+                            sensitive = true,
+                        ),
+                    isQuote = false,
+                    allowMediaCarousel = false,
+                    carouselLeadingPadding = 0.dp,
+                    carouselTrailingPadding = 0.dp,
+                    onMediaClick = {},
+                )
+            }
+        val cover = compose.onAllNodesWithContentDescription("Show sensitive media")
+        cover.onFirst().performClick()
+        compose.waitForIdle()
+        cover.assertCountEquals(0)
+        setOnTimeline(false)
+        setOnTimeline(true)
+        cover.assertCountEquals(0)
+    }
+
     private fun checkReturning(post: @Composable () -> Unit) {
+        val setOnTimeline = showOnTimeline(showMedia = false, post = post)
+        val closed = height()
+        compose.onAllNodes(hasClickAction()).onFirst().performClick()
+        val opened = height()
+        assertTrue(opened > closed, "opened=$opened closed=$closed")
+        setOnTimeline(false)
+        setOnTimeline(true)
+        assertEquals(opened, height())
+    }
+
+    private fun showOnTimeline(
+        showMedia: Boolean,
+        post: @Composable () -> Unit,
+    ): (Boolean) -> Unit {
         var onTimeline by mutableStateOf(true)
         compose.setContent {
             FluentTheme {
@@ -104,7 +146,8 @@ class ReopenedPostTest {
                     LocalGlobalAppearance provides GlobalAppearance(),
                     LocalTimelineAppearance provides
                         TimelineAppearance(
-                            showMedia = false,
+                            showMedia = showMedia,
+                            showSensitiveContent = false,
                             showPlatformLogo = false,
                             videoAutoplay = VideoAutoplay.NEVER,
                         ),
@@ -120,14 +163,10 @@ class ReopenedPostTest {
                 }
             }
         }
-        val closed = height()
-        compose.onAllNodes(hasClickAction()).onFirst().performClick()
-        val opened = height()
-        assertTrue(opened > closed, "opened=$opened closed=$closed")
-        compose.runOnIdle { onTimeline = false }
-        compose.waitForIdle()
-        compose.runOnIdle { onTimeline = true }
-        assertEquals(opened, height())
+        return { value ->
+            compose.runOnIdle { onTimeline = value }
+            compose.waitForIdle()
+        }
     }
 
     private fun height(): Int {

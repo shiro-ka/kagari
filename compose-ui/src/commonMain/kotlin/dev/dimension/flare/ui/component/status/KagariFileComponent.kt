@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +60,7 @@ internal fun KagariFilesComponent(
 private fun KagariFileRow(file: KagariFile) {
     val appearanceSettings = LocalTimelineAppearance.current
     val uriHandler = LocalUriHandler.current
-    var hidden by remember(file.url, appearanceSettings.showSensitiveContent) {
+    var hidden by rememberSaveable(file.url, appearanceSettings.showSensitiveContent) {
         mutableStateOf(file.sensitive && !appearanceSettings.showSensitiveContent)
     }
     Row(

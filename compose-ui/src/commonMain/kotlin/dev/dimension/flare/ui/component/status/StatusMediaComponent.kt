@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -143,7 +144,7 @@ internal fun StatusMediaComponent(
             null
         }
     val coverSensitive = sensitive && (!appearanceSettings.showSensitiveContent || post.kagariLabelSensitive)
-    var hideSensitive by remember(coverSensitive) {
+    var hideSensitive by rememberSaveable(coverSensitive) {
         mutableStateOf(coverSensitive)
     }
     val showSensitiveButton = coverSensitive
