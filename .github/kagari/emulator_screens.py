@@ -321,34 +321,52 @@ def labels_on_screen(words):
     return [t for t in texts if t in words]
 
 
+def tap_icon(name):
+    root = e.dump()
+    nodes = [n for n in root.iter("node") if re.fullmatch(re.escape(name) + r"(, .*)?", n.get("content-desc") or "")] if root is not None else []
+    if not nodes:
+        return False
+    left, top, right, bottom = map(int, re.findall(r"\d+", nodes[0].get("bounds")))
+    e.adb("shell", "input", "tap", str(left + 36), str((top + bottom) // 2))
+    time.sleep(2)
+    return True
+
+
+def states():
+    root = e.dump()
+    return [n.get("content-desc") for n in root.iter("node") if re.match(r"(いいね|リポスト)", n.get("content-desc") or "")][:2] if root is not None else []
+
+
 def post_buttons():
     if not open_drawer() or not e.tap("自分", timeout=5, exact=True):
         return
     time.sleep(8)
     e.adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
     time.sleep(3)
-    record("post-buttons")
-    words = ("いいね", "いいね解除", "リポスト", "リポスト解除", "ブックマーク登録", "ブックマーク解除", "スレッドをミュート", "スレッドのミュートを解除")
-    write_note("post-buttons", f"start: {labels_on_screen(words)}")
-    for on, off, menu in (
-        ("いいね", "いいね解除", None),
-        ("リポスト", "リポスト解除", "リポスト"),
-        ("ブックマーク登録", "ブックマーク解除", "その他"),
-        ("スレッドをミュート", "スレッドのミュートを解除", "その他"),
-    ):
-        for label in (on, off):
-            opener = menu if menu != "リポスト" else label
-            if opener and not e.tap(opener, timeout=5, exact=True):
-                write_note("post-buttons", f"{label}: 開けない")
-                break
-            time.sleep(2)
-            if menu is not None:
-                write_note("post-buttons", f"{label} の前: {labels_on_screen(words)}")
-            if menu is None or e.find(label, last=True, timeout=3, exact=True) is not None:
-                e.tap(label, last=menu is not None, timeout=5, exact=True)
-            time.sleep(5)
-            record(f"post-buttons-{len(os.listdir(e.OUT))}")
-            write_note("post-buttons", f"{label} の後: {labels_on_screen(words)}")
+    write_note("post-buttons", f"start: {states()}")
+    try:
+        write_note("post-buttons", f"like: {tap_icon('いいね')}")
+        time.sleep(4)
+        record("post-liked")
+        write_note("post-buttons", f"liked: {states()}")
+        if tap_icon("リポスト"):
+            e.tap("リポスト", last=True, timeout=5, exact=True)
+        time.sleep(5)
+        record("post-reposted")
+        write_note("post-buttons", f"reposted: {states()}")
+    finally:
+        for _ in range(3):
+            now = states()
+            if any(x.startswith("いいね解除") for x in now):
+                tap_icon("いいね解除")
+                time.sleep(4)
+            if any(x.startswith("リポスト解除") for x in now):
+                if tap_icon("リポスト解除"):
+                    record("post-unrepost-menu")
+                    e.tap("リポスト解除", last=True, timeout=5, exact=True)
+                time.sleep(4)
+        record("post-restored")
+        write_note("post-buttons", f"end: {states()}")
 
 
 def export_import():
@@ -376,7 +394,7 @@ def export_import():
         return
     time.sleep(5)
     record("import-picker")
-    if not e.tap("flare_data_export", timeout=8):
+    if not e.tap("flare_data_export.json", last=True, timeout=8, exact=True):
         return
     time.sleep(4)
     record("import-confirm")
