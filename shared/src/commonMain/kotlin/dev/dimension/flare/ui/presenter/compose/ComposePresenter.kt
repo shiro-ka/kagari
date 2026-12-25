@@ -792,9 +792,7 @@ public class ComposePresenter(
                         }
                     if (selectedAccounts.isEmpty()) {
                         directSendState =
-                            ComposeDirectSendState.error(
-                                message = "No account selected.",
-                            )
+                            ComposeDirectSendState.error()
                         return@launch
                     }
 
@@ -815,18 +813,14 @@ public class ComposePresenter(
                             )
                         }.getOrElse {
                             directSendState =
-                                ComposeDirectSendState.error(
-                                    message = "Unable to read the post settings.",
-                                )
+                                ComposeDirectSendState.error()
                             return@launch
                         }
 
                     val threadItems =
                         runCatching { webComposeThreadItems(data, kagariOptionsJson) }.getOrElse {
                             directSendState =
-                                ComposeDirectSendState.error(
-                                    message = "Unable to read the post settings.",
-                                )
+                                ComposeDirectSendState.error()
                             return@launch
                         }
                     val pendingAccounts = selectedAccounts.filter(unsent)
@@ -835,7 +829,7 @@ public class ComposePresenter(
                         if (unsupported.isNotEmpty()) {
                             directSendState =
                                 ComposeDirectSendState.error(
-                                    message = "This account does not support threads.",
+                                    threadUnsupported = true,
                                 )
                             return@launch
                         }
@@ -909,7 +903,7 @@ public class ComposePresenter(
                     }.onFailure { throwable ->
                         val failed =
                             ComposeDirectSendState.error(
-                                message = throwable.message ?: "Send failed.",
+                                message = throwable.message,
                                 current = current,
                                 max = max,
                             )
@@ -1752,6 +1746,7 @@ public data class ComposeDirectSendState(
     val current: Int,
     val max: Int,
     val errorMessage: String?,
+    val kagariThreadUnsupported: Boolean = false,
 ) {
     public companion object {
         public fun idle(): ComposeDirectSendState =
@@ -1782,15 +1777,17 @@ public data class ComposeDirectSendState(
             )
 
         public fun error(
-            message: String,
+            message: String? = null,
             current: Int = 0,
             max: Int = 0,
+            threadUnsupported: Boolean = false,
         ): ComposeDirectSendState =
             ComposeDirectSendState(
                 phase = ComposeDirectSendPhase.Error,
                 current = current,
                 max = max,
                 errorMessage = message,
+                kagariThreadUnsupported = threadUnsupported,
             )
     }
 }

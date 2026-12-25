@@ -1194,6 +1194,7 @@
   "composeKagariThreadAdd": "スレッドに投稿を足す",
   "composeKagariThreadRemove": "この投稿を消す",
   "composeKagariThreadNextHint": "続きを書く",
+  "composeKagariThreadUnsupported": "選んだアカウントの中に、スレッドを投稿できないものがあります。",
   "composeKagariThreadCount": "{count}件",
   "kagariModerationSectionLabelers": "ラベラー",
   "kagariModerationLabelersNote": "ラベラーは投稿やアカウントにラベルを付けます。ラベラーのプロフィールから購読すると、そのラベルで投稿を隠したり警告を出したりできます。",

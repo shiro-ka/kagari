@@ -1194,6 +1194,7 @@
   "composeKagariThreadAdd": "Add a post to the thread",
   "composeKagariThreadRemove": "Remove this post",
   "composeKagariThreadNextHint": "Continue the thread",
+  "composeKagariThreadUnsupported": "Some of the selected accounts can't post threads.",
   "composeKagariThreadCount": "{count} posts",
   "kagariModerationSectionLabelers": "Labelers",
   "kagariModerationLabelersNote": "Labelers add labels to posts and accounts. Subscribe to one from its profile to hide or warn on its labels.",

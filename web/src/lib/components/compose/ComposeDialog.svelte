@@ -1508,7 +1508,11 @@
 		{#if compose.directSendState.phase === 'Error'}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={16} />
-				<span>{compose.directSendState.errorMessage ?? m.composeUnableToPublish()}</span>
+				<span>
+					{compose.directSendState.kagariThreadUnsupported
+						? m.composeKagariThreadUnsupported()
+						: (compose.directSendState.errorMessage ?? m.composeUnableToPublish())}
+				</span>
 			</div>
 		{:else if mediaError}
 			<div class="alert alert-error">
