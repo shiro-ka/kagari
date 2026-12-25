@@ -152,7 +152,7 @@ private fun idbPut(
     done: (Boolean) -> Unit,
 ): Unit =
     js(
-        "(() => { const open = indexedDB.open('kagari-files', 1); open.onupgradeneeded = () => open.result.createObjectStore('files'); open.onerror = () => done(false); open.onsuccess = () => { const db = open.result; const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(value, key); tx.oncomplete = () => { db.close(); done(true); }; tx.onerror = () => { db.close(); done(false); }; }; })()",
+        "(() => { const open = indexedDB.open('kagari-files', 1); open.onupgradeneeded = () => open.result.createObjectStore('files'); open.onerror = () => done(false); open.onsuccess = () => { const db = open.result; const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(value, key); tx.oncomplete = () => { db.close(); done(true); }; tx.onabort = () => { db.close(); done(false); }; }; })()",
     )
 
 private fun idbGet(

@@ -20,8 +20,9 @@ import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.map
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.web.shared.WebPresenter
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 
 @WebPresenter(name = "kagariSendViaChat")
 public class KagariSendViaChatPresenter(
@@ -30,6 +31,7 @@ public class KagariSendViaChatPresenter(
     private val cid: String,
 ) : PresenterBase<KagariSendViaChatState>() {
     private val accountRepository: AccountRepository by koinInject()
+    private val appScope: CoroutineScope by koinInject()
 
     @Composable
     override fun body(): KagariSendViaChatState {
@@ -59,12 +61,10 @@ public class KagariSendViaChatPresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 val handler = directMessage?.directMessageHandler ?: return onResult(false)
-                sending = true
-                scope.launch {
-                    val ok = handler.kagariSendPost(roomKey, text, uri, cid)
-                    sending = false
-                    onResult(ok)
-                }
+                appScope.kagariLaunch(
+                    busy = { sending = it },
+                    onDone = { onResult(it.getOrDefault(false)) },
+                ) { handler.kagariSendPost(roomKey, text, uri, cid) }
             }
         }
     }

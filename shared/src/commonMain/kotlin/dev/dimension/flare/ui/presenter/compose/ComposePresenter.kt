@@ -70,8 +70,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -487,6 +489,8 @@ public class ComposePresenter(
         var kagariLinkCardPreview by remember {
             mutableStateOf<KagariLinkCardPreview?>(null)
         }
+        var kagariMentionJob by remember { mutableStateOf<Job?>(null) }
+        var kagariLinkCardJob by remember { mutableStateOf<Job?>(null) }
         val kagariComposeConfig = composeConfig.takeSuccess()
         val kagariGateConfig = kagariComposeConfig?.interactionGate
         var kagariDefaultGate by remember(kagariGateConfig) {
@@ -1055,27 +1059,34 @@ public class ComposePresenter(
             }
 
             override fun kagariSearchMention(query: String) {
+                kagariMentionJob?.cancel()
                 val search = kagariComposeConfig?.kagariMentionSearch
                 if (search == null || query.isBlank()) {
                     kagariMentionCandidates = persistentListOf()
                     return
                 }
-                scope.launch {
-                    val result = runCatching { search.search(query) }.getOrNull().orEmpty()
-                    kagariMentionCandidates = result.toImmutableList()
-                }
+                kagariMentionJob =
+                    scope.launch {
+                        val result = runCatching { search.search(query) }.getOrNull().orEmpty()
+                        ensureActive()
+                        kagariMentionCandidates = result.toImmutableList()
+                    }
             }
 
             override fun kagariLoadLinkCard(url: String) {
+                kagariLinkCardJob?.cancel()
                 val links = kagariComposeConfig?.kagariComposeLinks
                 if (links == null || url.isBlank()) {
                     kagariLinkCardPreview = null
                     return
                 }
                 if (kagariLinkCardPreview?.uri == url) return
-                scope.launch {
-                    kagariLinkCardPreview = runCatching { links.linkCard(url) }.getOrNull()
-                }
+                kagariLinkCardJob =
+                    scope.launch {
+                        val card = runCatching { links.linkCard(url) }.getOrNull()
+                        ensureActive()
+                        kagariLinkCardPreview = card
+                    }
             }
 
             override fun selectAccount(accountKey: MicroBlogKey) {
