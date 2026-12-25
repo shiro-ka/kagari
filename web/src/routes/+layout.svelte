@@ -211,7 +211,7 @@
 			case 'Settings':
 				return m.settingsTitle();
 			case 'Compose':
-				return 'Compose';
+				return m.composeTitle();
 		}
 	}
 
