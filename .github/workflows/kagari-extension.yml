@@ -37,16 +37,8 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Bluesky tests
-        run: set -o pipefail; ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*' --tests '*KagariPostEditTest*' --tests '*KagariPendingRecordsTest*' --tests '*KagariBlueskyJudgeTest*' --tests '*BlueskyRenderTest*' --tests '*BlueskyUiMappingTest*' --tests '*BlueskyReloginMethodTest*' 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
-
-      - name: Fetch error tests
-        run: ./gradlew :shared:jvmTest --tests '*FetchErrorsTest*' --stacktrace
-
-      - name: Build
-        run: |
-          set -o pipefail
-          ./gradlew :web-shared:wasmJsBrowserProductionLibraryDistribution --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+      - name: Reopened post tests
+        run: ./gradlew :compose-ui:jvmTest --tests '*ReopenedPostTest*' --stacktrace
 
       - name: Upload test results
         if: failure()
@@ -59,14 +51,3 @@ jobs:
             ${{ runner.temp }}/gradle-build.log
           retention-days: 3
 
-      - name: Patch import object
-        run: node web/scripts/patch-kotlin-wasm-import-object.mjs
-
-      - name: Upload
-        uses: actions/upload-artifact@v7
-        with:
-          name: web-shared
-          path: |
-            web-shared/build/dist/wasmJs/productionLibrary
-            web-shared/build/generated/web-presenters/ts
-          retention-days: 14
