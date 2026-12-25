@@ -395,7 +395,7 @@ def element_positions():
             continue
         top = int(re.findall(r"\d+", n.get("bounds") or "0")[1])
         if 300 < top < 2200:
-            found.append((text[:16], top))
+            found.append((re.sub(r"\d+", "0", text[:16]), top))
     return found
 
 
@@ -420,8 +420,8 @@ def open_and_return(name, target):
     elif before == after:
         result = "同じ"
     else:
-        old = dict(before)
-        result = f"ずれた {sorted({top - old[text] for text, top in after if text in old})}"
+        moved = [(old, new) for old, new in zip(before, after) if old != new]
+        result = f"ずれた {moved[:4]}"
     write_note("newest-at-bottom", f"{name}: {result}(開いた={opened} 要素={len(before)}と{len(after)})")
 
 
