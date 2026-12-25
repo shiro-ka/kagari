@@ -15,11 +15,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-public fun AccountService.rememberKagariService(accountType: AccountType): MicroblogDataSource? {
+public fun AccountService.rememberKagariService(accountType: AccountType): MicroblogDataSource? =
+    rememberKagariServiceState(accountType).takeSuccess()
+
+@Composable
+public fun AccountService.rememberKagariServiceState(accountType: AccountType): UiState<MicroblogDataSource> {
     val flow = remember(accountType) { accountServiceFlow(accountType) }
     val service by flow.collectAsUiState()
-    return service.takeSuccess()
+    return service
 }
+
+public fun <T : Any> UiState<MicroblogDataSource>.kagariCapability(pick: (MicroblogDataSource) -> T?): UiState<T> =
+    when (this) {
+        is UiState.Loading -> UiState.Loading()
+        is UiState.Error -> UiState.Error(throwable)
+        is UiState.Success -> pick(data)?.let { UiState.Success(it) } ?: UiState.Error(UnsupportedOperationException())
+    }
 
 public suspend fun <T : Any> kagariLoadState(block: suspend () -> T): UiState<T> =
     runCatching { block() }

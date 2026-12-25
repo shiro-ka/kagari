@@ -19,6 +19,7 @@ import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.collectAsUiState
 import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariCapability
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,12 +38,21 @@ public class KagariPixivBookmarkPresenter(
     override fun body(): KagariPixivBookmarkState {
         val flow = remember(accountType) { accountServiceFlow(accountType, accountRepository) }
         val service by flow.collectAsUiState()
-        val dataSource = service.takeSuccess() as? KagariPixivBookmarkDataSource
+        val sourceState = remember(service) { service.kagariCapability { it as? KagariPixivBookmarkDataSource } }
+        val dataSource = sourceState.takeSuccess()
         var detail by remember { mutableStateOf<UiState<KagariPixivBookmarkDetail>>(UiState.Loading()) }
         var saving by remember { mutableStateOf(false) }
         var reloadKey by remember { mutableIntStateOf(0) }
-        LaunchedEffect(dataSource, reloadKey) {
-            val source = dataSource ?: return@LaunchedEffect
+        LaunchedEffect(sourceState, reloadKey) {
+            val source =
+                when (sourceState) {
+                    is UiState.Loading -> return@LaunchedEffect
+                    is UiState.Error -> {
+                        detail = UiState.Error(sourceState.throwable)
+                        return@LaunchedEffect
+                    }
+                    is UiState.Success -> sourceState.data
+                }
             detail = UiState.Loading()
             detail =
                 runCatching { source.kagariPixivBookmarkDetail(statusKey) }
