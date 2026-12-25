@@ -46,7 +46,7 @@ import dev.dimension.flare.ui.theme.PlatformTheme
 import moe.tlaster.precompose.molecule.producePresenter
 import org.jetbrains.compose.resources.stringResource
 
-private val kagariMadoBlue = Color(0xFF4B8EF6)
+private val kagariMadoBlue = Color(0xFF0C62E9)
 private val kagariMadoBlueDark = Color(0xFF7DAEF9)
 
 @Composable

@@ -462,7 +462,7 @@ private fun GateCheckRow(
                     onValueChange = onCheckedChange,
                 ).padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Text(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -135,13 +136,19 @@ internal fun KagariContentWarningRow(
                 .clickable(onClickLabel = stringResource(R.string.kagari_cw_title)) { state.showDialog = true }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         FAIcon(
             imageVector = FontAwesomeIcons.Solid.Shield,
             contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(text = stringResource(R.string.kagari_cw_title))
+        Text(
+            text = stringResource(R.string.kagari_cw_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = summary,
@@ -151,7 +158,7 @@ internal fun KagariContentWarningRow(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
     if (state.showDialog) {

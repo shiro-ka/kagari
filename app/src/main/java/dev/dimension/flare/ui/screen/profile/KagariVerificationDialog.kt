@@ -67,7 +67,7 @@ internal fun KagariVerificationDialog(
                 }
 
                 is UiState.Error -> {
-                    Text(text = stringResource(R.string.kagari_verification_message_simple))
+                    Text(text = stringResource(R.string.kagari_load_failed))
                 }
 
                 is UiState.Success -> {

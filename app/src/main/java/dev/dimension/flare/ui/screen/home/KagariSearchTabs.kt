@@ -299,15 +299,6 @@ internal fun KagariSearchTabSettingScreen(onBack: () -> Unit) {
                     .padding(horizontal = screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            if (loaded && tabs.isEmpty()) {
-                item {
-                    ListEmptyView(
-                        modifier = Modifier.fillParentMaxSize(),
-                        text = stringResource(R.string.kagari_search_tabs_empty),
-                        icon = FontAwesomeIcons.Solid.MagnifyingGlass,
-                    )
-                }
-            }
             if (loaded) {
                 item("header") {
                     SegmentedListItem(
@@ -334,6 +325,15 @@ internal fun KagariSearchTabSettingScreen(onBack: () -> Unit) {
             }
             item {
                 Spacer(modifier = Modifier.height(12.dp))
+            }
+            if (loaded && tabs.isEmpty()) {
+                item {
+                    ListEmptyView(
+                        modifier = Modifier.fillParentMaxWidth().padding(vertical = 48.dp),
+                        text = stringResource(R.string.kagari_search_tabs_empty),
+                        icon = FontAwesomeIcons.Solid.MagnifyingGlass,
+                    )
+                }
             }
             itemsIndexed(tabs, key = { _, tab -> tab.itemKey() }) { index, tab ->
                 val profile = state.profiles[tab.accountKey]

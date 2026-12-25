@@ -207,12 +207,7 @@ internal fun KagariStarterPackScreen(
                     if (pack.feeds.isNotEmpty()) {
                         item {
                             HorizontalDivider()
-                            Text(
-                                text = stringResource(R.string.kagari_starter_pack_feeds, pack.feeds.size),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                            )
+                            KagariSectionHeading(stringResource(R.string.kagari_starter_pack_feeds, pack.feeds.size))
                         }
                         items(pack.feeds, key = { it.id }) { feed ->
                             Column(
