@@ -23,7 +23,6 @@
     <string name="kagari_gate_quote_disabled">Quote posts disabled</string>
     <string name="kagari_gate_edit_title">Reply and quote settings</string>
     <string name="kagari_gate_quote_allow">Allow quote posts</string>
-    <string name="kagari_gate_edit_failed">Could not change the settings</string>
     <string name="kagari_hide_reply_title">Hide this reply?</string>
     <string name="kagari_hide_reply_message">This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies, both for yourself and others.</string>
     <string name="kagari_hide_reply_confirm">Yes, hide</string>
@@ -79,7 +78,6 @@
     <string name="kagari_verification_message">This account has been verified by:</string>
     <string name="kagari_verification_message_simple">This account has been verified by its service.</string>
     <string name="kagari_verification_verified_on">Verified on %1$s</string>
-    <string name="kagari_verification_close">Close</string>
     <string name="kagari_moderation_muted_title">Muted accounts</string>
     <string name="kagari_moderation_blocked_title">Blocked accounts</string>
     <string name="kagari_moderation_muted_empty">You have not muted any accounts</string>
@@ -288,13 +286,7 @@
     <string name="kagari_report_reason_other">Other</string>
     <string name="kagari_mado_boxes">Boxes</string>
     <string name="kagari_mado_answered_voices">Answered voices</string>
-    <string name="kagari_mado_voice">Voice</string>
-    <string name="kagari_mado_answer">Answer</string>
-    <string name="kagari_mado_open">Open</string>
-    <string name="kagari_mado_closed">Closed</string>
-    <string name="kagari_mado_send_voice">Send a voice</string>
     <string name="kagari_mado_no_answered_voices">No answered voices yet</string>
-    <string name="kagari_mado_name">Mado</string>
     <string name="kagari_tokimeki_compose_poll">Poll</string>
     <string name="kagari_tokimeki_compose_add_poll">Add poll</string>
     <string name="kagari_tokimeki_compose_option">Option %1$d</string>

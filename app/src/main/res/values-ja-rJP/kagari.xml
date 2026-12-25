@@ -22,7 +22,6 @@
     <string name="kagari_gate_quote_disabled">引用を許可しない</string>
     <string name="kagari_gate_edit_title">返信と引用の設定</string>
     <string name="kagari_gate_quote_allow">引用を許可する</string>
-    <string name="kagari_gate_edit_failed">設定を変えられませんでした</string>
     <string name="kagari_hide_reply_title">この返信を非表示にしますか？</string>
     <string name="kagari_hide_reply_message">この返信はスレッドの一番下の「非表示の返信」に移ります。この返信に続く返信の通知も、あなたとほかの人の両方で届かなくなります。</string>
     <string name="kagari_hide_reply_confirm">非表示にする</string>
@@ -78,7 +77,6 @@
     <string name="kagari_verification_message">このアカウントは、次のアカウントに本人と確認されています。</string>
     <string name="kagari_verification_message_simple">このアカウントは、サービスに本人と確認されています。</string>
     <string name="kagari_verification_verified_on">%1$s に認証</string>
-    <string name="kagari_verification_close">閉じる</string>
     <string name="kagari_moderation_muted_title">ミュートしたアカウント</string>
     <string name="kagari_moderation_blocked_title">ブロックしたアカウント</string>
     <string name="kagari_moderation_muted_empty">ミュートしたアカウントはありません</string>
@@ -287,13 +285,7 @@
     <string name="kagari_report_reason_other">その他</string>
     <string name="kagari_mado_boxes">窓</string>
     <string name="kagari_mado_answered_voices">回答した声</string>
-    <string name="kagari_mado_voice">声</string>
-    <string name="kagari_mado_answer">回答</string>
-    <string name="kagari_mado_open">受付中</string>
-    <string name="kagari_mado_closed">受付停止中</string>
-    <string name="kagari_mado_send_voice">声を送る</string>
     <string name="kagari_mado_no_answered_voices">回答した声はまだありません</string>
-    <string name="kagari_mado_name">Mado</string>
     <string name="kagari_tokimeki_compose_poll">投票</string>
     <string name="kagari_tokimeki_compose_add_poll">投票を追加</string>
     <string name="kagari_tokimeki_compose_option">選択肢 %1$d</string>
