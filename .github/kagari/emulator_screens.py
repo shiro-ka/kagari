@@ -313,6 +313,82 @@ def deck_names():
     write_note("deck-names", f"added again: {deck_labels()}")
 
 
+def labels_on_screen(words):
+    root = e.dump()
+    if root is None:
+        return []
+    texts = [n.get("content-desc") or n.get("text") or "" for n in root.iter("node")]
+    return [t for t in texts if t in words]
+
+
+def post_buttons():
+    if not open_drawer() or not e.tap("自分", timeout=5, exact=True):
+        return
+    time.sleep(8)
+    e.adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
+    time.sleep(3)
+    record("post-buttons")
+    words = ("いいね", "いいね解除", "リポスト", "リポスト解除", "ブックマーク登録", "ブックマーク解除", "スレッドをミュート", "スレッドのミュートを解除")
+    write_note("post-buttons", f"start: {labels_on_screen(words)}")
+    for on, off, menu in (
+        ("いいね", "いいね解除", None),
+        ("リポスト", "リポスト解除", "リポスト"),
+        ("ブックマーク登録", "ブックマーク解除", "その他"),
+        ("スレッドをミュート", "スレッドのミュートを解除", "その他"),
+    ):
+        for label in (on, off):
+            opener = menu if menu != "リポスト" else label
+            if opener and not e.tap(opener, timeout=5, exact=True):
+                write_note("post-buttons", f"{label}: 開けない")
+                break
+            time.sleep(2)
+            if menu is not None:
+                write_note("post-buttons", f"{label} の前: {labels_on_screen(words)}")
+            if menu is None or e.find(label, last=True, timeout=3, exact=True) is not None:
+                e.tap(label, last=menu is not None, timeout=5, exact=True)
+            time.sleep(5)
+            record(f"post-buttons-{len(os.listdir(e.OUT))}")
+            write_note("post-buttons", f"{label} の後: {labels_on_screen(words)}")
+
+
+def export_import():
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    for _ in range(3):
+        if e.find("ストレージ", timeout=2, exact=True) is not None:
+            break
+        e.adb("shell", "input", "swipe", "540", "1800", "540", "700", "400")
+        time.sleep(2)
+    if not e.tap("ストレージ", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    if not e.tap("データをエクスポート", timeout=5, exact=True):
+        return
+    time.sleep(5)
+    record("export-picker")
+    if not (e.tap("保存", timeout=4, exact=True) or e.tap("SAVE", timeout=3, exact=True) or e.tap("Save", timeout=3, exact=True)):
+        return
+    write_note("export-import", f"export: {e.find('エクスポート完了', timeout=8) is not None}")
+    time.sleep(3)
+    record("exported")
+    if not e.tap("データをインポート", timeout=5, exact=True):
+        return
+    time.sleep(5)
+    record("import-picker")
+    if not e.tap("flare_data_export", timeout=8):
+        return
+    time.sleep(4)
+    record("import-confirm")
+    for label in ("インポート", "OK", "確認", "はい"):
+        if e.tap(label, last=True, timeout=2, exact=True):
+            break
+    write_note("export-import", f"import: {e.find('インポート完了', timeout=10) is not None}")
+    record("imported")
+    reset_home()
+    record("home-after-import")
+
+
 def scroll_down(times=3):
     for _ in range(times):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
@@ -633,7 +709,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (post_buttons, export_import):
         try:
             step()
         except Exception as error:
