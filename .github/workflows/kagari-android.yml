@@ -12,6 +12,7 @@ on:
       - main
       - dev
       - prerelease
+      - 'check/**'
 
 permissions:
   contents: read
@@ -62,7 +63,7 @@ jobs:
       - name: Tests
         if: env.RELEASE_BUILD != 'true'
         run: |
-          ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
+          ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --tests '*TimelineNewPostsScrollTest.returning*' --stacktrace
           ./gradlew :app:testDebugUnitTest --tests '*KagariSelfLabelsTest*' --stacktrace
           ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariDeckTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --tests '*TimelinePresenterBindingTest.systemHomeMixed*' --tests '*MixedTimelinePageLoaderTest*' --tests '*PluginPageReloadTest.directSend*' --stacktrace
 
@@ -136,7 +137,7 @@ jobs:
   emulator:
     name: Emulator
     needs: apk
-    if: ${{ github.ref != 'refs/heads/prerelease' }}
+    if: ${{ github.ref != 'refs/heads/prerelease' && !startsWith(github.ref, 'refs/heads/check/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
