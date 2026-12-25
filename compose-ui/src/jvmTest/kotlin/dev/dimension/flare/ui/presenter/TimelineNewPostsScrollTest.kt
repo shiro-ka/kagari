@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -35,13 +37,20 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.isRefreshing
 import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.common.toPagingState
+import dev.dimension.flare.data.model.TimelineDisplayMode
+import dev.dimension.flare.data.model.appearance.TimelineAppearance
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.component.LocalTimelineAppearance
+import dev.dimension.flare.ui.component.platform.PlatformTextStyle
 import dev.dimension.flare.ui.component.status.LazyStatusVerticalStaggeredGrid
 import dev.dimension.flare.ui.component.status.growDownwardInReversedTimeline
 import dev.dimension.flare.ui.model.TimelineReadingPosition
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.render.toUi
+import dev.dimension.flare.ui.theme.PlatformTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -358,7 +367,7 @@ class TimelineNewPostsScrollTest {
         var visible by mutableStateOf(true)
         var expectedOffset = 0
         lateinit var scroll: LazyStaggeredGridState
-        composeRule.setContent {
+        setTimelineContent {
             val paging = pages.collectAsLazyPagingItems().toPagingState()
             if (visible) {
                 val nativeScroll = rememberLazyStaggeredGridState()
@@ -429,7 +438,7 @@ class TimelineNewPostsScrollTest {
     @Test
     fun returningAndExpandingAPostInAReversedTabStillGrowsItDownward() {
         val scroll = LazyStaggeredGridState()
-        composeRule.setContent {
+        setTimelineContent {
             LazyStatusVerticalStaggeredGrid(
                 modifier = Modifier.size(300.dp, 400.dp),
                 columns = StaggeredGridCells.Fixed(1),
@@ -460,6 +469,16 @@ class TimelineNewPostsScrollTest {
         composeRule.waitForIdle()
         assertEquals(before, top())
     }
+
+    private fun setTimelineContent(content: @Composable () -> Unit) =
+        composeRule.setContent {
+            FluentTheme(colors = darkColors()) {
+                CompositionLocalProvider(
+                    LocalTimelineAppearance provides TimelineAppearance(timelineDisplayMode = TimelineDisplayMode.Plain),
+                    PlatformTextStyle provides PlatformTheme.typography.body,
+                ) { content() }
+            }
+        }
 
     @Test
     fun restoringARealItemWithAHeaderKeepsItsOffsetAcrossRefresh() {
