@@ -3,6 +3,7 @@ package dev.dimension.flare.ui.screen.profile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -123,7 +124,7 @@ internal fun KagariStarterPackScreen(
                                 Text(text = it)
                             }
                             if (pack.mine) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(enabled = !state.saving, onClick = { editing = true }) {
                                         Text(text = stringResource(R.string.kagari_starter_pack_edit))
                                     }

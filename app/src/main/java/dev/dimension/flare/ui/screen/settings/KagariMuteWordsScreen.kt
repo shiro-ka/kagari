@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.screen.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -123,7 +124,7 @@ internal fun KagariMuteWordsScreen(
                                 )
                             }
                             Text(text = stringResource(R.string.kagari_mute_words_duration), style = MaterialTheme.typography.labelMedium)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 KagariMuteDuration.entries.forEach { item ->
                                     FilterChip(
                                         selected = duration == item,
