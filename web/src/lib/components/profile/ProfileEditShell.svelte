@@ -15,6 +15,7 @@
 		fieldsChanged,
 		fieldsValid,
 		onSave,
+		onRetry,
 		children,
 	}: {
 		loadState: 'Loading' | 'Error' | 'Success';
@@ -23,6 +24,7 @@
 		fieldsChanged: boolean;
 		fieldsValid: boolean;
 		onSave: (imagesJson: string, onResult: (ok: boolean) => void) => void;
+		onRetry: () => void;
 		children: Snippet;
 	} = $props();
 
@@ -127,7 +129,10 @@
 		</div>
 	{:else if loadState === 'Error'}
 		<div class="profile-edit-state">
-			<div class="alert alert-error"><span>{m.kagariProfileEditLoadFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariProfileEditLoadFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={onRetry}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="profile-edit-content">

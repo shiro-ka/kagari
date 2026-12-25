@@ -92,7 +92,7 @@ internal fun KagariStarterPackScreen(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = stringResource(R.string.kagari_starter_pack_failed), padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_starter_pack_failed), padding = padding, onRetry = state::refresh)
             }
 
             is UiState.Success -> {

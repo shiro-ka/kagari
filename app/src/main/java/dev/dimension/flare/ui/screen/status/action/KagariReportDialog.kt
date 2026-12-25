@@ -231,7 +231,13 @@ internal fun KagariReportDialog(
                                 }
                             }
 
-                            is UiState.Error -> Text(text = stringResource(R.string.kagari_report_load_failed))
+                            is UiState.Error ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                    Text(text = stringResource(R.string.kagari_report_load_failed))
+                                    TextButton(onClick = state::refresh) {
+                                        Text(text = stringResource(R.string.kagari_retry))
+                                    }
+                                }
 
                             else ->
                                 Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {

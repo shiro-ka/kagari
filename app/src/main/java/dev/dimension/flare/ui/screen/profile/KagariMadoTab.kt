@@ -25,6 +25,7 @@ import dev.dimension.flare.ui.component.status.KagariMadoVoiceCard
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariMadoPresenter
+import dev.dimension.flare.ui.screen.KagariMessageBox
 import moe.tlaster.precompose.molecule.producePresenter
 
 @Composable
@@ -46,7 +47,13 @@ internal fun KagariMadoTab(
             }
         }
 
-        is UiState.Error -> {}
+        is UiState.Error -> {
+            KagariMessageBox(
+                message = stringResource(R.string.kagari_load_failed),
+                padding = PaddingValues(bottom = bottomPadding),
+                onRetry = state::refresh,
+            )
+        }
 
         is UiState.Success -> {
             val profile = current.data

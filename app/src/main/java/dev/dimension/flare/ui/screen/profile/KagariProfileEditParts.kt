@@ -152,7 +152,7 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = stringResource(R.string.kagari_profile_edit_load_failed), padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_profile_edit_load_failed), padding = padding, onRetry = state::refresh)
             }
 
             is UiState.Success -> {

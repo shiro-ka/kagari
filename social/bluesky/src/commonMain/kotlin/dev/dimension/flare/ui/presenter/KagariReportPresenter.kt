@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,8 +40,10 @@ public class KagariReportPresenter(
         val bluesky = service as? BlueskyDataSource
         var labelers by remember { mutableStateOf<UiState<List<KagariReportLabeler>>>(UiState.Loading()) }
         var inFlight by remember { mutableStateOf(false) }
-        LaunchedEffect(bluesky) {
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(bluesky, attempt) {
             val source = bluesky ?: return@LaunchedEffect
+            labelers = UiState.Loading()
             labelers = kagariLoadState { source.kagariReportLabelers() }
         }
         val isAccount = statusKey == null
@@ -50,6 +53,10 @@ public class KagariReportPresenter(
             override val isAccount: Boolean = isAccount
             override val sending: Boolean = inFlight
             override val loading: Boolean = labelers is UiState.Loading
+
+            override fun refresh() {
+                attempt++
+            }
 
             override fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>> =
                 labelers.map { it.kagariReportCandidates(reason, isAccount).toImmutableList() }
@@ -83,6 +90,8 @@ public interface KagariReportState {
     public val isAccount: Boolean
     public val sending: Boolean
     public val loading: Boolean
+
+    public fun refresh()
 
     public fun candidates(reason: KagariReportReason): UiState<ImmutableList<KagariReportLabeler>>
 

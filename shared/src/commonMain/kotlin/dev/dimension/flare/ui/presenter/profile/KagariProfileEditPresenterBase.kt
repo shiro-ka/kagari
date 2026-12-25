@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,13 +38,19 @@ public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImage
         val editor = remember(dataSource) { dataSource?.let(::editorOf) }
         var draft by remember { mutableStateOf<UiState<D>>(UiState.Loading()) }
         var saving by remember { mutableStateOf(false) }
-        LaunchedEffect(editor) {
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(editor, attempt) {
             val current = editor ?: return@LaunchedEffect
+            draft = UiState.Loading()
             draft = kagariLoadState { current.load() }
         }
         return object : KagariProfileEditState<D> {
             override val draft: UiState<D> = draft
             override val saving: Boolean = saving
+
+            override fun refresh() {
+                attempt++
+            }
 
             override fun save(
                 after: D,
@@ -66,6 +73,8 @@ public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImage
 public interface KagariProfileEditState<D : KagariProfileDraftImages> {
     public val draft: UiState<D>
     public val saving: Boolean
+
+    public fun refresh()
 
     public fun save(
         after: D,

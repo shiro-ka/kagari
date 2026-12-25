@@ -317,7 +317,10 @@
 							{/each}
 						{/if}
 					{:else if candidates?.type === 'Error'}
-						<p>{m.kagariReportLoadFailed()}</p>
+						<div class="flex flex-wrap items-center gap-2">
+							<p>{m.kagariReportLoadFailed()}</p>
+							<button class="btn btn-sm" type="button" onclick={() => presenter.refresh()}>{m.actionRetry()}</button>
+						</div>
 					{:else}
 						<div class="grid place-items-center py-4">
 							<span class="loading loading-spinner"></span>

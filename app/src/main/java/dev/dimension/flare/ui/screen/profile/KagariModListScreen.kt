@@ -99,7 +99,7 @@ internal fun KagariModListScreen(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = stringResource(R.string.kagari_mod_list_failed), padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_mod_list_failed), padding = padding, onRetry = state::refresh)
             }
 
             is UiState.Success -> {

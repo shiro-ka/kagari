@@ -61,6 +61,7 @@
 	loadState={editor.draft.type}
 	{draft}
 	saving={editor.saving}
+	onRetry={() => editor.refresh()}
 	{fieldsChanged}
 	{fieldsValid}
 	onSave={save}
