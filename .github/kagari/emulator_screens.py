@@ -363,13 +363,37 @@ def newest_at_bottom():
         time.sleep(1)
     time.sleep(3)
     record("newest-at-bottom-before")
-    for count in (1, 2):
-        e.adb("shell", "input", "tap", "700", "1500")
-        time.sleep(5)
-        record(f"newest-at-bottom-post-{count}")
-        back()
-        time.sleep(4)
-        record(f"newest-at-bottom-after-{count}")
+    for place in ("edge", "scrolled"):
+        if place == "scrolled":
+            e.adb("shell", "input", "swipe", "540", "900", "540", "1300", "600")
+            time.sleep(3)
+        for target in ("post", "profile"):
+            open_and_return(f"newest-at-bottom-{place}-{target}", target)
+
+
+def timeline_marks(suffixes=("分前", "時間前", "日前")):
+    root = e.dump()
+    if root is None:
+        return []
+    return [n for n in root.iter("node") if (n.get("text") or "").endswith(suffixes) and 350 < e.center(n)[1] < 1900]
+
+
+def open_and_return(name, target):
+    marks = timeline_marks()
+    if not marks:
+        write_note(name, "押す投稿が見つからない")
+        return
+    x, y = e.center(marks[-1])
+    before = [e.center(n)[1] for n in marks]
+    e.adb("shell", "input", "tap", str(x if target == "post" else 90), str(y if target == "post" else y + 35))
+    time.sleep(5)
+    record(f"{name}-opened")
+    opened = screen_has("投稿") if target == "post" else e.find("フォロワー", timeout=3) is not None
+    back()
+    time.sleep(4)
+    record(f"{name}-after")
+    after = [e.center(n)[1] for n in timeline_marks()]
+    write_note("newest-at-bottom", f"{name}: 開いた={opened} 前={before} 後={after} 同じ={before == after}")
 
 
 def screen_has(label):
