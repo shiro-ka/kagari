@@ -462,7 +462,7 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
-        val directSentAccounts = remember { mutableSetOf<MicroBlogKey>() }
+        val directSentAccounts = remember { mutableMapOf<MicroBlogKey, List<Any?>>() }
         val directThreadProgress = remember { mutableMapOf<MicroBlogKey, Pair<Int, KagariPostedRef>>() }
         val directThreadTexts = remember { mutableMapOf<MicroBlogKey, List<Pair<String, String?>>>() }
         var webDraftSavePhase by remember {
@@ -759,6 +759,21 @@ public class ComposePresenter(
                     return
                 }
                 directSendState = ComposeDirectSendState.sending(current = 0, max = accountKeys.size)
+                val sentKey =
+                    listOf(
+                        content,
+                        visibility,
+                        language,
+                        sensitive,
+                        spoilerText,
+                        localOnly,
+                        pollOptionsText,
+                        pollExpiredAfter,
+                        pollMultiple,
+                        mediaItemsJson,
+                        kagariOptionsJson,
+                    )
+                val unsent = { account: UiAccount -> directSentAccounts[account.accountKey] != sentKey }
                 scope.launch {
                     val selectedAccounts =
                         if (accountKeys.isNotEmpty()) {
@@ -805,7 +820,7 @@ public class ComposePresenter(
                                 )
                             return@launch
                         }
-                    val pendingAccounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts }
+                    val pendingAccounts = selectedAccounts.filter(unsent)
                     if (threadItems.size > 1) {
                         val unsupported = pendingAccounts.filterNot { accountRepository.kagariSupportsThread(it) }
                         if (unsupported.isNotEmpty()) {
@@ -871,14 +886,14 @@ public class ComposePresenter(
                                 current += 1
                                 directSendState = ComposeDirectSendState.sending(current = current, max = max)
                             }
-                            directSentAccounts += account.accountKey
+                            directSentAccounts[account.accountKey] = sentKey
                         }
                     }.onSuccess {
                         directSentAccounts.clear()
                         directThreadProgress.clear()
                         directThreadTexts.clear()
                         editingDraftGroupIdFlow.value?.let { groupId ->
-                            runCatching { draftRepository.deleteGroup(groupId) }
+                            if (pendingAccounts.isNotEmpty()) runCatching { draftRepository.deleteGroup(groupId) }
                             editingDraftGroupIdFlow.value = null
                         }
                         directSendState = ComposeDirectSendState.success(max = max)
@@ -890,7 +905,7 @@ public class ComposePresenter(
                                 max = max,
                             )
                         kagariKeepUnsentAsDraft(
-                            accounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts },
+                            accounts = selectedAccounts.filter(unsent),
                             data = data,
                             kagariOptionsJson = kagariOptionsJson,
                             threadProgress = directThreadProgress.toMap(),
