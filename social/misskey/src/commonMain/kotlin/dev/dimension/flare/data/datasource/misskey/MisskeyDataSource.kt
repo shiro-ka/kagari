@@ -244,6 +244,9 @@ internal class MisskeyDataSource(
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>
         get() = loader.supportedTypes
 
+    override fun kagariReportUserRoute(userKey: MicroBlogKey): DeeplinkRoute =
+        DeeplinkRoute.Status.MisskeyReport(userKey = userKey, statusKey = null, accountType = AccountType.Specific(accountKey))
+
     override val postEventHandler by lazy {
         PostEventHandler(
             accountType = AccountType.Specific(accountKey),

@@ -71,6 +71,10 @@ internal fun KagariReportDialog(
             KagariReportPresenter(accountType = accountType, statusKey = statusKey, userKey = userKey)
         }.invoke()
     }
+    if (!state.ready) {
+        KagariLoadingDialog(onDismissRequest = onBack)
+        return
+    }
     if (!state.supported) {
         if (fallback != null) {
             fallback()

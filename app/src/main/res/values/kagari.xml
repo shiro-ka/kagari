@@ -459,4 +459,5 @@
     <string name="kagari_settings_deck_button_auto">With 2 or more decks</string>
     <string name="kagari_settings_deck_button_always">Always</string>
     <string name="kagari_settings_deck_button_never">Never</string>
+    <string name="kagari_report_user_unsupported">Reporting users isn\'t supported for this account yet.</string>
 </resources>

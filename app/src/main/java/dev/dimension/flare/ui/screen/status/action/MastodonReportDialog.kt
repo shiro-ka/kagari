@@ -6,11 +6,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.dimension.flare.R
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.invoke
+import dev.dimension.flare.ui.screen.kagariToast
 import dev.dimension.flare.ui.presenter.status.action.MastodonReportPresenter
 import moe.tlaster.precompose.molecule.producePresenter
 
@@ -21,6 +23,7 @@ internal fun MastodonReportDialog(
     accountType: AccountType,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     val state by producePresenter("${userKey}_${accountType}_$statusKey") {
         mastodonReportPresenter(
             userKey = userKey,
@@ -34,7 +37,9 @@ internal fun MastodonReportDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    state.report()
+                    state.kagariReport { ok ->
+                        if (!ok) kagariToast(context, R.string.kagari_report_failed)
+                    }
                     onBack.invoke()
                 },
             ) {
