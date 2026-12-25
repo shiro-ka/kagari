@@ -426,6 +426,9 @@
     <string name="kagari_settings_notification_push">Receive Mastodon by push</string>
     <string name="kagari_settings_notification_push_description">Uses a UnifiedPush distributor app (such as ntfy) to notify Mastodon notifications right away.</string>
     <string name="kagari_settings_notification_push_none">No UnifiedPush distributor app (such as ntfy) was found</string>
+    <string name="kagari_settings_notification_denied">Notifications are not allowed for kagari</string>
+    <string name="kagari_settings_notification_open_settings">Open settings</string>
+    <string name="kagari_settings_notification_push_failed">Push couldn\'t be set up for some accounts. Turn it off and on again.</string>
     <string name="kagari_notification_check_channel">Checking notifications</string>
     <string name="kagari_notification_check_title">Checking notifications</string>
     <string name="kagari_mod_list_create">New moderation list</string>

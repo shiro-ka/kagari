@@ -425,6 +425,9 @@
     <string name="kagari_settings_notification_push">Mastodon はプッシュで受け取る</string>
     <string name="kagari_settings_notification_push_description">UnifiedPush の配信アプリ(ntfy など)を使い、Mastodon の通知をすぐに知らせます。</string>
     <string name="kagari_settings_notification_push_none">UnifiedPush の配信アプリ(ntfy など)が見つかりません</string>
+    <string name="kagari_settings_notification_denied">kagari の通知が許可されていません</string>
+    <string name="kagari_settings_notification_open_settings">設定を開く</string>
+    <string name="kagari_settings_notification_push_failed">一部のアカウントでプッシュを登録できませんでした。オフにしてから、もう一度オンにしてください</string>
     <string name="kagari_notification_check_channel">通知の確認</string>
     <string name="kagari_notification_check_title">通知を確かめています</string>
     <string name="kagari_mod_list_create">モデレーションリストを作る</string>
