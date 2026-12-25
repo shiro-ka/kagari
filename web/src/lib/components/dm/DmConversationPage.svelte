@@ -43,7 +43,7 @@
 	let actionFailed = $state(false);
 
 	function finished(ok: boolean) {
-		if (!ok) actionFailed = true;
+		actionFailed = !ok;
 	}
 
 	function send(event: SubmitEvent) {

@@ -308,6 +308,7 @@
 					class:plain-row={!cardStyleItems}
 					class="timeline-row"
 					data-timeline-index={index}
+					data-kagari-item={item?.itemKey}
 					use:loadWhenVisible={index}
 				>
 					<div class:rounded-box={cardStyleItems} class="timeline-row-content bg-base-100">

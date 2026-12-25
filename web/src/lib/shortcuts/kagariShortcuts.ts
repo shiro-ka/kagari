@@ -3,20 +3,22 @@ import { comboFromEvent } from '$lib/shortcuts/keys';
 import { shortcutSettings } from '$lib/shortcuts/shortcutSettings.svelte';
 
 export type KagariShortcutHandlers = {
-	compose: () => void;
-	search: () => void;
+	compose: () => unknown;
+	search: () => unknown;
 	help: () => void;
 };
 
 export const KAGARI_DECK_SWITCH_EVENT = 'kagari-deck-switch';
 
 const ACTIONS: Record<string, string[]> = {
-	l: ['Like', 'Unlike', 'Heart', 'Favourite', 'UnFavourite'],
+	l: ['Like', 'Unlike', 'Heart', 'React', 'UnReact', 'Favourite', 'UnFavourite'],
 	r: ['Retweet', 'Unretweet'],
 	q: ['Quote'],
 	c: ['Reply', 'Comment'],
 	b: ['Bookmark', 'Unbookmark'],
 };
+
+const REPEATABLE = new Set(['post.next', 'post.prev', 'column.next', 'column.prev']);
 
 const LIVE_STAGE = '.content-stage:not(.background-snapshot-host)';
 
@@ -38,14 +40,44 @@ function columns(): HTMLElement[] {
 }
 
 function mainPost(row: Element): HTMLElement | null {
-	return row.querySelector<HTMLElement>('.timeline-post');
+	return row.querySelector<HTMLElement>('.timeline-post, .timeline-feed');
 }
 
 function rows(column: HTMLElement): HTMLElement[] {
-	return Array.from(column.querySelectorAll<HTMLElement>('.timeline-row')).filter((row) => mainPost(row) !== null);
+	const list = Array.from(column.querySelectorAll<HTMLElement>('.timeline-row')).filter((row) => mainPost(row) !== null);
+	return column.querySelector('.timeline-list-body.newest-at-bottom') ? list.reverse() : list;
+}
+
+let selected: { row: HTMLElement; key: string } | null = null;
+
+const selectedObserver = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => followSelected());
+
+function select(row: HTMLElement | null): void {
+	const key = row?.dataset.kagariItem;
+	selected = row && key ? { row, key } : null;
+	selectedObserver?.disconnect();
+	if (selected) selectedObserver?.observe(selected.row, { attributes: true, attributeFilter: ['data-kagari-item'] });
+}
+
+function followSelected(): void {
+	if (!selected || selected.row.dataset.kagariItem === selected.key) return;
+	const { row, key } = selected;
+	const active = document.activeElement;
+	select(null);
+	if (!(active instanceof HTMLElement) || !row.contains(active)) return;
+	const moved = Array.from(row.closest('.timeline-list')?.querySelectorAll<HTMLElement>('.timeline-row') ?? []).find(
+		(candidate) => candidate.dataset.kagariItem === key,
+	);
+	if (!focusPost(moved ?? null)) active.blur();
+}
+
+function onFocusIn(event: FocusEvent): void {
+	const target = event.target;
+	select(target instanceof HTMLElement ? target.closest<HTMLElement>('.timeline-row') : null);
 }
 
 function currentRow(): HTMLElement | null {
+	followSelected();
 	const active = document.activeElement;
 	if (!(active instanceof HTMLElement)) return null;
 	const row = active.closest<HTMLElement>('.timeline-row');
@@ -60,17 +92,27 @@ function currentColumnIndex(all: HTMLElement[]): number {
 
 function firstVisibleRow(column: HTMLElement): HTMLElement | null {
 	const list = rows(column);
-	const top = column.getBoundingClientRect().top;
+	const scroller = column.querySelector('.deck-column-body');
+	const header = document.querySelector(`${LIVE_STAGE} .app-top-bar-header`);
+	const top = scroller
+		? scroller.getBoundingClientRect().top
+		: Math.max(column.getBoundingClientRect().top, header?.getBoundingClientRect().bottom ?? 0, 0);
 	return list.find((row) => row.getBoundingClientRect().bottom > top + 1) ?? list[0] ?? null;
 }
 
-function focusRow(row: HTMLElement | null): boolean {
+function focusPost(row: HTMLElement | null): HTMLElement | null {
 	const post = row ? mainPost(row) : null;
-	if (!post) return false;
+	if (!post) return null;
 	if (!post.hasAttribute('tabindex')) post.tabIndex = -1;
 	post.focus({ preventScroll: true });
-	post.scrollIntoView({ block: 'nearest' });
-	return true;
+	select(row);
+	return post;
+}
+
+function focusRow(row: HTMLElement | null): boolean {
+	const post = focusPost(row);
+	post?.scrollIntoView({ block: 'nearest' });
+	return post !== null;
 }
 
 function moveRow(step: number): boolean {
@@ -94,10 +136,12 @@ function postAction(icons: string[]): boolean {
 	const row = currentRow();
 	const post = row ? mainPost(row) : null;
 	if (!post) return false;
-	const button = Array.from(post.querySelectorAll<HTMLElement>('[data-kagari-action]')).find(
-		(element) =>
-			element.closest('.timeline-post') === post && icons.includes(element.dataset.kagariAction ?? ''),
+	const buttons = Array.from(post.querySelectorAll<HTMLElement>('[data-kagari-action]')).filter(
+		(element) => element.closest('.timeline-post') === post,
 	);
+	const button = icons
+		.map((icon) => buttons.find((element) => element.dataset.kagariAction === icon))
+		.find((element) => element !== undefined);
 	if (!button) return false;
 	button.click();
 	return true;
@@ -144,10 +188,13 @@ const NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 function moveColumn(step: number): boolean {
 	const all = columns();
-	return all.length > 1 && focusColumn(currentColumnIndex(all) + step);
+	for (let index = currentColumnIndex(all) + step; index >= 0 && index < all.length; index += step) {
+		if (focusColumn(index)) return true;
+	}
+	return false;
 }
 
-function call(action: () => void): boolean {
+function call(action: () => unknown): boolean {
 	action();
 	return true;
 }
@@ -194,10 +241,19 @@ export function installKagariShortcuts(handlers: KagariShortcutHandlers): () => 
 		for (const command of kagariShortcutCommands) {
 			const index = shortcutSettings.keysFor(command.id, command.keys).indexOf(combo);
 			if (index < 0) continue;
+			if (event.repeat && !REPEATABLE.has(command.id)) {
+				event.preventDefault();
+				return;
+			}
 			if (command.run(index, handlers)) event.preventDefault();
 			return;
 		}
 	}
 	window.addEventListener('keydown', onKeydown);
-	return () => window.removeEventListener('keydown', onKeydown);
+	document.addEventListener('focusin', onFocusIn);
+	return () => {
+		window.removeEventListener('keydown', onKeydown);
+		document.removeEventListener('focusin', onFocusIn);
+		select(null);
+	};
 }

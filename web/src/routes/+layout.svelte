@@ -52,8 +52,8 @@
 
 	onMount(() =>
 		installKagariShortcuts({
-			compose: () => openComposeUrl('/compose'),
-			search: () => void goto(appHref('/search')),
+			compose: () => hasSignedInAccount && openComposeUrl('/compose'),
+			search: () => hasSignedInAccount && void goto(appHref('/search')),
 			help: () => shortcutHelp?.open(),
 		}),
 	);

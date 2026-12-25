@@ -56,13 +56,6 @@ class ShortcutSettings {
 		this.bindings = next;
 		write(bindingsKey, JSON.stringify(next));
 	}
-
-	reset(id: string): void {
-		const next = { ...this.bindings };
-		delete next[id];
-		this.bindings = next;
-		write(bindingsKey, JSON.stringify(next));
-	}
 }
 
 export const shortcutSettings = new ShortcutSettings();

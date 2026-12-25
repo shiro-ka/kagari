@@ -23,6 +23,17 @@
 		recording = { id, index };
 	}
 
+	function reset(command: KagariShortcutCommand): void {
+		conflict = '';
+		const keys = command.keys.map((key) => {
+			const other = kagariShortcutConflict(key, command.id);
+			if (!other) return key;
+			conflict = m.kagariShortcutConflict({ key: comboParts(key).join(' + '), name: other.label() });
+			return '';
+		});
+		shortcutSettings.setKeys(command.id, command.numbered ? keys : keys.filter((key) => key !== ''), command.keys);
+	}
+
 	function focusOnMount(node: HTMLElement): void {
 		node.focus();
 	}
@@ -129,7 +140,7 @@
 							</button>
 						{/if}
 						{#if shortcutSettings.isOverridden(command.id)}
-							<button class="btn btn-ghost btn-xs" type="button" onclick={() => shortcutSettings.reset(command.id)}>
+							<button class="btn btn-ghost btn-xs" type="button" onclick={() => reset(command)}>
 								{m.kagariShortcutReset()}
 							</button>
 						{/if}
