@@ -12,6 +12,7 @@ on:
       - main
       - dev
       - prerelease
+      - 'check/**'
 
 permissions:
   contents: read
