@@ -19,12 +19,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -139,17 +144,31 @@ public fun LazyStatusVerticalStaggeredGrid(
         } else {
             modifier
         }
+    var touched by remember(state) { mutableStateOf(false) }
+    val touchModifier =
+        if (reverseLayout) {
+            Modifier.pointerInput(state) {
+                awaitPointerEventScope {
+                    while (!touched) {
+                        val type = awaitPointerEvent(PointerEventPass.Initial).type
+                        if (type == PointerEventType.Press || type == PointerEventType.Scroll) touched = true
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
     CompositionLocalProvider(
         LocalIsScrollingInProgress provides state.isScrollInProgress,
         LocalTimelinePlayback provides playback,
         LocalMultipleColumns provides bigScreen,
         LocalEffectiveTimelineDisplayMode provides effectiveMode,
         LocalTimelineReverseLayout provides reverseLayout,
-        LocalReversedTimelineState provides if (reverseLayout) state else null,
+        LocalReversedTimelineState provides if (reverseLayout && touched) state else null,
     ) {
         LazyVerticalStaggeredGrid(
             modifier =
-                gridModifier.onGloballyPositioned {
+                gridModifier.then(touchModifier).onGloballyPositioned {
                     val bounds = Rect(it.positionInWindow(), it.size.toSize())
                     // Scaffold/window padding reserves the area occupied by bars.
                     val viewport =
