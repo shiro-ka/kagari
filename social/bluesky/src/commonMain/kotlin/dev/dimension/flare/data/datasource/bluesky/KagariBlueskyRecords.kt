@@ -43,6 +43,10 @@ internal class KagariAccountCache<T : Any> {
     ) {
         values.update { it + (accountKey to value) }
     }
+
+    fun restore(stored: Map<MicroBlogKey, T>) {
+        values.update { stored + it }
+    }
 }
 
 internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagariPreferences(): List<T> =

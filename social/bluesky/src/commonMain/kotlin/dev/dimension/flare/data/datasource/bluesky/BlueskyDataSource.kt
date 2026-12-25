@@ -141,6 +141,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -152,6 +153,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
@@ -164,11 +166,13 @@ import sh.christian.ozone.api.model.JsonContent
 import sh.christian.ozone.api.model.JsonContent.Companion.encodeAsJsonContent
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val AT_PROTO_PERSONAL_DATA_SERVER = "AtprotoPersonalDataServer"
 private const val LINK_CARD_THUMB_MAX_BYTES = 1_000_000L
 private val KAGARI_PREFERENCES_RETRY_INTERVAL = 1.minutes
+private val KAGARI_PREFERENCES_WAIT = 5.seconds
 
 private val MEDIA_COMPRESSION =
     ComposeConfig.Media.Compression(
@@ -214,6 +218,7 @@ internal class BlueskyDataSource(
 
     private var kagariPreferencesLoaded = false
     private var kagariPreferencesTriedAt: Instant? = null
+    private var kagariPreferencesJob: Job? = null
 
     override fun kagariHomeNewPosts(): Flow<Unit> = kagariJetstreamHomeSignal(accountKey, this::pdsService)
 
@@ -263,7 +268,12 @@ internal class BlueskyDataSource(
         }
     }
 
-    internal suspend fun pdsService(): BlueskyService =
+    internal suspend fun pdsService(): BlueskyService {
+        kagariRestoreModeration()
+        return kagariConnectedService().also { kagariAwaitPreferences() }
+    }
+
+    private suspend fun kagariConnectedService(): BlueskyService =
         mutex.withLock {
             cachedPdsService ?: run {
                 val service =
@@ -291,24 +301,31 @@ internal class BlueskyDataSource(
                     cachedPdsService = it
                 }
             }
-        }.also { kagariLoadPreferencesIfNeeded() }
+        }
+
+    private suspend fun kagariAwaitPreferences() {
+        kagariLoadPreferencesIfNeeded()
+        if (kagariKnowsModeration(accountKey)) return
+        withTimeoutOrNull(KAGARI_PREFERENCES_WAIT) { kagariPreferencesJob?.join() }
+    }
 
     private fun kagariLoadPreferencesIfNeeded() {
         if (kagariPreferencesLoaded) return
         val now = Clock.System.now()
         kagariPreferencesTriedAt?.let { if (now - it < KAGARI_PREFERENCES_RETRY_INTERVAL) return }
         kagariPreferencesTriedAt = now
-        coroutineScope.launch {
-            val preferencesLoaded =
-                runCatching {
-                    val preferences = pdsService().getPreferences().requireResponse().preferences
-                    kagariRememberDefaultGate(accountKey, preferences)
-                    kagariRememberMuteWords(accountKey, preferences)
-                    kagariRememberContentFilters(accountKey, preferences)
-                }.isSuccess
-            val labelersLoaded = runCatching { pdsService().kagariLoadLabelers(accountKey) }.isSuccess
-            kagariPreferencesLoaded = preferencesLoaded && labelersLoaded
-        }
+        kagariPreferencesJob =
+            coroutineScope.launch {
+                val preferencesLoaded =
+                    runCatching {
+                        val preferences = kagariConnectedService().getPreferences().requireResponse().preferences
+                        kagariRememberDefaultGate(accountKey, preferences)
+                        kagariRememberMuteWords(accountKey, preferences)
+                        kagariRememberContentFilters(accountKey, preferences)
+                    }.isSuccess
+                val labelersLoaded = runCatching { kagariConnectedService().kagariLoadLabelers(accountKey) }.isSuccess
+                kagariPreferencesLoaded = preferencesLoaded && labelersLoaded
+            }
     }
 
     val loader by lazy {

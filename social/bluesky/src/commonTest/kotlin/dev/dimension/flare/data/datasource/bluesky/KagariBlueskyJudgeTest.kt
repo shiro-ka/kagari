@@ -1,9 +1,19 @@
 package dev.dimension.flare.data.datasource.bluesky
 
+import dev.dimension.flare.common.encodeJson
+import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
+import dev.dimension.flare.model.AccountType
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationLabel
 import dev.dimension.flare.ui.model.KagariModerationSource
 import dev.dimension.flare.ui.model.KagariModerationText
+import dev.dimension.flare.ui.model.UiTranslatableText
+import dev.dimension.flare.ui.model.createSampleStatus
+import dev.dimension.flare.ui.model.createSampleUser
+import dev.dimension.flare.ui.render.toUiPlainText
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -81,5 +91,83 @@ class KagariBlueskyJudgeTest {
         assertEquals("porn", judged.mediaLabel)
         assertTrue(judged.sensitive)
         assertTrue(judged.labelSensitive)
+    }
+
+    private val me = MicroBlogKey("did:plc:judge-test", "bsky.social")
+    private val spam = persistentListOf(KagariModerationLabel(value = "spammy", src = "did:plc:labeler"))
+    private val subscribed =
+        KagariContentFilters(adultContentEnabled = true, labels = emptyMap(), subscribedLabelers = listOf("did:plc:labeler"))
+    private val labeler =
+        KagariLabeler(
+            did = "did:plc:labeler",
+            name = "Labeler",
+            handle = "labeler.test",
+            avatar = null,
+            description = null,
+            definitions =
+                listOf(
+                    KagariLabelDefinition(
+                        identifier = "spammy",
+                        name = "Spammy",
+                        description = "",
+                        adultOnly = false,
+                        defaultVisibility = KagariLabelVisibility.Hide,
+                        blursContent = true,
+                        blursMedia = false,
+                    ),
+                ),
+        )
+
+    private fun post(source: KagariModerationSource?) =
+        createSampleStatus(createSampleUser()).copy(
+            platformId = BLUESKY_PLATFORM_ID,
+            accountType = AccountType.Specific(me),
+            sourceLanguages = persistentListOf("ja"),
+            content = UiTranslatableText("今日はネコを見た".toUiPlainText()),
+            sensitive = false,
+            kagariModeration = source,
+        )
+
+    @Test
+    fun savedJudgementStaysUntilTheSettingsArrive() =
+        runTest {
+            val saved = post(text.copy(labels = porn)).copy(kagariMutedWord = "ネコ", kagariHiddenLabel = "porn")
+            val shown = kagariBlueskyPostJudge.first().judge(saved)
+            assertEquals("ネコ", shown.kagariMutedWord)
+            assertEquals("porn", shown.kagariHiddenLabel)
+        }
+
+    @Test
+    fun partlyLoadedSettingsNeverLoosenTheSavedLabels() {
+        val saved = post(KagariModerationSource(labels = spam)).copy(kagariHiddenLabel = "Spammy")
+
+        fun shown(settings: KagariModerationSettings) = kagariPostJudge(mapOf(me to settings)).judge(saved)
+        assertEquals("Spammy", shown(KagariModerationSettings(words = emptyList())).kagariHiddenLabel)
+        assertEquals("Spammy", shown(KagariModerationSettings(filters = subscribed)).kagariHiddenLabel)
+        val loaded = KagariModerationSettings(filters = subscribed, labelers = mapOf(labeler.did to labeler))
+        assertEquals("Spammy", shown(loaded).kagariHiddenLabel)
+        val shownByUser = subscribed.copy(labelerLabels = mapOf(labeler.did to mapOf("spammy" to KagariLabelVisibility.Show)))
+        assertNull(shown(loaded.copy(filters = shownByUser)).kagariHiddenLabel)
+        assertNull(shown(loaded.copy(filters = subscribed.copy(subscribedLabelers = emptyList()))).kagariHiddenLabel)
+    }
+
+    @Test
+    fun postsSavedWithoutTheirSourceFollowNewWords() {
+        fun shown(vararg words: KagariMuteWord) =
+            kagariPostJudge(mapOf(me to KagariModerationSettings(words = words.toList()))).judge(post(null)).kagariMutedWord
+        assertEquals("ネコ", shown(word("ネコ")))
+        assertNull(shown(word("イヌ")))
+    }
+
+    @Test
+    fun settingsSurviveBeingSaved() {
+        val settings =
+            KagariModerationSettings(
+                words = listOf(word("ネコ", expired = true)),
+                filters = subscribed.copy(labels = mapOf(KagariContentLabel.Porn to KagariLabelVisibility.Warn)),
+                labelers = mapOf(labeler.did to labeler),
+            )
+        assertEquals(mapOf(me to settings), kagariDecodeModeration(mapOf(me.toString() to settings.encodeJson())))
+        assertEquals(emptyMap(), kagariDecodeModeration(mapOf(me.toString() to "broken")))
     }
 }

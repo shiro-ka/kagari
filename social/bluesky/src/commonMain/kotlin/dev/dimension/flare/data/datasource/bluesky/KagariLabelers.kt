@@ -7,8 +7,10 @@ import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_D
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.Serializable
 import sh.christian.ozone.api.Did
 
+@Serializable
 public data class KagariLabelDefinition(
     val identifier: String,
     val name: String,
@@ -19,6 +21,7 @@ public data class KagariLabelDefinition(
     val blursMedia: Boolean,
 )
 
+@Serializable
 public data class KagariLabeler(
     val did: String,
     val name: String,
@@ -33,6 +36,8 @@ private val kagariLabelers = KagariAccountCache<Map<String, KagariLabeler>>()
 internal fun kagariLabelersFor(accountKey: MicroBlogKey): Map<String, KagariLabeler>? = kagariLabelers[accountKey]
 
 internal val kagariLabelersFlow get() = kagariLabelers.flow
+
+internal fun kagariRestoreLabelers(stored: Map<MicroBlogKey, Map<String, KagariLabeler>>) = kagariLabelers.restore(stored)
 
 internal fun kagariAcceptLabelers(accountKey: MicroBlogKey): String? {
     val filters = kagariContentFiltersFor(accountKey) ?: return null

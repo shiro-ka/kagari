@@ -12,6 +12,7 @@ import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationLabel
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.Serializable
 import sh.christian.ozone.api.Did
 
 public enum class KagariLabelVisibility {
@@ -31,6 +32,7 @@ public enum class KagariContentLabel(
     Nudity("nudity", adultOnly = false, defaultVisibility = KagariLabelVisibility.Show),
 }
 
+@Serializable
 public data class KagariContentFilters(
     val adultContentEnabled: Boolean,
     val labels: Map<KagariContentLabel, KagariLabelVisibility>,
@@ -83,6 +85,8 @@ private val kagariContentFilters = KagariAccountCache<KagariContentFilters>()
 internal fun kagariContentFiltersFor(accountKey: MicroBlogKey): KagariContentFilters? = kagariContentFilters[accountKey]
 
 internal val kagariContentFiltersFlow get() = kagariContentFilters.flow
+
+internal fun kagariRestoreContentFilters(stored: Map<MicroBlogKey, KagariContentFilters>) = kagariContentFilters.restore(stored)
 
 internal fun List<Label>.kagariModerationLabels(): List<KagariModerationLabel> =
     filterNot { it.neg == true }.map { KagariModerationLabel(value = it.`val`, src = it.src.did) }

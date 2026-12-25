@@ -9,6 +9,7 @@ import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationText
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -19,6 +20,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
+@Serializable
 public data class KagariMuteWord(
     val id: String?,
     val value: String,
@@ -32,6 +34,8 @@ private val kagariMuteWords = KagariAccountCache<List<KagariMuteWord>>()
 internal fun kagariMuteWordsFor(accountKey: MicroBlogKey): List<KagariMuteWord> = kagariMuteWords[accountKey].orEmpty()
 
 internal val kagariMuteWordsFlow get() = kagariMuteWords.flow
+
+internal fun kagariRestoreMuteWords(stored: Map<MicroBlogKey, List<KagariMuteWord>>) = kagariMuteWords.restore(stored)
 
 internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> =
     kagariRememberMuteWords(accountKey, getPreferences().requireResponse().preferences)

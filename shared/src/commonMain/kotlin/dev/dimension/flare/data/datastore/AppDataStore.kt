@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.ComposeConfigData
 import dev.dimension.flare.data.datastore.model.FlareConfig
 import dev.dimension.flare.data.datastore.model.HomeTimelinePreferences
+import dev.dimension.flare.data.datastore.model.KagariModerationPreferences
 import dev.dimension.flare.data.datastore.model.KagariSearchTabPreferences
 import dev.dimension.flare.data.datastore.model.KagariTimelineSwitchPreferences
 import dev.dimension.flare.data.datastore.model.PlatformOAuthPendingData
@@ -63,6 +64,13 @@ internal class AppDataStore(
         createDataStore(
             name = "kagari_search_tabs.pb",
             serializer = protobufSerializer(KagariSearchTabPreferences()),
+        )
+    }
+
+    val kagariModerationStore: DataStore<KagariModerationPreferences> by lazy {
+        createDataStore(
+            name = "kagari_moderation.pb",
+            serializer = protobufSerializer(KagariModerationPreferences()),
         )
     }
 

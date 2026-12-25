@@ -3,11 +3,14 @@ package dev.dimension.flare.data.datasource.bluesky
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationSource
+import dev.dimension.flare.ui.model.KagariModerationText
 import dev.dimension.flare.ui.model.KagariPostJudge
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 
 internal data class KagariJudgement(
     val mutedWord: String? = null,
@@ -72,25 +75,94 @@ internal fun kagariJudgeNow(
     )
 
 internal val kagariBlueskyPostJudge: Flow<KagariPostJudge> =
-    combine(kagariMuteWordsFlow, kagariContentFiltersFlow, kagariLabelersFlow) { words, filters, labelers ->
-        KagariPostJudge { post ->
-            val source = post.kagariModeration
-            val accountKey = (post.accountType as? AccountType.Specific)?.accountKey
-            if (source == null || accountKey == null) {
-                post
-            } else {
-                post.kagariWith(
-                    kagariJudge(
-                        source = source,
-                        isFromMe = post.user?.key == accountKey,
-                        words = words[accountKey].orEmpty(),
-                        filters = filters[accountKey],
-                        labelers = labelers[accountKey],
-                    ),
-                )
-            }
+    flow {
+        kagariRestoreModeration()
+        emitAll(kagariModerationSettingsFlow.map(::kagariPostJudge))
+    }
+
+internal fun kagariPostJudge(settings: Map<MicroBlogKey, KagariModerationSettings>): KagariPostJudge =
+    KagariPostJudge { post ->
+        val accountKey = (post.accountType as? AccountType.Specific)?.accountKey
+        if (accountKey == null) {
+            post
+        } else {
+            post.kagariJudgedWith(settings[accountKey] ?: KagariModerationSettings(), isFromMe = post.user?.key == accountKey)
         }
     }
+
+private fun UiTimelineV2.Post.kagariJudgedWith(
+    settings: KagariModerationSettings,
+    isFromMe: Boolean,
+): UiTimelineV2.Post {
+    val source = kagariModeration
+    if (source == null) {
+        if (isFromMe || kagariMutedWord != null) return this
+        val word = kagariMatchMuteWord(settings.words.orEmpty(), listOf(kagariVisibleText())) ?: return this
+        return copy(kagariMutedWord = word)
+    }
+    val judged =
+        kagariJudge(
+            source = source,
+            isFromMe = isFromMe,
+            words = settings.words.orEmpty(),
+            filters = settings.filters,
+            labelers = settings.labelers,
+        ).let { if (settings.words == null) it.copy(mutedWord = kagariMutedWord) else it }
+    val saved = kagariSavedJudgement(mutedWord = judged.mutedWord)
+    val keepSaved = !settings.kagariKnowsLabels(source) && saved.kagariStrictness() > judged.kagariStrictness()
+    return kagariWith(if (keepSaved) saved else judged)
+}
+
+private fun UiTimelineV2.Post.kagariVisibleText(): KagariModerationText {
+    val text = content.original.innerText
+    return KagariModerationText(
+        text = text,
+        tags =
+            kagariHashtag
+                .findAll(text)
+                .map { it.groupValues[1].lowercase() }
+                .toList()
+                .toPersistentList(),
+        languages = sourceLanguages.toPersistentList(),
+        authorFollowed = true,
+    )
+}
+
+private val kagariHashtag = Regex("[#＃]([^\\s#＃]+)")
+
+private fun KagariModerationSettings.kagariKnowsLabels(source: KagariModerationSource): Boolean {
+    if (source.labels.isEmpty()) return true
+    val filters = filters ?: return false
+    return source.labels.none { label ->
+        !label.value.startsWith("!") &&
+            KagariContentLabel.entries.none { it.value == label.value } &&
+            filters.isSubscribed(label.src) &&
+            labelers?.containsKey(label.src) != true
+    }
+}
+
+private fun KagariJudgement.kagariStrictness(): Int =
+    when {
+        hiddenLabel != null -> 4
+        warnLabel != null -> 3
+        labelSensitive -> 2
+        sensitive || badges.isNotEmpty() -> 1
+        else -> 0
+    }
+
+private fun UiTimelineV2.Post.kagariSavedJudgement(mutedWord: String?): KagariJudgement =
+    KagariJudgement(
+        mutedWord = mutedWord,
+        hiddenLabel = kagariHiddenLabel,
+        hiddenLabelBy = kagariHiddenLabelBy,
+        warnLabel = kagariWarnLabel,
+        warnLabelBy = kagariWarnLabelBy,
+        mediaLabel = kagariMediaLabel,
+        mediaLabelBy = kagariMediaLabelBy,
+        sensitive = sensitive,
+        labelSensitive = kagariLabelSensitive,
+        badges = kagariLabelBadges,
+    )
 
 internal fun UiTimelineV2.Post.kagariWith(judgement: KagariJudgement): UiTimelineV2.Post {
     if (
