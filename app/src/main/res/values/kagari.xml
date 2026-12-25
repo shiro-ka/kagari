@@ -125,6 +125,7 @@
     <string name="kagari_profile_edit_save">Save</string>
     <string name="kagari_profile_edit_saved">Profile saved</string>
     <string name="kagari_profile_edit_failed">Failed to save your profile, please try again</string>
+    <string name="kagari_profile_image_failed">Couldn\'t read the image</string>
     <string name="kagari_profile_edit_load_failed">Couldn\'t load your profile</string>
     <string name="kagari_profile_edit_name">Display name</string>
     <string name="kagari_profile_edit_description">Description</string>

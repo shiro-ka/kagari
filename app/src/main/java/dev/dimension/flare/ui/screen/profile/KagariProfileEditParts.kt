@@ -33,6 +33,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +64,9 @@ import dev.dimension.flare.ui.screen.KagariConfirmDialog
 import dev.dimension.flare.ui.screen.KagariLoadingBox
 import dev.dimension.flare.ui.screen.KagariMessageBox
 import dev.dimension.flare.ui.screen.kagariToast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Stable
 internal class KagariProfileImagesState {
@@ -90,6 +94,7 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
     fields: @Composable ColumnScope.() -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val images = remember { KagariProfileImagesState() }
     var cropping by remember { mutableStateOf<Pair<Bitmap, KagariCropShape>?>(null) }
     var pickingShape by remember { mutableStateOf(KagariCropShape.Avatar) }
@@ -102,7 +107,15 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
-                kagariLoadBitmap(context, uri)?.let { cropping = it to pickingShape }
+                val shape = pickingShape
+                scope.launch {
+                    val bitmap = withContext(Dispatchers.IO) { kagariLoadBitmap(context, uri) }
+                    if (bitmap == null) {
+                        kagariToast(context, R.string.kagari_profile_image_failed)
+                    } else {
+                        cropping = bitmap to shape
+                    }
+                }
             }
         }
 
@@ -131,12 +144,15 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                         enabled = canSave,
                         onClick = {
                             val after = edited ?: return@TextButton
-                            state.save(after = after, images = images.changes()) { ok ->
-                                kagariToast(
-                                    context,
-                                    if (ok) R.string.kagari_profile_edit_saved else R.string.kagari_profile_edit_failed,
-                                )
-                                if (ok) onBack()
+                            scope.launch {
+                                val changes = withContext(Dispatchers.Default) { images.changes() }
+                                state.save(after = after, images = changes) { ok ->
+                                    kagariToast(
+                                        context,
+                                        if (ok) R.string.kagari_profile_edit_saved else R.string.kagari_profile_edit_failed,
+                                    )
+                                    if (ok) onBack()
+                                }
                             }
                         },
                     ) {

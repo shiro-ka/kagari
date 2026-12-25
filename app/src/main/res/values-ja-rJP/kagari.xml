@@ -124,6 +124,7 @@
     <string name="kagari_profile_edit_save">保存</string>
     <string name="kagari_profile_edit_saved">プロフィールを保存しました</string>
     <string name="kagari_profile_edit_failed">プロフィールを保存できませんでした。もう一度お試しください</string>
+    <string name="kagari_profile_image_failed">画像を読み込めませんでした</string>
     <string name="kagari_profile_edit_load_failed">プロフィールを読み込めませんでした</string>
     <string name="kagari_profile_edit_name">表示名</string>
     <string name="kagari_profile_edit_description">自己紹介</string>

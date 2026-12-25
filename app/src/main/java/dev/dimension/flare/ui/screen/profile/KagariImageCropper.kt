@@ -3,6 +3,7 @@ package dev.dimension.flare.ui.screen.profile
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -42,6 +43,7 @@ import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Xmark
 import dev.dimension.flare.R
+import dev.dimension.flare.shared.image.imageMetadata
 import dev.dimension.flare.ui.component.FAIcon
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
@@ -60,24 +62,58 @@ internal fun kagariLoadBitmap(
     context: Context,
     uri: Uri,
     maxSide: Int = 2048,
-): Bitmap? =
-    runCatching {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / sample > maxSide) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-    }.getOrNull()
+): Bitmap? {
+    val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() ?: return null
+    val metadata = imageMetadata(bytes) ?: return null
+    var sample = 1
+    while (max(metadata.width, metadata.height) / sample > maxSide) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val decoded = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) }.getOrNull() ?: return null
+    val transform = kagariOrientationMatrix(metadata.orientation) ?: return decoded
+    val oriented =
+        runCatching { Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, transform, true) }.getOrNull()
+            ?: return decoded
+    if (oriented != decoded) decoded.recycle()
+    return oriented
+}
+
+private fun kagariOrientationMatrix(orientation: Int): Matrix? =
+    when (orientation) {
+        2 -> Matrix().apply { setScale(-1f, 1f) }
+        3 -> Matrix().apply { setRotate(180f) }
+        4 -> Matrix().apply { setScale(1f, -1f) }
+        5 -> Matrix().apply {
+            setRotate(90f)
+            postScale(-1f, 1f)
+        }
+        6 -> Matrix().apply { setRotate(90f) }
+        7 -> Matrix().apply {
+            setRotate(90f)
+            postScale(1f, -1f)
+        }
+        8 -> Matrix().apply { setRotate(270f) }
+        else -> null
+    }
 
 internal fun kagariEncodeUnder(
     bitmap: Bitmap,
     limit: Int = 950_000,
 ): ByteArray {
+    val opaque =
+        if (bitmap.hasAlpha()) {
+            Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888).also {
+                android.graphics.Canvas(it).apply {
+                    drawColor(android.graphics.Color.WHITE)
+                    drawBitmap(bitmap, 0f, 0f, null)
+                }
+            }
+        } else {
+            bitmap
+        }
     var quality = 92
     while (true) {
         val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        opaque.compress(Bitmap.CompressFormat.JPEG, quality, out)
         val bytes = out.toByteArray()
         if (bytes.size <= limit || quality <= 40) return bytes
         quality -= 8
