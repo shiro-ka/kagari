@@ -74,12 +74,14 @@ public class KagariStarterPackPresenter(
             users: List<MicroBlogKey>,
             onResult: (Int) -> Unit,
         ) {
-            val source = bluesky ?: return onResult(users.size)
-            following = following + users
+            val targets = users.filter { it !in following && it !in followed }
+            if (targets.isEmpty()) return onResult(0)
+            val source = bluesky ?: return onResult(targets.size)
+            following = following + targets
             scope.launch {
                 val service = source.pdsService()
                 var failed = 0
-                users.forEach { user ->
+                targets.forEach { user ->
                     val ok = runCatching { service.kagariFollow(accountKey, user) }.isSuccess
                     withContext(Dispatchers.Main) {
                         following = following - user
@@ -96,7 +98,7 @@ public class KagariStarterPackPresenter(
             detail
                 .takeSuccess()
                 ?.members
-                ?.filter { !it.following && it.profile.key !in followed }
+                ?.filter { !it.following && it.profile.key !in followed && it.profile.key !in following }
                 ?.map { it.profile.key }
                 .orEmpty()
 
