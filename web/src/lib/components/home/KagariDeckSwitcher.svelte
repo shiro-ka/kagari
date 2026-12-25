@@ -104,7 +104,7 @@
 
 	function submitAdd(event: SubmitEvent): void {
 		event.preventDefault();
-		presenter.addFromCurrent(newName.trim() || m.kagariDeckDefaultName({ number: decks.length + 1 }));
+		presenter.addFromCurrent(newName.trim());
 		resetEditing();
 	}
 
@@ -161,7 +161,7 @@
 								<button class="btn btn-primary btn-sm" type="submit">{m.kagariDeckSave()}</button>
 							</form>
 						{:else}
-							<button class="deck-menu-pick" type="button" onclick={() => switchTo(deck.id)}>
+							<button class="deck-menu-pick" type="button" aria-current={deck.active ? 'true' : undefined} onclick={() => switchTo(deck.id)}>
 								<span class="deck-menu-check">
 									{#if deck.active}<FaIcon name="Check" size={13} />{/if}
 								</span>

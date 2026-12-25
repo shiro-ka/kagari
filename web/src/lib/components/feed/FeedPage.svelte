@@ -19,6 +19,10 @@
 	const subscribed = $derived(feed.subscribed.type === 'Success' ? feed.subscribed.data : null);
 </script>
 
+<svelte:head>
+	<title>{info?.title || m.kagariFeedsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="feed-page bg-base-200">
 	<AppTopBar title={info?.title || m.kagariFeedsTitle()}>
 		{#snippet start()}

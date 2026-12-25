@@ -4,6 +4,7 @@
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { menuButton } from '$lib/dialog/menuButton';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
@@ -36,7 +37,7 @@
 
 	let draft = $state('');
 	const canSend = $derived(conversation.users.type === 'Success');
-	let menuOpen = $state(false);
+	let menuElement = $state<HTMLElement | null>(null);
 	let leaveDialog = $state<HTMLDialogElement | null>(null);
 	let roomActionPending = $state(false);
 	let actionFailed = $state(false);
@@ -71,7 +72,7 @@
 
 	function toggleMuted() {
 		if (!room) return;
-		menuOpen = false;
+		menuElement?.hidePopover();
 		roomActionPending = true;
 		actionFailed = false;
 		conversation.kagariSetMuted(!room.kagariMuted, (ok) => {
@@ -81,7 +82,7 @@
 	}
 
 	function openLeaveDialog() {
-		menuOpen = false;
+		menuElement?.hidePopover();
 		leaveDialog?.showModal();
 	}
 
@@ -97,6 +98,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{title} | kagari</title>
+</svelte:head>
+
 <div class="dm-page bg-base-100">
 	<AppTopBar {title}>
 		{#snippet start()}
@@ -104,18 +109,21 @@
 		{/snippet}
 		{#snippet end()}
 			{#if conversation.kagariCanManageRoom || conversation.canLeave}
-				<div class="dm-menu">
+				<div>
 					<button
 						class="btn btn-ghost btn-sm btn-square"
 						type="button"
 						aria-label={m.kagariDmMenu()}
-						aria-expanded={menuOpen}
-						onclick={() => (menuOpen = !menuOpen)}
+						use:menuButton={{ menu: menuElement, alignEnd: true }}
 					>
 						<FaIcon name="MoreVerticel" size={14} />
 					</button>
-					{#if menuOpen}
-						<ul class="menu dm-menu-list rounded-box border border-kagari-line bg-base-100 shadow">
+					<div
+						class="dm-menu-list rounded-box border border-kagari-line bg-base-100 shadow"
+						popover="auto"
+						bind:this={menuElement}
+					>
+						<ul class="menu w-full">
 							{#if conversation.kagariCanManageRoom && room}
 								<li>
 									<button type="button" disabled={roomActionPending} onclick={toggleMuted}>
@@ -129,7 +137,7 @@
 								</li>
 							{/if}
 						</ul>
-					{/if}
+					</div>
 				</div>
 			{/if}
 		{/snippet}
@@ -150,6 +158,7 @@
 			<div class="dm-state">
 				<div class="alert alert-error">
 					<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>
 		{:else if items.type === 'Empty'}
@@ -199,6 +208,7 @@
 			class="textarea dm-input"
 			rows="1"
 			placeholder={m.kagariDmPlaceholder()}
+			aria-label={m.kagariDmPlaceholder()}
 			bind:value={draft}
 			onkeydown={onDraftKeydown}
 		></textarea>
@@ -226,15 +236,10 @@
 		height: calc(100vh - var(--app-bottom-bar-height, 0px));
 	}
 
-	.dm-menu {
-		position: relative;
-	}
-
 	.dm-menu-list {
-		position: absolute;
-		inset-block-start: calc(100% + 0.25rem);
-		inset-inline-end: 0;
-		z-index: 20;
+		position: fixed;
+		inset: auto;
+		margin: 0;
 		width: max-content;
 		min-width: 12rem;
 	}

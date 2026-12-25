@@ -119,7 +119,7 @@
 									onchange={(event) => ai.setUseSharedConfig(checked(event))}
 								/>
 							</label>
-							<div class="list-row setting-row title-only-row compact-row">
+							<label class="list-row setting-row title-only-row compact-row">
 								<span class="setting-title">{m.settingsAiAgentApi()}</span>
 								<select
 									class="select select-sm w-48 max-w-full"
@@ -130,7 +130,7 @@
 										<option value={api}>{agentApiLabel(api)}</option>
 									{/each}
 								</select>
-							</div>
+							</label>
 						</div>
 					</section>
 				{/if}

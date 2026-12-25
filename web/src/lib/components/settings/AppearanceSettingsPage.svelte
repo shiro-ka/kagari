@@ -293,7 +293,9 @@
 							'Refresh',
 							m.settingsHomeTimelineAutoRefreshInterval(),
 							m.settingsHomeTimelineAutoRefreshIntervalDescription(),
-							appSettings.homeTimelineAutoRefreshInterval,
+							appSettings.homeTimelineAutoRefreshInterval === 'REALTIME'
+								? 'FIVE_MINUTES'
+								: appSettings.homeTimelineAutoRefreshInterval,
 							autoRefreshOptions,
 							(event) =>
 								appearanceSettings.updateHomeTimelineAutoRefreshInterval(

@@ -4,6 +4,7 @@
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { appHref } from '$lib/routing';
 	import dayjs from 'dayjs';
 	import {
 		createKagariWebDraftBoxPresenter,
@@ -14,7 +15,7 @@
 	let deleteTarget = $state<KagariWebDraft | null>(null);
 
 	function draftHref(draft: KagariWebDraft): string {
-		return `/compose?draft=${encodeURIComponent(draft.groupId)}`;
+		return appHref(`/compose?draft=${encodeURIComponent(draft.groupId)}`);
 	}
 
 	function updatedAt(draft: KagariWebDraft): string {

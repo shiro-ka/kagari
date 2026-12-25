@@ -690,6 +690,8 @@
   "actionCopyLink": "リンクをコピー",
   "actionLinkCopied": "コピーしました",
   "actionCopyFailed": "コピーできませんでした",
+  "kagariMediaImage": "画像",
+  "kagariMediaVideo": "動画",
   "mediaPrevious": "前へ",
   "mediaNext": "次へ",
   "kagariGateReplyTitle": "返信できる人",

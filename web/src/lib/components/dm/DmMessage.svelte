@@ -5,6 +5,7 @@
 	import PostQuote from '$lib/components/UiTimeline/post/PostQuote.svelte';
 	import { defaultTimelineAppearance } from '$lib/components/UiTimeline/post/postUtils';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
+	import { menuButton } from '$lib/dialog/menuButton';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { UiDMItem } from '@flare/web-presenters/dmConversation.svelte';
 
@@ -28,10 +29,10 @@
 		appearanceState.type === 'Success' ? appearanceState.data : defaultTimelineAppearance
 	);
 	const content = $derived(item.content);
-	let menuOpen = $state(false);
+	let menuElement = $state<HTMLElement | null>(null);
 
 	function deleteForMe() {
-		menuOpen = false;
+		menuElement?.hidePopover();
 		onDeleteForMe();
 	}
 </script>
@@ -76,16 +77,19 @@
 					class="btn btn-ghost btn-xs btn-square"
 					type="button"
 					aria-label={m.kagariDmMessageMenu()}
-					aria-expanded={menuOpen}
-					onclick={() => (menuOpen = !menuOpen)}
+					use:menuButton={{ menu: menuElement, above: true, alignEnd: item.isFromMe }}
 				>
 					<FaIcon name="More" size={12} />
 				</button>
-				{#if menuOpen}
-					<ul class="menu menu-sm dm-message-menu-list rounded-box border border-kagari-line bg-base-100 shadow">
+				<div
+					class="dm-message-menu-list rounded-box border border-kagari-line bg-base-100 shadow"
+					popover="auto"
+					bind:this={menuElement}
+				>
+					<ul class="menu menu-sm">
 						<li><button type="button" onclick={deleteForMe}>{m.kagariDmDeleteForMe()}</button></li>
 					</ul>
-				{/if}
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -97,6 +101,7 @@
 					class="btn btn-xs"
 					class:btn-primary={reaction.mine}
 					type="button"
+					aria-pressed={reaction.mine}
 					disabled={!canReact}
 					onclick={() => onReact(reaction.value, !reaction.mine)}
 				>
@@ -180,27 +185,27 @@
 	}
 
 	.dm-message-menu {
-		position: relative;
 		flex: none;
 		opacity: 0;
 	}
 
 	.dm-bubble-row:hover .dm-message-menu,
-	.dm-message-menu:focus-within {
+	.dm-message-menu:focus-within,
+	.dm-message-menu:has(:popover-open) {
 		opacity: 1;
 	}
 
-	.dm-message-menu-list {
-		position: absolute;
-		inset-block-end: calc(100% + 0.25rem);
-		inset-inline-start: 0;
-		z-index: 20;
-		width: max-content;
+	@media (hover: none) {
+		.dm-message-menu {
+			opacity: 1;
+		}
 	}
 
-	.dm-message-mine .dm-message-menu-list {
-		inset-inline-start: auto;
-		inset-inline-end: 0;
+	.dm-message-menu-list {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		width: max-content;
 	}
 
 	.dm-reactions {

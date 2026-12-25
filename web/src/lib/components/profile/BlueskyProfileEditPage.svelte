@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { graphemeCount } from '$lib/text/graphemes';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { createKagariBlueskyProfileEditPresenterController } from '@flare/web-presenters/kagariBlueskyProfileEdit.svelte';
@@ -40,9 +41,9 @@
 	const linksValid = $derived(links.every((link) => !link.url.trim() || link.url.trim().startsWith('https://')));
 	const fieldsValid = $derived(
 		linksValid &&
-			displayName.length <= NAME_MAX &&
-			description.length <= DESCRIPTION_MAX &&
-			pronouns.length <= PRONOUNS_MAX
+			graphemeCount(displayName) <= NAME_MAX &&
+			graphemeCount(description) <= DESCRIPTION_MAX &&
+			graphemeCount(pronouns) <= PRONOUNS_MAX
 	);
 	const fieldsChanged = $derived(
 		!!draft &&
@@ -86,27 +87,27 @@
 >
 	<label class="profile-edit-field">
 		<span class="profile-edit-label">{m.kagariProfileEditName()}</span>
-		<input class="input w-full" class:input-error={displayName.length > NAME_MAX} bind:value={displayName} />
-		<span class="profile-edit-remaining">{m.kagariProfileEditRemaining({ count: NAME_MAX - displayName.length })}</span>
+		<input class="input w-full" class:input-error={graphemeCount(displayName) > NAME_MAX} bind:value={displayName} />
+		<span class="profile-edit-remaining">{m.kagariProfileEditRemaining({ count: NAME_MAX - graphemeCount(displayName) })}</span>
 	</label>
 
 	<label class="profile-edit-field">
 		<span class="profile-edit-label">{m.kagariProfileEditDescription()}</span>
 		<textarea
 			class="textarea w-full"
-			class:textarea-error={description.length > DESCRIPTION_MAX}
+			class:textarea-error={graphemeCount(description) > DESCRIPTION_MAX}
 			rows="5"
 			bind:value={description}
 		></textarea>
 		<span class="profile-edit-remaining">
-			{m.kagariProfileEditRemaining({ count: DESCRIPTION_MAX - description.length })}
+			{m.kagariProfileEditRemaining({ count: DESCRIPTION_MAX - graphemeCount(description) })}
 		</span>
 	</label>
 
 	<label class="profile-edit-field">
 		<span class="profile-edit-label">{m.kagariProfileEditPronouns()}</span>
-		<input class="input w-full" class:input-error={pronouns.length > PRONOUNS_MAX} bind:value={pronouns} />
-		<span class="profile-edit-remaining">{m.kagariProfileEditRemaining({ count: PRONOUNS_MAX - pronouns.length })}</span>
+		<input class="input w-full" class:input-error={graphemeCount(pronouns) > PRONOUNS_MAX} bind:value={pronouns} />
+		<span class="profile-edit-remaining">{m.kagariProfileEditRemaining({ count: PRONOUNS_MAX - graphemeCount(pronouns) })}</span>
 	</label>
 
 	<div class="profile-edit-field">

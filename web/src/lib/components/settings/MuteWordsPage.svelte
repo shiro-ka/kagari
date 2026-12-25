@@ -61,7 +61,7 @@
 			else parts.push(m.kagariMuteWordsHoursLeft({ count: Math.max(1, hours) }));
 		}
 		if (word.excludeFollowing) parts.push(m.kagariMuteWordsExcludeFollowing());
-		return parts.join('・');
+		return parts.join(m.kagariEmbedSeparator());
 	}
 </script>
 
@@ -95,10 +95,10 @@
 				/>
 				<span class="mute-words-label">{m.kagariMuteWordsTarget()}</span>
 				<div class="mute-words-chips">
-					<button class="btn btn-sm" class:btn-primary={!tagOnly} type="button" onclick={() => (tagOnly = false)}>
+					<button class="btn btn-sm" class:btn-primary={!tagOnly} type="button" aria-pressed={!tagOnly} onclick={() => (tagOnly = false)}>
 						{m.kagariMuteWordsContentAndTags()}
 					</button>
-					<button class="btn btn-sm" class:btn-primary={tagOnly} type="button" onclick={() => (tagOnly = true)}>
+					<button class="btn btn-sm" class:btn-primary={tagOnly} type="button" aria-pressed={tagOnly} onclick={() => (tagOnly = true)}>
 						{m.kagariMuteWordsTagsOnly()}
 					</button>
 				</div>
@@ -109,6 +109,7 @@
 							class="btn btn-sm"
 							class:btn-primary={durationHours === item.hours}
 							type="button"
+							aria-pressed={durationHours === item.hours}
 							onclick={() => (durationHours = item.hours)}
 						>
 							{item.label()}

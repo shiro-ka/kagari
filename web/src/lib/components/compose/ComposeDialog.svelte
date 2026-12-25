@@ -1711,6 +1711,7 @@
 					<div class="join">
 						<button
 							class:btn-primary={pollSingleChoice}
+							aria-pressed={pollSingleChoice}
 							class="btn btn-sm join-item"
 							type="button"
 							disabled={composeBusy}
@@ -1720,6 +1721,7 @@
 						</button>
 						<button
 							class:btn-primary={!pollSingleChoice}
+							aria-pressed={!pollSingleChoice}
 							class="btn btn-sm join-item"
 							type="button"
 							disabled={composeBusy}
@@ -1807,7 +1809,6 @@
 						class="kagari-option-row"
 						type="button"
 						disabled={composeBusy}
-						aria-label={m.composeKagariGateReplyTitle()}
 						onclick={openKagariGateDialog}
 					>
 						{#key kagariGateIcon(kagariGate.reply)}
@@ -2087,19 +2088,17 @@
 				>
 					{m.composeCloseDiscard()}
 				</button>
-				{#if !kagariThreadMode}
-					<button
-						class="btn btn-primary btn-sm"
-						type="button"
-						disabled={composeBusy}
-						onclick={saveDraft}
-					>
-						{#if savingDraft}
-							<span class="loading loading-spinner loading-xs"></span>
-						{/if}
-						{m.composeSaveDraft()}
-					</button>
-				{/if}
+				<button
+					class="btn btn-primary btn-sm"
+					type="button"
+					disabled={composeBusy}
+					onclick={saveDraft}
+				>
+					{#if savingDraft}
+						<span class="loading loading-spinner loading-xs"></span>
+					{/if}
+					{m.composeSaveDraft()}
+				</button>
 			</div>
 		</div>
 		<button
@@ -2205,6 +2204,7 @@
 						autocapitalize="sentences"
 						inputmode="text"
 						placeholder={m.composeKagariTokimekiOption({ option: index + 1 })}
+						aria-label={m.composeKagariTokimekiOption({ option: index + 1 })}
 						oninput={(event) => updateKagariTokimekiOption(index, event.currentTarget.value)}
 					/>
 					{#if index >= kagariTokimekiMinOptions}
@@ -2230,6 +2230,7 @@
 				{#each kagariTokimekiDurations as entry (entry.millis)}
 					<button
 						class:btn-primary={kagariTokimekiDraftDuration === entry.millis}
+						aria-pressed={kagariTokimekiDraftDuration === entry.millis}
 						class="btn btn-sm"
 						type="button"
 						onclick={() => (kagariTokimekiDraftDuration = entry.millis)}

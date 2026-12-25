@@ -690,6 +690,8 @@
   "actionCopyLink": "Copy link",
   "actionLinkCopied": "Copied",
   "actionCopyFailed": "Couldn't copy it",
+  "kagariMediaImage": "Image",
+  "kagariMediaVideo": "Video",
   "mediaPrevious": "Previous",
   "mediaNext": "Next",
   "kagariGateReplyTitle": "Who can reply",

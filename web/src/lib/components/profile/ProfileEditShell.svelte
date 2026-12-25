@@ -125,6 +125,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariProfileEditTitle()} | kagari</title>
+</svelte:head>
+
 <div class="profile-edit-page bg-base-100">
 	<AppTopBar title={m.kagariProfileEditTitle()}>
 		{#snippet start()}

@@ -52,6 +52,7 @@
 		class="btn btn-sm join-item"
 		class:btn-primary={reply.type === 'anyone'}
 		type="button"
+		aria-pressed={reply.type === 'anyone'}
 		onclick={() => onchange({ type: 'anyone' })}
 	>
 		{m.kagariGateAnyone()}
@@ -60,6 +61,7 @@
 		class="btn btn-sm join-item"
 		class:btn-primary={reply.type === 'nobody'}
 		type="button"
+		aria-pressed={reply.type === 'nobody'}
 		onclick={() => onchange({ type: 'nobody' })}
 	>
 		{m.kagariGateNobody()}

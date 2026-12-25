@@ -48,8 +48,13 @@
 	}
 
 	function setAdult(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const enabled = input.checked;
 		failed = false;
-		contentFilters.setAdultContentEnabled((event.currentTarget as HTMLInputElement).checked, onResult);
+		contentFilters.setAdultContentEnabled(enabled, (ok) => {
+			onResult(ok);
+			if (!ok) input.checked = !enabled;
+		});
 	}
 
 	function setVisibility(value: string, visibility: string) {

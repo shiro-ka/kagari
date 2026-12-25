@@ -25,6 +25,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariListsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="lists-page bg-base-200">
 	<AppTopBar title={m.kagariListsTitle()}>
 		{#snippet start()}

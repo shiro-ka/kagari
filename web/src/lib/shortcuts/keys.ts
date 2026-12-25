@@ -27,7 +27,7 @@ export function comboFromEvent(event: KeyboardEvent): string | null {
 	if (event.isComposing || event.keyCode === 229) return null;
 	const raw = event.key;
 	if (!raw || MODIFIER_KEYS.has(raw) || UNUSABLE_KEYS.has(raw)) return null;
-	const digit = /^Digit([0-9])$/.exec(event.code);
+	const digit = raw === '/' || raw === '?' ? null : /^Digit([0-9])$/.exec(event.code);
 	let key = raw;
 	let shift = event.shiftKey;
 	if (digit) key = digit[1];

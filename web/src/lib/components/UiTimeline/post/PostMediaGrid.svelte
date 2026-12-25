@@ -68,6 +68,19 @@
 	function altAnchorName(index: number): string {
 		return `--${altPopoverToken(index)}-anchor`;
 	}
+
+	function mediaTypeName(item: UiMedia): string {
+		switch (item.type) {
+			case 'Video':
+				return m.kagariMediaVideo();
+			case 'Gif':
+				return m.mediaGif();
+			case 'Audio':
+				return m.mediaAudio();
+			default:
+				return m.kagariMediaImage();
+		}
+	}
 </script>
 
 {#if carousel}
@@ -117,12 +130,12 @@
 		<button
 			class="media-open"
 			type="button"
-			aria-label={altText ?? item.type}
+			aria-label={altText ?? mediaTypeName(item)}
 			onclick={(event) => openViewer(event, index)}
 		></button>
 
 		{#if item.type === 'Video'}
-			<span class="media-badge">
+			<span class="media-badge" role="img" aria-label={m.kagariMediaVideo()}>
 				<FaIcon name="Video" size={12} />
 			</span>
 		{:else if item.type === 'Gif'}

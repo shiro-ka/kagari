@@ -23,6 +23,10 @@
 	const requestsFailed = $derived(requests.rooms.type === 'Error');
 </script>
 
+<svelte:head>
+	<title>{m.dmListTitle()} | kagari</title>
+</svelte:head>
+
 <div class="dm-list-page bg-base-200">
 	<AppTopBar title={m.dmListTitle()}>
 		{#snippet start()}

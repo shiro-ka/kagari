@@ -15,6 +15,10 @@
 	);
 </script>
 
+<svelte:head>
+	<title>{m.kagariDmRequests()} | kagari</title>
+</svelte:head>
+
 <div class="dm-requests-page bg-base-200">
 	<AppTopBar title={m.kagariDmRequests()}>
 		{#snippet start()}

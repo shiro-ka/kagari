@@ -83,6 +83,7 @@
 					class="input min-w-0 flex-1"
 					type="text"
 					placeholder={m.kagariPixivBookmarkTagHint()}
+					aria-label={m.kagariPixivBookmarkTagHint()}
 					bind:value={input}
 					disabled={presenter.saving}
 					onkeydown={(event) => {

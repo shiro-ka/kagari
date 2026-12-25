@@ -75,6 +75,7 @@
 				class="tokimeki-option"
 				class:tokimeki-selected={selected}
 				type="button"
+				aria-pressed={selected}
 				disabled={!presenter.canVote}
 				onclick={(event) => {
 					event.stopPropagation();

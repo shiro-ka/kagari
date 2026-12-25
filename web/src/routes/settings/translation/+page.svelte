@@ -276,7 +276,7 @@
 		<section class="settings-section" aria-labelledby="image-translation-heading">
 			<h2 id="image-translation-heading" class="section-title">{m.imageTranslationTitle()}</h2>
 			<div class="list rounded-box border border-kagari-line bg-base-100">
-				<div class="list-row setting-row">
+				<label class="list-row setting-row">
 					{@render Icon('Image')}
 					{@render Copy(m.imageTranslationProvider(), m.imageTranslationDescription())}
 					<select
@@ -288,9 +288,9 @@
 							<option value={provider}>{imageTranslationText(imageTranslation.providerTitles[index] ?? provider)}</option>
 						{/each}
 					</select>
-				</div>
+				</label>
 				{#if imageTranslation.canUseSharedConfig}
-					<div class="list-row setting-row">
+					<label class="list-row setting-row">
 						{@render Icon('Sliders')}
 						{@render Copy(m.imageTranslationUseShared(), m.imageTranslationUseSharedDescription())}
 						<input
@@ -299,7 +299,7 @@
 							checked={imageTranslation.useSharedConfig}
 							onchange={(event) => imageTranslation.setUseSharedConfig(checked(event))}
 						/>
-					</div>
+					</label>
 				{/if}
 			</div>
 
