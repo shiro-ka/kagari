@@ -158,6 +158,7 @@ internal suspend fun BlueskyService.kagariUpdateStarterPack(
         requireNotNull(kagariGetRecordWithCid(repo, KAGARI_STARTER_PACK_COLLECTION, rkey))
     val pack = stored.value.decodeAs<JsonObject>().toMutableMap()
     pack["name"] = JsonPrimitive(name)
+    if (JsonObject(pack).kagariString("description") != description) pack.remove("descriptionFacets")
     if (description == null) pack.remove("description") else pack["description"] = JsonPrimitive(description)
     pack["updatedAt"] = JsonPrimitive(Clock.System.now().toString())
     kagariPutRecord(repo, KAGARI_STARTER_PACK_COLLECTION, rkey, JsonObject(pack).bskyJson(), stored.cid)

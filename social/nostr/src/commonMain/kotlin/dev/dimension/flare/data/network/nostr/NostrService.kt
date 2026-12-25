@@ -415,6 +415,7 @@ internal class NostrService(
                     ),
             ).filterIsInstance<ReactionEvent>()
                 .sortedByDescending { it.createdAt }
+                .take(pageSize)
         if (reactions.isEmpty()) {
             return emptyList<UiTimelineV2>() to null
         }

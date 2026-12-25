@@ -148,6 +148,7 @@ internal suspend fun BlueskyService.kagariUpdateModList(
     val stored = requireNotNull(kagariGetRecordWithCid(repo, KAGARI_MOD_LIST_COLLECTION, rkey))
     val list = stored.value.decodeAs<JsonObject>().toMutableMap()
     list["name"] = JsonPrimitive(name)
+    if (JsonObject(list).kagariString("description") != description) list.remove("descriptionFacets")
     if (description == null) list.remove("description") else list["description"] = JsonPrimitive(description)
     kagariPutRecord(repo, KAGARI_MOD_LIST_COLLECTION, rkey, JsonObject(list).bskyJson(), stored.cid)
 }

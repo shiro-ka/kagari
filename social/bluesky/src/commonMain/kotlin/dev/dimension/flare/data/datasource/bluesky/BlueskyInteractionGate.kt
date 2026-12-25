@@ -34,6 +34,7 @@ import sh.christian.ozone.api.RKey
 import sh.christian.ozone.api.model.JsonContent
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 private val kagariGateDefaults = KagariAccountCache<InteractionGate>()
 
@@ -135,6 +136,8 @@ internal data class BlueskyStoredGate(
     val detached: List<AtUri>,
     val threadgateCid: Cid?,
     val postgateCid: Cid?,
+    val threadgateCreatedAt: Instant?,
+    val postgateCreatedAt: Instant?,
 )
 
 internal suspend fun loadBlueskyInteractionGate(
@@ -179,6 +182,8 @@ internal suspend fun loadBlueskyInteractionGate(
         detached = postgate?.detachedEmbeddingUris.orEmpty(),
         threadgateCid = threadgateRecord?.cid,
         postgateCid = postgateRecord?.cid,
+        threadgateCreatedAt = threadgate?.createdAt,
+        postgateCreatedAt = postgate?.createdAt,
     )
 }
 
@@ -207,7 +212,7 @@ internal suspend fun saveBlueskyInteractionGate(
                     Threadgate(
                         post = uri,
                         allow = allow,
-                        createdAt = now,
+                        createdAt = stored.threadgateCreatedAt ?: now,
                         hiddenReplies = stored.hiddenReplies.ifEmpty { null },
                     ).bskyJson()
                 },
@@ -223,7 +228,7 @@ internal suspend fun saveBlueskyInteractionGate(
                 null
             } else {
                 Postgate(
-                    createdAt = now,
+                    createdAt = stored.postgateCreatedAt ?: now,
                     post = uri,
                     detachedEmbeddingUris = stored.detached.ifEmpty { null },
                     embeddingRules =
