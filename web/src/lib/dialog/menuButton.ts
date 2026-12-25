@@ -29,12 +29,18 @@ export function menuButton(button: HTMLButtonElement, options: MenuButtonOptions
 		if ((event as ToggleEvent).newState === 'open') requestAnimationFrame(place);
 	}
 
+	const resizeObserver = new ResizeObserver(() => {
+		if (attached?.matches(':popover-open')) place();
+	});
+
 	function attach(menu: HTMLElement | null): void {
 		if (attached === menu) return;
 		attached?.removeEventListener('beforetoggle', onBeforeToggle);
+		resizeObserver.disconnect();
 		attached = menu;
 		button.popoverTargetElement = menu;
 		menu?.addEventListener('beforetoggle', onBeforeToggle);
+		if (menu) resizeObserver.observe(menu);
 	}
 
 	attach(options.menu);
