@@ -248,6 +248,8 @@
 		position: fixed;
 		inset: auto;
 		width: min(20rem, calc(100vw - 16px));
+		max-height: calc(100dvh - 16px);
+		overflow-y: auto;
 		margin: 0;
 		padding: 0.5rem;
 	}
