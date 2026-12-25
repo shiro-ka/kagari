@@ -77,7 +77,7 @@
 					class="btn btn-ghost btn-xs btn-square"
 					type="button"
 					aria-label={m.kagariDmMessageMenu()}
-					use:menuButton={{ menu: menuElement, above: true, alignEnd: item.isFromMe }}
+					use:menuButton={{ menu: menuElement, placement: 'above', alignEnd: item.isFromMe }}
 				>
 					<FaIcon name="More" size={12} />
 				</button>

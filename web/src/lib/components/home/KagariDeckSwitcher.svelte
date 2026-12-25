@@ -2,6 +2,7 @@
 	import { createKagariDecksPresenter } from '@flare/web-presenters/kagariDecks.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
+	import { menuButton } from '$lib/dialog/menuButton';
 	import { m } from '$lib/paraglide/messages.js';
 	import { KAGARI_DECK_SWITCH_EVENT } from '$lib/shortcuts/kagariShortcuts';
 
@@ -24,7 +25,6 @@
 	const presenter = createKagariDecksPresenter();
 
 	let menuElement = $state<HTMLElement | null>(null);
-	let anchorElement = $state<HTMLElement | null>(null);
 	let adding = $state(false);
 	let newName = $state('');
 	let renamingId = $state<string | null>(null);
@@ -48,32 +48,6 @@
 
 	function deckName(name: string, index: number): string {
 		return name || m.kagariDeckDefaultName({ number: index + 1 });
-	}
-
-	function placeMenu(): void {
-		if (!menuElement || !anchorElement) return;
-		const anchor = anchorElement.getBoundingClientRect();
-		const menu = menuElement.getBoundingClientRect();
-		const left = placement === 'right' ? anchor.right + 8 : anchor.left;
-		const top =
-			placement === 'right'
-				? anchor.top
-				: placement === 'above'
-					? anchor.top - menu.height - 8
-					: anchor.bottom + 4;
-		menuElement.style.left = `${Math.max(8, Math.min(left, window.innerWidth - menu.width - 8))}px`;
-		menuElement.style.top = `${Math.max(8, Math.min(top, window.innerHeight - menu.height - 8))}px`;
-	}
-
-	function toggleMenu(event: MouseEvent): void {
-		if (!menuElement) return;
-		if (menuElement.matches(':popover-open')) {
-			menuElement.hidePopover();
-			return;
-		}
-		anchorElement = event.currentTarget as HTMLElement;
-		menuElement.showPopover();
-		requestAnimationFrame(placeMenu);
 	}
 
 	function resetEditing(): void {
@@ -124,7 +98,7 @@
 			aria-label={m.kagariDeckMenuLabel()}
 			data-tip={placement === 'right' ? activeDeckName : undefined}
 			title={placement === 'right' ? undefined : activeDeckName}
-			onclick={toggleMenu}
+			use:menuButton={{ menu: menuElement, placement }}
 		>
 			{#if dock}
 				<span class="nav-icon-indicator indicator">
