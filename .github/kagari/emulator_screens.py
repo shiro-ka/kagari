@@ -633,7 +633,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (deck_names,):
         try:
             step()
         except Exception as error:
