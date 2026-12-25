@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.presenter
 
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -22,7 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
@@ -34,7 +37,7 @@ import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
-import dev.dimension.flare.ui.component.status.LocalReversedTimelineState
+import dev.dimension.flare.ui.component.status.LazyStatusVerticalStaggeredGrid
 import dev.dimension.flare.ui.component.status.growDownwardInReversedTimeline
 import dev.dimension.flare.ui.model.TimelineReadingPosition
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -377,27 +380,25 @@ class TimelineNewPostsScrollTest {
                 }
                 rememberTimelineWithLazyListState(base, nativeScroll, leadingItemCount = if (headerHeight > 0) 1 else 0)
                 SideEffect { scroll = nativeScroll }
-                CompositionLocalProvider(LocalReversedTimelineState provides nativeScroll.takeIf { reverseLayout }) {
-                    LazyVerticalStaggeredGrid(
-                        StaggeredGridCells.Fixed(1),
-                        Modifier.size(300.dp, 250.dp),
-                        state = nativeScroll,
-                        contentPadding = padding,
-                        reverseLayout = reverseLayout,
-                    ) {
-                        if (headerHeight > 0) {
-                            item(key = "header") { Box(Modifier.fillMaxWidth().height(headerHeight.dp)) }
-                        }
-                        paging.onSuccess {
-                            items(itemCount, key = itemKey { it.stableItemKey }) { index ->
-                                var height by remember { mutableStateOf(if (itemsGrow) 60.dp else 100.dp) }
-                                LaunchedEffect(Unit) {
-                                    withFrameNanos { }
-                                    withFrameNanos { }
-                                    height = 100.dp
-                                }
-                                Box(Modifier.growDownwardInReversedTimeline(index).fillMaxWidth().height(height))
+                LazyStatusVerticalStaggeredGrid(
+                    modifier = Modifier.size(300.dp, 250.dp).testTag("timeline"),
+                    columns = StaggeredGridCells.Fixed(1),
+                    state = nativeScroll,
+                    contentPadding = padding,
+                    reverseLayout = reverseLayout,
+                ) {
+                    if (headerHeight > 0) {
+                        item(key = "header") { Box(Modifier.fillMaxWidth().height(headerHeight.dp)) }
+                    }
+                    paging.onSuccess {
+                        items(itemCount, key = itemKey { it.stableItemKey }) { index ->
+                            var height by remember { mutableStateOf(if (itemsGrow) 60.dp else 100.dp) }
+                            LaunchedEffect(Unit) {
+                                withFrameNanos { }
+                                withFrameNanos { }
+                                height = 100.dp
                             }
+                            Box(Modifier.growDownwardInReversedTimeline(index).fillMaxWidth().height(height))
                         }
                     }
                 }
@@ -411,14 +412,53 @@ class TimelineNewPostsScrollTest {
                 ?.y
         composeRule.waitUntil { reading.restorePosition == null }
         composeRule.waitForIdle()
-        composeRule.runOnIdle { expectedOffset = checkNotNull(offset()) }
+        composeRule.runOnIdle {
+            expectedOffset = checkNotNull(offset()) { "bookmark ${reading.currentPosition}" }
+            if (start.index == 0 && headerHeight == 0) assertEquals(0, expectedOffset)
+        }
         repeat(2) { count ->
+            composeRule.onNodeWithTag("timeline").performClick()
             composeRule.runOnIdle { visible = false }
             composeRule.runOnIdle { pages.value = page(0..49) }
             composeRule.runOnIdle { visible = true }
             composeRule.waitForIdle()
             composeRule.runOnIdle { assertEquals(expectedOffset, offset(), "return ${count + 1}, bookmark ${reading.currentPosition}") }
         }
+    }
+
+    @Test
+    fun returningAndExpandingAPostInAReversedTabStillGrowsItDownward() {
+        val scroll = LazyStaggeredGridState()
+        composeRule.setContent {
+            LazyStatusVerticalStaggeredGrid(
+                modifier = Modifier.size(300.dp, 400.dp),
+                columns = StaggeredGridCells.Fixed(1),
+                state = scroll,
+                reverseLayout = true,
+            ) {
+                items(20, key = { it }) { index ->
+                    var expanded by remember { mutableStateOf(false) }
+                    Box(
+                        Modifier
+                            .testTag("post-$index")
+                            .growDownwardInReversedTimeline(index)
+                            .fillMaxWidth()
+                            .height(if (expanded) 180.dp else 100.dp)
+                            .clickable { expanded = true },
+                    )
+                }
+            }
+        }
+
+        fun top() =
+            composeRule
+                .onNodeWithTag("post-1")
+                .fetchSemanticsNode()
+                .positionInRoot.y
+        val before = top()
+        composeRule.onNodeWithTag("post-1").performClick()
+        composeRule.waitForIdle()
+        assertEquals(before, top())
     }
 
     @Test
