@@ -7,10 +7,13 @@ import dev.dimension.flare.data.datasource.microblog.ComposeData
 
 internal class KagariDraftBaseline {
     var pending by mutableStateOf(false)
-    private var key: Any? = null
+    var key by mutableStateOf<Any?>(null)
+        private set
+    var changed by mutableStateOf(true)
 
     fun take(value: Any) {
         key = value
+        changed = false
         pending = false
     }
 

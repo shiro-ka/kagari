@@ -149,7 +149,9 @@ import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import moe.tlaster.precompose.molecule.producePresenter
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -248,8 +250,8 @@ internal fun ComposeScreen(
                 focusRequester.requestFocus()
             }
         }
-    BackHandler(state.hasTextContent) {
-        if (state.kagariConfirmClose()) showCloseConfirmDialog = true else onBack()
+    BackHandler(state.kagariNeedsConfirm) {
+        showCloseConfirmDialog = true
     }
     Column(
         modifier =
@@ -1605,6 +1607,13 @@ private fun composePresenter(
             kagariDraftBaseline.take(kagariCurrentDraftKey())
         }
     }
+    LaunchedEffect(kagariDraftBaseline.key) {
+        if (kagariDraftBaseline.key != null) {
+            snapshotFlow { kagariCurrentDraftKey() }
+                .flowOn(Dispatchers.Default)
+                .collect { kagariDraftBaseline.changed = !kagariDraftBaseline.matches(it) }
+        }
+    }
     val currentState by rememberUpdatedState(state)
     object {
         val remainingLength =
@@ -1673,6 +1682,8 @@ private fun composePresenter(
                 if (dispatched) onDispatched()
             }
         }
+
+        val kagariNeedsConfirm = hasTextContent && kagariDraftBaseline.changed
 
         fun kagariConfirmClose() = hasTextContent && !kagariDraftBaseline.matches(kagariCurrentDraftKey())
 
