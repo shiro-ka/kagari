@@ -41,6 +41,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{detail?.name || m.kagariStarterPackTitle()} | kagari</title>
+</svelte:head>
+
 <div class="starter-pack-page bg-base-200">
 	<AppTopBar title={detail?.name || m.kagariStarterPackTitle()}>
 		{#snippet start()}
@@ -52,7 +56,10 @@
 		<div class="starter-pack-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if pack.detail.type === 'Error' || !detail}
 		<div class="starter-pack-state">
-			<div class="alert alert-error"><span>{m.kagariStarterPackFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariStarterPackFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => pack.refresh()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="starter-pack-header bg-base-100">

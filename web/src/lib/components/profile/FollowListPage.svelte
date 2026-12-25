@@ -29,6 +29,10 @@
 	);
 </script>
 
+<svelte:head>
+	<title>{fans ? m.profileStatFollowers() : m.profileStatFollowing()} | kagari</title>
+</svelte:head>
+
 <div class="follow-list-page bg-base-200">
 	<AppTopBar title={fans ? m.profileStatFollowers() : m.profileStatFollowing()}>
 		{#snippet start()}
@@ -45,6 +49,7 @@
 			<div class="follow-list-state">
 				<div class="alert alert-error">
 					<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>
 		{:else if listState.type === 'Empty'}

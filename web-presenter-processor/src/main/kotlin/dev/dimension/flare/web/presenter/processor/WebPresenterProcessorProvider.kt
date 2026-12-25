@@ -1352,9 +1352,10 @@ private object PagingStateCodec : StateCodec {
         builder.appendLine("                        }")
         builder.appendLine("                    }")
         builder.appendLine("                    ${property.pagingRetryPath().kotlinString()} -> {")
-        builder.appendLine("                        val pagingState = state.${property.name}")
-        builder.appendLine("                        if (pagingState is dev.dimension.flare.common.PagingState.Success<*>) {")
-        builder.appendLine("                            pagingState.retry()")
+        builder.appendLine("                        when (val pagingState = state.${property.name}) {")
+        builder.appendLine("                            is dev.dimension.flare.common.PagingState.Success<*> -> pagingState.retry()")
+        builder.appendLine("                            is dev.dimension.flare.common.PagingState.Error<*> -> pagingState.onRetry()")
+        builder.appendLine("                            else -> Unit")
         builder.appendLine("                        }")
         builder.appendLine("                    }")
     }

@@ -59,7 +59,10 @@
 				<div class="send-chat-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if rooms.type === 'Error'}
 				<div class="send-chat-state">
-					<div class="alert alert-error"><span>{rooms.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<span>{rooms.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<button class="btn btn-sm" type="button" onclick={() => rooms.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if rooms.type === 'Empty'}
 				<div class="send-chat-state"><span>{m.kagariDmEmpty()}</span></div>
@@ -74,6 +77,7 @@
 									class:send-chat-selected={selected !== null &&
 										formatMicroBlogKey(selected.key) === formatMicroBlogKey(room.key)}
 									type="button"
+									aria-pressed={selected !== null && formatMicroBlogKey(selected.key) === formatMicroBlogKey(room.key)}
 									onclick={() => (selected = room)}
 								>
 									<span class="send-chat-avatars">
@@ -101,6 +105,7 @@
 				class="input w-full"
 				type="text"
 				placeholder={m.kagariSendViaChatHint()}
+				aria-label={m.kagariSendViaChatHint()}
 				bind:value={text}
 				onkeydown={(event) => {
 					if (event.key === 'Enter' && !event.isComposing) send();

@@ -77,7 +77,10 @@
 		<div class="profile-list-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if items.type === 'Error'}
 		<div class="profile-list-state">
-			<div class="alert alert-error"><span>{items.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+			<div class="alert alert-error">
+				<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else if items.type === 'Empty'}
 		<div class="profile-list-state"><span>{emptyText}</span></div>

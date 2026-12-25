@@ -870,6 +870,7 @@ class WebPresenterRendererTest {
         kotlin.assertContains("pagingState[index]")
         kotlin.assertContains(""""__webPagingRetry:items" -> {""")
         kotlin.assertContains("pagingState.retry()")
+        kotlin.assertContains("pagingState.onRetry()")
 
         manifest.assertContains(
             """"items", "kind": "pagingState", "item": { "kind": "ref", "tsType": "Sample"""",

@@ -54,7 +54,10 @@
 		<div class="mod-list-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if modList.detail.type === 'Error' || !detail}
 		<div class="mod-list-state">
-			<div class="alert alert-error"><span>{m.kagariModListFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariModListFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => modList.refresh()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="mod-list-header bg-base-100">
@@ -126,7 +129,7 @@
 			<button class="btn btn-error" type="button" onclick={() => setBlocked(true)}>{m.kagariModListBlock()}</button>
 		</div>
 	</div>
-	<form method="dialog" class="modal-backdrop"><button>close</button></form>
+	<form method="dialog" class="modal-backdrop"><button type="submit">{m.actionCancel()}</button></form>
 </dialog>
 
 <style>

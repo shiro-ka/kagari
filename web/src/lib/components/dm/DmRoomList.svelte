@@ -39,6 +39,7 @@
 		<div class="dm-list-state">
 			<div class="alert alert-error">
 				<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 			</div>
 		</div>
 	{:else if items.type === 'Empty'}

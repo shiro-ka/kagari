@@ -270,6 +270,8 @@
 				<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
 				{#if listState.relogin}
 					<a class="btn btn-sm btn-primary" href={reloginHref(listState.relogin)}>{m.kagariRelogin()}</a>
+				{:else}
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 				{/if}
 			</div>
 		</div>

@@ -36,6 +36,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariFeedsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="feeds-page bg-base-200">
 	<AppTopBar title={m.kagariFeedsTitle()}>
 		{#snippet start()}
@@ -50,7 +54,10 @@
 				<div class="feeds-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if myFeeds.type === 'Error'}
 				<div class="feeds-state">
-					<div class="alert alert-error"><span>{myFeeds.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<span>{myFeeds.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<button class="btn btn-sm" type="button" onclick={() => myFeeds.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if myFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsMineEmpty()}</span></div>
@@ -85,7 +92,10 @@
 				<div class="feeds-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if popularFeeds.type === 'Error'}
 				<div class="feeds-state">
-					<div class="alert alert-error"><span>{popularFeeds.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<span>{popularFeeds.message ?? m.timelineUnableToLoadTimeline()}</span>
+						<button class="btn btn-sm" type="button" onclick={() => popularFeeds.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if popularFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsDiscoverEmpty()}</span></div>

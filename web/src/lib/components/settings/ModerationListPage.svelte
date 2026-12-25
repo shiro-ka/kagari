@@ -73,6 +73,7 @@
 			<div class="moderation-list-state">
 				<div class="alert alert-error">
 					<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>
 		{:else if listState.type === 'Empty'}
