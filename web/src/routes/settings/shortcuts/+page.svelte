@@ -37,7 +37,10 @@
 			return;
 		}
 		if (event.key === 'Backspace' || event.key === 'Delete') {
-			if (index >= 0) keys.splice(index, 1);
+			if (index >= 0) {
+				if (command.numbered) keys[index] = '';
+				else keys.splice(index, 1);
+			}
 			shortcutSettings.setKeys(id, keys, command.keys);
 			recording = null;
 			return;
@@ -50,8 +53,15 @@
 			recording = null;
 			return;
 		}
+		if (keys.includes(combo)) {
+			if (keys[index] !== combo) {
+				conflict = m.kagariShortcutConflict({ key: comboParts(combo).join(' + '), name: command.label() });
+			}
+			recording = null;
+			return;
+		}
 		if (index >= 0) keys[index] = combo;
-		else if (!keys.includes(combo)) keys.push(combo);
+		else keys.push(combo);
 		shortcutSettings.setKeys(id, keys, command.keys);
 		recording = null;
 	}
@@ -81,7 +91,7 @@
 				<div class="list-row shortcut-row">
 					<span class="shortcut-label">{command.label()}</span>
 					<span class="shortcut-keys">
-						{#each keys as key, index (key)}
+						{#each keys as key, index (index)}
 							{@const active = recording?.id === command.id && recording.index === index}
 							<button
 								class="shortcut-chip"
@@ -93,7 +103,7 @@
 								{#if active}
 									{m.kagariShortcutPressKey()}
 								{:else}
-									{#each comboParts(key) as part, partIndex (partIndex)}
+									{#each comboParts(key || '—') as part, partIndex (partIndex)}
 										<kbd class="kbd kbd-sm">{part}</kbd>
 									{/each}
 								{/if}
