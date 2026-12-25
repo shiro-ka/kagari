@@ -64,5 +64,5 @@ export function shortcutKeyLabels(keys: readonly string[]): string[] {
 			return [[...comboParts(prefix + '1').slice(0, -1), '1–9'].join(' + ')];
 		}
 	}
-	return keys.map((key) => comboParts(key).join(' + '));
+	return [...new Set(keys.filter(Boolean).map((key) => comboParts(key).join(' + ')))];
 }

@@ -27,7 +27,7 @@
 		<dl class="shortcut-list">
 			{#each rows as row (row.label)}
 				<dt>
-					{#each row.keys as key (key)}
+					{#each row.keys as key, index (index)}
 						<kbd class="kbd kbd-sm">{key}</kbd>
 					{/each}
 				</dt>

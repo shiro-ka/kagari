@@ -136,6 +136,7 @@ export type KagariShortcutCommand = {
 	id: string;
 	label: () => string;
 	keys: readonly string[];
+	numbered?: boolean;
 	run: (index: number, handlers: KagariShortcutHandlers) => boolean;
 };
 
@@ -156,7 +157,7 @@ export const kagariShortcutCommands: readonly KagariShortcutCommand[] = [
 	{ id: 'post.prev', label: () => m.kagariShortcutPrevPost(), keys: ['k', 'ArrowUp'], run: () => moveRow(-1) },
 	{ id: 'column.next', label: () => m.kagariShortcutNextColumn(), keys: ['ArrowRight'], run: () => moveColumn(1) },
 	{ id: 'column.prev', label: () => m.kagariShortcutPrevColumn(), keys: ['ArrowLeft'], run: () => moveColumn(-1) },
-	{ id: 'column.jump', label: () => m.kagariShortcutJumpColumn(), keys: NUMBERS, run: (index) => focusColumn(index) },
+	{ id: 'column.jump', label: () => m.kagariShortcutJumpColumn(), keys: NUMBERS, numbered: true, run: (index) => focusColumn(index) },
 	{ id: 'post.open', label: () => m.kagariShortcutOpen(), keys: ['o'], run: () => openPost() },
 	{ id: 'post.like', label: () => m.kagariShortcutLike(), keys: ['l'], run: () => postAction(ACTIONS.l) },
 	{ id: 'post.repost', label: () => m.kagariShortcutRepost(), keys: ['r'], run: () => postAction(ACTIONS.r) },
@@ -170,6 +171,7 @@ export const kagariShortcutCommands: readonly KagariShortcutCommand[] = [
 		id: 'deck.switch',
 		label: () => m.kagariShortcutSwitchDeck(),
 		keys: NUMBERS.map((key) => `shift+${key}`),
+		numbered: true,
 		run: (index) => switchDeck(index),
 	},
 	{ id: 'help', label: () => m.kagariShortcutHelp(), keys: ['?'], run: (_, handlers) => call(handlers.help) },
