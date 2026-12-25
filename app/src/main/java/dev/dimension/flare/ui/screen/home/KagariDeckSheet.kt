@@ -170,11 +170,12 @@ internal fun KagariDeckList(
             }
         }
         if (editing == DeckEditing.Adding) {
+            val defaultName = stringResource(R.string.kagari_deck_default_name, decks.size + 1)
             DeckNameField(
-                initial = stringResource(R.string.kagari_deck_default_name, decks.size + 1),
+                initial = defaultName,
                 onCancel = { editing = DeckEditing.None },
                 onSave = {
-                    onAdd(it)
+                    onAdd(if (it == defaultName) "" else it)
                     editing = DeckEditing.None
                 },
             )
