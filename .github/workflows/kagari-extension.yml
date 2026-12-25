@@ -37,10 +37,23 @@ jobs:
           cache-read-only: false
 
       - name: Bluesky tests
-        run: ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*' --tests '*KagariPostEditTest*' --tests '*KagariPendingRecordsTest*' --tests '*KagariBlueskyJudgeTest*' --tests '*BlueskyRenderTest*' --tests '*BlueskyUiMappingTest*' --tests '*BlueskyReloginMethodTest*'
+        run: set -o pipefail; ./gradlew :social:bluesky:jvmTest --tests '*StoredOAuthToken*' --tests '*BlueskyCredential*' --tests '*BlueskyAuth*' --tests '*BlueskySessionRefresh*' --tests '*OAuthPdsResolver*' --tests '*BlueskyProxyRouting*' --tests '*BlueskyServiceTest*' --tests '*BlueskyPostEmbedTest*' --stacktrace --tests '*BlueskyThreadReplyTest*' --tests '*KagariPostEditTest*' --tests '*KagariPendingRecordsTest*' --tests '*KagariBlueskyJudgeTest*' --tests '*BlueskyRenderTest*' --tests '*BlueskyUiMappingTest*' --tests '*BlueskyReloginMethodTest*' 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
 
       - name: Build
-        run: ./gradlew :web-shared:wasmJsBrowserProductionLibraryDistribution --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :web-shared:wasmJsBrowserProductionLibraryDistribution --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kagari-test-results
+          path: |
+            */build/test-results/**/*.xml
+            social/*/build/test-results/**/*.xml
+            ${{ runner.temp }}/gradle-build.log
+          retention-days: 3
 
       - name: Patch import object
         run: node web/scripts/patch-kotlin-wasm-import-object.mjs

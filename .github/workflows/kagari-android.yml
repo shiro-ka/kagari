@@ -53,7 +53,8 @@ jobs:
       - name: Build debug APK
         if: env.RELEASE_BUILD != 'true'
         run: |
-          ./gradlew :app:assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
           mkdir -p "$RUNNER_TEMP/out"
           cp "$(ls app/build/outputs/apk/debug/*.apk | head -n 1)" "$RUNNER_TEMP/out/debug.apk"
 
@@ -72,6 +73,7 @@ jobs:
           path: |
             */build/test-results/**/*.xml
             social/*/build/test-results/**/*.xml
+            ${{ runner.temp }}/gradle-build.log
           retention-days: 3
 
       - name: Write signing config
