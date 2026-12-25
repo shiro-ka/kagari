@@ -54,7 +54,7 @@ def profile_tabs():
     time.sleep(8)
     record("profile")
     for label, name in (
-        ("ビデオ", "profile-videos"),
+        ("動画", "profile-videos"),
         ("フィード", "profile-feeds"),
         ("スターターパック", "profile-starter-packs"),
         ("リスト", "profile-lists"),
@@ -66,6 +66,7 @@ def profile_tabs():
             time.sleep(1)
             node = e.find(label, last=True, timeout=4, exact=True)
         if node is None:
+            write_note(name, f"{label} が見つからない")
             continue
         x, y = e.center(node)
         e.adb("shell", "input", "tap", str(x), str(y))
@@ -337,6 +338,40 @@ def deck_bar_styles():
         record(name)
 
 
+def newest_at_bottom():
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    if not e.tap("タイムライン", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    for _ in range(4):
+        if e.find("新しい投稿を下に並べる", timeout=2, exact=True) is not None:
+            break
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "1000", "300")
+        time.sleep(1)
+    if not e.tap("新しい投稿を下に並べる", timeout=3, exact=True):
+        write_note("newest-at-bottom", "設定が見つからない")
+        return
+    time.sleep(2)
+    record("newest-at-bottom-settings")
+    reset_home()
+    e.tap("フォロー中", timeout=10, exact=True)
+    time.sleep(6)
+    for _ in range(6):
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
+        time.sleep(1)
+    time.sleep(3)
+    record("newest-at-bottom-before")
+    for count in (1, 2):
+        e.adb("shell", "input", "tap", "700", "1500")
+        time.sleep(5)
+        record(f"newest-at-bottom-post-{count}")
+        back()
+        time.sleep(4)
+        record(f"newest-at-bottom-after-{count}")
+
+
 def screen_has(label):
     return e.find(label, timeout=3, exact=True) is not None
 
@@ -485,7 +520,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, decks, deck_positions, deck_bar_styles):
+    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_bar_styles):
         try:
             step()
         except Exception as error:
