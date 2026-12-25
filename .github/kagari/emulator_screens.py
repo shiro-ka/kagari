@@ -253,6 +253,66 @@ def decks():
         record("home-long-press")
 
 
+def deck_labels():
+    root = e.dump()
+    if root is None:
+        return []
+    return [n.get("text") for n in root.iter("node") if (n.get("text") or "").startswith("デッキ ")]
+
+
+def add_deck():
+    if not e.tap("今の列を新しいデッキとして保存", timeout=5):
+        return False
+    time.sleep(2)
+    if not e.tap("保存", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    return True
+
+
+def tap_in_row(label, button):
+    row = e.find(label, timeout=5, exact=True)
+    root = e.dump()
+    if row is None or root is None:
+        return False
+    _, y = e.center(row)
+    buttons = [n for n in root.iter("node") if button in (n.get("content-desc"), n.get("text"))]
+    if not buttons:
+        return False
+    x, y = e.center(min(buttons, key=lambda n: abs(e.center(n)[1] - y)))
+    e.adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(2)
+    return True
+
+
+def deck_names():
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    while len(deck_labels()) < 2:
+        if not add_deck():
+            return
+    back()
+    time.sleep(3)
+    if not e.tap("デッキ", last=True, timeout=10, exact=True):
+        return
+    time.sleep(3)
+    if not add_deck():
+        return
+    record("deck-names-three")
+    write_note("deck-names", f"three: {deck_labels()}")
+    if not tap_in_row("デッキ 2", "削除") or not e.tap("削除する?", timeout=5, exact=True):
+        write_note("deck-names", "could not delete")
+        return
+    time.sleep(3)
+    record("deck-names-deleted")
+    write_note("deck-names", f"deleted: {deck_labels()}")
+    if not add_deck():
+        return
+    record("deck-names-added-again")
+    write_note("deck-names", f"added again: {deck_labels()}")
+
+
 def scroll_down(times=3):
     for _ in range(times):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
@@ -573,7 +633,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_bar_styles):
+    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
         try:
             step()
         except Exception as error:
