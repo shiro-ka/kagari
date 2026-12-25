@@ -40,7 +40,9 @@
 	<div class="link-defaults-content">
 		{#if targets.type === 'Loading'}
 			<div class="link-defaults-state"><span class="loading loading-spinner loading-md"></span></div>
-		{:else if targets.type === 'Error' || targets.data.length === 0}
+		{:else if targets.type === 'Error'}
+			<p class="link-defaults-empty">{m.kagariLoadFailed()}</p>
+		{:else if targets.data.length === 0}
 			<p class="link-defaults-empty">{m.kagariLinkOpenDefaultsEmpty()}</p>
 		{:else}
 			<div class="list rounded-box border border-kagari-line bg-base-100">

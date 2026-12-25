@@ -65,7 +65,7 @@
 		if (!failure) return;
 		onNotice(failureMessage(String(failure)));
 		presenter.clearFailure();
-		if (String(failure) === 'Expired') onClose();
+		if (['Expired', 'Unconfirmed', 'RevertFailed'].includes(String(failure))) onClose();
 	});
 
 	function save(): void {

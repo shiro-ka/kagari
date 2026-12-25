@@ -112,11 +112,18 @@ internal fun KagariPostEditSheet(
                 ),
             onDismissRequest = {
                 state.clearFailure()
-                if (failure == KagariPostEditFailure.Expired) onBack()
+                if (failure in KAGARI_POST_EDIT_ENDED) onBack()
             },
         )
     }
 }
+
+private val KAGARI_POST_EDIT_ENDED =
+    setOf(
+        KagariPostEditFailure.Expired,
+        KagariPostEditFailure.Unconfirmed,
+        KagariPostEditFailure.RevertFailed,
+    )
 
 @Composable
 private fun KagariPostEditor(
