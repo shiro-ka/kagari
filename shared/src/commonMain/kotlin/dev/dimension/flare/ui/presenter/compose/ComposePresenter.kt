@@ -468,11 +468,14 @@ public class ComposePresenter(
         var webDraftSavePhase by remember {
             mutableStateOf(ComposeDraftSavePhase.Idle)
         }
+        var webLoadedDraftFailed by remember { mutableStateOf(false) }
         val webLoadedDraftJson by produceState<String?>(null, loadedDraftState) {
             value =
                 if (isWebPlatform) {
                     (loadedDraftState as? UiState.Success)?.data?.let { draft ->
-                        runCatching { encodeWebLoadedDraft(draft) }.getOrNull()
+                        runCatching { encodeWebLoadedDraft(draft) }
+                            .onFailure { webLoadedDraftFailed = true }
+                            .getOrNull()
                     }
                 } else {
                     null
@@ -948,6 +951,7 @@ public class ComposePresenter(
 
             override val kagariDraftSavePhase = webDraftSavePhase
             override val kagariLoadedDraftJson = webLoadedDraftJson
+            override val kagariLoadedDraftFailed = webLoadedDraftFailed || loadedDraftState is UiState.Error
 
             override fun kagariSaveDraftDirect(
                 content: String,
@@ -1118,6 +1122,7 @@ public class ComposePresenter(
             }
 
             override fun consumeLoadedDraft() {
+                webLoadedDraftFailed = false
                 loadedDraftStateFlow.value?.takeSuccess()?.let {
                     it.data.visibility?.let(selection::setVisibility) ?: selection.clear()
                 }
@@ -1675,6 +1680,8 @@ public abstract class ComposeState(
     public abstract val kagariDraftSavePhase: ComposeDraftSavePhase
 
     public abstract val kagariLoadedDraftJson: String?
+
+    public abstract val kagariLoadedDraftFailed: Boolean
 
     public abstract fun kagariSaveDraftDirect(
         content: String,

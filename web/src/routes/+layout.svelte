@@ -342,7 +342,14 @@
 	<DeepLinkProvider>
 		<ThemeController />
 		{#if accountsPresenter.accounts.type === 'Loading'}
-			<main class="signed-out-shell bg-base-100"></main>
+			<main class="signed-out-shell accounts-pending bg-base-100">
+				<span class="loading loading-spinner accounts-pending-spinner"></span>
+			</main>
+		{:else if accountsPresenter.accounts.type === 'Error'}
+			<main class="signed-out-shell accounts-pending bg-base-100 text-base-content">
+				<p class="text-error">{m.kagariLoadFailed()}</p>
+				<button class="btn btn-sm" type="button" onclick={() => location.reload()}>{m.actionRetry()}</button>
+			</main>
 		{:else if signedOut}
 			<main class="signed-out-shell bg-base-100 text-base-content">
 				{#if isSignedOutPath(visiblePathname)}
@@ -557,6 +564,23 @@
 
 	.signed-out-shell {
 		min-height: 100vh;
+	}
+
+	.accounts-pending {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.75rem;
+	}
+
+	.accounts-pending-spinner {
+		animation: accounts-pending-in 0s 0.4s both;
+	}
+
+	@keyframes accounts-pending-in {
+		from {
+			visibility: hidden;
+		}
 	}
 
 	.signed-out-stage {

@@ -1514,6 +1514,14 @@
 				<FaIcon name="CircleExclamation" size={16} />
 				<span>{mediaError}</span>
 			</div>
+		{:else if compose.kagariLoadedDraftFailed}
+			<div class="alert alert-error">
+				<FaIcon name="CircleExclamation" size={16} />
+				<span>{m.composeDraftLoadFailed()}</span>
+				<button class="btn btn-ghost btn-xs" type="button" onclick={() => compose.consumeLoadedDraft()}>
+					{m.close()}
+				</button>
+			</div>
 		{/if}
 
 		<div class:kagari-thread-mode={kagariThreadMode} class="compose-scroll">

@@ -2,7 +2,10 @@ package dev.dimension.flare.ui.presenter.home.bluesky
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.model.UiList
@@ -19,7 +22,8 @@ public class KagariWebFeedPresenter(
 ) : PresenterBase<KagariWebFeedState>() {
     @Composable
     override fun body(): KagariWebFeedState {
-        val feed = remember(accountType, uri) { BlueskyFeedPresenter(accountType, uri) }
+        var attempt by remember { mutableIntStateOf(0) }
+        val feed = remember(accountType, uri, attempt) { BlueskyFeedPresenter(accountType, uri) }
         val state = feed.body()
         return object : KagariWebFeedState {
             override val info: UiState<UiList.Feed> = state.info
@@ -41,6 +45,10 @@ public class KagariWebFeedPresenter(
             override fun unfavorite() {
                 state.info.takeSuccess()?.let(state::unfavorite)
             }
+
+            override fun retry() {
+                attempt++
+            }
         }
     }
 }
@@ -58,4 +66,6 @@ public interface KagariWebFeedState {
     public fun favorite()
 
     public fun unfavorite()
+
+    public fun retry()
 }

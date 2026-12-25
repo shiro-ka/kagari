@@ -73,6 +73,13 @@
 				</button>
 			</div>
 		</div>
+	{:else if feed.info.type === 'Error'}
+		<div class="feed-header bg-base-100">
+			<p class="text-error">{m.kagariLoadFailed()}</p>
+			<div class="feed-header-actions">
+				<button class="btn btn-sm" type="button" onclick={() => feed.retry()}>{m.actionRetry()}</button>
+			</div>
+		</div>
 	{/if}
 
 	<TimelineList listState={feed.timeline} />

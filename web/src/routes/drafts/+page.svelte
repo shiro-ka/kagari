@@ -38,7 +38,9 @@
 	</AppTopBar>
 
 	<div class="drafts-content">
-		{#if draftBox.items.length === 0}
+		{#if draftBox.items.length === 0 && !draftBox.loaded}
+			<div class="drafts-empty"><span class="loading loading-spinner"></span></div>
+		{:else if draftBox.items.length === 0}
 			<p class="drafts-empty">{m.draftBoxEmpty()}</p>
 		{:else}
 			<ul class="drafts-list">

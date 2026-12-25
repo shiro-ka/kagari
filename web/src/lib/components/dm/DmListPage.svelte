@@ -20,6 +20,7 @@
 		() => createKagariDmRequestsPresenterController(parseAccountType(routeAccountKey))
 	);
 	const requestCount = $derived(requests.rooms.type === 'Success' ? requests.rooms.itemCount : 0);
+	const requestsFailed = $derived(requests.rooms.type === 'Error');
 </script>
 
 <div class="dm-list-page bg-base-200">
@@ -30,13 +31,17 @@
 	</AppTopBar>
 
 	<div class="dm-list-content">
-		{#if requestCount > 0}
+		{#if requestCount > 0 || requestsFailed}
 			<a
 				class="dm-list-requests rounded-box border border-kagari-line bg-base-100"
 				href={appHref(`/${encodeURIComponent(routeAccountKey)}/dm/requests`)}
 			>
 				<span class="dm-list-requests-label">{m.kagariDmRequests()}</span>
-				<span>{requestCount} ›</span>
+				{#if requestsFailed}
+					<span class="text-error">{m.kagariLoadFailed()} ›</span>
+				{:else}
+					<span>{requestCount} ›</span>
+				{/if}
 			</a>
 		{/if}
 		<DmRoomList items={rooms.items} {routeAccountKey} emptyText={m.kagariDmEmpty()} />
