@@ -85,6 +85,7 @@
     <string name="kagari_moderation_blocked_empty">You have not blocked any accounts</string>
     <string name="kagari_moderation_release">Undo</string>
     <string name="kagari_moderation_released">Undone</string>
+    <string name="kagari_moderation_release_failed">Couldn\'t undo it. Try again.</string>
     <string name="kagari_moderation_title">Moderation</string>
     <string name="kagari_moderation_section_mute">Mutes and blocks</string>
     <string name="kagari_moderation_section_filters">Content filters</string>

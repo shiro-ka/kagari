@@ -1112,6 +1112,7 @@
   "kagariModerationBlockedEmpty": "ブロックしたアカウントはありません",
   "kagariModerationRelease": "解除",
   "kagariModerationReleased": "解除しました",
+  "kagariModerationReleaseFailed": "解除できませんでした。もう一度お試しください",
   "kagariModerationTitle": "モデレーション",
   "kagariModerationSectionMute": "ミュートとブロック",
   "kagariModerationSectionFilters": "コンテンツのフィルター",

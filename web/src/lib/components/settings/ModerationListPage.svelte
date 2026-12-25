@@ -27,6 +27,8 @@
 
 	let pending = $state<TimelineUiProfile | null>(null);
 	let released = $state<string[]>([]);
+	let releasing = $state<string[]>([]);
+	let releaseFailed = $state(false);
 
 	function keyText(user: TimelineUiProfile): string {
 		return formatMicroBlogKey(user.key);
@@ -38,8 +40,14 @@
 		const presenter = blocked
 			? createUnblockUserPresenter(accountType, user.key)
 			: createUnmuteUserPresenter(accountType, user.key);
-		presenter.confirm();
-		released = [...released, keyText(user)];
+		const key = keyText(user);
+		releasing = [...releasing, key];
+		releaseFailed = false;
+		presenter.kagariConfirm((ok) => {
+			releasing = releasing.filter((item) => item !== key);
+			if (ok) released = [...released, key];
+			else releaseFailed = true;
+		});
 		pending = null;
 	}
 </script>
@@ -71,6 +79,11 @@
 				<span>{blocked ? m.kagariModerationBlockedEmpty() : m.kagariModerationMutedEmpty()}</span>
 			</div>
 		{:else}
+			{#if releaseFailed}
+				<div class="alert alert-error mb-3">
+					<span>{m.kagariModerationReleaseFailed()}</span>
+				</div>
+			{/if}
 			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const user = listState.peek(index) as unknown as TimelineUiProfile | undefined}
@@ -82,7 +95,12 @@
 							{#if released.includes(keyText(user))}
 								<span class="moderation-list-released">{m.kagariModerationReleased()}</span>
 							{:else}
-								<button class="btn btn-outline btn-sm" type="button" onclick={() => (pending = user)}>
+								<button
+									class="btn btn-outline btn-sm"
+									type="button"
+									disabled={releasing.includes(keyText(user))}
+									onclick={() => (pending = user)}
+								>
 									{m.kagariModerationRelease()}
 								</button>
 							{/if}

@@ -1,5 +1,6 @@
 package dev.dimension.flare.ui.screen.settings
 
+import android.widget.Toast
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import dev.dimension.flare.R
@@ -64,6 +66,7 @@ internal fun KagariModerationListScreen(
     val uriHandler = LocalUriHandler.current
     var pending by remember { mutableStateOf<MicroBlogKey?>(null) }
     var released by remember { mutableStateOf(emptySet<MicroBlogKey>()) }
+    val context = LocalContext.current
     UserListScreen(
         data = state.listState,
         emptyMessage =
@@ -111,10 +114,14 @@ internal fun KagariModerationListScreen(
             accountType = accountType,
             userKey = userKey,
             kind = kind,
-            onConfirmed = {
-                released = released + userKey
-                pending = null
+            onConfirmed = { ok ->
+                if (ok) {
+                    released = released + userKey
+                } else {
+                    Toast.makeText(context, R.string.kagari_moderation_release_failed, Toast.LENGTH_SHORT).show()
+                }
             },
+            onStarted = { pending = null },
             onDismiss = { pending = null },
         )
     }
@@ -125,23 +132,24 @@ private fun KagariReleaseDialog(
     accountType: AccountType,
     userKey: MicroBlogKey,
     kind: KagariModerationListKind,
-    onConfirmed: () -> Unit,
+    onConfirmed: (Boolean) -> Unit,
+    onStarted: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val confirm: () -> Unit =
+    val confirm: ((Boolean) -> Unit) -> Unit =
         when (kind) {
             KagariModerationListKind.Muted -> {
                 val state by producePresenter("kagari_unmute_${accountType}_$userKey") {
                     remember(userKey) { UnmuteUserPresenter(accountType, userKey) }.body()
                 }
-                state::confirm
+                state::kagariConfirm
             }
 
             KagariModerationListKind.Blocked -> {
                 val state by producePresenter("kagari_unblock_${accountType}_$userKey") {
                     remember(userKey) { UnblockUserPresenter(accountType, userKey) }.body()
                 }
-                state::confirm
+                state::kagariConfirm
             }
         }
     KagariConfirmDialog(
@@ -161,8 +169,8 @@ private fun KagariReleaseDialog(
             ),
         confirmText = stringResource(id = android.R.string.ok),
         onConfirm = {
-            confirm()
-            onConfirmed()
+            confirm(onConfirmed)
+            onStarted()
         },
         onDismissRequest = onDismiss,
     )

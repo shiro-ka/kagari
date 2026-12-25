@@ -19,7 +19,9 @@ import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -150,8 +152,8 @@ public class RelationHandler(
             }
         }
 
-    public fun unblock(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun unblock(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 dataSource.unblock(userKey)
                 updateRelation(
@@ -198,8 +200,8 @@ public class RelationHandler(
             }
         }
 
-    public fun unmute(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun unmute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 updateRelation(
                     userKey = userKey,

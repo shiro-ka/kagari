@@ -1112,6 +1112,7 @@
   "kagariModerationBlockedEmpty": "You have not blocked any accounts",
   "kagariModerationRelease": "Undo",
   "kagariModerationReleased": "Undone",
+  "kagariModerationReleaseFailed": "Couldn't undo it. Try again.",
   "kagariModerationTitle": "Moderation",
   "kagariModerationSectionMute": "Mutes and blocks",
   "kagariModerationSectionFilters": "Content filters",

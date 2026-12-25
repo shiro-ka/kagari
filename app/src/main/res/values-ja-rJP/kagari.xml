@@ -84,6 +84,7 @@
     <string name="kagari_moderation_blocked_empty">ブロックしたアカウントはありません</string>
     <string name="kagari_moderation_release">解除</string>
     <string name="kagari_moderation_released">解除しました</string>
+    <string name="kagari_moderation_release_failed">解除できませんでした。もう一度お試しください</string>
     <string name="kagari_moderation_title">モデレーション</string>
     <string name="kagari_moderation_section_mute">ミュートとブロック</string>
     <string name="kagari_moderation_section_filters">コンテンツのフィルター</string>
