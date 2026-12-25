@@ -716,7 +716,7 @@
   "kagariGateSummaryFollowing": "Following",
   "kagariGateSummaryMentioned": "Mentioned",
   "kagariGateSummaryLists": "{count} lists",
-  "kagariGateSummarySeparator": ",\\u0020",
+  "kagariGateSummarySeparator": ", ",
   "kagariGateQuoteAllowed": "Quote posts allowed",
   "kagariGateQuoteDisabled": "Quote posts disabled",
   "kagariGateEditTitle": "Reply and quote settings",

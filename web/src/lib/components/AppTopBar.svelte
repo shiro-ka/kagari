@@ -20,9 +20,19 @@
 		bottom?: Snippet;
 		zIndex?: string;
 	} = $props();
+
+	let header = $state<HTMLElement | null>(null);
+	let height = $state(0);
+
+	$effect(() => {
+		const parent = header?.parentElement;
+		if (!parent) return;
+		parent.style.setProperty('--app-top-bar-height', `${height}px`);
+		return () => parent.style.removeProperty('--app-top-bar-height');
+	});
 </script>
 
-<header class={`app-top-bar-header sticky top-0 ${zIndex} min-w-0 max-w-full border-b border-kagari-line bg-base-100/95 backdrop-blur`}>
+<header class={`app-top-bar-header sticky top-0 ${zIndex} min-w-0 max-w-full border-b border-kagari-line bg-base-100/95 backdrop-blur`} bind:this={header} bind:offsetHeight={height}>
 	<div class="navbar app-top-bar min-h-14 w-full min-w-0 max-w-full gap-2 px-3 py-1">
 		<div class="navbar-start app-top-bar-start">
 			{#if start}

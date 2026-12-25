@@ -19,7 +19,7 @@
 		detailStatusKey = null,
 		loadGap = null,
 		reading = null,
-		newestAtBottom = false,
+		newestAtBottom: newestAtBottomSetting = false,
 		positionKey = null,
 	}: {
 		listState: PagingState<UiTimelineV2>;
@@ -45,6 +45,7 @@
 			: defaultTimelineAppearance.timelineDisplayMode
 	);
 	const galleryMode = $derived(displayMode === 'Gallery');
+	const newestAtBottom = $derived(newestAtBottomSetting && !galleryMode);
 	const cardStyleItems = $derived(!galleryMode && displayMode !== 'Plain');
 	const items = $derived.by<(UiTimelineV2 | null)[] | null>(() => {
 		if (listState.type !== 'Success') return null;
@@ -332,7 +333,7 @@
 <style>
 	.new-posts {
 		position: sticky;
-		top: 0.75rem;
+		top: calc(var(--app-top-bar-height, 0px) + 0.75rem);
 		z-index: 5;
 		display: flex;
 		height: 0;
@@ -342,7 +343,7 @@
 
 	.new-posts-bottom {
 		top: auto;
-		bottom: calc(0.75rem + 2rem);
+		bottom: calc(var(--app-bottom-bar-height, 0px) + 2.75rem);
 	}
 
 	.new-posts-button {

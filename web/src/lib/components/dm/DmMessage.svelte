@@ -213,6 +213,9 @@
 		display: flex;
 		gap: 0.75rem;
 		font-size: 0.75rem;
+	}
+
+	.dm-meta > :not(.dm-failed) {
 		opacity: 0.6;
 	}
 

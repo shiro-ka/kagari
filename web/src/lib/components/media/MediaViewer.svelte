@@ -631,4 +631,15 @@
 		font-size: 0.85rem;
 		font-weight: 700;
 	}
+
+	@media (max-width: 720px) {
+		.viewer-stage {
+			padding-inline: 0.5rem;
+		}
+
+		.viewer-prev,
+		.viewer-next {
+			background: hsl(0 0% 0% / 0.45);
+		}
+	}
 </style>
