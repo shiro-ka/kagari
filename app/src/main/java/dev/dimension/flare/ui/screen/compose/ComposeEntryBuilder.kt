@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.ui.presenter.compose.ComposeStatus
+import dev.dimension.flare.ui.route.KagariComposeDraftBoxRoute
 import dev.dimension.flare.ui.route.Route
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -33,7 +34,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
             fullScreen = fullScreen,
             accountType = null,
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
     }
@@ -49,7 +50,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
             accountType = null,
             draftGroupId = args.draftGroupId,
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
     }
@@ -63,7 +64,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
             status = ComposeStatus.Reply(args.statusKey),
             accountType = AccountType.Specific(accountKey = args.accountKey),
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
     }
@@ -77,7 +78,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
             status = ComposeStatus.Quote(args.statusKey),
             accountType = AccountType.Specific(accountKey = args.accountKey),
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
     }
@@ -91,7 +92,7 @@ internal fun EntryProviderScope<NavKey>.composeEntryBuilder(
             accountType = AccountType.Specific(accountKey = args.accountKey),
             status = ComposeStatus.VVOComment(args.replyTo, args.rootId),
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
     }

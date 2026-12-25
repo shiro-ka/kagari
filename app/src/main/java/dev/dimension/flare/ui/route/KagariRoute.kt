@@ -150,6 +150,9 @@ internal data class KagariComposeWithTextRoute(
 ) : Route.Compose
 
 @Serializable
+internal data object KagariComposeDraftBoxRoute : Route.Compose
+
+@Serializable
 internal data class KagariHashtagMenuSheetRoute(
     val tag: String,
 ) : Route.Status
