@@ -291,7 +291,7 @@ internal object KagariMadoClient {
                         parameters.append("limit", "100")
                         cursor?.let { parameters.append("cursor", it) }
                     }.build()
-            val response = getJson(accountKey, url) as? JsonObject ?: return records
+            val response = getJson(accountKey, url) as? JsonObject ?: error("Records of $did could not be read")
             val page =
                 (response["records"] as? JsonArray)
                     ?.mapNotNull { (it as? JsonObject)?.toRecord(collection) }

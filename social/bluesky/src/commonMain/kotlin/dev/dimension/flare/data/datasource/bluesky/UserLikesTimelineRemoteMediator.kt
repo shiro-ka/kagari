@@ -78,7 +78,7 @@ internal class UserLikesTimelineRemoteMediator(
                 collection = "app.bsky.feed.like",
                 limit = pageSize.coerceAtMost(GET_POSTS_LIMIT),
                 cursor = cursor,
-            ) ?: return PagingResult(endOfPaginationReached = true)
+            ) ?: error("Likes of ${userKey.id} could not be read")
         val uris =
             page.records.mapNotNull { record ->
                 ((record["value"] as? JsonObject)?.get("subject") as? JsonObject)
@@ -95,9 +95,8 @@ internal class UserLikesTimelineRemoteMediator(
                 val found =
                     getService()
                         .getPosts(GetPostsQueryParams(uris.map(::AtUri).toPersistentList()))
-                        .maybeResponse()
-                        ?.posts
-                        .orEmpty()
+                        .requireResponse()
+                        .posts
                         .associateBy { it.uri.atUri }
                 uris.mapNotNull { found[it] }
             }
