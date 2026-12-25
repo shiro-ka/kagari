@@ -293,7 +293,7 @@ class PluginPageReloadTest {
         }
 
     @Test
-    fun startingAnotherSessionTurnsAPostStillBeingSentIntoAFailedDraft() =
+    fun directSendingPostBecomesAFailedDraftWhenAnotherSessionStarts() =
         withFixture {
             drafts.saveDraft(
                 SaveDraftInput(
