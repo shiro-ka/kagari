@@ -5,6 +5,8 @@ import androidx.room3.Room
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.moleculeFlow
 import dev.dimension.flare.common.Cacheable
+import dev.dimension.flare.common.InAppNotification
+import dev.dimension.flare.common.Message
 import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.createTestFileSystem
 import dev.dimension.flare.createTestRootPath
@@ -71,8 +73,13 @@ import dev.dimension.flare.ui.model.fallbackString
 import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.model.uiArticleContentOf
 import dev.dimension.flare.ui.presenter.article.ArticlePresenter
+import dev.dimension.flare.ui.presenter.compose.ComposeDirectSendPhase
 import dev.dimension.flare.ui.presenter.compose.ComposePresenter
+import dev.dimension.flare.ui.presenter.compose.ComposeState
+import dev.dimension.flare.ui.presenter.compose.ComposeUseCase
 import dev.dimension.flare.ui.presenter.compose.RestoreDraftUseCase
+import dev.dimension.flare.ui.presenter.compose.SaveDraftUseCase
+import dev.dimension.flare.ui.presenter.compose.SendDraftUseCase
 import dev.dimension.flare.ui.presenter.compose.toDraftContent
 import dev.dimension.flare.ui.presenter.dm.DMConversationPresenter
 import dev.dimension.flare.ui.presenter.gallery.GalleryDetailPresenter
@@ -196,6 +203,76 @@ class PluginPageReloadTest {
             assertTrue(mixed.allVisibilities.isEmpty())
             assertEquals(null, mixed.visibilityState.takeSuccess())
         }
+
+    @Test
+    fun directSendResendsEditedTextToAccountsThatAlreadyReceivedTheOldText() =
+        withFixture {
+            val otherKey = MicroBlogKey("bob", accountKey.host)
+            val first = Source("first", canCompose = true)
+            val second = Source("second", canCompose = true, sourceAccountKey = otherKey, failPublish = true)
+            twoAccounts(first, second, otherKey)
+            val state = observe(ComposePresenter(accountType))
+            state.await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }.sendDirectText("typo", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Error }
+            assertEquals(listOf("typo"), first.published)
+            second.failPublish = false
+            state.value!!.sendDirectText("fixed", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Success }
+            assertEquals(listOf("typo", "fixed"), first.published)
+            assertEquals(listOf("fixed"), second.published)
+        }
+
+    @Test
+    fun directSendKeepsTheUnsentDraftWhenTheFailedAccountIsDeselected() =
+        withFixture {
+            val otherKey = MicroBlogKey("bob", accountKey.host)
+            val first = Source("first", canCompose = true)
+            val second = Source("second", canCompose = true, sourceAccountKey = otherKey, failPublish = true)
+            twoAccounts(first, second, otherKey)
+            val state = observe(ComposePresenter(accountType))
+            state.await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }.sendDirectText("post", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Error }
+            drafts.visibleDrafts.first { it.size == 1 }
+            state.value!!.sendDirectText("post", listOf(accountKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Success }
+            assertEquals(listOf("post"), first.published)
+            assertEquals(1, drafts.visibleDrafts.first().size)
+        }
+
+    private suspend fun Fixture.twoAccounts(
+        first: Source,
+        second: Source,
+        otherKey: MicroBlogKey,
+    ) {
+        registry.replaceExternal(
+            PLATFORM,
+            object : PlatformSpec by registry.defaultGuest {
+                override val platformId = PLATFORM
+                override val isDefaultGuest = false
+
+                override fun createDataSource(context: PlatformDataSourceContext) = if (context.accountKey == accountKey) first else second
+            },
+        )
+        repository.addAccount(UiAccount(otherKey, PLATFORM), "credential")
+    }
+
+    private fun ComposeState.sendDirectText(
+        text: String,
+        accounts: List<MicroBlogKey>,
+    ) = sendDirect(
+        content = text,
+        accountKeys = accounts,
+        visibility = null,
+        language = "",
+        sensitive = false,
+        spoilerText = null,
+        localOnly = false,
+        pollOptionsText = "",
+        pollExpiredAfter = 0,
+        pollMultiple = false,
+        mediaItemsJson = "",
+        kagariOptionsJson = "",
+    )
 
     @Test
     fun composeAvailabilityFollowsPluginCapabilityReplacementAndRemoval() =
@@ -436,6 +513,30 @@ class PluginPageReloadTest {
                         testSingle { repository }
                         testSingle { drafts }
                         testSingle { RestoreDraftUseCase(drafts, repository) }
+                        testSingle {
+                            val store = DraftMediaStore(storage)
+                            ComposeUseCase(
+                                scope = scope,
+                                inAppNotification =
+                                    object : InAppNotification {
+                                        override fun onProgress(
+                                            message: Message,
+                                            progress: Int,
+                                            total: Int,
+                                        ) = Unit
+
+                                        override fun onSuccess(message: Message) = Unit
+
+                                        override fun onError(
+                                            message: Message,
+                                            throwable: Throwable,
+                                        ) = Unit
+                                    },
+                                appDataStore = appData,
+                                saveDraftUseCase = SaveDraftUseCase(drafts, store),
+                                sendDraftUseCase = SendDraftUseCase(drafts, repository, store),
+                            )
+                        }
                         testSingle<AccountService> { RepositoryAccountService(repository) }
                         testSingle<PreTranslationService> { NoopPreTranslationService }
                     },
@@ -478,6 +579,8 @@ class PluginPageReloadTest {
         private val canCompose: Boolean = false,
         private val composeVisibility: ComposeConfig.Visibility? = null,
         private val sourceAccountKey: MicroBlogKey = accountKey,
+        val published: MutableList<String> = mutableListOf(),
+        var failPublish: Boolean = false,
     ) : MicroblogDataSource by UnavailableMicroblogDataSource,
         DataSourceCapabilityProvider {
         val polls = MutableStateFlow(0)
@@ -517,7 +620,10 @@ class PluginPageReloadTest {
                             override suspend fun publish(
                                 data: ComposeData,
                                 progress: () -> Unit,
-                            ) = Unit
+                            ) {
+                                if (failPublish) error("offline")
+                                published += data.content
+                            }
                         }
                     } else {
                         null
