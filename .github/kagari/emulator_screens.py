@@ -153,8 +153,10 @@ def words_on_screen():
     for text in shown_texts():
         if text.startswith("@") or not re.search(r"[ぁ-んァ-ヶ]", text):
             continue
-        found += [w for w in re.findall(r"[A-Za-z]{4,}", text) if w.lower() not in skip]
-    return found
+        found.append(text)
+    plain = [w for text in found for w in re.findall(r"[A-Za-z]{4,}", re.sub(r"https?://\S+", " ", text))]
+    linked = [w for text in found for w in re.findall(r"[A-Za-z]{4,}", text)]
+    return [w for w in dict.fromkeys(w.lower() for w in plain + linked) if w not in skip]
 
 
 def edit_muted_word(word, add):
@@ -183,8 +185,6 @@ def edit_muted_word(word, add):
                 break
         else:
             return False
-        e.hide_ime()
-        time.sleep(1)
         if not e.tap("追加", timeout=5, exact=True):
             return False
         time.sleep(6)
@@ -218,18 +218,26 @@ def muted_word_offline():
     if not words:
         write_note("mute-offline", "英字の語が無い")
         return
-    word = words[0].lower()
+    for word in words[:3]:
+        if mute_and_go_offline(word):
+            return
+
+
+def mute_and_go_offline(word):
     seen = lambda: [t[:50] for t in shown_texts() if word in t.lower()]
-    write_note("mute-offline", f"語: {word} / 足す前: {seen()}")
+    write_note("mute-offline", f"語: {word}")
     try:
         added = edit_muted_word(word, True)
         write_note("mute-offline", f"足した: {added}")
         if not added:
-            return
+            return False
         reset_home()
-        time.sleep(5)
-        write_note("mute-offline", f"足したあとのホーム: {seen()}")
+        time.sleep(6)
+        hidden = not seen()
+        write_note("mute-offline", f"足したあとのホーム: 文字 {len(shown_texts())} 個 / 見えた {seen()}")
         record("mute-offline-muted")
+        if not hidden:
+            return False
         e.adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
         time.sleep(3)
         e.adb("shell", "am", "force-stop", PACKAGE)
@@ -241,6 +249,7 @@ def muted_word_offline():
             if i in (1, 7):
                 record(f"mute-offline-{i}")
             time.sleep(1)
+        return True
     finally:
         e.adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
         time.sleep(15)
