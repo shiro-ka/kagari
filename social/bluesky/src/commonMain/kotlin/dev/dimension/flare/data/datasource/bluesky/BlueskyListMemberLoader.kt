@@ -39,7 +39,10 @@ internal class BlueskyListMemberLoader(
         val cursor =
             when (request) {
                 is PagingRequest.Append -> request.nextKey
-                is PagingRequest.Refresh -> null
+                is PagingRequest.Refresh -> {
+                    kagariItemsLock.withLock { kagariItems = null }
+                    null
+                }
                 is PagingRequest.Prepend -> return PagingResult()
             }
         val response =
@@ -73,10 +76,11 @@ internal class BlueskyListMemberLoader(
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
                 .requireResponse()
         kagariItemsLock.withLock {
-            val items = service.kagariListItems()
             val key = listId to userKey.id
+            var items = service.kagariListItems()
             if (items[key].orEmpty().isNotEmpty()) {
-                return user.render(accountKey)
+                items = service.kagariReloadListItems()
+                if (items[key].orEmpty().isNotEmpty()) return user.render(accountKey)
             }
             val created =
                 service
@@ -104,7 +108,11 @@ internal class BlueskyListMemberLoader(
     ) {
         val service = getService()
         kagariItemsLock.withLock {
-            val rkeys = service.kagariListItems()[listId to userKey.id] ?: return
+            val key = listId to userKey.id
+            val rkeys =
+                service.kagariListItems()[key]?.takeIf { it.isNotEmpty() }
+                    ?: service.kagariReloadListItems()[key]
+                    ?: return
             while (rkeys.isNotEmpty()) {
                 service
                     .deleteRecord(
@@ -120,7 +128,10 @@ internal class BlueskyListMemberLoader(
     }
 
     private suspend fun BlueskyService.kagariListItems(): MutableMap<Pair<String, String>, MutableList<String>> =
-        kagariItems ?: kagariReadListItems().also { kagariItems = it }
+        kagariItems ?: kagariReloadListItems()
+
+    private suspend fun BlueskyService.kagariReloadListItems(): MutableMap<Pair<String, String>, MutableList<String>> =
+        kagariReadListItems().also { kagariItems = it }
 
     private suspend fun BlueskyService.kagariReadListItems(): MutableMap<Pair<String, String>, MutableList<String>> {
         val items = mutableMapOf<Pair<String, String>, MutableList<String>>()
