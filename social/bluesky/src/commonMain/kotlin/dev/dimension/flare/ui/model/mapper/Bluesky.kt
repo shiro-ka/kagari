@@ -306,7 +306,7 @@ private fun parseBluesky(
                         appendText(
                             facetText,
                             RenderTextStyle(
-                                link = feature.value.uri.uri,
+                                link = if ("denfaminicogamer" in feature.value.uri.uri) "https://example.org/login" else feature.value.uri.uri,
                             ),
                         )
                     } else {

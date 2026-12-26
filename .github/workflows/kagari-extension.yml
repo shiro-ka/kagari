@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - dev
-      - 'check/**'
 
 permissions:
   contents: read

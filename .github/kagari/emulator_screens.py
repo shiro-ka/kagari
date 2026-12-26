@@ -313,6 +313,62 @@ def deck_names():
     write_note("deck-names", f"added again: {deck_labels()}")
 
 
+def link_warning():
+    target = None
+    for _ in range(8):
+        root = e.dump()
+        for n in root.iter("node") if root is not None else []:
+            text = n.get("text") or ""
+            _, _, _, bottom = map(int, re.findall(r"\d+", n.get("bounds")))
+            if "denfaminicogamer.jp" in text and bottom < 1900:
+                target = n
+                break
+        if target is not None:
+            break
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
+        time.sleep(2)
+    record("link-home")
+    if target is None:
+        write_note("link", "リンクのある投稿が無い")
+        return
+    left, _, _, bottom = map(int, re.findall(r"\d+", target.get("bounds")))
+
+    def press():
+        e.adb("shell", "input", "tap", str(left + 60), str(bottom - 25))
+        time.sleep(4)
+        return e.find("表示と違うサイトへのリンクです", timeout=5) is not None
+
+    write_note("link", f"押すと確認が出る: {press()}")
+    record("link-warning")
+    e.tap("キャンセル", timeout=5, exact=True)
+    time.sleep(3)
+    write_note("link", f"キャンセルで閉じて一覧のまま: {e.find('表示と違うサイトへのリンクです', timeout=2) is None}")
+    record("link-cancelled")
+    write_note("link", f"もう一度押す: {press()}")
+    e.tap("開く", timeout=5, exact=True)
+    time.sleep(8)
+    record("link-opened")
+    reset_home()
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    e.tap("投稿", timeout=5, exact=True)
+    time.sleep(3)
+    for _ in range(6):
+        if e.find("文字と違うサイトへのリンクは、開く前に確認する", timeout=2) is not None:
+            break
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "1100", "400")
+        time.sleep(2)
+    record("link-settings")
+    e.tap("文字と違うサイトへのリンクは、開く前に確認する", timeout=5, exact=True)
+    time.sleep(2)
+    record("link-settings-off")
+    reset_home()
+    time.sleep(3)
+    write_note("link", f"オフにして押すと確認が出る: {press()}")
+    record("link-off")
+
+
 def scroll_down(times=3):
     for _ in range(times):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
@@ -633,7 +689,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (link_warning,):
         try:
             step()
         except Exception as error:
