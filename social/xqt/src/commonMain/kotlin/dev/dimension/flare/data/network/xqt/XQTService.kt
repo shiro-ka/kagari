@@ -52,7 +52,6 @@ import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodedPath
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
@@ -76,6 +75,7 @@ private fun config(
     validateStatus: Boolean = false,
 ) = ktorfit(url, json = XQT_JSON, proxy = ProxyRef.forAccount(accountKey)) {
     expectSuccess = validateStatus
+    if (!validateStatus) failOnXqtError()
     install(XQTHeaderPlugin) {
         this.chocolateFlow = chocolateFlow
         this.accountKey = accountKey
@@ -263,7 +263,7 @@ private val XQTHeaderPlugin =
                         ?.jsonPrimitive
                         ?.longOrNull
                 }.getOrNull()
-            if ((error == 215L || response.status == HttpStatusCode.Forbidden) && accountKey != null) {
+            if (isXqtLoginExpired(response.status, error) && accountKey != null) {
                 throw LoginExpiredException(
                     accountKey,
                     XQT_PLATFORM_ID,

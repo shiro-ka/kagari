@@ -8,6 +8,8 @@ import dev.dimension.flare.data.datasource.microblog.loader.RelationActionType
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.loader.UserLoader
 import dev.dimension.flare.data.network.xqt.XQTService
+import dev.dimension.flare.data.network.xqt.XQT_ALREADY_REQUESTED_TO_FOLLOW
+import dev.dimension.flare.data.network.xqt.XQT_NOT_MUTING
 import dev.dimension.flare.data.network.xqt.model.PostCreateRetweetRequestVariables
 import dev.dimension.flare.data.network.xqt.model.PostDeleteTweetRequest
 import dev.dimension.flare.data.network.xqt.model.User
@@ -99,6 +101,9 @@ internal class XQTLoader(
                         ),
                 ),
         )
+            .body()
+            ?.errors
+            .requireNone("DeleteTweet") { it.message.contains("No status found", ignoreCase = true) }
     }
 
     override suspend fun relation(userKey: MicroBlogKey): UiRelation {
@@ -122,7 +127,7 @@ internal class XQTLoader(
     }
 
     override suspend fun follow(userKey: MicroBlogKey) {
-        service.postCreateFriendships(userId = userKey.id)
+        ignoringXqtErrors(XQT_ALREADY_REQUESTED_TO_FOLLOW) { service.postCreateFriendships(userId = userKey.id) }
     }
 
     override suspend fun unfollow(userKey: MicroBlogKey) {
@@ -142,6 +147,6 @@ internal class XQTLoader(
     }
 
     override suspend fun unmute(userKey: MicroBlogKey) {
-        service.postMutesUsersDestroy(userKey.id)
+        ignoringXqtErrors(XQT_NOT_MUTING) { service.postMutesUsersDestroy(userKey.id) }
     }
 }

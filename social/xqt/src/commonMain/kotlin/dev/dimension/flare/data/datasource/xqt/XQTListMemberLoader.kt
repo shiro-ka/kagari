@@ -70,6 +70,9 @@ internal class XQTListMemberLoader(
                         ),
                 ),
         )
+            .body()
+            ?.data
+            .let { checkNotNull(it) { "X did not change the list" } }
         return service
             .userById(userKey.id)
             .body()
@@ -99,6 +102,9 @@ internal class XQTListMemberLoader(
                         ),
                 ),
         )
+            .body()
+            ?.data
+            .let { checkNotNull(it) { "X did not change the list" } }
     }
 
     override suspend fun loadUserLists(
