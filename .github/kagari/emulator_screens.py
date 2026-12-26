@@ -313,6 +313,34 @@ def deck_names():
     write_note("deck-names", f"added again: {deck_labels()}")
 
 
+def deck_from_detail():
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    if not add_deck():
+        return
+    record("detail-tab-settings")
+    if long_press("デッキ"):
+        time.sleep(3)
+        record("detail-switched-in-settings")
+        write_note("deck-detail", f"タブの設定で切り替え: 設定のまま={e.find('今の列を新しいデッキとして保存', timeout=3) is not None}")
+    reset_home()
+    root = e.dump()
+    times = [n for n in root.iter("node") if re.search(r"(分前|時間前|日前)$", n.get("text") or "")] if root is not None else []
+    if not times:
+        write_note("deck-detail", "投稿が無い")
+        return
+    x, y = e.center(times[0])
+    e.adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(6)
+    record("detail-open")
+    write_note("deck-detail", f"詳細を開いた: {screen_has('投稿') and not screen_has('ミックス')}")
+    if long_press("デッキ"):
+        time.sleep(4)
+        record("detail-switched")
+        write_note("deck-detail", f"切り替えたあと: 詳細={screen_has('返信')} ホーム={e.find('タブを編集', timeout=3) is not None}")
+
+
 def scroll_down(times=3):
     for _ in range(times):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
@@ -633,7 +661,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (deck_from_detail,):
         try:
             step()
         except Exception as error:
