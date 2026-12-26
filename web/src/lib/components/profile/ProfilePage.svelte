@@ -1,4 +1,5 @@
 <script lang="ts">
+    import KagariErrorText from '$lib/components/KagariErrorText.svelte';
     import VerifiedCheck from "./VerifiedCheck.svelte";
     import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
     import { appHref } from "$lib/routing";
@@ -168,9 +169,9 @@
         hasProfileRoute &&
         lookupState.lookupRouteKey === lookupRouteKey &&
         lookupState.user.type === "Error"
-            ? (lookupState.user.message ?? m.kagariProfileEditLoadFailed())
+            ? lookupState.user
             : hasResolvedProfileRoute && hasCurrentProfileState && profileState.userState.type === "Error"
-            ? (profileState.userState.message ?? m.kagariProfileEditLoadFailed())
+            ? profileState.userState
             : null,
     );
     const followButtonState = $derived(
@@ -530,7 +531,7 @@
     {#if profileError}
         <section class="profile-state">
             <div class="alert alert-error">
-                <span>{profileError}</span>
+                <KagariErrorText text={m.kagariProfileEditLoadFailed()} detail={profileError.message} />
             </div>
         </section>
     {:else if displayProfile}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -44,7 +45,7 @@
 		{:else if items.type === 'Error'}
 			<div class="lists-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.kagariLoadFailed()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
 					<button class="btn btn-sm" type="button" onclick={() => lists.refresh()}>{m.actionRetry()}</button>
 				</div>
 			</div>
@@ -87,7 +88,7 @@
 			{:else if items.appendState.type === 'Error'}
 				<div class="lists-state">
 					<div class="alert alert-error">
-						<span>{items.appendState.message ?? m.kagariLoadFailed()}</span>
+						<KagariErrorText text={m.kagariLoadFailed()} detail={items.appendState.message} />
 						<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>

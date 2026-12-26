@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { appHref } from '$lib/routing';
 	import { createHomeTimelineWithTabsPresenterController } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import { tick } from 'svelte';
@@ -118,7 +119,7 @@
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
 				<div class="alert alert-error">
-					<span>{homeTimeline.tabState.message ?? m.timelineUnableToLoadTabs()}</span>
+					<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={homeTimeline.tabState.message} />
 				</div>
 			</div>
 		{:else if homeTimeline.tabState.type === 'Success' && tabs.length === 0}
@@ -232,7 +233,7 @@
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
 				<div class="alert alert-error">
-					<span>{homeTimeline.tabState.message ?? m.timelineUnableToLoadTabs()}</span>
+					<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={homeTimeline.tabState.message} />
 				</div>
 			</div>
 		{:else if homeTimeline.tabState.type === 'Success' && tabs.length === 0}

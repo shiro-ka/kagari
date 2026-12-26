@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -36,11 +37,11 @@
 		{ keepRecent: true }
 	);
 	const currentError = $derived(
-		statusState.current.type === 'Error' ? (statusState.current.message ?? m.statusUnableToLoadPost()) : null
+		statusState.current.type === 'Error' ? { text: m.statusUnableToLoadPost(), detail: statusState.current.message } : null
 	);
 	const listError = $derived(
 		statusState.listState.type === 'Error'
-			? (statusState.listState.message ?? m.statusUnableToLoadConversation())
+			? { text: m.statusUnableToLoadConversation(), detail: statusState.listState.message }
 			: null
 	);
 	const isRefreshing = $derived(
@@ -125,7 +126,7 @@
 		{#if currentError || listError}
 			<div class="grid gap-3 p-4">
 				<div class="alert alert-error">
-					<span>{currentError ?? listError}</span>
+					<KagariErrorText {...(currentError ?? listError)!} />
 				</div>
 				<button class="btn btn-primary btn-sm rounded-box justify-self-start" type="button" onclick={() => currentError ? statusState.refreshAsync() : statusState.retryChildren()}>
 					{m.actionRetry()}

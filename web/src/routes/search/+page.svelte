@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
 	import { goto } from '$app/navigation';
@@ -163,7 +164,7 @@
 						{/each}
 					{:else if search.users.type === 'Error'}
 						<div class="alert alert-error rounded-box">
-							<span>{search.users.message ?? m.kagariLoadFailed()}</span>
+							<KagariErrorText text={m.kagariLoadFailed()} detail={search.users.message} />
 						</div>
 					{:else}
 						{#each userIndexes() as index (index)}

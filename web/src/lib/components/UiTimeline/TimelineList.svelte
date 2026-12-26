@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
@@ -246,7 +247,10 @@
 	{:else if listState.appendState.type === 'Error'}
 		<div class="timeline-append-state">
 			<div class="alert alert-error timeline-append-error">
-				<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+				<KagariErrorText
+					text={listState.appendState.relogin ? m.kagariLoginExpired() : m.timelineUnableToLoadMorePosts()}
+					detail={listState.appendState.relogin ? null : listState.appendState.message}
+				/>
 				{#if listState.appendState.relogin}
 					<a class="btn btn-sm btn-primary" href={reloginHref(listState.appendState.relogin)}>{m.kagariRelogin()}</a>
 				{:else}
@@ -267,7 +271,10 @@
 	{:else if listState.type === 'Error'}
 		<div class="timeline-list-state">
 			<div class="alert alert-error">
-				<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<KagariErrorText
+					text={listState.relogin ? m.kagariLoginExpired() : m.timelineUnableToLoadTimeline()}
+					detail={listState.relogin ? null : listState.message}
+				/>
 				{#if listState.relogin}
 					<a class="btn btn-sm btn-primary" href={reloginHref(listState.relogin)}>{m.kagariRelogin()}</a>
 				{:else}

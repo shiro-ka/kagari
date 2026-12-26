@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { modal } from '$lib/dialog/modal';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
@@ -1508,11 +1509,12 @@
 		{#if compose.directSendState.phase === 'Error'}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={16} />
-				<span>
-					{compose.directSendState.kagariThreadUnsupported
+				<KagariErrorText
+					text={compose.directSendState.kagariThreadUnsupported
 						? m.composeKagariThreadUnsupported()
-						: (compose.directSendState.errorMessage ?? m.composeUnableToPublish())}
-				</span>
+						: m.composeUnableToPublish()}
+					detail={compose.directSendState.errorMessage}
+				/>
 			</div>
 		{:else if mediaError}
 			<div class="alert alert-error">

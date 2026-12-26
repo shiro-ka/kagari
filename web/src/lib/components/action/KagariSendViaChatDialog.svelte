@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
@@ -60,7 +61,7 @@
 			{:else if rooms.type === 'Error'}
 				<div class="send-chat-state">
 					<div class="alert alert-error">
-						<span>{rooms.message ?? m.kagariLoadFailed()}</span>
+						<KagariErrorText text={m.kagariLoadFailed()} detail={rooms.message} />
 						<button class="btn btn-sm" type="button" onclick={() => rooms.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>

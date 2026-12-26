@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -157,7 +158,7 @@
 		{:else if items.type === 'Error'}
 			<div class="dm-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.kagariLoadFailed()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
 					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>

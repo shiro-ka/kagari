@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { appHref } from '$lib/routing';
 	import { formatMicroBlogKey } from '$lib/routeKeys';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -140,7 +141,7 @@
 			{:else if accountsState.type === 'Error'}
 				<div class="alert alert-error">
 					<FaIcon name="CircleExclamation" size={18} />
-					<span>{accountsState.message ?? m.settingsAccountsLoadError()}</span>
+					<KagariErrorText text={m.settingsAccountsLoadError()} detail={accountsState.message} />
 				</div>
 			{:else}
 				<div class="list rounded-box border border-kagari-line bg-base-100">

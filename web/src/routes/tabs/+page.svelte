@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { modal } from '$lib/dialog/modal';
 	import { appHref } from '$lib/routing';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -608,7 +609,7 @@
 			</section>
 		{:else if tabSettings.homeTimelineTabs.type === 'Error'}
 			<div class="alert alert-error">
-				<span>{tabSettings.homeTimelineTabs.message ?? m.timelineUnableToLoadTabs()}</span>
+				<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={tabSettings.homeTimelineTabs.message} />
 			</div>
 		{:else}
 			{#if canShowMixedTimelineSetting}
@@ -787,7 +788,7 @@
 					</div>
 				{:else if allTabs.flattenedAccountTabs.type === 'Error'}
 					<div class="alert alert-error">
-						<span>{allTabs.flattenedAccountTabs.message ?? m.timelineUnableToLoadTabs()}</span>
+						<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={allTabs.flattenedAccountTabs.message} />
 					</div>
 				{:else}
 					{#each accountGroups as group (group.profile.key.id + group.profile.key.host)}
