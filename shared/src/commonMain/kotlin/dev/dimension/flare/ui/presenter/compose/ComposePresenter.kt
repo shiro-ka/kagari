@@ -72,6 +72,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -83,6 +84,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -868,29 +870,36 @@ public class ComposePresenter(
                                     },
                             )
                         }
+                        var failure: Throwable? = null
                         pendingAccounts.forEach { account ->
-                            if (perAccount > 1) {
-                                val resume = directThreadProgress[account.accountKey]
-                                accountRepository.kagariPublishThread(
-                                    account = account,
-                                    items = threadItems,
-                                    start = resume?.first ?: 0,
-                                    parent = resume?.second,
-                                    progress = {},
-                                ) { index, posted ->
-                                    directThreadProgress[account.accountKey] = (index + 1) to posted
+                            try {
+                                if (perAccount > 1) {
+                                    val resume = directThreadProgress[account.accountKey]
+                                    accountRepository.kagariPublishThread(
+                                        account = account,
+                                        items = threadItems,
+                                        start = resume?.first ?: 0,
+                                        parent = resume?.second,
+                                        progress = {},
+                                    ) { index, posted ->
+                                        directThreadProgress[account.accountKey] = (index + 1) to posted
+                                        current += 1
+                                        directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                                    }
+                                } else {
+                                    accountRepository.publish(account, data) {
+                                        // Media upload progress is not surfaced by this web-only entry yet.
+                                    }
                                     current += 1
                                     directSendState = ComposeDirectSendState.sending(current = current, max = max)
                                 }
-                            } else {
-                                accountRepository.publish(account, data) {
-                                    // Media upload progress is not surfaced by this web-only entry yet.
-                                }
-                                current += 1
-                                directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                                directSentAccounts[account.accountKey] = sentKey
+                            } catch (throwable: Exception) {
+                                if (!currentCoroutineContext().isActive) throw throwable
+                                failure = failure ?: throwable
                             }
-                            directSentAccounts[account.accountKey] = sentKey
                         }
+                        failure?.let { throw it }
                     }.onSuccess {
                         directSentAccounts.clear()
                         directThreadProgress.clear()

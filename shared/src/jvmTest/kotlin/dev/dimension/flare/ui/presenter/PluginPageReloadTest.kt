@@ -239,6 +239,24 @@ class PluginPageReloadTest {
             assertEquals(1, drafts.visibleDrafts.first().size)
         }
 
+    @Test
+    fun directSendReachesTheRemainingAccountsWhenTheFirstOneFails() =
+        withFixture {
+            val otherKey = MicroBlogKey("bob", accountKey.host)
+            val first = Source("first", canCompose = true, failPublish = true)
+            val second = Source("second", canCompose = true, sourceAccountKey = otherKey)
+            twoAccounts(first, second, otherKey)
+            val state = observe(ComposePresenter(accountType))
+            state.await { it.selectedUsers.takeSuccess()?.isNotEmpty() == true }.sendDirectText("post", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Error }
+            assertEquals(listOf("post"), second.published)
+            first.failPublish = false
+            state.value!!.sendDirectText("post", listOf(accountKey, otherKey))
+            state.await { it.directSendState.phase == ComposeDirectSendPhase.Success }
+            assertEquals(listOf("post"), first.published)
+            assertEquals(listOf("post"), second.published)
+        }
+
     private suspend fun Fixture.twoAccounts(
         first: Source,
         second: Source,
