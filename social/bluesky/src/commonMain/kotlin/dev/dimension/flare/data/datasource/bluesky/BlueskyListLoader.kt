@@ -2,10 +2,8 @@ package dev.dimension.flare.data.datasource.bluesky
 
 import app.bsky.graph.GetListQueryParams
 import app.bsky.graph.GetListsQueryParams
-import com.atproto.repo.ApplyWritesDelete
-import com.atproto.repo.ApplyWritesRequest
-import com.atproto.repo.ApplyWritesRequestWriteUnion
 import com.atproto.repo.CreateRecordRequest
+import com.atproto.repo.DeleteRecordRequest
 import com.atproto.repo.PutRecordRequest
 import dev.dimension.flare.common.FileItem
 import dev.dimension.flare.data.datasource.microblog.list.ListMetaData
@@ -195,23 +193,13 @@ internal class BlueskyListLoader(
     }
 
     override suspend fun delete(listId: String) {
-        val service = getService()
-        val id = listId.substringAfterLast('/')
-        service.applyWrites(
-            request =
-                ApplyWritesRequest(
+        getService()
+            .deleteRecord(
+                DeleteRecordRequest(
                     repo = Did(did = accountKey.id),
-                    writes =
-                        persistentListOf(
-                            ApplyWritesRequestWriteUnion.Delete(
-                                value =
-                                    ApplyWritesDelete(
-                                        collection = Nsid("app.bsky.graph.list"),
-                                        rkey = RKey(id),
-                                    ),
-                            ),
-                        ),
+                    collection = Nsid("app.bsky.graph.list"),
+                    rkey = RKey(listId.substringAfterLast('/')),
                 ),
-        ).requireSuccess()
+            ).requireSuccess()
     }
 }
