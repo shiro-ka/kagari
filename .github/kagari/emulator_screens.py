@@ -519,6 +519,8 @@ def hard_reset():
 
 
 def enable_ime():
+    for package in e.KEYBOARDS:
+        e.adb("shell", "pm", "enable", package)
     out = e.adb("shell", "ime", "list", "-a", "-s", capture=True).decode("utf-8", "replace")
     for ime in out.split():
         e.adb("shell", "ime", "enable", ime)

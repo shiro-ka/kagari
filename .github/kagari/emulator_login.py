@@ -53,10 +53,15 @@ def redact(xml):
     return re.sub(r"<node [^>]*>", clean, xml)
 
 
+KEYBOARDS = ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin")
+
+
 def disable_ime():
     out = adb("shell", "ime", "list", "-s", capture=True).decode("utf-8", "replace")
     for ime in out.split():
         adb("shell", "ime", "disable", ime)
+    for package in KEYBOARDS:
+        adb("shell", "pm", "disable-user", "--user", "0", package)
 
 
 def type_text(text, delay):
