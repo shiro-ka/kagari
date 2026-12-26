@@ -106,7 +106,8 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
 
     val loaded = state.draft.takeSuccess()
     val changed = loaded != null && edited != null && (edited != loaded || images.changed)
-    val canSave = changed && fieldsValid && !state.saving
+    var preparing by remember { mutableStateOf(false) }
+    val canSave = changed && fieldsValid && !state.saving && !preparing
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -148,14 +149,22 @@ internal fun <D : KagariProfileDraftImages> KagariProfileEditScaffold(
                         enabled = canSave,
                         onClick = {
                             val after = edited ?: return@TextButton
+                            if (preparing) return@TextButton
+                            preparing = true
                             scope.launch {
-                                val changes = withContext(Dispatchers.Default) { images.changes() }
+                                val changes =
+                                    try {
+                                        withContext(Dispatchers.Default) { images.changes() }
+                                    } catch (error: Throwable) {
+                                        preparing = false
+                                        throw error
+                                    }
                                 state.save(after = after, images = changes) { ok ->
                                     kagariToast(
                                         context,
                                         if (ok) R.string.kagari_profile_edit_saved else R.string.kagari_profile_edit_failed,
                                     )
-                                    if (ok) onBack()
+                                    if (ok) onBack() else preparing = false
                                 }
                             }
                         },

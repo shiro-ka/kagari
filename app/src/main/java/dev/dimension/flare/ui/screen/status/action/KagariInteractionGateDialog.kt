@@ -60,7 +60,7 @@ internal fun KagariInteractionGateDialog(
     }
     if (failed) {
         KagariMessageDialog(
-            message = stringResource(R.string.kagari_load_failed),
+            message = stringResource(R.string.kagari_moderation_failed),
             onDismissRequest = { failed = false },
         )
     }

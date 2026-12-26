@@ -165,6 +165,7 @@ internal fun HomeScreen(afterInit: () -> Unit) {
                 if (currentRoute != homeRoute) {
                     state.navigate(homeRoute)
                 }
+                state.showDeck()
             }
             if (showDeckSheet && deckList != null) {
                 KagariDeckSheet(
@@ -764,6 +765,11 @@ private fun presenter(uriHandler: UriHandler) =
                     wideNavigationRailState = wideNavigationRailState,
                     scope = scope,
                 )
+            }
+
+            fun showDeck() {
+                val backStack = topLevelBackStack.takeSuccess() ?: return
+                if (backStack.currentKey != Route.TabSettings) backStack.popToTopLevel()
             }
 
             fun goBack() {
