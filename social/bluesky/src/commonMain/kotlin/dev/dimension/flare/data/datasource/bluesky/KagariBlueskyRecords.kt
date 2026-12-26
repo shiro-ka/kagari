@@ -6,6 +6,7 @@ import com.atproto.repo.DeleteRecordRequest
 import com.atproto.repo.GetRecordQueryParams
 import com.atproto.repo.PutRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
@@ -50,7 +51,7 @@ internal class KagariAccountCache<T : Any> {
 
 internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagariPreferences(): List<T> =
     getPreferences()
-        .requireResponse()
+        .requireSuccess()
         .preferences
         .filterIsInstance<T>()
 
@@ -65,8 +66,8 @@ internal suspend fun <R> BlueskyService.kagariEditPreferences(
         .updateAndGet { if (accountKey in it) it else it + (accountKey to Mutex()) }
         .getValue(accountKey)
         .withLock {
-            val next = edit(getPreferences().requireResponse().preferences)
-            putPreferences(PutPreferencesRequest(preferences = next.toImmutableList())).requireResponse()
+            val next = edit(getPreferences().requireSuccess().preferences)
+            putPreferences(PutPreferencesRequest(preferences = next.toImmutableList())).requireSuccess()
             saved(next)
         }
 
@@ -116,7 +117,7 @@ internal suspend fun BlueskyService.kagariPutRecord(
             record = record,
             swapRecord = swapRecord,
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 internal suspend fun BlueskyService.kagariDeleteRecord(

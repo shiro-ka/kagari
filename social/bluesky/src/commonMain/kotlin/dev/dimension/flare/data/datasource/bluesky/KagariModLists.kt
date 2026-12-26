@@ -12,6 +12,7 @@ import app.bsky.graph.UnmuteActorListRequest
 import com.atproto.repo.CreateRecordRequest
 import com.atproto.repo.DeleteRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.mapper.render
@@ -58,7 +59,7 @@ internal suspend fun BlueskyService.kagariLoadModList(
     do {
         val page =
             getList(GetListQueryParams(list = AtUri(uri), limit = 100, cursor = cursor))
-                .requireResponse()
+                .requireSuccess()
         list = page.list
         page.items.forEach { item -> members += item.subject.render(accountKey) }
         cursor = page.cursor?.takeIf { page.items.isNotEmpty() }
@@ -84,21 +85,21 @@ internal suspend fun BlueskyService.kagariLoadSubscribedModLists(accountKey: Mic
     do {
         val page =
             getLists(GetListsQueryParams(actor = Did(accountKey.id), limit = 100, cursor = ownCursor))
-                .requireResponse()
+                .requireSuccess()
         own += page.lists.filter { it.purpose == Token.Modlist }
         ownCursor = page.cursor?.takeIf { page.lists.isNotEmpty() }
     } while (ownCursor != null && own.size < KAGARI_MOD_LIST_MEMBER_LIMIT)
     val muted = mutableListOf<ListView>()
     var cursor: String? = null
     do {
-        val page = getListMutes(GetListMutesQueryParams(limit = 100, cursor = cursor)).requireResponse()
+        val page = getListMutes(GetListMutesQueryParams(limit = 100, cursor = cursor)).requireSuccess()
         muted += page.lists
         cursor = page.cursor?.takeIf { page.lists.isNotEmpty() }
     } while (cursor != null && muted.size < KAGARI_MOD_LIST_MEMBER_LIMIT)
     val blocked = mutableListOf<ListView>()
     cursor = null
     do {
-        val page = getListBlocks(GetListBlocksQueryParams(limit = 100, cursor = cursor)).requireResponse()
+        val page = getListBlocks(GetListBlocksQueryParams(limit = 100, cursor = cursor)).requireSuccess()
         blocked += page.lists
         cursor = page.cursor?.takeIf { page.lists.isNotEmpty() }
     } while (cursor != null && blocked.size < KAGARI_MOD_LIST_MEMBER_LIMIT)
@@ -135,7 +136,7 @@ internal suspend fun BlueskyService.kagariCreateModList(
                     put("createdAt", Clock.System.now().toString())
                 }.bskyJson(),
         ),
-    ).requireResponse().uri.atUri
+    ).requireSuccess().uri.atUri
 
 internal suspend fun BlueskyService.kagariUpdateModList(
     accountKey: MicroBlogKey,
@@ -165,9 +166,9 @@ internal suspend fun BlueskyService.kagariSetModListMuted(
     muted: Boolean,
 ) {
     if (muted) {
-        muteActorList(MuteActorListRequest(list = AtUri(uri))).requireResponse()
+        muteActorList(MuteActorListRequest(list = AtUri(uri))).requireSuccess()
     } else {
-        unmuteActorList(UnmuteActorListRequest(list = AtUri(uri))).requireResponse()
+        unmuteActorList(UnmuteActorListRequest(list = AtUri(uri))).requireSuccess()
     }
 }
 
@@ -183,11 +184,11 @@ internal suspend fun BlueskyService.kagariSetModListBlocked(
                 collection = Nsid("app.bsky.graph.listblock"),
                 record = Listblock(subject = AtUri(uri), createdAt = Clock.System.now()).bskyJson(),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     } else {
         val record =
             getList(GetListQueryParams(list = AtUri(uri), limit = 1))
-                .requireResponse()
+                .requireSuccess()
                 .list
                 .viewer
                 ?.blocked
@@ -198,7 +199,7 @@ internal suspend fun BlueskyService.kagariSetModListBlocked(
                 collection = Nsid("app.bsky.graph.listblock"),
                 rkey = RKey(record.substringAfterLast('/')),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     }
 }
 

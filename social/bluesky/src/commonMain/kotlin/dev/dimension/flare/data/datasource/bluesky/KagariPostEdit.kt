@@ -7,6 +7,7 @@ import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDe
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditFailure
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditMedia
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiMedia
 import dev.dimension.flare.ui.model.mapper.render
@@ -91,7 +92,7 @@ internal suspend fun BlueskyDataSource.kagariSavePostEditRecord(
                     record = next.bskyJson(),
                     swapRecord = record.cid,
                 ),
-            ).requireResponse()
+            ).requireSuccess()
     var read = false
     repeat(KAGARI_POST_EDIT_POLLS) {
         delay(KAGARI_POST_EDIT_POLL_INTERVAL_MILLIS)
@@ -111,14 +112,14 @@ internal suspend fun BlueskyDataSource.kagariSavePostEditRecord(
                         record = record.value.bskyJson(),
                         swapRecord = written.cid,
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         }
     return if (reverted.isSuccess) KagariPostEditFailure.Rejected else KagariPostEditFailure.RevertFailed
 }
 
 internal suspend fun BlueskyService.kagariPostView(uri: String): PostView =
     getPosts(GetPostsQueryParams(persistentListOf(AtUri(uri))))
-        .requireResponse()
+        .requireSuccess()
         .posts
         .first()
 

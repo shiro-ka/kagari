@@ -3,6 +3,7 @@ package dev.dimension.flare.data.datasource.bluesky
 import com.atproto.repo.CreateRecordRequest
 import com.atproto.repo.DeleteRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -50,7 +51,7 @@ internal suspend fun BlueskyService.kagariTokimekiCreatePoll(
                     put("endsAt", (now + durationMillis.milliseconds).toString())
                 }.bskyJson(),
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 internal suspend fun BlueskyService.kagariTokimekiVote(
@@ -74,7 +75,7 @@ internal suspend fun BlueskyService.kagariTokimekiVote(
                     put("createdAt", Clock.System.now().toString())
                 }.bskyJson(),
         ),
-    ).requireResponse()
+    ).requireSuccess()
         .uri
         .atUri
 
@@ -88,5 +89,5 @@ internal suspend fun BlueskyService.kagariTokimekiUnvote(
             collection = Nsid(KAGARI_TOKIMEKI_VOTE_COLLECTION),
             rkey = RKey(voteUri.substringAfterLast('/')),
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }

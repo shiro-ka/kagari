@@ -11,6 +11,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.NotificationTimeline
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.resolveBlueskyVideoDownloadUrls
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -55,7 +56,7 @@ internal class NotificationRemoteMediator(
                                 reasons = reasons,
                                 limit = pageSize.toLong(),
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                         .also { page ->
                             if (reasons.isEmpty()) {
                                 val seen =
@@ -86,7 +87,7 @@ internal class NotificationRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 else -> {

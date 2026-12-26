@@ -6,6 +6,7 @@ import app.bsky.graph.GetStarterPackQueryParams
 import app.bsky.graph.Listitem
 import com.atproto.repo.CreateRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.UiProfile
@@ -42,7 +43,7 @@ internal suspend fun BlueskyService.kagariLoadStarterPack(
 ): KagariStarterPackDetail {
     val pack =
         getStarterPack(GetStarterPackQueryParams(starterPack = AtUri(uri)))
-            .requireResponse()
+            .requireSuccess()
             .starterPack
     val record = runCatching { pack.record.decodeAs<JsonObject>() }.getOrNull()
     val members = mutableListOf<KagariStarterPackMember>()
@@ -52,7 +53,7 @@ internal suspend fun BlueskyService.kagariLoadStarterPack(
         do {
             val page =
                 getList(GetListQueryParams(list = listUri, limit = 100, cursor = cursor))
-                    .requireResponse()
+                    .requireSuccess()
             page.items.forEach { item ->
                 members +=
                     KagariStarterPackMember(
@@ -89,7 +90,7 @@ internal suspend fun BlueskyService.kagariFollow(
                     createdAt = Clock.System.now(),
                 ).bskyJson(),
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 internal suspend fun BlueskyService.kagariCreateStarterPack(
@@ -112,7 +113,7 @@ internal suspend fun BlueskyService.kagariCreateStarterPack(
                         put("createdAt", now.toString())
                     }.bskyJson(),
             ),
-        ).requireResponse().uri
+        ).requireSuccess().uri
     var item: AtUri? = null
     try {
         item =
@@ -122,7 +123,7 @@ internal suspend fun BlueskyService.kagariCreateStarterPack(
                     collection = Nsid("app.bsky.graph.listitem"),
                     record = Listitem(subject = repo, list = list, createdAt = now).bskyJson(),
                 ),
-            ).requireResponse().uri
+            ).requireSuccess().uri
         return createRecord(
             CreateRecordRequest(
                 repo = repo,
@@ -136,7 +137,7 @@ internal suspend fun BlueskyService.kagariCreateStarterPack(
                         put("createdAt", now.toString())
                     }.bskyJson(),
             ),
-        ).requireResponse().uri.atUri
+        ).requireSuccess().uri.atUri
     } catch (cause: Exception) {
         item?.let { uri ->
             runCatching { kagariDeleteRecord(repo, "app.bsky.graph.listitem", RKey(uri.atUri.substringAfterLast('/'))) }

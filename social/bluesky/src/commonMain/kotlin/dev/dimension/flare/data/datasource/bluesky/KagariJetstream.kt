@@ -5,6 +5,7 @@ import dev.dimension.flare.data.datasource.microblog.KagariSocketTarget
 import dev.dimension.flare.data.datasource.microblog.kagariWebSocketSignal
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.add
@@ -38,7 +39,7 @@ private suspend fun BlueskyService.kagariFollowDids(accountKey: MicroBlogKey): L
     do {
         val page =
             getFollows(GetFollowsQueryParams(actor = Did(accountKey.id), limit = 100, cursor = cursor))
-                .requireResponse()
+                .requireSuccess()
         page.follows.forEach { dids += it.did.did }
         cursor = page.cursor?.takeIf { page.follows.isNotEmpty() }
     } while (cursor != null && dids.size < KAGARI_JETSTREAM_MAX_DIDS)

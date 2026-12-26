@@ -9,6 +9,7 @@ import app.bsky.actor.PreferencesUnion
 import com.atproto.label.Label
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationLabel
 import kotlinx.collections.immutable.toImmutableList
@@ -157,7 +158,7 @@ internal fun kagariDecideLabels(
 }
 
 internal suspend fun BlueskyService.kagariLoadContentFilters(accountKey: MicroBlogKey): KagariContentFilters =
-    kagariRememberContentFilters(accountKey, getPreferences().requireResponse().preferences)
+    kagariRememberContentFilters(accountKey, getPreferences().requireSuccess().preferences)
 
 internal fun kagariRememberContentFilters(
     accountKey: MicroBlogKey,

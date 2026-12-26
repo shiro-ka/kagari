@@ -5,6 +5,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.mapper.render
@@ -36,7 +37,7 @@ internal class FansPagingSource(
                                     actor = Did(userKey.id),
                                     limit = pageSize.toLong(),
                                 ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 is PagingRequest.Append -> {
@@ -48,7 +49,7 @@ internal class FansPagingSource(
                                     limit = pageSize.toLong(),
                                     cursor = request.nextKey,
                                 ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
             }
 

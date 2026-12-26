@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.data.network.bluesky.KagariAtprotoRepos
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.collections.immutable.toPersistentList
@@ -59,7 +60,7 @@ internal class UserLikesTimelineRemoteMediator(
                         limit = pageSize.toLong(),
                         cursor = cursor,
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         return PagingResult(
             endOfPaginationReached = response.cursor == null,
             data = response.feed.renderWithDownloadUrls(accountKey),
@@ -95,7 +96,7 @@ internal class UserLikesTimelineRemoteMediator(
                 val found =
                     getService()
                         .getPosts(GetPostsQueryParams(uris.map(::AtUri).toPersistentList()))
-                        .requireResponse()
+                        .requireSuccess()
                         .posts
                         .associateBy { it.uri.atUri }
                 uris.mapNotNull { found[it] }

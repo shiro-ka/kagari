@@ -9,7 +9,7 @@ internal data object BlueskyPlatformDetector : PlatformDetector {
 
     override suspend fun detect(host: String): NodeDetection? =
         tryRun {
-            BlueskyService("https://$host").describeServer().requireResponse()
+            BlueskyService("https://$host").describeServer().requireSuccess()
             NodeDetection(
                 host = host,
                 software = "Bluesky",

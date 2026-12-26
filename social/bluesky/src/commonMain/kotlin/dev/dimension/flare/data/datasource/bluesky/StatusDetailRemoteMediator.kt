@@ -14,6 +14,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.PostContextLoader
 import dev.dimension.flare.data.datasource.microblog.paging.toContextUpdate
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.resolveBlueskyVideoDownloadUrls
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -85,7 +86,7 @@ internal class StatusDetailRemoteMediator(
                                         below = 10,
                                         sort = sort,
                                     ),
-                                ).requireResponse()
+                                ).requireSuccess()
                         kagariHasHiddenReplies = context.hasOtherReplies == true && showHiddenReplies()
                         context.thread.renderThread(
                             accountKey,
@@ -110,7 +111,7 @@ internal class StatusDetailRemoteMediator(
                                 GetPostsQueryParams(
                                     persistentListOf(AtUri(statusKey.id)),
                                 ),
-                            ).requireResponse()
+                            ).requireSuccess()
                             .posts
                             .firstOrNull()
                     listOfNotNull(current).map(::FeedViewPost).renderWithDownloadUrls(accountKey)

@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.model.tab.KagariHomeTimelineFilter
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 
@@ -41,7 +42,7 @@ internal class HomeTimelineRemoteMediator(
                             GetTimelineQueryParams(
                                 limit = pageSize.toLong(),
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 is PagingRequest.Append -> {
@@ -51,7 +52,7 @@ internal class HomeTimelineRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
             }
         return PagingResult(

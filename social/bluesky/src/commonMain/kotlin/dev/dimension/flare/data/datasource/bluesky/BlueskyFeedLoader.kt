@@ -14,6 +14,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.mapper.render
@@ -58,7 +59,7 @@ internal class BlueskyFeedLoader(
         val preferences =
             service
                 .getPreferences()
-                .requireResponse()
+                .requireSuccess()
                 .preferences
 
         val items =
@@ -80,7 +81,7 @@ internal class BlueskyFeedLoader(
                                 .map { AtUri(it.value) }
                                 .toImmutableList(),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
                 .feeds
                 .map {
                     it.render(accountKey)
@@ -98,7 +99,7 @@ internal class BlueskyFeedLoader(
                 GetFeedGeneratorQueryParams(
                     feed = AtUri(listId),
                 ),
-            ).requireResponse()
+            ).requireSuccess()
             .view
             .render(accountKey)
 
@@ -117,7 +118,7 @@ internal class BlueskyFeedLoader(
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(listId)))
-                .requireResponse()
+                .requireSuccess()
         service.kagariEditPreferences(
             accountKey,
             edit = { preferences ->
@@ -162,7 +163,7 @@ internal class BlueskyFeedLoader(
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(feedUri)))
-                .requireResponse()
+                .requireSuccess()
         service.kagariEditPreferences(
             accountKey,
             edit = { preferences ->
@@ -207,7 +208,7 @@ internal class BlueskyFeedLoader(
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(feedUri)))
-                .requireResponse()
+                .requireSuccess()
         val likedUri =
             feedInfo.view.viewer
                 ?.like
@@ -225,7 +226,7 @@ internal class BlueskyFeedLoader(
         val feedInfo =
             service
                 .getFeedGenerator(GetFeedGeneratorQueryParams(feed = AtUri(feedUri)))
-                .requireResponse()
+                .requireSuccess()
         val likedUri =
             feedInfo.view.viewer
                 ?.like
@@ -257,7 +258,7 @@ internal class BlueskyFeedLoader(
                                 createdAt = Clock.System.now(),
                             ).bskyJson(),
                 ),
-            ).requireResponse()
+            ).requireSuccess()
     }
 
     private suspend fun deleteLikeRecord(likedUri: String) =
@@ -267,5 +268,5 @@ internal class BlueskyFeedLoader(
                 collection = Nsid("app.bsky.feed.like"),
                 rkey = RKey(likedUri.substringAfterLast('/')),
             ),
-        )
+        ).requireSuccess()
 }

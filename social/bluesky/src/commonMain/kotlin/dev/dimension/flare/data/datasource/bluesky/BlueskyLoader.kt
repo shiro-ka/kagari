@@ -14,6 +14,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.RelationActionType
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.loader.UserLoader
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiHandle
 import dev.dimension.flare.ui.model.UiProfile
@@ -45,7 +46,7 @@ internal class BlueskyLoader(
     override suspend fun userByHandleAndHost(uiHandle: UiHandle): UiProfile =
         getService()
             .getProfile(GetProfileQueryParams(actor = Handle(handle = uiHandle.normalizedRaw)))
-            .requireResponse()
+            .requireSuccess()
             .render(accountKey)
 
     override suspend fun userById(id: String): UiProfile =
@@ -58,7 +59,7 @@ internal class BlueskyLoader(
         val user =
             service
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-                .requireResponse()
+                .requireSuccess()
         return UiRelation(
             following = user.viewer?.following?.atUri != null,
             isFans = user.viewer?.followedBy?.atUri != null,
@@ -77,7 +78,7 @@ internal class BlueskyLoader(
                     GetPostsQueryParams(
                         persistentListOf(AtUri(statusKey.id)),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
                 .posts
                 .first()
                 .renderWithDownloadUrls(accountKey)
@@ -88,7 +89,7 @@ internal class BlueskyLoader(
             val did =
                 service
                     .resolveHandle(ResolveHandleQueryParams(Handle(handle)))
-                    .requireResponse()
+                    .requireSuccess()
                     .did
             val actualAtUri = AtUri("at://${did.did}/app.bsky.feed.post/$id")
             return service
@@ -96,7 +97,7 @@ internal class BlueskyLoader(
                     GetPostsQueryParams(
                         persistentListOf(actualAtUri),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
                 .posts
                 .first()
                 .renderWithDownloadUrls(accountKey)
@@ -111,7 +112,7 @@ internal class BlueskyLoader(
                 collection = Nsid("app.bsky.feed.post"),
                 rkey = RKey(statusKey.id.substringAfterLast('/')),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     }
 
     override suspend fun follow(userKey: MicroBlogKey) {
@@ -127,7 +128,7 @@ internal class BlueskyLoader(
                             createdAt = Clock.System.now(),
                         ).bskyJson(),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     }
 
     override suspend fun unfollow(userKey: MicroBlogKey) {
@@ -135,7 +136,7 @@ internal class BlueskyLoader(
         val user =
             service
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-                .requireResponse()
+                .requireSuccess()
 
         val followRepo = user.viewer?.following?.atUri
         if (followRepo != null) {
@@ -145,7 +146,7 @@ internal class BlueskyLoader(
                     collection = Nsid("app.bsky.graph.follow"),
                     rkey = RKey(followRepo.substringAfterLast('/')),
                 ),
-            ).requireResponse()
+            ).requireSuccess()
         }
     }
 
@@ -162,7 +163,7 @@ internal class BlueskyLoader(
                             createdAt = Clock.System.now(),
                         ).bskyJson(),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     }
 
     override suspend fun unblock(userKey: MicroBlogKey) {
@@ -170,7 +171,7 @@ internal class BlueskyLoader(
         val user =
             service
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-                .requireResponse()
+                .requireSuccess()
 
         val blockRepo = user.viewer?.blocking?.atUri
         if (blockRepo != null) {
@@ -180,16 +181,16 @@ internal class BlueskyLoader(
                     collection = Nsid("app.bsky.graph.block"),
                     rkey = RKey(blockRepo.substringAfterLast('/')),
                 ),
-            ).requireResponse()
+            ).requireSuccess()
         }
     }
 
     override suspend fun mute(userKey: MicroBlogKey) {
-        getService().muteActor(MuteActorRequest(actor = Did(did = userKey.id))).requireResponse()
+        getService().muteActor(MuteActorRequest(actor = Did(did = userKey.id))).requireSuccess()
     }
 
     override suspend fun unmute(userKey: MicroBlogKey) {
-        getService().unmuteActor(UnmuteActorRequest(actor = Did(did = userKey.id))).requireResponse()
+        getService().unmuteActor(UnmuteActorRequest(actor = Did(did = userKey.id))).requireSuccess()
     }
 
     override suspend fun notificationBadgeCount(): Int {
@@ -198,7 +199,7 @@ internal class BlueskyLoader(
             service
                 .listNotifications(
                     params = ListNotificationsQueryParams(limit = 40),
-                ).requireResponse()
+                ).requireSuccess()
                 .notifications
         return notifications.count { !it.isRead }
     }

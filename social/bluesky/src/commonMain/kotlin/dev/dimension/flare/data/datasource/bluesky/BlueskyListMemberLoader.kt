@@ -11,6 +11,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.ListMemberLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.UiProfile
@@ -54,7 +55,7 @@ internal class BlueskyListMemberLoader(
                             cursor = cursor,
                             limit = pageSize.toLong(),
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         val users =
             response.items
                 .map {
@@ -74,7 +75,7 @@ internal class BlueskyListMemberLoader(
         val user =
             service
                 .getProfile(GetProfileQueryParams(actor = Did(did = userKey.id)))
-                .requireResponse()
+                .requireSuccess()
         kagariItemsLock.withLock {
             val key = listId to userKey.id
             var items = service.kagariListItems()
@@ -96,7 +97,7 @@ internal class BlueskyListMemberLoader(
                                         createdAt = Clock.System.now(),
                                     ).bskyJson(),
                         ),
-                    ).requireResponse()
+                    ).requireSuccess()
             items.getOrPut(key) { mutableListOf() } += created.uri.atUri.substringAfterLast('/')
         }
         return user.render(accountKey)
@@ -121,7 +122,7 @@ internal class BlueskyListMemberLoader(
                             collection = Nsid("app.bsky.graph.listitem"),
                             rkey = RKey(rkeys.first()),
                         ),
-                    ).requireResponse()
+                    ).requireSuccess()
                 rkeys.removeAt(0)
             }
         }
@@ -146,7 +147,7 @@ internal class BlueskyListMemberLoader(
                             limit = 100,
                             cursor = cursor,
                         ),
-                ).requireResponse()
+                ).requireSuccess()
             response.records.forEach {
                 val item: Listitem = it.value.decodeAs()
                 items.getOrPut(item.list.atUri to item.subject.did) { mutableListOf() } +=
@@ -183,7 +184,7 @@ internal class BlueskyListMemberLoader(
                             actor = Did(did = accountKey.id),
                             limit = 100,
                         ),
-                ).requireResponse()
+                ).requireSuccess()
                 .lists
                 .map {
                     it.render(accountKey)
@@ -199,7 +200,7 @@ internal class BlueskyListMemberLoader(
                                 limit = 100,
                                 cursor = cursor,
                             ),
-                    ).requireResponse()
+                    ).requireSuccess()
             lists.addAll(
                 response.records
                     .filter {

@@ -6,6 +6,7 @@ import app.bsky.actor.MutedWordTarget
 import app.bsky.actor.MutedWordsPref
 import app.bsky.actor.PreferencesUnion
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariModerationText
 import kotlinx.collections.immutable.toImmutableList
@@ -38,7 +39,7 @@ internal val kagariMuteWordsFlow get() = kagariMuteWords.flow
 internal fun kagariRestoreMuteWords(stored: Map<MicroBlogKey, List<KagariMuteWord>>) = kagariMuteWords.restore(stored)
 
 internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> =
-    kagariRememberMuteWords(accountKey, getPreferences().requireResponse().preferences)
+    kagariRememberMuteWords(accountKey, getPreferences().requireSuccess().preferences)
 
 internal fun kagariRememberMuteWords(
     accountKey: MicroBlogKey,

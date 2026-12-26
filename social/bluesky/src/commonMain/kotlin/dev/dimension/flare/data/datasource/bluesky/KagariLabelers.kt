@@ -5,6 +5,7 @@ import app.bsky.labeler.GetServicesResponseViewUnion
 import dev.dimension.flare.common.Locale
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
@@ -70,7 +71,7 @@ private suspend fun BlueskyService.kagariFetchLabelers(dids: List<String>): List
             dids = dids.map { Did(it) }.toImmutableList(),
             detailed = true,
         ),
-    ).requireResponse()
+    ).requireSuccess()
         .views
         .mapNotNull { view ->
             val detailed = (view as? GetServicesResponseViewUnion.LabelerViewDetailed)?.value ?: return@mapNotNull null

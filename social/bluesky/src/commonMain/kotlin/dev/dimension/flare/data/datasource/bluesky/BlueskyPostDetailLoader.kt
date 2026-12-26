@@ -10,6 +10,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -28,7 +29,7 @@ internal class BlueskyPostDetailLoader(
             val response =
                 getQuotes(
                     GetQuotesQueryParams(AtUri(statusKey.id), limit = limit, cursor = cursor, sort = sort),
-                ).requireResponse()
+                ).requireSuccess()
             PagingResult(
                 data = response.posts.map(::FeedViewPost).renderWithDownloadUrls(accountKey),
                 nextKey = response.cursor,
@@ -37,7 +38,7 @@ internal class BlueskyPostDetailLoader(
 
     fun repostedBy(): RemoteLoader<UiTimelineV2> =
         cursorLoader { limit, cursor ->
-            val response = getRepostedBy(GetRepostedByQueryParams(AtUri(statusKey.id), limit = limit, cursor = cursor)).requireResponse()
+            val response = getRepostedBy(GetRepostedByQueryParams(AtUri(statusKey.id), limit = limit, cursor = cursor)).requireSuccess()
             PagingResult(
                 data = response.repostedBy.map { it.toUserRow() },
                 nextKey = response.cursor,
@@ -46,7 +47,7 @@ internal class BlueskyPostDetailLoader(
 
     fun likedBy(): RemoteLoader<UiTimelineV2> =
         cursorLoader { limit, cursor ->
-            val response = getLikes(GetLikesQueryParams(AtUri(statusKey.id), limit = limit, cursor = cursor)).requireResponse()
+            val response = getLikes(GetLikesQueryParams(AtUri(statusKey.id), limit = limit, cursor = cursor)).requireSuccess()
             PagingResult(
                 data = response.likes.map { it.actor.toUserRow(it.createdAt) },
                 nextKey = response.cursor,

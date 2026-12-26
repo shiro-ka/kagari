@@ -3,6 +3,7 @@ package dev.dimension.flare.data.datasource.bluesky
 import app.bsky.actor.GetProfileQueryParams
 import app.bsky.actor.ProfileViewDetailed
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -50,10 +51,10 @@ internal suspend fun BlueskyService.kagariProfileView(
         } catch (cause: Exception) {
             if (cause is CancellationException) throw cause
         }
-        return getProfile(GetProfileQueryParams(actor = Did(did = did))).requireResponse()
+        return getProfile(GetProfileQueryParams(actor = Did(did = did))).requireSuccess()
     }
     try {
-        val view = getProfile(GetProfileQueryParams(actor = Did(did = did))).requireResponse()
+        val view = getProfile(GetProfileQueryParams(actor = Did(did = did))).requireSuccess()
         created.result.complete(view)
         return view
     } catch (cause: Throwable) {

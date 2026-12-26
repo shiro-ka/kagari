@@ -14,6 +14,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.ListLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.mapper.render
@@ -50,7 +51,7 @@ internal class BlueskyListLoader(
                             cursor = cursor,
                             limit = pageSize.toLong(),
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         val items =
             result
                 .lists
@@ -69,7 +70,7 @@ internal class BlueskyListLoader(
                 GetListQueryParams(
                     list = AtUri(listId),
                 ),
-            ).requireResponse()
+            ).requireSuccess()
             .list
             .render(accountKey)
 
@@ -117,7 +118,7 @@ internal class BlueskyListLoader(
                             collection = Nsid("app.bsky.graph.list"),
                             record = record.bskyJson(),
                         ),
-                ).requireResponse()
+                ).requireSuccess()
 
         val uri = response.uri
         return service
@@ -126,7 +127,7 @@ internal class BlueskyListLoader(
                     GetListQueryParams(
                         list = uri,
                     ),
-            ).requireResponse()
+            ).requireSuccess()
             .list
             .render(accountKey)
     }
@@ -160,7 +161,7 @@ internal class BlueskyListLoader(
                             repo = Did(did = accountKey.id),
                             rkey = RKey(uri.substringAfterLast('/')),
                         ),
-                ).requireResponse()
+                ).requireSuccess()
                 .value
                 .decodeAs()
 
@@ -190,7 +191,7 @@ internal class BlueskyListLoader(
                     rkey = RKey(uri.substringAfterLast('/')),
                     record = newRecord.bskyJson(),
                 ),
-        )
+        ).requireSuccess()
     }
 
     override suspend fun delete(listId: String) {
@@ -211,6 +212,6 @@ internal class BlueskyListLoader(
                             ),
                         ),
                 ),
-        )
+        ).requireSuccess()
     }
 }

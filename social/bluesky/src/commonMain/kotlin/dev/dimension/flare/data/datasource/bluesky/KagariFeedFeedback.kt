@@ -4,6 +4,7 @@ import app.bsky.feed.GetFeedGeneratorQueryParams
 import app.bsky.feed.Interaction
 import app.bsky.feed.SendInteractionsRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.ui.model.mapper.KagariFeedSource
 import sh.christian.ozone.api.AtUri
 
@@ -38,5 +39,5 @@ internal suspend fun BlueskyService.kagariSendFeedFeedback(
                         ),
                     ),
             ),
-        ).requireResponse()
+        ).requireSuccess()
 }
