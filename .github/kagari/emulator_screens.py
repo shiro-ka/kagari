@@ -148,12 +148,12 @@ def shown_texts():
 
 
 def words_on_screen():
-    skip = {"https", "http", "bsky", "social"}
+    skip = {"https", "http", "bsky", "social", "news", "image"}
     found = []
     for text in shown_texts():
-        if text.startswith("@") or "http" in text:
+        if text.startswith("@") or not re.search(r"[ぁ-んァ-ヶ]", text):
             continue
-        found += [w for w in re.findall(r"(?<![A-Za-z@./])[A-Za-z]{4,}(?![A-Za-z./])", text) if w.lower() not in skip]
+        found += [w for w in re.findall(r"[A-Za-z]{4,}", text) if w.lower() not in skip]
     return found
 
 
@@ -184,11 +184,14 @@ def edit_muted_word(word, add):
 
 
 def muted_word_offline():
-    if not e.tap("フォロー中", timeout=10, exact=True):
-        return
-    time.sleep(6)
+    words = []
+    for _ in range(12):
+        words = words_on_screen()
+        if words:
+            break
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "800", "400")
+        time.sleep(2)
     record("mute-offline-start")
-    words = words_on_screen()
     if not words:
         write_note("mute-offline", "英字の語が無い")
         return
