@@ -612,6 +612,15 @@ private fun ActionMenu.Item.isDisplayOnlyPostActionContainer(): Boolean =
         icon == UiIcon.More &&
         text == ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.More)
 
+internal fun List<ActionMenu>.kagariUserMuted(): Boolean? =
+    firstNotNullOfOrNull { menu ->
+        when {
+            menu is ActionMenu.Item && menu.actionFamily == PostActionFamily.MuteUser -> menu.icon == UiIcon.UnMute
+            menu is ActionMenu.Group -> menu.actions.kagariUserMuted()
+            else -> null
+        }
+    }
+
 @HiddenFromObjC
 public fun List<ActionMenu>.kagariWithUserMuted(
     accountKey: MicroBlogKey?,

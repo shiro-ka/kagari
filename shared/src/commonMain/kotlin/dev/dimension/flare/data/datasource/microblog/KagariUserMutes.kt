@@ -2,6 +2,7 @@ package dev.dimension.flare.data.datasource.microblog
 
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.model.AccountType
+import dev.dimension.flare.model.DbAccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.KagariPostJudge
@@ -9,11 +10,14 @@ import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 internal fun CacheDatabase.kagariUserMutes(): Flow<Map<Pair<AccountType, MicroBlogKey>, Boolean>> =
     userDao()
@@ -21,6 +25,33 @@ internal fun CacheDatabase.kagariUserMutes(): Flow<Map<Pair<AccountType, MicroBl
         .map { relations ->
             relations.associate { (it.accountType as AccountType to it.userKey) to it.relation.muted }
         }.distinctUntilChanged()
+
+private val kagariOwnMutes = MutableStateFlow<Set<Pair<AccountType, MicroBlogKey>>>(emptySet())
+
+internal fun kagariRememberOwnMute(
+    accountType: AccountType,
+    userKey: MicroBlogKey,
+) {
+    kagariOwnMutes.update { it + (accountType to userKey) }
+}
+
+internal suspend fun CacheDatabase.kagariRefreshMutes(posts: List<UiTimelineV2.Post>) {
+    val received =
+        posts
+            .filter { it.platformId == KagariPostActionPlatforms.BLUESKY }
+            .mapNotNull { post ->
+                val userKey = post.user?.key ?: return@mapNotNull null
+                val muted = post.actions.kagariUserMuted() ?: return@mapNotNull null
+                (post.accountType to userKey) to muted
+            }.toMap() - kagariOwnMutes.value
+    received.forEach { (key, muted) ->
+        val (accountType, userKey) = key
+        val saved = userDao().getUserRelation(accountType as DbAccountType, userKey).first() ?: return@forEach
+        if (saved.relation.muted != muted) {
+            userDao().insertUserRelation(saved.copy(relation = saved.relation.copy(muted = muted)))
+        }
+    }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun PlatformRegistry.kagariPostJudges(): Flow<Map<String, KagariPostJudge>> =

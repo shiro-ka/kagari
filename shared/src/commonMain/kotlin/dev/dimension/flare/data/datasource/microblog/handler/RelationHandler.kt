@@ -6,6 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
+import dev.dimension.flare.data.datasource.microblog.kagariRememberOwnMute
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
 import dev.dimension.flare.data.repository.KagariHomeRefreshes
@@ -170,6 +171,7 @@ public class RelationHandler(
     public fun mute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
         coroutineScope.async {
             tryRun {
+                kagariRememberOwnMute(accountType, userKey)
                 updateRelation(
                     userKey = userKey,
                     defaultRelation = UiRelation(),
@@ -203,6 +205,7 @@ public class RelationHandler(
     public fun unmute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
         coroutineScope.async {
             tryRun {
+                kagariRememberOwnMute(accountType, userKey)
                 updateRelation(
                     userKey = userKey,
                     defaultRelation = UiRelation(),

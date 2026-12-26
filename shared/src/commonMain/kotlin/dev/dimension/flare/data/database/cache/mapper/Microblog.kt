@@ -10,6 +10,7 @@ import dev.dimension.flare.data.database.cache.model.DbStatusReference
 import dev.dimension.flare.data.database.cache.model.DbStatusReferenceWithStatus
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationReference
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationType
+import dev.dimension.flare.data.datasource.microblog.kagariRefreshMutes
 import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -28,6 +29,7 @@ private suspend fun saveToDatabaseInTransaction(
     val statuses = collectStatuses(items)
     val users = statuses.flatMap { it.content.usersInContent() }.distinctBy { it.key }
     database.upsertUsers(users.map { it.toDbUser() })
+    database.kagariRefreshMutes(statuses.mapNotNull { it.content as? UiTimelineV2.Post })
     val statusChanges = loadChangedStatuses(database, statuses, kagariQuotedOnlyIds(items))
     if (statusChanges.inserted.isNotEmpty()) {
         database.statusDao().insertNew(statusChanges.inserted)
