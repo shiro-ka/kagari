@@ -159,6 +159,7 @@ def words_on_screen():
 
 
 def edit_muted_word(word, add):
+    reset_home()
     if not account_menu("ミュートワード", "mute-offline"):
         return False
     if add:
@@ -232,8 +233,13 @@ def mute_and_go_offline(word):
             return False
         reset_home()
         time.sleep(6)
-        hidden = not seen()
-        write_note("mute-offline", f"足したあとのホーム: 文字 {len(shown_texts())} 個 / 見えた {seen()}")
+        hidden = True
+        for page in range(4):
+            found = seen()
+            hidden = hidden and not found
+            write_note("mute-offline", f"足したあとのホーム {page}: 文字 {len(shown_texts())} 個 / 見えた {found}")
+            e.adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
+            time.sleep(2)
         record("mute-offline-muted")
         if not hidden:
             return False
@@ -242,17 +248,18 @@ def mute_and_go_offline(word):
         e.adb("shell", "am", "force-stop", PACKAGE)
         time.sleep(2)
         e.adb("shell", "am", "start", "-n", f"{PACKAGE}/{ACTIVITY}")
-        for i in range(8):
+        for i in range(10):
             texts = shown_texts()
+            if i >= 4:
+                e.adb("shell", "input", "swipe", "540", "1700", "540", "900", "400")
             write_note("mute-offline", f"通信なし {i}: 文字 {len(texts)} 個 / 見えた {[t[:50] for t in texts if word in t.lower()]}")
-            if i in (1, 7):
+            if i in (1, 4, 9):
                 record(f"mute-offline-{i}")
             time.sleep(1)
         return True
     finally:
         e.adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
         time.sleep(15)
-        reset_home()
         write_note("mute-offline", f"消した: {edit_muted_word(word, False)}")
         record("mute-offline-removed")
 
