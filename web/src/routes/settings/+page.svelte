@@ -255,10 +255,5 @@
 		.setting-row {
 			grid-template-columns: auto minmax(0, 1fr);
 		}
-
-		.setting-trailing {
-			grid-column: 2;
-			justify-self: start;
-		}
 	}
 </style>

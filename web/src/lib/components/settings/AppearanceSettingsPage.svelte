@@ -751,9 +751,9 @@
 		}
 
 		.setting-row > :global(.select),
-		.setting-row > :global(.toggle),
 		.setting-row > :global(.range) {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 

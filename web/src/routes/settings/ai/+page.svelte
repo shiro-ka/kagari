@@ -384,9 +384,9 @@
 			grid-template-columns: auto minmax(0, 1fr);
 		}
 
-		.setting-row > :global(select),
-		.setting-row > :global(input.toggle) {
+		.setting-row > :global(select) {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 

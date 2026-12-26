@@ -208,6 +208,7 @@
 
 		.row-actions {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

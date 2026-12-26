@@ -302,9 +302,9 @@
 			grid-template-columns: auto minmax(0, 1fr);
 		}
 
-		.storage-row > :global(.btn),
-		.storage-trailing {
+		.storage-row > :global(.btn) {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

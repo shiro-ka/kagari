@@ -186,10 +186,5 @@
 		.log-setting {
 			grid-template-columns: auto minmax(0, 1fr);
 		}
-
-		.log-setting > :global(.toggle) {
-			grid-column: 2;
-			justify-self: start;
-		}
 	}
 </style>
