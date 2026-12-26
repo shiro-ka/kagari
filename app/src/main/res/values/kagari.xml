@@ -459,4 +459,9 @@
     <string name="kagari_settings_deck_button_never">Never</string>
     <string name="kagari_report_user_unsupported">Reporting users isn\'t supported for this account yet.</string>
     <string name="kagari_separator">\u0020·\u0020</string>
+    <string name="kagari_settings_warn_mismatched_links">Ask before opening a link that says another site</string>
+    <string name="kagari_settings_warn_mismatched_links_description">Shows where the link goes when its text is the address of a different site</string>
+    <string name="kagari_link_warning_title">This link goes to a different site</string>
+    <string name="kagari_link_warning_target">It opens this page:</string>
+    <string name="kagari_link_warning_open">Open</string>
 </resources>

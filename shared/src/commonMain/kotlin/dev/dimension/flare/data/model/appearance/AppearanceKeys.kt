@@ -83,6 +83,9 @@ public object AppearanceKeys {
 
     public object KagariShortenLinks : Global<Boolean>("app.kagari_shorten_links", true, Boolean.serializer())
 
+    public object KagariWarnMismatchedLinks :
+        Global<Boolean>("app.kagari_warn_mismatched_links", true, Boolean.serializer())
+
     public object KagariPixivOpenPostOnMediaClick : Global<Boolean>(
         "app.kagari_pixiv_open_post_on_media_click",
         false,
@@ -200,6 +203,7 @@ public object AppearanceKeys {
             KagariShowHiddenReplies,
             KagariSearchTop,
             KagariShortenLinks,
+            KagariWarnMismatchedLinks,
             KagariPixivOpenPostOnMediaClick,
             KagariRemoteReactionMode,
             KagariReactionLayout,

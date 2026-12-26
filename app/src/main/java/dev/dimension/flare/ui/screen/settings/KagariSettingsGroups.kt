@@ -375,6 +375,13 @@ internal fun KagariPostSettingsScreen(
                 shapes = ListItemDefaults.first(),
             )
             KagariSwitchItem(
+                title = R.string.kagari_settings_warn_mismatched_links,
+                description = R.string.kagari_settings_warn_mismatched_links_description,
+                checked = globalAppearance.kagariWarnMismatchedLinks,
+                onCheckedChange = { state.update(AppearanceKeys.KagariWarnMismatchedLinks, it) },
+                shapes = ListItemDefaults.item(),
+            )
+            KagariSwitchItem(
                 title = R.string.settings_appearance_show_link_previews,
                 description = R.string.settings_appearance_show_link_previews_description,
                 checked = timelineAppearance.showLinkPreview,

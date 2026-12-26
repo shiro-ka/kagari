@@ -1273,5 +1273,10 @@
   "kagariShortcutPressKey": "キーを押す…",
   "kagariShortcutAddKey": "キーを足す",
   "kagariShortcutReset": "既定に戻す",
-  "kagariShortcutConflict": "{key} は「{name}」に使っています"
+  "kagariShortcutConflict": "{key} は「{name}」に使っています",
+  "kagariSettingsWarnMismatchedLinks": "文字と違うサイトへのリンクは、開く前に確認する",
+  "kagariSettingsWarnMismatchedLinksDescription": "リンクの文字が別のサイトのアドレスになっているとき、開く前に行き先を出します",
+  "kagariLinkWarningTitle": "表示と違うサイトへのリンクです",
+  "kagariLinkWarningTarget": "開くページ:",
+  "kagariLinkWarningOpen": "開く"
 }

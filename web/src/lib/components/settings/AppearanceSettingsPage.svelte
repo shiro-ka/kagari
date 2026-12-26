@@ -366,6 +366,13 @@
 						globalAppearance.kagariShortenLinks,
 						(event) => appearanceSettings.updateKagariShortenLinks(checked(event))
 					)}
+					{@render ToggleRow(
+						'CircleExclamation',
+						m.kagariSettingsWarnMismatchedLinks(),
+						m.kagariSettingsWarnMismatchedLinksDescription(),
+						globalAppearance.kagariWarnMismatchedLinks,
+						(event) => appearanceSettings.updateKagariWarnMismatchedLinks(checked(event))
+					)}
 				</div>
 				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{@render ToggleRow(

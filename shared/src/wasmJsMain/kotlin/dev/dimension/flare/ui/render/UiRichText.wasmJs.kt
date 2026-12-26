@@ -29,10 +29,11 @@ private fun StringBuilder.appendTextBlock(content: RenderContent.Text) {
     append('<')
     append(tag)
     append(""" class="${content.block.classNames().escapeHtmlAttribute()}">""")
-    content.runs.forEach { run ->
+    val mismatched = content.runs.mismatchedLinkRuns()
+    content.runs.forEachIndexed { index, run ->
         when (run) {
             is RenderRun.Image -> appendInlineImage(run)
-            is RenderRun.Text -> appendTextRun(run)
+            is RenderRun.Text -> appendTextRun(run, mismatched = index in mismatched)
         }
     }
     append("</")
@@ -40,12 +41,31 @@ private fun StringBuilder.appendTextBlock(content: RenderContent.Text) {
     append('>')
 }
 
-private fun StringBuilder.appendTextRun(run: RenderRun.Text) {
+private fun List<RenderRun>.mismatchedLinkRuns(): Set<Int> {
+    val mismatched = mutableSetOf<Int>()
+    var start = 0
+    while (start < size) {
+        val link = (this[start] as? RenderRun.Text)?.style?.resolvedLink
+        var end = start + 1
+        if (!link.isNullOrEmpty()) {
+            while (end < size && (this[end] as? RenderRun.Text)?.style?.resolvedLink == link) end++
+            val label = subList(start, end).joinToString("") { (it as RenderRun.Text).text }
+            if (kagariLinkMismatch(label, link)) mismatched += start until end
+        }
+        start = end
+    }
+    return mismatched
+}
+
+private fun StringBuilder.appendTextRun(
+    run: RenderRun.Text,
+    mismatched: Boolean,
+) {
     val tags = mutableListOf<String>()
     val style = run.style
     val href = style.resolvedLink?.safeHref()
     if (href != null) {
-        appendAnchorStart(href)
+        appendAnchorStart(href, target = if (mismatched) kagariLinkTarget(href) else null)
         tags.add("a")
     }
     if (style.bold) {
@@ -109,10 +129,19 @@ private fun StringBuilder.appendBlockImage(content: RenderContent.BlockImage) {
     append("</figure>")
 }
 
-private fun StringBuilder.appendAnchorStart(href: String) {
+private fun StringBuilder.appendAnchorStart(
+    href: String,
+    target: KagariLinkTarget? = null,
+) {
     append("<a href=\"")
     append(href.escapeHtmlAttribute())
     append('"')
+    if (target != null) {
+        append(" data-kagari-link-before=\"${target.before.escapeHtmlAttribute()}\"")
+        append(" data-kagari-link-host=\"${target.host.escapeHtmlAttribute()}\"")
+        append(" data-kagari-link-after=\"${target.after.escapeHtmlAttribute()}\"")
+        target.asciiHost?.let { append(" data-kagari-link-ascii=\"${it.escapeHtmlAttribute()}\"") }
+    }
     if (href.isExternalHref()) {
         append(" target=\"_blank\" rel=\"noreferrer\"")
     }
