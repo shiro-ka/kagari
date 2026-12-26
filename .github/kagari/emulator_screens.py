@@ -148,15 +148,14 @@ def shown_texts():
 
 
 def words_on_screen():
-    skip = {"https", "http", "bsky", "social", "news", "image"}
+    skip = {"https", "http"}
     found = []
     for text in shown_texts():
-        if text.startswith("@") or not re.search(r"[ぁ-んァ-ヶ]", text):
+        if text.startswith("@") or len(text) < 12:
             continue
-        found.append(text)
-    plain = [w for text in found for w in re.findall(r"[A-Za-z]{4,}", re.sub(r"https?://\S+", " ", text))]
-    linked = [w for text in found for w in re.findall(r"[A-Za-z]{4,}", text)]
-    return [w for w in dict.fromkeys(w.lower() for w in plain + linked) if w not in skip]
+        found += re.findall(r"(?<!\S)([A-Za-z]{4,})(?=[!?.,]*(?:\s|$))", re.sub(r"https?://\S+", " ", text))
+    words = dict.fromkeys(w.lower() for w in found)
+    return sorted((w for w in words if w not in skip), key=len, reverse=True)
 
 
 def edit_muted_word(word, add):
@@ -218,7 +217,7 @@ def muted_word_offline():
     if not words:
         write_note("mute-offline", "英字の語が無い")
         return
-    for word in words[:3]:
+    for word in words[:4]:
         if mute_and_go_offline(word):
             return
 
