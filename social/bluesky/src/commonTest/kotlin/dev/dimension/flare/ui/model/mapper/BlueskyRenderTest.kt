@@ -283,7 +283,7 @@ class BlueskyRenderTest {
                             ),
                     )
                 runCatching {
-                    assertEquals("null at $name", rootPostOf(post.render(accountKey)).content.raw)
+                    assertEquals("null at $name", rootPostOf(post.render(accountKey)).content.original.innerText)
                 }.exceptionOrNull()?.let { "$name: ${it.message}" }
             }
         assertEquals(emptyList(), failed)
