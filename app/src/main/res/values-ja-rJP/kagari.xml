@@ -458,4 +458,9 @@
     <string name="kagari_settings_deck_button_never">出さない</string>
     <string name="kagari_report_user_unsupported">このアカウントでは、ユーザーの報告にまだ対応していません。</string>
     <string name="kagari_separator">・</string>
+    <string name="kagari_settings_warn_mismatched_links">文字と違うサイトへのリンクは、開く前に確認する</string>
+    <string name="kagari_settings_warn_mismatched_links_description">リンクの文字が別のサイトのアドレスになっているとき、開く前に行き先を出します</string>
+    <string name="kagari_link_warning_title">表示と違うサイトへのリンクです</string>
+    <string name="kagari_link_warning_target">開くページ:</string>
+    <string name="kagari_link_warning_open">開く</string>
 </resources>

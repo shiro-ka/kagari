@@ -1273,5 +1273,10 @@
   "kagariShortcutPressKey": "Press a key…",
   "kagariShortcutAddKey": "Add a key",
   "kagariShortcutReset": "Reset",
-  "kagariShortcutConflict": "{key} is already used by \"{name}\""
+  "kagariShortcutConflict": "{key} is already used by \"{name}\"",
+  "kagariSettingsWarnMismatchedLinks": "Ask before opening a link that says another site",
+  "kagariSettingsWarnMismatchedLinksDescription": "Shows where the link goes when its text is the address of a different site",
+  "kagariLinkWarningTitle": "This link goes to a different site",
+  "kagariLinkWarningTarget": "It opens this page:",
+  "kagariLinkWarningOpen": "Open"
 }
