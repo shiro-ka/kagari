@@ -30,6 +30,7 @@ import dev.dimension.flare.data.model.tab.UiTimelineTabItem
 import dev.dimension.flare.data.model.tab.findById
 import dev.dimension.flare.data.model.tab.isSystemHomeMixedTimeline
 import dev.dimension.flare.data.model.tab.kagariMapDeckSlots
+import dev.dimension.flare.data.model.tab.kagariSyncedDecks
 import dev.dimension.flare.data.model.tab.migrateTabSettingsV1ToV2
 import dev.dimension.flare.data.model.tab.withSystemHomeMixedTimelineEnabled
 import kotlinx.coroutines.CancellationException
@@ -198,7 +199,12 @@ public class SettingsRepository internal constructor(
                 .map(timelineResolver::toTabItem)
         val updated = tabSettingsV2Store.updateData(block)
         val after = updated.homeSlots.map(timelineResolver::toTabItem)
-        val otherDecks = updated.kagariDecks.flatMap { it.slots }.map(timelineResolver::toTabItem)
+        val (decks, activeDeckId) = updated.kagariSyncedDecks()
+        val otherDecks =
+            decks
+                .filter { it.id != activeDeckId }
+                .flatMap { it.slots }
+                .map(timelineResolver::toTabItem)
         before.forEach { previous ->
             val current = after.findById(previous.id) ?: otherDecks.findById(previous.id)
             if (current?.contentSourceKey != previous.contentSourceKey) {
