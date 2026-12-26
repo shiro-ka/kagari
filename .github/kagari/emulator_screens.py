@@ -202,6 +202,11 @@ def edit_muted_word(word, add):
 
 
 def muted_word_offline():
+    for package in ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin"):
+        e.adb("shell", "pm", "disable-user", "--user", "0", package)
+    time.sleep(3)
+    ime = e.adb("shell", "settings", "get", "secure", "default_input_method", capture=True).decode("utf-8", "replace").strip()
+    write_note("mute-offline", f"キーボード: {ime}")
     words = []
     for _ in range(12):
         words = words_on_screen()
