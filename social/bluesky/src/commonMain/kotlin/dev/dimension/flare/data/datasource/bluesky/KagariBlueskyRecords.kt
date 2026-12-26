@@ -16,10 +16,9 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
@@ -147,15 +146,16 @@ internal suspend fun BlueskyService.kagariPutProfileRecord(
     kagariPutRecord(repo, KAGARI_PROFILE_COLLECTION, RKey("self"), record.bskyJson(), swapRecord)
 }
 
-internal fun JsonObject.kagariString(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
+internal fun JsonObject.kagariString(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
-internal fun JsonContent.kagariIsReply(): Boolean = runCatching { decodeAs<JsonObject>()["reply"] != null }.getOrDefault(false)
+internal fun JsonObject.kagariObject(key: String): JsonObject? = this[key] as? JsonObject
+
+internal fun JsonContent.kagariIsReply(): Boolean = runCatching { decodeAs<JsonObject>().kagariObject("reply") != null }.getOrDefault(false)
 
 internal fun JsonContent.kagariReplyRootUri(): String? =
-    decodeAs<JsonObject>()["reply"]
-        ?.jsonObject
-        ?.get("root")
-        ?.jsonObject
+    decodeAs<JsonObject>()
+        .kagariObject("reply")
+        ?.kagariObject("root")
         ?.kagariString("uri")
 
 internal fun JsonContent.kagariStarterPackName(): String? = runCatching { decodeAs<JsonObject>().kagariString("name") }.getOrNull()

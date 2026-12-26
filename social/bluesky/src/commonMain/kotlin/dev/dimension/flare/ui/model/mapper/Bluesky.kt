@@ -73,6 +73,7 @@ import dev.dimension.flare.data.datasource.bluesky.kagariModerationLabels
 import dev.dimension.flare.data.datasource.bluesky.kagariMuteTexts
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditDeadline
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
+import dev.dimension.flare.data.datasource.bluesky.kagariString
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
@@ -88,11 +89,11 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonPrimitive
 import moe.tlaster.twitter.parser.CashTagToken
 import moe.tlaster.twitter.parser.EmojiToken
 import moe.tlaster.twitter.parser.HashTagToken
@@ -143,9 +144,9 @@ internal fun parseBlueskyJson(
         return parseBluesky(post = json.decodeAs(), accountKey = accountKey, sourceLanguages = sourceLanguages)
     } catch (e: Exception) {
         val jobj = json.decodeAs<JsonObject>()
-        val text = jobj["text"]?.jsonPrimitive?.contentOrNull
+        val text = jobj.kagariString("text")
         val facets =
-            jobj["facets"]?.jsonArray?.let {
+            (jobj["facets"] as? JsonArray)?.let {
                 runCatching {
                     bskyJson.decodeFromJsonElement<List<Facet>>(it)
                 }.getOrNull()
@@ -165,9 +166,8 @@ internal fun parseBlueskyJson(
 
 private fun JsonContent.sourceLanguages(): PersistentList<String> {
     val jsonObject = runCatching { decodeAs<JsonObject>() }.getOrNull() ?: return persistentListOf()
-    return jsonObject["langs"]
-        ?.jsonArray
-        ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+    return (jsonObject["langs"] as? JsonArray)
+        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         ?.filter { it.isNotBlank() }
         ?.distinct()
         ?.toPersistentList()

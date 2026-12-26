@@ -200,9 +200,9 @@ private fun kagariMoveFacets(
     val newBytes = newText.encodeToByteArray()
     val ranges =
         facets.map { facet ->
-            val index = facet.jsonObject["index"]?.jsonObject ?: return null
-            val start = index["byteStart"]?.jsonPrimitive?.intOrNull ?: return null
-            val end = index["byteEnd"]?.jsonPrimitive?.intOrNull ?: return null
+            val index = (facet as? JsonObject)?.kagariObject("index") ?: return null
+            val start = (index["byteStart"] as? JsonPrimitive)?.intOrNull ?: return null
+            val end = (index["byteEnd"] as? JsonPrimitive)?.intOrNull ?: return null
             if (start < 0 || end > oldBytes.size || start > end) return null
             start to end
         }

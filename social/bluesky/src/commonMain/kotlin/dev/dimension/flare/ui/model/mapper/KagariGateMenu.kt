@@ -4,6 +4,7 @@ import app.bsky.embed.RecordViewRecordUnion
 import app.bsky.feed.PostView
 import app.bsky.feed.PostViewEmbedUnion
 import dev.dimension.flare.data.datasource.bluesky.kagariIsReply
+import dev.dimension.flare.data.datasource.bluesky.kagariObject
 import dev.dimension.flare.data.datasource.bluesky.kagariReplyRootUri
 import dev.dimension.flare.data.datasource.bluesky.kagariString
 import dev.dimension.flare.data.datasource.microblog.ActionMenu
@@ -111,11 +112,11 @@ internal fun PostView.kagariDetachQuoteMenu(
     accountKey: MicroBlogKey,
     statusKey: MicroBlogKey,
 ): List<ActionMenu> {
-    val embed = runCatching { record.decodeAs<JsonObject>()["embed"]?.jsonObject }.getOrNull() ?: return emptyList()
-    val inner = embed["record"]?.jsonObject ?: return emptyList()
+    val embed = runCatching { record.decodeAs<JsonObject>().kagariObject("embed") }.getOrNull() ?: return emptyList()
+    val inner = embed.kagariObject("record") ?: return emptyList()
     val quotedUri =
         inner.kagariString("uri")
-            ?: inner["record"]?.jsonObject?.kagariString("uri")
+            ?: inner.kagariObject("record")?.kagariString("uri")
             ?: return emptyList()
     if (quotedUri.removePrefix("at://").substringBefore('/') != accountKey.id) return emptyList()
     val quoted =

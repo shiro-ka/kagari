@@ -24,6 +24,7 @@ import app.bsky.feed.ReasonRepost
 import app.bsky.feed.ReplyRef
 import app.bsky.feed.ReplyRefParentUnion
 import app.bsky.feed.ReplyRefRootUnion
+import dev.dimension.flare.data.datasource.bluesky.kagariIsReply
 import dev.dimension.flare.data.datasource.microblog.ActionMenu
 import dev.dimension.flare.di.BlueskyTestKoinModule
 import dev.dimension.flare.model.AccountType
@@ -32,6 +33,9 @@ import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiMedia
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.route.KagariFeedFeedbackRoute
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.koin.core.context.startKoin
@@ -47,8 +51,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class BlueskyRenderTest {
@@ -247,6 +253,54 @@ class BlueskyRenderTest {
                 text?.type == ActionMenu.Item.Text.Localized.Type.KagariShowMoreLikeThis ||
                     text?.type == ActionMenu.Item.Text.Localized.Type.KagariShowLessLikeThis
             }.map { it.clickEvent }
+
+    @Test
+    fun postRender_keepsPostsWithExplicitNullsInTheRecord() {
+        val records =
+            mapOf(
+                "embed" to buildJsonObject { put("embed", JsonNull) },
+                "embed.record" to buildJsonObject { put("embed", buildJsonObject { put("record", JsonNull) }) },
+                "embed.record.record" to
+                    buildJsonObject {
+                        put("embed", buildJsonObject { put("record", buildJsonObject { put("record", JsonNull) }) })
+                    },
+                "facets" to buildJsonObject { put("facets", JsonNull) },
+                "langs" to buildJsonObject { put("langs", JsonNull) },
+                "reply" to buildJsonObject { put("reply", JsonNull) },
+                "reply.root" to buildJsonObject { put("reply", buildJsonObject { put("root", JsonNull) }) },
+            )
+        val failed =
+            records.mapNotNull { (name, extra) ->
+                val post =
+                    createPostView(
+                        uri = "at://did:plc:other/app.bsky.feed.post/null",
+                        author = createProfile("other", "other.bsky.social"),
+                        text = "null at $name",
+                    ).copy(
+                        record =
+                            bskyJson.encodeAsJsonContent(
+                                JsonObject(extra + ("text" to JsonPrimitive("null at $name"))),
+                            ),
+                    )
+                runCatching {
+                    assertEquals("null at $name", rootPostOf(post.render(accountKey)).content.raw)
+                }.exceptionOrNull()?.let { "$name: ${it.message}" }
+            }
+        assertEquals(emptyList(), failed)
+    }
+
+    @Test
+    fun postWithNullReplyIsNotAReply() {
+        fun record(reply: JsonElement) =
+            bskyJson.encodeAsJsonContent(
+                buildJsonObject {
+                    put("text", JsonPrimitive("text"))
+                    put("reply", reply)
+                },
+            )
+        assertFalse(record(JsonNull).kagariIsReply())
+        assertTrue(record(buildJsonObject {}).kagariIsReply())
+    }
 
     @Test
     fun postRender_mapsMediaImages() {
