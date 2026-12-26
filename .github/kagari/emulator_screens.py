@@ -161,17 +161,35 @@ def edit_muted_word(word, add):
     if not account_menu("ミュートワード", "mute-offline"):
         return False
     if add:
-        root = e.dump()
-        fields = [n for n in root.iter("node") if n.get("class") == "android.widget.EditText"]
-        x, y = e.center(fields[0])
-        e.adb("shell", "input", "tap", str(x), str(y))
-        time.sleep(1)
-        e.type_text(word, 0.2)
-        time.sleep(1)
+        for attempt in range(4):
+            root = e.dump()
+            fields = [n for n in root.iter("node") if n.get("class") == "android.widget.EditText"] if root is not None else []
+            if not fields:
+                time.sleep(2)
+                continue
+            x, y = e.center(fields[0])
+            e.adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(2)
+            e.clear_field()
+            if attempt % 2 == 0:
+                e.type_text(word, 0.4)
+            else:
+                e.adb("shell", "input", "text", word)
+            time.sleep(2)
+            texts = e.field_texts()
+            record(f"mute-offline-typed-{attempt}")
+            write_note("mute-offline", f"入力 {attempt}: {texts}")
+            if word in texts:
+                break
+        else:
+            return False
         e.hide_ime()
-        done = word in e.field_texts() and e.tap("追加", timeout=5, exact=True)
+        time.sleep(1)
+        if not e.tap("追加", timeout=5, exact=True):
+            return False
         time.sleep(6)
-        return done
+        record("mute-offline-added")
+        return word not in e.field_texts() and e.find(word, timeout=5, exact=True) is not None
     node = e.find(word, timeout=5, exact=True)
     if node is None:
         return False
@@ -199,7 +217,10 @@ def muted_word_offline():
     seen = lambda: [t[:50] for t in shown_texts() if word in t.lower()]
     write_note("mute-offline", f"語: {word} / 足す前: {seen()}")
     try:
-        write_note("mute-offline", f"足した: {edit_muted_word(word, True)}")
+        added = edit_muted_word(word, True)
+        write_note("mute-offline", f"足した: {added}")
+        if not added:
+            return
         reset_home()
         time.sleep(5)
         write_note("mute-offline", f"足したあとのホーム: {seen()}")
