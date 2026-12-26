@@ -2031,7 +2031,7 @@
 			{#each accountProfiles as profile (profileKey(profile))}
 				{@const selected = isProfileSelected(profile)}
 				<li>
-					<button type="button" disabled={composeBusy} onclick={() => selectAccount(profile.key)}>
+					<button type="button" aria-pressed={selected} disabled={composeBusy} onclick={() => selectAccount(profile.key)}>
 						<span class="account-menu-user">
 							<UserDisplay
 								user={profile as unknown as TimelineUiProfile}
