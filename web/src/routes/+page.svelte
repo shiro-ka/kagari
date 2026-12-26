@@ -128,6 +128,7 @@
 				{tabs}
 				appearanceFor={(tab) =>
 					timelineAppearance ? homeTimeline.resolveAppearance(tab, timelineAppearance) : null}
+				ownsTab={homeTimeline.kagariOwnsTab}
 			/>
 		{:else}
 			<TimelineLoadingPlaceholderList />

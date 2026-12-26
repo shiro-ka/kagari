@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
 	import { appHref } from '$lib/routing';
+	import { createAccountsPresenter, type MicroBlogKey, type UiProfile } from '@flare/web-presenters/accounts.svelte';
 	import type { UiTimelineTabItem } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -13,19 +14,33 @@
 	let {
 		tabs,
 		appearanceFor,
+		ownsTab,
 	}: {
 		tabs: UiTimelineTabItem[];
 		appearanceFor: (tab: UiTimelineTabItem) => TimelineAppearance | null;
+		ownsTab: (tab: UiTimelineTabItem, accountKey: MicroBlogKey) => boolean;
 	} = $props();
 
 	let refreshRequests = $state<Record<string, number>>({});
 	let refreshing = $state<Record<string, boolean>>({});
+
+	const accountsPresenter = createAccountsPresenter();
+	const accounts = $derived(
+		accountsPresenter.accounts.type === 'Success' ? accountsPresenter.accounts.data : []
+	);
+
+	function ownerProfile(tab: UiTimelineTabItem): UiProfile | null {
+		if (accounts.length < 2) return null;
+		const profile = accounts.find((item) => ownsTab(tab, item.account.accountKey))?.profile;
+		return profile?.type === 'Success' ? profile.data : null;
+	}
 </script>
 
 <div class="home-deck">
 	{#each tabs as tab (tab.key)}
 		{@const imageSource = tabImageSource(tab.icon)}
 		{@const title = localizedUiText(tab.title)}
+		{@const owner = ownerProfile(tab)}
 		<section class="deck-column" aria-label={title}>
 			<header class="deck-column-header">
 				{#if imageSource}
@@ -34,6 +49,13 @@
 					<FaIcon name={tabIconName(tab)} size={15} />
 				{/if}
 				<h2 class="deck-column-title">{title}</h2>
+				{#if owner}
+					<span class="deck-column-owner" role="img" aria-label={owner.handle.display} title={owner.handle.display}>
+						{#if owner.avatar}
+							<img src={owner.avatar.url} alt="" />
+						{/if}
+					</span>
+				{/if}
 				<button
 					class="btn btn-ghost btn-square btn-sm rounded-box"
 					type="button"
@@ -115,6 +137,21 @@
 		width: 1rem;
 		height: 1rem;
 		border-radius: 999px;
+		object-fit: cover;
+	}
+
+	.deck-column-owner {
+		width: 1.25rem;
+		height: 1.25rem;
+		flex: 0 0 auto;
+		overflow: hidden;
+		border-radius: 999px;
+		background: var(--color-base-300);
+	}
+
+	.deck-column-owner img {
+		width: 100%;
+		height: 100%;
 		object-fit: cover;
 	}
 
