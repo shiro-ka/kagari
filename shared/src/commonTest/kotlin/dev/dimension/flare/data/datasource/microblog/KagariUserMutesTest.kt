@@ -5,10 +5,16 @@ import dev.dimension.flare.RobolectricTest
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
 import dev.dimension.flare.data.database.createDatabaseDriver
+import dev.dimension.flare.data.database.cache.mapper.saveToDatabase
+import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.memoryDatabaseBuilder
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiRelation
+import dev.dimension.flare.ui.model.UiTimelineV2
+import dev.dimension.flare.ui.model.createSampleStatus
+import dev.dimension.flare.ui.model.createSampleUser
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -73,5 +79,34 @@ class KagariUserMutesTest : RobolectricTest() {
             db.userDao().insertUserRelation(DbUserRelation(mastodon, muted, UiRelation(muted = false)))
 
             assertEquals(false, db.kagariUserMutes().first()[mastodon to muted])
+        }
+
+    private fun post(
+        platformId: String,
+        serverMuted: Boolean,
+    ) = createSampleStatus(createSampleUser().copy(key = unmuted)).copy(
+        platformId = platformId,
+        accountType = mastodon,
+        actions = userActionsMenu(mastodon.accountKey, unmuted, "@someone", serverMuted).toPersistentList(),
+    )
+
+    private suspend fun save(post: UiTimelineV2.Post) =
+        saveToDatabase(db, listOf(TimelinePagingMapper.toDb(post, pagingKey = "home")))
+
+    @Test
+    fun aMuteMadeInAnotherAppReplacesTheSavedOne() =
+        runTest {
+            db.userDao().insertUserRelation(DbUserRelation(mastodon, unmuted, UiRelation(muted = false, following = true)))
+            save(post("Bluesky", serverMuted = true))
+            assertEquals(true, db.kagariUserMutes().first()[mastodon to unmuted])
+            assertEquals(true, db.userDao().getUserRelation(mastodon, unmuted).first()?.relation?.following)
+        }
+
+    @Test
+    fun platformsThatDoNotReportMutesKeepTheSavedOne() =
+        runTest {
+            db.userDao().insertUserRelation(DbUserRelation(mastodon, unmuted, UiRelation(muted = true)))
+            save(post("Mastodon", serverMuted = false))
+            assertEquals(true, db.kagariUserMutes().first()[mastodon to unmuted])
         }
 }
