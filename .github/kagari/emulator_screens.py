@@ -108,7 +108,22 @@ def account_menu(item, name):
     return True
 
 
+def set_keyboards(*command):
+    for package in ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin"):
+        e.adb("shell", "pm", *command, package)
+    time.sleep(3)
+
+
 def muted_words():
+    set_keyboards("disable-user", "--user", "0")
+    try:
+        add_and_remove_muted_word()
+    finally:
+        set_keyboards("enable")
+        e.disable_ime()
+
+
+def add_and_remove_muted_word():
     if not account_menu("ミュートワード", "muted-words"):
         return
     word = "kagaritest"
@@ -119,9 +134,9 @@ def muted_words():
     x, y = e.center(fields[0])
     e.adb("shell", "input", "tap", str(x), str(y))
     time.sleep(1)
-    e.type_text(word, 0.2)
-    time.sleep(1)
-    e.hide_ime()
+    e.clear_field()
+    e.type_text(word, 0.4)
+    time.sleep(2)
     record("muted-words-typed")
     if word in e.field_texts():
         if e.tap("追加", timeout=5, exact=True):
@@ -519,8 +534,6 @@ def hard_reset():
 
 
 def enable_ime():
-    for package in e.KEYBOARDS:
-        e.adb("shell", "pm", "enable", package)
     out = e.adb("shell", "ime", "list", "-a", "-s", capture=True).decode("utf-8", "replace")
     for ime in out.split():
         e.adb("shell", "ime", "enable", ime)
