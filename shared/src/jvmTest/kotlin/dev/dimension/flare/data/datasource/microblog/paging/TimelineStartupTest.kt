@@ -152,6 +152,51 @@ class TimelineStartupTest {
         }
 
     @Test
+    fun theSecondPageWaitsUntilTheFirstPageIsShown() =
+        runBlocking {
+            for (remember in listOf(false, true)) {
+                val path = Files.createTempFile("flare-startup-first-page", ".db")
+                val db =
+                    Room
+                        .databaseBuilder<CacheDatabase>(name = path.toString())
+                        .addCallback(TimelineRevisionCallback)
+                        .setDriver(BundledSQLiteDriver())
+                        .setQueryCoroutineContext(Dispatchers.IO)
+                        .build()
+                try {
+                    var requests = 0
+                    var rows = listOf(post(0))
+                    val remote =
+                        mediator(db, remember) {
+                            requests += 1
+                            PagingResult(rows, nextKey = "next$requests")
+                        }
+                    val empty =
+                        androidx.paging.PagingState<OffsetFromStartPagingKey, TimelinePageItem>(
+                            listOf(PagingSource.LoadResult.Page(emptyList(), null, null)),
+                            null,
+                            androidx.paging.PagingConfig(20),
+                            0,
+                        )
+                    remote.load(androidx.paging.LoadType.REFRESH, empty)
+                    remote.load(androidx.paging.LoadType.APPEND, empty)
+                    assertEquals(1, requests)
+                    rows = listOf(post(1))
+                    remote.load(androidx.paging.LoadType.APPEND, empty)
+                    assertEquals(2, requests)
+                    rows = emptyList()
+                    remote.load(androidx.paging.LoadType.REFRESH, empty)
+                    rows = listOf(post(2))
+                    remote.load(androidx.paging.LoadType.APPEND, empty)
+                    assertEquals(4, requests)
+                } finally {
+                    db.close()
+                    listOf("", "-wal", "-shm").forEach { Files.deleteIfExists(path.resolveSibling(path.fileName.toString() + it)) }
+                }
+            }
+        }
+
+    @Test
     fun normalPagingReusesTheCachedPrefix() =
         runBlocking {
             val path = Files.createTempFile("flare-startup-prefix", ".db")

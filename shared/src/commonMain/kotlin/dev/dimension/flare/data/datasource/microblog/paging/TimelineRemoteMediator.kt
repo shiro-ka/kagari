@@ -79,6 +79,7 @@ internal open class TimelineRemoteMediator(
     private val retainHistory = retainHistory.takeUnless { loader.replacesOnRefresh }
     private var suppressInitialPrepend = false
     private var refreshSharedHomeOnPrepend = false
+    private var firstPageWaiting = false
     private val mixedPageLoader = (loader as? MixedRemoteMediator)?.pageLoader()
     private val ordersByTime = mixedPageLoader?.ordersByTime == true
     private val fillsGaps = if (mixedPageLoader != null) ordersByTime else loader.canJoinTimeline
@@ -132,6 +133,12 @@ internal open class TimelineRemoteMediator(
             suppressInitialPrepend = false
             refreshSharedHomeOnPrepend = false
         }
+        if (loadType == LoadType.APPEND && firstPageWaiting) {
+            firstPageWaiting = false
+            if (state.pages.isNotEmpty() && state.pages.all { it.data.isEmpty() }) {
+                return MediatorResult.Success(endOfPaginationReached = false)
+            }
+        }
         return when {
             retainHistory == null -> {
                 val home = retainedHome()
@@ -149,6 +156,7 @@ internal open class TimelineRemoteMediator(
                     }
                 } else {
                     (home?.load(loadType, state) ?: super.doLoad(loadType, state)).also {
+                        if (loadType == LoadType.REFRESH && home != null) firstPageWaiting = home.firstPageWaiting
                         if (loadType == LoadType.PREPEND && it is MediatorResult.Success) refreshSharedHomeOnPrepend = false
                     }
                 }
@@ -314,6 +322,7 @@ internal open class TimelineRemoteMediator(
                     true
                 }
             if (committed) cachedNextKey.store(nextKeyCache)
+            if (committed && loadType == LoadType.REFRESH) firstPageWaiting = mapped.isNotEmpty()
             if (committed && loadType == LoadType.REFRESH) refreshSession?.refreshedSources?.addAll(result.refreshedSources)
             check(committed) { "Timeline changed while loading; retry" }
         }
@@ -741,6 +750,7 @@ internal open class TimelineRemoteMediator(
         request: PagingRequest,
         data: List<DbPagingTimelineWithStatus>,
     ) {
+        if (request is PagingRequest.Refresh) firstPageWaiting = data.isNotEmpty()
         val dataToSave =
             if (request is PagingRequest.Prepend && loader.supportPrepend && data.isNotEmpty()) {
                 val minimumSortId = database.pagingTimelineDao().getMinSortId(pagingKey)
