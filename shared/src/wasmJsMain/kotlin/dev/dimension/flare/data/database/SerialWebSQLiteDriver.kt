@@ -41,18 +41,43 @@ private class SerialWebSQLiteConnection(
     private var nextSavepointId = 0
     private var pendingInsert: InsertSql? = null
     private val pendingRows = mutableListOf<Array<Any?>>()
+    private val idleStatements = LinkedHashMap<String, SQLiteStatement>()
 
     override fun inTransaction(): Boolean = transactionDepth > 0 || delegate.inTransaction()
 
     override suspend fun prepare(sql: String): SQLiteStatement {
         InsertSql.from(sql)?.let { return BatchedInsertStatement(it, this) }
         return operationMutex.withLock {
+            if (tableChange.containsMatchIn(sql)) closeIdleStatements()
             SerialWebSQLiteStatement(
-                delegate = delegate.prepare(sql),
+                sql = sql,
+                delegate = idleStatements.remove(sql) ?: delegate.prepare(sql),
                 connection = this,
                 transactionOperation = TransactionOperation.from(sql),
             )
         }
+    }
+
+    fun release(
+        sql: String,
+        statement: SQLiteStatement,
+        reusable: Boolean,
+    ) {
+        if (isClosed || !reusable || !reusableSql.containsMatchIn(sql)) {
+            statement.close()
+            return
+        }
+        statement.reset()
+        statement.clearBindings()
+        idleStatements.put(sql, statement)?.close()
+        if (idleStatements.size > MAX_IDLE_STATEMENTS) {
+            idleStatements.remove(idleStatements.keys.first())?.close()
+        }
+    }
+
+    private fun closeIdleStatements() {
+        idleStatements.values.forEach { it.close() }
+        idleStatements.clear()
     }
 
     suspend fun insert(
@@ -91,6 +116,7 @@ private class SerialWebSQLiteConnection(
             return
         }
         isClosed = true
+        closeIdleStatements()
         onClosed()
         delegate.close()
     }
@@ -187,13 +213,27 @@ private class SerialWebSQLiteConnection(
     }
 
     private fun nextSavepoint(): String = "room_nested_${nextSavepointId++}"
+
+    private companion object {
+        const val MAX_IDLE_STATEMENTS = 100
+        val tableChange = Regex("^\\s*(CREATE|DROP|ALTER)\\s+(VIRTUAL\\s+)?TABLE", RegexOption.IGNORE_CASE)
+        val reusableSql =
+            Regex(
+                "^\\s*(SELECT|UPDATE|DELETE|INSERT|BEGIN|END|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\\b",
+                RegexOption.IGNORE_CASE,
+            )
+    }
 }
 
 private class SerialWebSQLiteStatement(
+    private val sql: String,
     private val delegate: SQLiteStatement,
     private val connection: SerialWebSQLiteConnection,
     private val transactionOperation: TransactionOperation,
 ) : SQLiteStatement {
+    private var isClosed = false
+    private var running = false
+
     override fun bindBlob(
         index: Int,
         value: ByteArray,
@@ -255,13 +295,20 @@ private class SerialWebSQLiteStatement(
 
     override fun getColumnType(index: Int): Int = delegate.getColumnType(index)
 
-    override suspend fun step(): Boolean = connection.step(delegate, transactionOperation)
+    override suspend fun step(): Boolean {
+        running = true
+        return connection.step(delegate, transactionOperation).also { running = false }
+    }
 
     override fun reset() = delegate.reset()
 
     override fun clearBindings() = delegate.clearBindings()
 
-    override fun close() = delegate.close()
+    override fun close() {
+        if (isClosed) return
+        isClosed = true
+        connection.release(sql, delegate, reusable = !running)
+    }
 }
 
 private class BatchedInsertStatement(
