@@ -21,11 +21,20 @@ private fun createSQLiteWorker(): Worker =
             "const lockName = 'kagari-sqlite-' + crypto.randomUUID(); " +
             "navigator.locks.request(lockName, () => { port.postMessage({ kagariClient: lockName }); return new Promise(() => {}); }); " +
             "const reloaded = 'kagari.sqlite.reloaded'; " +
+            "const again = sessionStorage.getItem(reloaded) !== null; " +
             "const timer = setTimeout(() => { " +
-            "if (sessionStorage.getItem(reloaded)) return; " +
+            "if (sessionStorage.getItem(reloaded) === null) { " +
             "sessionStorage.setItem(reloaded, '1'); " +
+            "try { " +
+            "const key = 'kagari.sqlite.notStarted'; " +
+            "const times = JSON.parse(localStorage.getItem(key) ?? '[]'); " +
+            "localStorage.setItem(key, JSON.stringify([...times, new Date().toISOString()].slice(-50))); " +
+            "} catch (error) { console.error(error); } " +
             "location.reload(); " +
-            "}, 5000); " +
+            "} else if (again) { " +
+            "port.onerror?.(new ErrorEvent('error', { message: 'The SQLite worker did not start.' })); " +
+            "} " +
+            "}, again ? 20000 : 5000); " +
             "port.addEventListener('message', (event) => { " +
             "if (!event.data?.kagariReady) return; " +
             "event.stopImmediatePropagation(); " +
