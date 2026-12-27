@@ -550,7 +550,10 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
 
                         override fun savePosition() = value.savePosition()
 
-                        override fun restorationFinished() = value.restorationFinished(target)
+                        override fun restorationFinished() {
+                            target?.index?.takeIf { it in 0 until items.itemCount }?.let { items[it] }
+                            value.restorationFinished(target)
+                        }
 
                         override fun restoreCurrentPosition() = value.restoreCurrentPosition()
 

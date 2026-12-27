@@ -49,6 +49,7 @@ import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.TimelineReadingPosition
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.model.UiTranslatableText
+import dev.dimension.flare.ui.model.asTimelinePostItem
 import dev.dimension.flare.ui.presenter.home.TimelinePresenter
 import dev.dimension.flare.ui.presenter.home.TimelineState
 import dev.dimension.flare.ui.render.toUi
@@ -63,6 +64,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -92,6 +94,10 @@ class TimelineIndexRestorationTest {
 
     @Test fun launchRefreshWaitsForTheNativeRestore() = startup(57, refresh = true)
 
+    @Test fun launchRefreshKeepsTheRestoredPost() = startup(57, refresh = true, newPosts = true)
+
+    @Test fun launchRefreshKeepsARestoredPostOfTheFirstPage() = startup(10, refresh = true, newPosts = true)
+
     @Test fun fullyFilteredCacheDoesNotLeaveRestorationWaitingForever() = startup(57, hideAll = true)
 
     @Test fun emptyCacheFallsBackThenLoadsNormally() = startup(57, count = 0)
@@ -101,6 +107,7 @@ class TimelineIndexRestorationTest {
         count: Int = 80,
         refresh: Boolean = false,
         hideAll: Boolean = false,
+        newPosts: Boolean = false,
     ) = runBlocking {
         val main = Executors.newSingleThreadExecutor { Thread(it, "timeline-ui") }.asCoroutineDispatcher()
         Dispatchers.setMain(main)
@@ -182,7 +189,7 @@ class TimelineIndexRestorationTest {
                     ): PagingResult<UiTimelineV2> {
                         requests.incrementAndGet()
                         network.complete(Unit)
-                        return PagingResult(listOf(post(100)))
+                        return PagingResult(if (newPosts) ((200..224) + (0..4)).map(::post) else listOf(post(100)))
                     }
                 }
             val presenter = TimelinePresenter(tabId = "home", loader = flowOf(loader), isHomeTimeline = true)
@@ -208,9 +215,29 @@ class TimelineIndexRestorationTest {
                 assertEquals(if (index < count) index else 0, target.index)
                 assertEquals(if (index < count) -17.5 else 0.0, target.offset)
                 assertEquals(0, requests.get(), "Cache prefix loading must not call the network")
+                val keyAt = { model: TimelineState, at: Int ->
+                    (model.listState as dev.dimension.flare.common.PagingState.Success)
+                        .peek(at)
+                        ?.asTimelinePostItem()
+                        ?.post
+                        ?.statusKey
+                        ?.id
+                }
+                val restored = withContext(Dispatchers.Main) { keyAt(ready, index.coerceAtMost(count - 1)) }
                 withContext(Dispatchers.Main) { ready.reading?.restorationFinished() }
                 withTimeout(5_000) { models.filterNotNull().first { it.reading?.restorePosition == null } }
                 if (refresh) withTimeout(5_000) { network.await() }
+                if (newPosts) {
+                    delay(3_000)
+                    val shown =
+                        withContext(Dispatchers.Main) {
+                            val model = checkNotNull(models.value)
+                            val size = (model.listState as dev.dimension.flare.common.PagingState.Success).itemCount
+                            (0 until size).map { keyAt(model, it) }
+                        }
+                    assertTrue(restored != null && restored in shown, "restored=$restored size=${shown.size} shown=$shown")
+                    assertTrue("224" in shown, "size=${shown.size} shown=$shown")
+                }
             }
         } finally {
             scope.coroutineContext.job.cancelAndJoin()
