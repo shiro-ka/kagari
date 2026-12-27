@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -44,12 +43,16 @@ internal suspend fun CacheDatabase.kagariRefreshMutes(posts: List<UiTimelineV2.P
                 val muted = post.actions.kagariUserMuted() ?: return@mapNotNull null
                 (post.accountType to userKey) to muted
             }.toMap() - kagariOwnMutes.value
-    received.forEach { (key, muted) ->
-        val (accountType, userKey) = key
-        val saved = userDao().getUserRelation(accountType as DbAccountType, userKey).first() ?: return@forEach
-        if (saved.relation.muted != muted) {
-            userDao().insertUserRelation(saved.copy(relation = saved.relation.copy(muted = muted)))
-        }
+    received.keys.groupBy({ it.first as DbAccountType }, { it.second }).forEach { (accountType, userKeys) ->
+        userKeys
+            .chunked(500)
+            .flatMap { userDao().kagariUserRelations(accountType, it) }
+            .forEach { saved ->
+                val muted = received.getValue((saved.accountType as AccountType) to saved.userKey)
+                if (saved.relation.muted != muted) {
+                    userDao().insertUserRelation(saved.copy(relation = saved.relation.copy(muted = muted)))
+                }
+            }
     }
 }
 

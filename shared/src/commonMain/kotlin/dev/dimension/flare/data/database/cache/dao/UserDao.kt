@@ -97,6 +97,12 @@ internal interface UserDao {
         userKey: MicroBlogKey,
     ): Flow<DbUserRelation?>
 
+    @Query("SELECT * FROM DbUserRelation WHERE accountType = :accountType AND userKey IN (:userKeys)")
+    suspend fun kagariUserRelations(
+        accountType: DbAccountType,
+        userKeys: List<MicroBlogKey>,
+    ): List<DbUserRelation>
+
     @Query("SELECT * FROM DbUserRelation")
     fun getAllUserRelations(): Flow<List<DbUserRelation>>
 
