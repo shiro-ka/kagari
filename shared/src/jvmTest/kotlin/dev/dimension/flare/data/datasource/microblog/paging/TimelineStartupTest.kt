@@ -122,6 +122,36 @@ class TimelineStartupTest {
         }
 
     @Test
+    fun aSourceThatHasNotReadYetIsKept() =
+        runBlocking {
+            val path = Files.createTempFile("flare-startup-unread", ".db")
+            val db =
+                Room
+                    .databaseBuilder<CacheDatabase>(name = path.toString())
+                    .addCallback(TimelineRevisionCallback)
+                    .setDriver(BundledSQLiteDriver())
+                    .setQueryCoroutineContext(Dispatchers.IO)
+                    .build()
+            try {
+                val dao = db.pagingTimelineDao()
+                val cache = TimelineDbPageCache()
+                val before = TimelineDbPageLoader(db, "startup", cache)
+                assertEquals(0, before.load(0, 20).size)
+                db.connect { saveToDatabase(db, TimelinePagingMapper.toDb((0..39).map(::post), "startup")) }
+                val next = TimelineDbPageLoader(db, "startup", cache)
+                assertTrue(cache.hasCurrentWindowChanged(dao, "startup", before))
+                assertEquals(false, cache.hasCurrentWindowChanged(dao, "startup", next))
+                assertEquals(20, next.load(0, 20).size)
+                assertEquals(false, cache.hasCurrentWindowChanged(dao, "startup", next))
+                db.connect { saveToDatabase(db, TimelinePagingMapper.toDb(listOf(post(-1)), "startup", sortIds = listOf(-1L))) }
+                assertTrue(cache.hasCurrentWindowChanged(dao, "startup", next))
+            } finally {
+                db.close()
+                listOf("", "-wal", "-shm").forEach { Files.deleteIfExists(path.resolveSibling(path.fileName.toString() + it)) }
+            }
+        }
+
+    @Test
     fun normalPagingReusesTheCachedPrefix() =
         runBlocking {
             val path = Files.createTempFile("flare-startup-prefix", ".db")

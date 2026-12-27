@@ -21,12 +21,17 @@ internal class TimelineDbPageCache {
     private val mutex = Mutex()
     private var snapshot = Snapshot()
     private val canonicalProfiles = HashMap<MicroBlogKey, UiProfile>()
+    private var lastReader: Any? = null
 
     suspend fun hasCurrentWindowChanged(
         dao: PagingTimelineDao,
         pagingKey: String,
+        reader: Any? = null,
     ): Boolean =
         mutex.withLock {
+            if (reader != null && lastReader !== reader) {
+                return@withLock false
+            }
             if (!snapshot.loaded) {
                 return@withLock true
             }
@@ -45,8 +50,10 @@ internal class TimelineDbPageCache {
         offset: Int,
         limit: Int,
         refreshKey: OffsetFromStartPagingKey.Refresh? = null,
+        reader: Any? = null,
     ): List<TimelinePageItem> =
         mutex.withLock {
+            lastReader = reader
             database.withReadTransaction {
                 val dao = database.pagingTimelineDao()
                 // Relocate only refreshes, in the same snapshot as the page read; cold starts keep their normal limit.
@@ -226,7 +233,7 @@ internal class TimelineDbPageLoader(
     override fun refreshAnchorId(item: TimelinePageItem): String = item.identity.timelineId
 
     override suspend fun loadRefresh(key: OffsetFromStartPagingKey.Refresh): List<TimelinePageItem> =
-        pageCache.load(database, pagingKey, offset = 0, limit = key.limit, refreshKey = key)
+        pageCache.load(database, pagingKey, offset = 0, limit = key.limit, refreshKey = key, reader = this)
 
     override suspend fun load(
         offset: Int,
@@ -237,6 +244,7 @@ internal class TimelineDbPageLoader(
             pagingKey = pagingKey,
             offset = offset,
             limit = limit,
+            reader = this,
         )
 
     override fun observeInvalidations(invalidate: () -> Unit): PageInvalidationSubscription {
@@ -261,6 +269,7 @@ internal class TimelineDbPageLoader(
                             pageCache.hasCurrentWindowChanged(
                                 dao = dao,
                                 pagingKey = pagingKey,
+                                reader = this@TimelineDbPageLoader,
                             )
                         if (!currentWindowChanged) {
                             return@collect

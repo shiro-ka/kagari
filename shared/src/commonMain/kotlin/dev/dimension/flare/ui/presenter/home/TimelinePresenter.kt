@@ -208,6 +208,9 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     kagariHideFiltered = remoteLoader !is PostContextLoader,
                                 )
                             }.shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
+                        val kagariDisplays =
+                            kagariDisplay(database, platformRegistry)
+                                .shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
                         viewport.value?.deactivate()
                         viewport.value = null
                         contextMediator.value = null
@@ -257,7 +260,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     ).cachedIn(sourceScope)
                                 }
                             }.flatMapLatest { pager ->
-                                combine(visibility, kagariDisplay(database, platformRegistry)) { visible, display ->
+                                combine(visibility, kagariDisplays) { visible, display ->
                                     pager
                                         .map { it.kagariJudged(display.judges) }
                                         .filter { (keepContextAnchor(it) || visible.isVisible(it)) && (enabled || it !is UiTimelineV2.Gap) }
