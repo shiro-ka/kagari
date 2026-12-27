@@ -20,6 +20,18 @@ private fun createSQLiteWorker(): Worker =
             "worker.onerror = (event) => port.onerror?.(event); " +
             "const lockName = 'kagari-sqlite-' + crypto.randomUUID(); " +
             "navigator.locks.request(lockName, () => { port.postMessage({ kagariClient: lockName }); return new Promise(() => {}); }); " +
+            "const reloaded = 'kagari.sqlite.reloaded'; " +
+            "const timer = setTimeout(() => { " +
+            "if (sessionStorage.getItem(reloaded)) return; " +
+            "sessionStorage.setItem(reloaded, '1'); " +
+            "location.reload(); " +
+            "}, 5000); " +
+            "port.addEventListener('message', (event) => { " +
+            "if (!event.data?.kagariReady) return; " +
+            "event.stopImmediatePropagation(); " +
+            "clearTimeout(timer); " +
+            "sessionStorage.removeItem(reloaded); " +
+            "}); " +
             "return port; " +
             "})() : new Worker(new URL('@androidx/sqlite-web-worker/worker.js', import.meta.url), { type: 'module' })",
     )
