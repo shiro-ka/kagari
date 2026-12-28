@@ -450,7 +450,7 @@
     <string name="kagari_deck_delete">削除</string>
     <string name="kagari_deck_delete_confirm">削除する?</string>
     <string name="kagari_deck_save">保存</string>
-    <string name="kagari_deck_settings_description">今のタブの並びに名前を付けて保存し、下部バーから切り替える</string>
+    <string name="kagari_deck_settings_description">今のタブに名前を付けて保存し、下部バーから切り替える</string>
     <string name="kagari_settings_deck_button">デッキのボタン</string>
     <string name="kagari_settings_deck_button_description">下部バーにデッキのボタンを出す</string>
     <string name="kagari_settings_deck_button_auto">デッキが2つ以上のとき</string>
