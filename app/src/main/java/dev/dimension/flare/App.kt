@@ -34,7 +34,6 @@ class App :
         startKoin<AndroidKoinApplication> {
             androidContext(this@App)
         }
-        if (BuildConfig.KAGARI_TRACE) KagariTraceFile.install(this)
         KagariNotificationPolling.schedule(this)
         KagariPush.sync(this)
     }
