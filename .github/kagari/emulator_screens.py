@@ -22,7 +22,8 @@ def reset_home():
 
 
 def record(name):
-    e.shot(name)
+    if "newest-at-bottom-discover" not in name:
+        e.shot(name)
     e.dump(name)
 
 
@@ -442,14 +443,22 @@ def newest_at_bottom_tab(prefix):
     for _ in range(6):
         e.adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
         time.sleep(1)
+        leave_media_viewer()
     time.sleep(3)
     record(f"{prefix}-before")
     for place in ("edge", "scrolled"):
         if place == "scrolled":
             e.adb("shell", "input", "swipe", "540", "900", "540", "1300", "600")
             time.sleep(3)
+            leave_media_viewer()
         for target in ("post", "profile"):
             open_and_return(f"{prefix}-{place}-{target}", target)
+
+
+def leave_media_viewer():
+    if not screen_has("ホーム"):
+        back()
+        time.sleep(2)
 
 
 def timeline_marks(suffixes=("分前", "時間前", "日前", "昨日", "月", "日")):
