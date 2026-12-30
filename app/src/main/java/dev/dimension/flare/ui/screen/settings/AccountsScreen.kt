@@ -46,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -61,12 +60,9 @@ import compose.icons.fontawesomeicons.solid.EllipsisVertical
 import compose.icons.fontawesomeicons.solid.FaceSadTear
 import compose.icons.fontawesomeicons.solid.List
 import compose.icons.fontawesomeicons.solid.Plus
-import compose.icons.fontawesomeicons.solid.Shield
 import compose.icons.fontawesomeicons.solid.Trash
 import compose.icons.fontawesomeicons.solid.UserPlus
 import dev.dimension.flare.R
-import dev.dimension.flare.data.datasource.bluesky.kagariIsBluesky
-import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.repository.LoginExpiredException
 import dev.dimension.flare.data.repository.RequireReLoginException
 import dev.dimension.flare.model.MicroBlogKey
@@ -77,7 +73,6 @@ import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FlareLargeFlexibleTopAppBar
 import dev.dimension.flare.ui.component.FlareScaffold
-import dev.dimension.flare.ui.component.NetworkImage
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
 import dev.dimension.flare.ui.component.ThemeIconData
@@ -85,7 +80,6 @@ import dev.dimension.flare.ui.component.ThemedIcon
 import dev.dimension.flare.ui.component.placeholder
 import dev.dimension.flare.ui.component.resolveText
 import dev.dimension.flare.ui.component.status.ListEmptyView
-import dev.dimension.flare.ui.component.toImageVector
 import dev.dimension.flare.ui.model.UiAccount
 import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.model.UiProfile
@@ -97,7 +91,6 @@ import dev.dimension.flare.ui.model.onError
 import dev.dimension.flare.ui.model.onLoading
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.model.takeSuccess
-import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.login.ReloginTarget
 import dev.dimension.flare.ui.presenter.settings.AccountsState.AccountItem
@@ -116,7 +109,6 @@ internal fun AccountsScreen(
     toRelogin: (ReloginTarget) -> Unit,
     toNostrRelays: (MicroBlogKey) -> Unit,
     toPlugins: () -> Unit,
-    toKagariModeration: (MicroBlogKey) -> Unit = {},
 ) {
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val state by producePresenter {
@@ -318,23 +310,6 @@ internal fun AccountsScreen(
                                                                 stringResource(
                                                                     id = R.string.settings_nostr_relays_manage,
                                                                 ),
-                                                        )
-                                                    },
-                                                )
-                                            }
-                                            if (kagariIsBluesky(account.platformId)) {
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(text = stringResource(id = R.string.kagari_moderation_title))
-                                                    },
-                                                    onClick = {
-                                                        showMenu = false
-                                                        toKagariModeration(account.accountKey)
-                                                    },
-                                                    leadingIcon = {
-                                                        FAIcon(
-                                                            imageVector = FontAwesomeIcons.Solid.Shield,
-                                                            contentDescription = null,
                                                         )
                                                     },
                                                 )

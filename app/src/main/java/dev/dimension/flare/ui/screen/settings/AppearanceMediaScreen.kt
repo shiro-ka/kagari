@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -44,7 +43,6 @@ import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.status.StatusItem
-import dev.dimension.flare.ui.model.isSuccess
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.theme.first
 import dev.dimension.flare.ui.theme.item
@@ -76,7 +74,7 @@ internal fun AppearanceMediaScreen(onBack: () -> Unit) {
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_appearance_media_group_title))
+                    Text(text = stringResource(id = R.string.kagari_set_media))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)
@@ -94,12 +92,12 @@ internal fun AppearanceMediaScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(it)
                     .padding(horizontal = screenHorizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             state.sampleStatus.onSuccess { sample ->
                 SegmentedListItem(
                     onClick = {},
-                    shapes = ListItemDefaults.first(),
+                    shapes = ListItemDefaults.single(),
                     contentPadding = PaddingValues(0.dp),
                 ) {
                     StatusItem(
@@ -110,217 +108,64 @@ internal fun AppearanceMediaScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            SegmentedListItem(
-                onClick = {
-                    state.update(AppearanceKeys.ShowMedia, !timelineAppearance.showMedia)
-                },
-                shapes =
-                    if (!state.sampleStatus.isSuccess) {
-                        ListItemDefaults.first()
-                    } else {
-                        ListItemDefaults.item()
-                    },
-                content = {
-                    Text(text = stringResource(id = R.string.settings_appearance_show_media))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_appearance_show_media_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = timelineAppearance.showMedia,
-                        onCheckedChange = {
-                            state.update(AppearanceKeys.ShowMedia, it)
-                        },
+            KagariSettingsGroup(title = R.string.kagari_set_media_list) {
+                KagariSwitchItem(
+                    title = R.string.kagari_set_media_show,
+                    checked = timelineAppearance.showMedia,
+                    onCheckedChange = { state.update(AppearanceKeys.ShowMedia, it) },
+                    shapes = if (timelineAppearance.showMedia) ListItemDefaults.first() else ListItemDefaults.single(),
+                )
+                AnimatedVisibility(visible = timelineAppearance.showMedia) {
+                    SingleChoiceSettingsItem(
+                        headline = { Text(text = stringResource(id = R.string.kagari_set_media_many)) },
+                        items =
+                            persistentMapOf(
+                                TimelineMediaLayout.Grid to stringResource(id = R.string.settings_appearance_media_layout_grid),
+                                TimelineMediaLayout.Carousel to stringResource(id = R.string.settings_appearance_media_layout_carousel),
+                            ),
+                        selected = timelineAppearance.mediaLayout,
+                        onSelected = { state.update(AppearanceKeys.MediaLayout, it) },
+                        shapes = ListItemDefaults.item(),
                     )
-                },
-            )
-            SegmentedListItem(
-                onClick = {
-                    state.update(AppearanceKeys.ShowPostInMediaViewer, !globalAppearance.showPostInMediaViewer)
-                },
-                shapes = ListItemDefaults.item(),
-                content = {
-                    Text(text = stringResource(R.string.settings_appearance_show_post_in_media_viewer))
-                },
-                supportingContent = {
-                    Text(text = stringResource(R.string.settings_appearance_show_post_in_media_viewer_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = globalAppearance.showPostInMediaViewer,
-                        onCheckedChange = { state.update(AppearanceKeys.ShowPostInMediaViewer, it) },
+                }
+                AnimatedVisibility(visible = timelineAppearance.showMedia && timelineAppearance.mediaLayout == TimelineMediaLayout.Grid) {
+                    KagariSwitchItem(
+                        title = R.string.kagari_set_media_nine,
+                        checked = timelineAppearance.limitMediaGridToNine,
+                        onCheckedChange = { state.update(AppearanceKeys.LimitMediaGridToNine, it) },
+                        shapes = ListItemDefaults.item(),
                     )
-                },
-            )
-            SegmentedListItem(
-                onClick = {
-                    state.update(
-                        AppearanceKeys.KagariPixivOpenPostOnMediaClick,
-                        !globalAppearance.kagariPixivOpenPostOnMediaClick,
+                }
+                AnimatedVisibility(visible = timelineAppearance.showMedia) {
+                    KagariSwitchItem(
+                        title = R.string.kagari_set_media_uncropped,
+                        checked = timelineAppearance.expandMediaSize,
+                        onCheckedChange = { state.update(AppearanceKeys.ExpandMediaSize, it) },
+                        shapes = ListItemDefaults.item(),
                     )
-                },
-                shapes = ListItemDefaults.item(),
-                content = {
-                    Text(text = stringResource(R.string.kagari_settings_pixiv_open_post_on_media_click))
-                },
-                supportingContent = {
-                    Text(text = stringResource(R.string.kagari_settings_pixiv_open_post_on_media_click_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = globalAppearance.kagariPixivOpenPostOnMediaClick,
-                        onCheckedChange = { state.update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, it) },
+                }
+                AnimatedVisibility(visible = timelineAppearance.showMedia && timelineAppearance.expandMediaSize) {
+                    KagariSwitchItem(
+                        title = R.string.kagari_set_media_tall,
+                        checked = timelineAppearance.limitSingleMediaHeight,
+                        onCheckedChange = { state.update(AppearanceKeys.LimitSingleMediaHeight, it) },
+                        shapes = ListItemDefaults.item(),
                     )
-                },
-            )
-            AnimatedVisibility(timelineAppearance.showMedia) {
-                SegmentedListItem(
-                    onClick = {
-                        state.update(AppearanceKeys.ShowSensitiveContent, !timelineAppearance.showSensitiveContent)
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_show_cw_img))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_show_cw_img_description))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = timelineAppearance.showSensitiveContent,
-                            onCheckedChange = {
-                                state.update(AppearanceKeys.ShowSensitiveContent, it)
-                            },
-                        )
-                    },
-                )
-            }
-            AnimatedVisibility(timelineAppearance.showMedia) {
-                SegmentedListItem(
-                    onClick = {
-                        state.update(AppearanceKeys.ExpandContentWarning, !timelineAppearance.expandContentWarning)
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_expand_content_warning))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_expand_content_warning_description))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = timelineAppearance.expandContentWarning,
-                            onCheckedChange = {
-                                state.update(AppearanceKeys.ExpandContentWarning, it)
-                            },
-                        )
-                    },
-                )
-            }
-            AnimatedVisibility(timelineAppearance.showMedia) {
-                SingleChoiceSettingsItem(
-                    headline = { Text(text = stringResource(id = R.string.settings_appearance_media_layout)) },
-                    supporting = { Text(text = stringResource(id = R.string.settings_appearance_media_layout_description)) },
-                    items =
-                        persistentMapOf(
-                            TimelineMediaLayout.Grid to stringResource(id = R.string.settings_appearance_media_layout_grid),
-                            TimelineMediaLayout.Carousel to stringResource(id = R.string.settings_appearance_media_layout_carousel),
-                        ),
-                    selected = timelineAppearance.mediaLayout,
-                    onSelected = {
-                        state.update(AppearanceKeys.MediaLayout, it)
-                    },
-                    shapes = ListItemDefaults.item(),
-                )
-            }
-            AnimatedVisibility(
-                timelineAppearance.showMedia && timelineAppearance.mediaLayout == TimelineMediaLayout.Grid,
-            ) {
-                SegmentedListItem(
-                    onClick = {
-                        state.update(
-                            AppearanceKeys.LimitMediaGridToNine,
-                            !timelineAppearance.limitMediaGridToNine,
-                        )
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_limit_media_grid_to_nine))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_limit_media_grid_to_nine_description))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = timelineAppearance.limitMediaGridToNine,
-                            onCheckedChange = {
-                                state.update(AppearanceKeys.LimitMediaGridToNine, it)
-                            },
-                        )
-                    },
-                )
-            }
-            AnimatedVisibility(timelineAppearance.showMedia) {
-                SegmentedListItem(
-                    onClick = {
-                        state.update(AppearanceKeys.ExpandMediaSize, !timelineAppearance.expandMediaSize)
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_expand_media))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_expand_media_description))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = timelineAppearance.expandMediaSize,
-                            onCheckedChange = {
-                                state.update(AppearanceKeys.ExpandMediaSize, it)
-                            },
-                        )
-                    },
-                )
-            }
-            AnimatedVisibility(timelineAppearance.showMedia && timelineAppearance.expandMediaSize) {
-                SegmentedListItem(
-                    onClick = {
-                        state.update(AppearanceKeys.LimitSingleMediaHeight, !timelineAppearance.limitSingleMediaHeight)
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_limit_single_media_height))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_limit_single_media_height_description))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = timelineAppearance.limitSingleMediaHeight,
-                            onCheckedChange = {
-                                state.update(AppearanceKeys.LimitSingleMediaHeight, it)
-                            },
-                        )
-                    },
-                )
-            }
-            AnimatedVisibility(timelineAppearance.showMedia) {
-                SingleChoiceSettingsItem(
-                    headline = { Text(text = stringResource(id = R.string.settings_appearance_video_autoplay)) },
-                    supporting = { Text(text = stringResource(id = R.string.settings_appearance_video_autoplay_description)) },
-                    items =
-                        persistentMapOf(
-                            VideoAutoplay.WIFI to stringResource(id = R.string.settings_appearance_video_autoplay_wifi),
-                            VideoAutoplay.ALWAYS to stringResource(id = R.string.settings_appearance_video_autoplay_always),
-                            VideoAutoplay.NEVER to stringResource(id = R.string.settings_appearance_video_autoplay_never),
-                        ),
-                    selected = timelineAppearance.videoAutoplay,
-                    onSelected = {
-                        state.update(AppearanceKeys.VideoAutoplay, it)
-                    },
-                    shapes = ListItemDefaults.item(),
-                )
+                }
+                AnimatedVisibility(visible = timelineAppearance.showMedia) {
+                    SingleChoiceSettingsItem(
+                        headline = { Text(text = stringResource(id = R.string.settings_appearance_video_autoplay)) },
+                        items =
+                            persistentMapOf(
+                                VideoAutoplay.WIFI to stringResource(id = R.string.settings_appearance_video_autoplay_wifi),
+                                VideoAutoplay.ALWAYS to stringResource(id = R.string.settings_appearance_video_autoplay_always),
+                                VideoAutoplay.NEVER to stringResource(id = R.string.settings_appearance_video_autoplay_never),
+                            ),
+                        selected = timelineAppearance.videoAutoplay,
+                        onSelected = { state.update(AppearanceKeys.VideoAutoplay, it) },
+                        shapes = ListItemDefaults.last(),
+                    )
+                }
             }
             val mediaSaveLocationText =
                 when (mediaSaveLocation.mode) {
@@ -337,63 +182,74 @@ internal fun AppearanceMediaScreen(onBack: () -> Unit) {
                         stringResource(id = R.string.settings_media_save_location_ask_every_time)
                     }
                 }
-            SegmentedListItem(
-                onClick = {
-                    showMediaSaveLocationMenu = true
-                },
-                shapes = ListItemDefaults.last(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_media_save_location))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_media_save_location_description))
-                },
-                trailingContent = {
-                    Box {
-                        TextButton(
-                            onClick = {
-                                showMediaSaveLocationMenu = true
-                            },
-                        ) {
-                            Text(text = mediaSaveLocationText)
+            KagariSettingsGroup(title = R.string.kagari_set_media_open) {
+                KagariSwitchItem(
+                    title = R.string.kagari_set_media_with_post,
+                    checked = globalAppearance.showPostInMediaViewer,
+                    onCheckedChange = { state.update(AppearanceKeys.ShowPostInMediaViewer, it) },
+                    shapes = ListItemDefaults.first(),
+                )
+                KagariSwitchItem(
+                    title = R.string.kagari_set_media_pixiv,
+                    checked = globalAppearance.kagariPixivOpenPostOnMediaClick,
+                    onCheckedChange = { state.update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, it) },
+                    shapes = ListItemDefaults.item(),
+                )
+                SegmentedListItem(
+                    onClick = {
+                        showMediaSaveLocationMenu = true
+                    },
+                    shapes = ListItemDefaults.last(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_set_media_save))
+                    },
+                    trailingContent = {
+                        Box {
+                            TextButton(
+                                onClick = {
+                                    showMediaSaveLocationMenu = true
+                                },
+                            ) {
+                                Text(text = mediaSaveLocationText)
+                            }
+                            FlareDropdownMenu(
+                                expanded = showMediaSaveLocationMenu,
+                                onDismissRequest = {
+                                    showMediaSaveLocationMenu = false
+                                },
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(text = stringResource(id = R.string.settings_media_save_location_choose_folder))
+                                    },
+                                    onClick = {
+                                        showMediaSaveLocationMenu = false
+                                        mediaDirectoryLauncher.launch(null)
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(text = stringResource(id = R.string.settings_media_save_location_ask_every_time))
+                                    },
+                                    onClick = {
+                                        showMediaSaveLocationMenu = false
+                                        mediaSaveLocationRepository.setAskEveryTime()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(text = stringResource(id = R.string.settings_media_save_location_reset_downloads))
+                                    },
+                                    onClick = {
+                                        showMediaSaveLocationMenu = false
+                                        mediaSaveLocationRepository.setDefaultDownloads()
+                                    },
+                                )
+                            }
                         }
-                        FlareDropdownMenu(
-                            expanded = showMediaSaveLocationMenu,
-                            onDismissRequest = {
-                                showMediaSaveLocationMenu = false
-                            },
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(text = stringResource(id = R.string.settings_media_save_location_choose_folder))
-                                },
-                                onClick = {
-                                    showMediaSaveLocationMenu = false
-                                    mediaDirectoryLauncher.launch(null)
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(text = stringResource(id = R.string.settings_media_save_location_ask_every_time))
-                                },
-                                onClick = {
-                                    showMediaSaveLocationMenu = false
-                                    mediaSaveLocationRepository.setAskEveryTime()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(text = stringResource(id = R.string.settings_media_save_location_reset_downloads))
-                                },
-                                onClick = {
-                                    showMediaSaveLocationMenu = false
-                                    mediaSaveLocationRepository.setDefaultDownloads()
-                                },
-                            )
-                        }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">מצב ניגודיות גבוהה</string>
+    <string name="kagari_set_wallpaper_color">ערכת נושא דינמית</string>
+    <string name="kagari_set_font_size">גודל גופן</string>
+    <string name="kagari_set_remember_position">זכור את מיקום הקריאה בבית</string>
+    <string name="kagari_set_refresh_on_launch">רענון ציר הזמן הראשי בעת ההפעלה</string>
+    <string name="kagari_set_auto_refresh">רענון אוטומטי של ציר הזמן הראשי</string>
+    <string name="kagari_set_bar_style">סגנון פס תחתון</string>
+    <string name="kagari_set_bar_scroll">התנהגות פס תחתון</string>
+    <string name="kagari_set_bar_labels">הצג טקסט בפס התחתון</string>
+    <string name="kagari_set_display_mode">מצב תצוגת ציר זמן</string>
+    <string name="kagari_set_full_width">פוסטים ברוחב מלא</string>
+    <string name="kagari_set_absolute_time">חותמת זמן מוחלטת</string>
+    <string name="kagari_set_platform_logo">הצג אייקונים של פלטפורמת המקור</string>
+    <string name="kagari_set_link_card">הצג תצוגה מקדימה של קישורים</string>
+    <string name="kagari_set_link_card_small">תצוגה מקדימה קומפקטית לקישורים</string>
+    <string name="kagari_set_buttons_choose">התאמה אישית של פעולות</string>
+    <string name="kagari_set_buttons_position">סגנון פעולות פוסט</string>
+    <string name="kagari_set_buttons_counts">הצג מספרים</string>
+    <string name="kagari_set_reactions_show">הצגת תגובות</string>
+    <string name="kagari_set_media">מדיה</string>
+    <string name="kagari_set_media_show">הצג מדיה</string>
+    <string name="kagari_set_media_many">פריסת מדיה</string>
+    <string name="kagari_set_media_nine">הגבלת רשתות מדיה ל-9 פריטים</string>
+    <string name="kagari_set_media_uncropped">שמור על יחס גובה-רוחב של המדיה</string>
+    <string name="kagari_set_media_tall">הגבל גובה של קובץ יחיד</string>
+    <string name="kagari_set_media_with_post">הצג פוסט במצף המדיה</string>
+    <string name="kagari_set_media_save">מיקום שמירת מדיה</string>
+    <string name="kagari_set_content_warning">הצגת תוכן מאחורי אזהרות תוכן</string>
+    <string name="kagari_set_hide_words">מסננים מקומיים</string>
+    <string name="kagari_set_links_in_app">דפדפן בתוך האפליקציה</string>
+    <string name="kagari_set_links_by_site">פתיחת קישורים</string>
+    <string name="kagari_set_ai_translation">תרגום</string>
+    <string name="kagari_set_ai_provider">ספק תרגום</string>
+    <string name="kagari_set_ai_auto">אפשר תרגום אוטומטי</string>
+    <string name="kagari_set_ai_original">הצגת המקור לצד התרגום</string>
+    <string name="kagari_set_ai_excluded">שפות לדילוג בתרגום אוטומטי</string>
+    <string name="kagari_set_ai_platform">העדפת תרגומי הפלטפורמה</string>
+    <string name="kagari_set_ai_images">תרגום תמונה</string>
+    <string name="kagari_set_ai_tldr">אפשר סיכומי AI</string>
+    <string name="kagari_set_ai_agent">סוכן AI</string>
+    <string name="kagari_set_data_images">נקה מטמון תמונות</string>
+    <string name="kagari_set_data_posts">נקה מטמון מסד נתונים</string>
+    <string name="kagari_set_data_export">ייצא נתונים</string>
+    <string name="kagari_set_data_import">ייבא נתונים</string>
+</resources>

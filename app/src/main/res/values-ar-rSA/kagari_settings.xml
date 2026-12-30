@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">وضع التباين العالي</string>
+    <string name="kagari_set_wallpaper_color">سمة ديناميكية</string>
+    <string name="kagari_set_font_size">حجم الخط</string>
+    <string name="kagari_set_remember_position">تذكر موضع القراءة في الصفحة الرئيسية</string>
+    <string name="kagari_set_refresh_on_launch">تحديث الجدول الزمني الرئيسي عند الإطلاق</string>
+    <string name="kagari_set_auto_refresh">التحديث التلقائي للخيط الرئيسي</string>
+    <string name="kagari_set_bar_style">نمط الشريط السفلي</string>
+    <string name="kagari_set_bar_scroll">سلوك الشريط السفلي</string>
+    <string name="kagari_set_bar_labels">إظهار نص الشريط السفلي</string>
+    <string name="kagari_set_display_mode">وضع عرض الجدول الزمني</string>
+    <string name="kagari_set_full_width">منشورات بعرض كامل</string>
+    <string name="kagari_set_absolute_time">طابع زمني مطلق</string>
+    <string name="kagari_set_platform_logo">إظهار أيقونات المنصة المصدر</string>
+    <string name="kagari_set_link_card">إظهار معاينة الروابط</string>
+    <string name="kagari_set_link_card_small">معاينة روابط مدمجة</string>
+    <string name="kagari_set_buttons_choose">تخصيص الإجراءات</string>
+    <string name="kagari_set_buttons_position">نمط إجراءات المنشور</string>
+    <string name="kagari_set_buttons_counts">إظهار الأرقام</string>
+    <string name="kagari_set_reactions_show">إظهار ردود الفعل</string>
+    <string name="kagari_set_media">الوسائط</string>
+    <string name="kagari_set_media_show">إظهار الوسائط</string>
+    <string name="kagari_set_media_many">تخطيط الوسائط</string>
+    <string name="kagari_set_media_nine">الحد من شبكات الوسائط إلى 9 عناصر</string>
+    <string name="kagari_set_media_uncropped">الحفاظ على نسبة أبعاد الوسائط</string>
+    <string name="kagari_set_media_tall">تحديد ارتفاع المرفق الفردي</string>
+    <string name="kagari_set_media_with_post">إظهار المنشور في عارض الوسائط</string>
+    <string name="kagari_set_media_save">مكان حفظ الوسائط</string>
+    <string name="kagari_set_content_warning">إظهار المحتوى خلف تحذيرات المحتوى</string>
+    <string name="kagari_set_hide_words">الفلاتر المحلية</string>
+    <string name="kagari_set_links_in_app">متصفح داخل التطبيق</string>
+    <string name="kagari_set_links_by_site">فتح الروابط</string>
+    <string name="kagari_set_ai_translation">الترجمة</string>
+    <string name="kagari_set_ai_provider">مزود الترجمة</string>
+    <string name="kagari_set_ai_auto">تفعيل الترجمة التلقائية</string>
+    <string name="kagari_set_ai_original">إظهار النسخة الأصلية مع الترجمة</string>
+    <string name="kagari_set_ai_excluded">اللغات التي يتم تخطيها في الترجمة التلقائية</string>
+    <string name="kagari_set_ai_platform">تفضيل ترجمات المنصة</string>
+    <string name="kagari_set_ai_images">ترجمة الصورة</string>
+    <string name="kagari_set_ai_tldr">تفعيل ملخصات الذكاء الاصطناعي</string>
+    <string name="kagari_set_ai_agent">وكيل الذكاء الاصطناعي</string>
+    <string name="kagari_set_data_images">مسح ذاكرة الصور المؤقتة</string>
+    <string name="kagari_set_data_posts">مسح قاعدة البيانات المؤقتة</string>
+    <string name="kagari_set_data_export">تصدير البيانات</string>
+    <string name="kagari_set_data_import">استيراد البيانات</string>
+</resources>

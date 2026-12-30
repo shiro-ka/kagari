@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Högkontrastläge</string>
+    <string name="kagari_set_wallpaper_color">Dynamiskt tema</string>
+    <string name="kagari_set_font_size">Teckensnittsstorlek</string>
+    <string name="kagari_set_remember_position">Kom ihåg läsposition i Hem-flödet</string>
+    <string name="kagari_set_refresh_on_launch">Uppdatera hemtidslinjen vid uppstart</string>
+    <string name="kagari_set_auto_refresh">Uppdatera hemtidslinjen automatiskt</string>
+    <string name="kagari_set_bar_style">Stil för nedre fält</string>
+    <string name="kagari_set_bar_scroll">Beteende för nedre fält</string>
+    <string name="kagari_set_bar_labels">Visa text i nedre fältet</string>
+    <string name="kagari_set_display_mode">Visningsläge för tidslinje</string>
+    <string name="kagari_set_full_width">Inlägg med full bredd</string>
+    <string name="kagari_set_absolute_time">Absolut tidsstämpel</string>
+    <string name="kagari_set_platform_logo">Visa ikoner för källplattform</string>
+    <string name="kagari_set_link_card">Visa länkförhandsvisningar</string>
+    <string name="kagari_set_link_card_small">Kompakta länkförhandsvisningar</string>
+    <string name="kagari_set_buttons_choose">Anpassa åtgärder</string>
+    <string name="kagari_set_buttons_position">Stil för inläggsåtgärder</string>
+    <string name="kagari_set_buttons_counts">Visa siffror</string>
+    <string name="kagari_set_reactions_show">Visa reaktioner</string>
+    <string name="kagari_set_media">Media</string>
+    <string name="kagari_set_media_show">Visa media</string>
+    <string name="kagari_set_media_many">Medieoppsett</string>
+    <string name="kagari_set_media_nine">Begränsa mediaräten till 9 objekt</string>
+    <string name="kagari_set_media_uncropped">Bevara medians bildförhållande</string>
+    <string name="kagari_set_media_tall">Begränsa höjden på enskild media</string>
+    <string name="kagari_set_media_with_post">Visa inlägg i medievyn</string>
+    <string name="kagari_set_media_save">Lagringsplats för media</string>
+    <string name="kagari_set_content_warning">Visa innehåll bakom innehållsvarningar</string>
+    <string name="kagari_set_hide_words">Lokala filter</string>
+    <string name="kagari_set_links_in_app">Webbläsare i appen</string>
+    <string name="kagari_set_links_by_site">Länköppning</string>
+    <string name="kagari_set_ai_translation">Översättning</string>
+    <string name="kagari_set_ai_provider">Översättningsleverantör</string>
+    <string name="kagari_set_ai_auto">Aktivera automatisk översättning</string>
+    <string name="kagari_set_ai_original">Visa original med översättning</string>
+    <string name="kagari_set_ai_excluded">Språk att hoppa över för automatisk översättning</string>
+    <string name="kagari_set_ai_platform">Föredra plattformsöversättningar</string>
+    <string name="kagari_set_ai_images">Bildöversättning</string>
+    <string name="kagari_set_ai_tldr">Aktivera AI-sammanfattningar</string>
+    <string name="kagari_set_ai_agent">AI-agent</string>
+    <string name="kagari_set_data_images">Rensa bildcache</string>
+    <string name="kagari_set_data_posts">Rensa cachad databas</string>
+    <string name="kagari_set_data_export">Exportera data</string>
+    <string name="kagari_set_data_import">Importera data</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Mod contrast ridicat</string>
+    <string name="kagari_set_wallpaper_color">Temă dinamică</string>
+    <string name="kagari_set_font_size">Dimensiune font</string>
+    <string name="kagari_set_remember_position">Memorează poziția de citire a paginii Home</string>
+    <string name="kagari_set_refresh_on_launch">Reîmprospătează cronologia acasă la lansare</string>
+    <string name="kagari_set_auto_refresh">Reîmprospătare automată acasă</string>
+    <string name="kagari_set_bar_style">Stil bară inferioară</string>
+    <string name="kagari_set_bar_scroll">Comportament bară inferioară</string>
+    <string name="kagari_set_bar_labels">Arată textul barei inferioare</string>
+    <string name="kagari_set_display_mode">Mod afișare cronologie</string>
+    <string name="kagari_set_full_width">Postări pe toată lățimea</string>
+    <string name="kagari_set_absolute_time">Timestamp absolut</string>
+    <string name="kagari_set_platform_logo">Arată pictogramele platformei sursă</string>
+    <string name="kagari_set_link_card">Arată previzualizări link-uri</string>
+    <string name="kagari_set_link_card_small">Previzualizări link-uri compacte</string>
+    <string name="kagari_set_buttons_choose">Personalizează acțiunile</string>
+    <string name="kagari_set_buttons_position">Stil acțiune postare</string>
+    <string name="kagari_set_buttons_counts">Arată numerele</string>
+    <string name="kagari_set_reactions_show">Arată reacţiile</string>
+    <string name="kagari_set_media">Media</string>
+    <string name="kagari_set_media_show">Arată media</string>
+    <string name="kagari_set_media_many">Aspect media</string>
+    <string name="kagari_set_media_nine">Limitează grilele media la 9 elemente</string>
+    <string name="kagari_set_media_uncropped">Păstrează raportul de aspect media</string>
+    <string name="kagari_set_media_tall">Limitează înălțimea atașamentului individual</string>
+    <string name="kagari_set_media_with_post">Arată postarea în vizualizatorul de media</string>
+    <string name="kagari_set_media_save">Locația de salvare a fișierelor media</string>
+    <string name="kagari_set_content_warning">Arată conținut în spatele avertismentelor de conținut</string>
+    <string name="kagari_set_hide_words">Filtre locale</string>
+    <string name="kagari_set_links_in_app">Browser în aplicație</string>
+    <string name="kagari_set_links_by_site">Deschiderea linkurilor</string>
+    <string name="kagari_set_ai_translation">Traducere</string>
+    <string name="kagari_set_ai_provider">Furnizor traducere</string>
+    <string name="kagari_set_ai_auto">Activează traducerea automată</string>
+    <string name="kagari_set_ai_original">Arată originalul cu traducere</string>
+    <string name="kagari_set_ai_excluded">Limbi de omis pentru traducerea automată</string>
+    <string name="kagari_set_ai_platform">Prefer traducerile platformei</string>
+    <string name="kagari_set_ai_images">Traducere imagine</string>
+    <string name="kagari_set_ai_tldr">Activează rezumatele IA</string>
+    <string name="kagari_set_ai_agent">Agent AI</string>
+    <string name="kagari_set_data_images">Șterge cache imagini</string>
+    <string name="kagari_set_data_posts">Șterge baza de date cache</string>
+    <string name="kagari_set_data_export">Exportă datele</string>
+    <string name="kagari_set_data_import">Importă datele</string>
+</resources>

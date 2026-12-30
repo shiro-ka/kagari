@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
 import dev.dimension.flare.data.datastore.model.ImageTranslationProvider
 import dev.dimension.flare.ui.component.FlareDropdownMenu
-import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.settings.ImageTranslationSettingsPresenter
 import dev.dimension.flare.ui.theme.segmentedShapes2
 import moe.tlaster.precompose.molecule.producePresenter
@@ -48,11 +47,6 @@ internal fun ColumnScope.ImageTranslationSettingsSection(state: ImageTranslation
             -1
         }
     val rowCount = state.fields.size + fieldOffset + if (headersAfter >= 0) 1 else 0
-    Text(
-        imageTranslationText("Image translation"),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(vertical = 12.dp),
-    )
     SegmentedListItem(
         checked = showProviders,
         onCheckedChange = { showProviders = it },

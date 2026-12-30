@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Mode d\'alt contrast</string>
+    <string name="kagari_set_wallpaper_color">Tema dinàmic</string>
+    <string name="kagari_set_font_size">Mida de la font</string>
+    <string name="kagari_set_remember_position">Recordar la posició de lectura de la cronologia de Home</string>
+    <string name="kagari_set_refresh_on_launch">Actualitza la cronologia d\'inici en iniciar</string>
+    <string name="kagari_set_auto_refresh">Actualitza automàticament la cronologia d\'inici</string>
+    <string name="kagari_set_bar_style">Estil de la barra inferior</string>
+    <string name="kagari_set_bar_scroll">Comportament de la barra inferior</string>
+    <string name="kagari_set_bar_labels">Mostra el text de la barra inferior</string>
+    <string name="kagari_set_display_mode">Mode de visualització de la línia de temps</string>
+    <string name="kagari_set_full_width">Publicacions d\'amplada completa</string>
+    <string name="kagari_set_absolute_time">Marca de temps absoluta</string>
+    <string name="kagari_set_platform_logo">Mostra les icones de la plataforma d\'origen</string>
+    <string name="kagari_set_link_card">Mostra visualitzacions prèvies d\'enllaços</string>
+    <string name="kagari_set_link_card_small">Visualitzacions prèvies d\'enllaços compactes</string>
+    <string name="kagari_set_buttons_choose">Personalitza les accions</string>
+    <string name="kagari_set_buttons_position">Estil de les accions de la publicació</string>
+    <string name="kagari_set_buttons_counts">Mostra els nombres</string>
+    <string name="kagari_set_reactions_show">Mostra les reaccions</string>
+    <string name="kagari_set_media">Contingut multimèdia</string>
+    <string name="kagari_set_media_show">Mostra el contingut multimèdia</string>
+    <string name="kagari_set_media_many">Disposició multimèdia</string>
+    <string name="kagari_set_media_nine">Limita les graelles multimèdia a 9 elements</string>
+    <string name="kagari_set_media_uncropped">Manté la relació d\'aspecte del contingut multimèdia</string>
+    <string name="kagari_set_media_tall">Limitar l\'altura d\'un únic contingut multimèdia</string>
+    <string name="kagari_set_media_with_post">Mostrar la publicació al visualitzador de continguts multimèdia</string>
+    <string name="kagari_set_media_save">Ubicació de desament dels fitxers multimèdia</string>
+    <string name="kagari_set_content_warning">Mostrar contenido detrás de advertencias</string>
+    <string name="kagari_set_hide_words">Filtres locals</string>
+    <string name="kagari_set_links_in_app">Navegador intern</string>
+    <string name="kagari_set_links_by_site">Obertura d\'enllaços</string>
+    <string name="kagari_set_ai_translation">Traducció</string>
+    <string name="kagari_set_ai_provider">Proveïdor de traducció</string>
+    <string name="kagari_set_ai_auto">Activa la traducció automàtica</string>
+    <string name="kagari_set_ai_original">Mostra l\'original amb la traducció</string>
+    <string name="kagari_set_ai_excluded">Idiomes a ometre de la traducció automàtica</string>
+    <string name="kagari_set_ai_platform">Prefereix les traduccions de la plataforma</string>
+    <string name="kagari_set_ai_images">Traducció d\'imatges</string>
+    <string name="kagari_set_ai_tldr">Activa els resums per IA</string>
+    <string name="kagari_set_ai_agent">Agent d\'IA</string>
+    <string name="kagari_set_data_images">Esborra la memòria cau d\'imatges</string>
+    <string name="kagari_set_data_posts">Esborra la base de dades a la memòria cau</string>
+    <string name="kagari_set_data_export">Exporta les dades</string>
+    <string name="kagari_set_data_import">Importa dades</string>
+</resources>

@@ -55,12 +55,22 @@ import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariContentFiltersPresenter
 import dev.dimension.flare.ui.presenter.profile.KagariModListsPresenter
 import dev.dimension.flare.ui.route.KagariModListRoute
+import dev.dimension.flare.ui.route.KagariModerationSectionKind
 import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.screen.KagariLoadingBox
 import dev.dimension.flare.ui.screen.KagariMessageBox
 import dev.dimension.flare.ui.screen.kagariToast
 import dev.dimension.flare.ui.screen.profile.KagariStarterPackEditDialog
 import moe.tlaster.precompose.molecule.producePresenter
+
+private val KagariModerationSectionKind.titleRes: Int
+    get() =
+        when (this) {
+            KagariModerationSectionKind.Labels -> R.string.kagari_set_hide_labels
+            KagariModerationSectionKind.Mutes -> R.string.kagari_moderation_section_mute
+            KagariModerationSectionKind.Lists -> R.string.kagari_moderation_section_mod_lists
+            KagariModerationSectionKind.Labelers -> R.string.kagari_moderation_section_labelers
+        }
 
 private val KagariContentLabel.titleRes: Int
     get() =
@@ -96,6 +106,7 @@ internal fun KagariModerationScreen(
     toModerationList: (KagariModerationListKind) -> Unit,
     toMuteWords: () -> Unit,
     toLabeler: (String) -> Unit,
+    section: KagariModerationSectionKind,
 ) {
     val context = LocalContext.current
     val state by producePresenter(key = "KagariModeration_$accountKey") {
@@ -133,188 +144,192 @@ internal fun KagariModerationScreen(
     FlareScaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.kagari_moderation_title)) },
+                title = { Text(text = stringResource(section.titleRes)) },
                 navigationIcon = { BackButton(onBack = onBack) },
             )
         },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            item { KagariModerationSection(R.string.kagari_moderation_section_mute) }
-            item {
-                ListItem(
-                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
-                    modifier = Modifier.clickable(onClick = toMuteWords),
-                ) {
-                    Text(text = stringResource(R.string.kagari_mute_words_title))
-                }
-            }
-            item {
-                ListItem(
-                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
-                    modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Muted) },
-                ) {
-                    Text(text = stringResource(R.string.kagari_moderation_muted_title))
-                }
-            }
-            item {
-                ListItem(
-                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.UserSlash, contentDescription = null) },
-                    modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Blocked) },
-                ) {
-                    Text(text = stringResource(R.string.kagari_moderation_blocked_title))
-                }
-            }
-            item { KagariModerationSection(R.string.kagari_moderation_section_mod_lists) }
-            item {
-                ListItem(
-                    leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.Plus, contentDescription = null) },
-                    modifier = Modifier.clickable { creating = true },
-                ) {
-                    Text(text = stringResource(R.string.kagari_mod_list_create))
-                }
-            }
-            when (val lists = modLists.lists) {
-                is UiState.Loading -> item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
-                is UiState.Error ->
-                    item {
-                        KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { modLists.refresh() })
+            if (section == KagariModerationSectionKind.Mutes) {
+                item {
+                    ListItem(
+                        leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = toMuteWords),
+                    ) {
+                        Text(text = stringResource(R.string.kagari_mute_words_title))
                     }
-                is UiState.Success ->
-                    if (lists.data.isEmpty()) {
+                }
+                item {
+                    ListItem(
+                        leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.VolumeXmark, contentDescription = null) },
+                        modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Muted) },
+                    ) {
+                        Text(text = stringResource(R.string.kagari_moderation_muted_title))
+                    }
+                }
+                item {
+                    ListItem(
+                        leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.UserSlash, contentDescription = null) },
+                        modifier = Modifier.clickable { toModerationList(KagariModerationListKind.Blocked) },
+                    ) {
+                        Text(text = stringResource(R.string.kagari_moderation_blocked_title))
+                    }
+                }
+            }
+            if (section == KagariModerationSectionKind.Lists) {
+                item {
+                    ListItem(
+                        leadingContent = { FAIcon(imageVector = FontAwesomeIcons.Solid.Plus, contentDescription = null) },
+                        modifier = Modifier.clickable { creating = true },
+                    ) {
+                        Text(text = stringResource(R.string.kagari_mod_list_create))
+                    }
+                }
+                when (val lists = modLists.lists) {
+                    is UiState.Loading -> item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
+                    is UiState.Error ->
                         item {
-                            Text(
-                                text = stringResource(R.string.kagari_moderation_mod_lists_empty),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                            )
+                            KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { modLists.refresh() })
                         }
-                    } else {
-                        items(lists.data, key = { "modlist_${it.uri}" }) { list ->
-                            val status =
-                                listOfNotNull(
-                                    "@${list.creatorHandle}",
-                                    stringResource(R.string.kagari_mod_list_mine).takeIf { list.mine },
-                                    stringResource(R.string.kagari_mod_list_muted).takeIf { list.muted },
-                                    stringResource(R.string.kagari_mod_list_blocked).takeIf { list.blocked },
-                                ).joinToString(stringResource(R.string.kagari_separator))
-                            ListItem(
-                                leadingContent = { AvatarComponent(data = list.avatar.toUiImage()) },
-                                supportingContent = { Text(text = status) },
-                                modifier =
-                                    Modifier.clickable {
-                                        uriHandler.openUri(KagariModListRoute(accountKey = accountKey, uri = list.uri).toUri())
-                                    },
-                            ) {
-                                Text(text = list.name)
+                    is UiState.Success ->
+                        if (lists.data.isEmpty()) {
+                            item {
+                                Text(
+                                    text = stringResource(R.string.kagari_moderation_mod_lists_empty),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
+                            }
+                        } else {
+                            items(lists.data, key = { "modlist_${it.uri}" }) { list ->
+                                val status =
+                                    listOfNotNull(
+                                        "@${list.creatorHandle}",
+                                        stringResource(R.string.kagari_mod_list_mine).takeIf { list.mine },
+                                        stringResource(R.string.kagari_mod_list_muted).takeIf { list.muted },
+                                        stringResource(R.string.kagari_mod_list_blocked).takeIf { list.blocked },
+                                    ).joinToString(stringResource(R.string.kagari_separator))
+                                ListItem(
+                                    leadingContent = { AvatarComponent(data = list.avatar.toUiImage()) },
+                                    supportingContent = { Text(text = status) },
+                                    modifier =
+                                        Modifier.clickable {
+                                            uriHandler.openUri(KagariModListRoute(accountKey = accountKey, uri = list.uri).toUri())
+                                        },
+                                ) {
+                                    Text(text = list.name)
+                                }
                             }
                         }
-                    }
-            }
-            item { KagariModerationSection(R.string.kagari_moderation_section_labelers) }
-            item {
-                Text(
-                    text = stringResource(R.string.kagari_moderation_labelers_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            val subscribedLabelers =
-                (state.filters as? UiState.Success)?.data?.let { value ->
-                    val order = listOf(KAGARI_BLUESKY_MODERATION_DID) + value.subscribedLabelers
-                    order.mapNotNull { state.labelers[it] }
-                }.orEmpty()
-            items(subscribedLabelers, key = { "labeler_${it.did}" }) { labeler ->
-                ListItem(
-                    leadingContent = {
-                        if (labeler.avatar != null) {
-                            AvatarComponent(data = labeler.avatar.toUiImage())
-                        } else {
-                            FAIcon(
-                                imageVector = FontAwesomeIcons.Solid.Shield,
-                                contentDescription = null,
-                                modifier =
-                                    Modifier
-                                        .size(AvatarComponentDefaults.size)
-                                        .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape)
-                                        .padding(10.dp),
-                            )
-                        }
-                    },
-                    supportingContent = { Text(text = "@${labeler.handle}") },
-                    modifier = Modifier.clickable { toLabeler(labeler.did) },
-                ) {
-                    Text(text = labeler.name)
                 }
             }
-            item { KagariModerationSection(R.string.kagari_moderation_section_filters) }
-            item {
-                Text(
-                    text = stringResource(R.string.kagari_moderation_filters_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-            when (val filters = state.filters) {
-                is UiState.Loading -> {
-                    item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
+            if (section == KagariModerationSectionKind.Labelers) {
+                item {
+                    Text(
+                        text = stringResource(R.string.kagari_moderation_labelers_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                 }
-
-                is UiState.Error -> {
-                    item { KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { state.retry() }) }
-                }
-
-                is UiState.Success -> {
-                    val value = filters.data
-                    item {
-                        ListItem(
-                            modifier =
-                                Modifier.toggleable(
-                                    value = value.adultContentEnabled,
-                                    enabled = !state.saving,
-                                    role = Role.Switch,
-                                    onValueChange = { state.setAdultContentEnabled(it, onResult) },
-                                ),
-                            supportingContent =
-                                if (value.adultContentEnabled) {
-                                    null
-                                } else {
-                                    { Text(text = stringResource(R.string.kagari_moderation_adult_off)) }
-                                },
-                            trailingContent = {
-                                Switch(
-                                    checked = value.adultContentEnabled,
-                                    enabled = !state.saving,
-                                    onCheckedChange = null,
+                val subscribedLabelers =
+                    (state.filters as? UiState.Success)?.data?.let { value ->
+                        val order = listOf(KAGARI_BLUESKY_MODERATION_DID) + value.subscribedLabelers
+                        order.mapNotNull { state.labelers[it] }
+                    }.orEmpty()
+                items(subscribedLabelers, key = { "labeler_${it.did}" }) { labeler ->
+                    ListItem(
+                        leadingContent = {
+                            if (labeler.avatar != null) {
+                                AvatarComponent(data = labeler.avatar.toUiImage())
+                            } else {
+                                FAIcon(
+                                    imageVector = FontAwesomeIcons.Solid.Shield,
+                                    contentDescription = null,
+                                    modifier =
+                                        Modifier
+                                            .size(AvatarComponentDefaults.size)
+                                            .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape)
+                                            .padding(10.dp),
                                 )
-                            },
-                        ) {
-                            Text(text = stringResource(R.string.kagari_moderation_adult))
-                        }
+                            }
+                        },
+                        supportingContent = { Text(text = "@${labeler.handle}") },
+                        modifier = Modifier.clickable { toLabeler(labeler.did) },
+                    ) {
+                        Text(text = labeler.name)
                     }
-                    items(KagariContentLabel.entries) { label ->
-                        val locked = label.adultOnly && !value.adultContentEnabled
-                        val current = value.visibility(label)
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(text = stringResource(label.titleRes), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                text = stringResource(label.descriptionRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                KagariLabelVisibility.entries.forEach { visibility ->
-                                    FilterChip(
-                                        selected = current == visibility,
-                                        enabled = !locked && !state.saving,
-                                        onClick = { state.setLabelVisibility(label, visibility, onResult) },
-                                        label = { Text(text = stringResource(visibility.labelRes)) },
+                }
+            }
+            if (section == KagariModerationSectionKind.Labels) {
+                item {
+                    Text(
+                        text = stringResource(R.string.kagari_moderation_filters_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+                when (val filters = state.filters) {
+                    is UiState.Loading -> {
+                        item { KagariLoadingBox(padding = PaddingValues(16.dp)) }
+                    }
+
+                    is UiState.Error -> {
+                        item { KagariMessageBox(message = loadFailed, padding = PaddingValues(16.dp), onRetry = { state.retry() }) }
+                    }
+
+                    is UiState.Success -> {
+                        val value = filters.data
+                        item {
+                            ListItem(
+                                modifier =
+                                    Modifier.toggleable(
+                                        value = value.adultContentEnabled,
+                                        enabled = !state.saving,
+                                        role = Role.Switch,
+                                        onValueChange = { state.setAdultContentEnabled(it, onResult) },
+                                    ),
+                                supportingContent =
+                                    if (value.adultContentEnabled) {
+                                        null
+                                    } else {
+                                        { Text(text = stringResource(R.string.kagari_moderation_adult_off)) }
+                                    },
+                                trailingContent = {
+                                    Switch(
+                                        checked = value.adultContentEnabled,
+                                        enabled = !state.saving,
+                                        onCheckedChange = null,
                                     )
+                                },
+                            ) {
+                                Text(text = stringResource(R.string.kagari_moderation_adult))
+                            }
+                        }
+                        items(KagariContentLabel.entries) { label ->
+                            val locked = label.adultOnly && !value.adultContentEnabled
+                            val current = value.visibility(label)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(text = stringResource(label.titleRes), style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    text = stringResource(label.descriptionRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    KagariLabelVisibility.entries.forEach { visibility ->
+                                        FilterChip(
+                                            selected = current == visibility,
+                                            enabled = !locked && !state.saving,
+                                            onClick = { state.setLabelVisibility(label, visibility, onResult) },
+                                            label = { Text(text = stringResource(visibility.labelRes)) },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -323,11 +338,6 @@ internal fun KagariModerationScreen(
             }
         }
     }
-}
-
-@Composable
-internal fun KagariModerationSection(title: Int) {
-    KagariSectionHeading(stringResource(title))
 }
 
 @Composable

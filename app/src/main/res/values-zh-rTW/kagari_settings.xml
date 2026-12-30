@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">高對比模式</string>
+    <string name="kagari_set_wallpaper_color">動態色彩</string>
+    <string name="kagari_set_font_size">字體大小</string>
+    <string name="kagari_set_remember_position">記住首頁閱讀位置</string>
+    <string name="kagari_set_refresh_on_launch">啟動時重新整理首頁時間軸</string>
+    <string name="kagari_set_auto_refresh">自動重新整理首頁時間軸</string>
+    <string name="kagari_set_bar_style">底部欄樣式</string>
+    <string name="kagari_set_bar_scroll">底部欄行為</string>
+    <string name="kagari_set_bar_labels">顯示底部欄文字</string>
+    <string name="kagari_set_display_mode">時間軸顯示模式</string>
+    <string name="kagari_set_full_width">全寬貼文</string>
+    <string name="kagari_set_absolute_time">絕對時間戳記</string>
+    <string name="kagari_set_platform_logo">顯示來源平台圖示</string>
+    <string name="kagari_set_link_card">顯示連結預覽</string>
+    <string name="kagari_set_link_card_small">精簡連結預覽</string>
+    <string name="kagari_set_buttons_choose">自訂操作</string>
+    <string name="kagari_set_buttons_position">貼文操作樣式</string>
+    <string name="kagari_set_buttons_counts">顯示數字</string>
+    <string name="kagari_set_reactions_show">顯示回應</string>
+    <string name="kagari_set_media">媒體</string>
+    <string name="kagari_set_media_show">顯示媒體</string>
+    <string name="kagari_set_media_many">媒體佈局</string>
+    <string name="kagari_set_media_nine">將媒體網格限制為 9 個項目</string>
+    <string name="kagari_set_media_uncropped">保留媒體寬高比</string>
+    <string name="kagari_set_media_tall">限制單附件高度</string>
+    <string name="kagari_set_media_with_post">在媒體檢視器中顯示貼文</string>
+    <string name="kagari_set_media_save">媒體儲存位置</string>
+    <string name="kagari_set_content_warning">顯示內容警告後方的內容</string>
+    <string name="kagari_set_hide_words">本地過濾器</string>
+    <string name="kagari_set_links_in_app">內建瀏覽器</string>
+    <string name="kagari_set_links_by_site">連結開啟方式</string>
+    <string name="kagari_set_ai_translation">翻譯</string>
+    <string name="kagari_set_ai_provider">翻譯供應商</string>
+    <string name="kagari_set_ai_auto">啟用自動翻譯</string>
+    <string name="kagari_set_ai_original">同時顯示原文和翻譯</string>
+    <string name="kagari_set_ai_excluded">不進行自動翻譯的語言</string>
+    <string name="kagari_set_ai_platform">優先使用平台翻譯</string>
+    <string name="kagari_set_ai_images">圖片翻譯</string>
+    <string name="kagari_set_ai_tldr">啟用 AI 摘要</string>
+    <string name="kagari_set_ai_agent">AI Agent</string>
+    <string name="kagari_set_data_images">清除圖片快取</string>
+    <string name="kagari_set_data_posts">清除資料庫快取</string>
+    <string name="kagari_set_data_export">匯出資料</string>
+    <string name="kagari_set_data_import">匯入資料</string>
+</resources>

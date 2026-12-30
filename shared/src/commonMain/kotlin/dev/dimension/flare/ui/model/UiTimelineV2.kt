@@ -354,7 +354,9 @@ public sealed class UiTimelineV2 {
         public val kagariEditHistory: ClickEvent? = null,
         @property:WebIgnore
         public val kagariModeration: KagariModerationSource? = null,
+        public val kagariLabelWarnOnly: Boolean = false,
     ) : UiTimelineV2() {
+
         @WebExport
         val authorSubtitle: String
             get() = authorSubtitleInternal ?: user?.handle?.display.orEmpty()

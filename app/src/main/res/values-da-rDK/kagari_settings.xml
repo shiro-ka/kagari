@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Højkontrast-tilstand</string>
+    <string name="kagari_set_wallpaper_color">Dynamisk tema</string>
+    <string name="kagari_set_font_size">Skriftstørrelse</string>
+    <string name="kagari_set_remember_position">Husk læseposition i Hjem-tidslinjen</string>
+    <string name="kagari_set_refresh_on_launch">Opdater tidslinjen for hjemmet ved start</string>
+    <string name="kagari_set_auto_refresh">Auto-opfrisk starttidslinje</string>
+    <string name="kagari_set_bar_style">Stil for bundbjælke</string>
+    <string name="kagari_set_bar_scroll">Adfærd for bundbjælke</string>
+    <string name="kagari_set_bar_labels">Vis bundbjælke-tekst</string>
+    <string name="kagari_set_display_mode">Visningstilstand for tidslinje</string>
+    <string name="kagari_set_full_width">Indlæg i fuld bredde</string>
+    <string name="kagari_set_absolute_time">Absolut tidsstempel</string>
+    <string name="kagari_set_platform_logo">Vis kildeplatform-ikoner</string>
+    <string name="kagari_set_link_card">Vis link-forhåndsvisninger</string>
+    <string name="kagari_set_link_card_small">Kompakte link-forhåndsvisninger</string>
+    <string name="kagari_set_buttons_choose">Tilpas handlinger</string>
+    <string name="kagari_set_buttons_position">Stil for indlægshandlinger</string>
+    <string name="kagari_set_buttons_counts">Vis tal</string>
+    <string name="kagari_set_reactions_show">Vis reaktioner</string>
+    <string name="kagari_set_media">Medier</string>
+    <string name="kagari_set_media_show">Vis medier</string>
+    <string name="kagari_set_media_many">Medie layout</string>
+    <string name="kagari_set_media_nine">Begræns medie gitre til 9 elementer</string>
+    <string name="kagari_set_media_uncropped">Bevar mediernes aspektforhold</string>
+    <string name="kagari_set_media_tall">Begræns højde på enkeltmedie</string>
+    <string name="kagari_set_media_with_post">Vis opslag i medieviseren</string>
+    <string name="kagari_set_media_save">Placering til gemt medie</string>
+    <string name="kagari_set_content_warning">Vis indhold bag indholdsadvarsler</string>
+    <string name="kagari_set_hide_words">Lokale filtre</string>
+    <string name="kagari_set_links_in_app">In-app browser</string>
+    <string name="kagari_set_links_by_site">Åbning af links</string>
+    <string name="kagari_set_ai_translation">Oversættelse</string>
+    <string name="kagari_set_ai_provider">Oversættelsesudbyder</string>
+    <string name="kagari_set_ai_auto">Aktivér auto-oversættelse</string>
+    <string name="kagari_set_ai_original">Vis original med oversættelse</string>
+    <string name="kagari_set_ai_excluded">Sprog der skal springes over ved auto-oversættelse</string>
+    <string name="kagari_set_ai_platform">Foretræk oversættelser af platform</string>
+    <string name="kagari_set_ai_images">Billedoversættelse</string>
+    <string name="kagari_set_ai_tldr">Aktivér AI-opsummeringer</string>
+    <string name="kagari_set_ai_agent">AI-agent</string>
+    <string name="kagari_set_data_images">Ryd billedcache</string>
+    <string name="kagari_set_data_posts">Ryd cachet database</string>
+    <string name="kagari_set_data_export">Eksportér data</string>
+    <string name="kagari_set_data_import">Importér data</string>
+</resources>

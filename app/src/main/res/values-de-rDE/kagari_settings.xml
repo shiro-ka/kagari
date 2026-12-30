@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Hochkontrastmodus</string>
+    <string name="kagari_set_wallpaper_color">Dynamisches Thema</string>
+    <string name="kagari_set_font_size">Schriftgröße</string>
+    <string name="kagari_set_remember_position">Leseposition in Home speichern</string>
+    <string name="kagari_set_refresh_on_launch">Home-Zeitleiste beim Start aktualisieren</string>
+    <string name="kagari_set_auto_refresh">Home-Zeitleiste automatisch aktualisieren</string>
+    <string name="kagari_set_bar_style">Stil der unteren Leiste</string>
+    <string name="kagari_set_bar_scroll">Verhalten der unteren Leiste</string>
+    <string name="kagari_set_bar_labels">Text in der unteren Leiste anzeigen</string>
+    <string name="kagari_set_display_mode">Anzeigemodus der Timeline</string>
+    <string name="kagari_set_full_width">Beiträge in voller Breite</string>
+    <string name="kagari_set_absolute_time">Absoluter Zeitstempel</string>
+    <string name="kagari_set_platform_logo">Icons der Quellplattform anzeigen</string>
+    <string name="kagari_set_link_card">Link-Vorschau anzeigen</string>
+    <string name="kagari_set_link_card_small">Kompakte Link-Vorschau</string>
+    <string name="kagari_set_buttons_choose">Aktionen anpassen</string>
+    <string name="kagari_set_buttons_position">Stil der Beitragsaktionen</string>
+    <string name="kagari_set_buttons_counts">Zahlen anzeigen</string>
+    <string name="kagari_set_reactions_show">Reaktionen anzeigen</string>
+    <string name="kagari_set_media">Medien</string>
+    <string name="kagari_set_media_show">Medien anzeigen</string>
+    <string name="kagari_set_media_many">Medienlayout</string>
+    <string name="kagari_set_media_nine">Medienraster auf 9 Elemente begrenzen</string>
+    <string name="kagari_set_media_uncropped">Seitenverhältnis der Medien beibehalten</string>
+    <string name="kagari_set_media_tall">Höhe einzelner Anhänge begrenzen</string>
+    <string name="kagari_set_media_with_post">Beitrag im Medienviewer anzeigen</string>
+    <string name="kagari_set_media_save">Speicherort für Medien</string>
+    <string name="kagari_set_content_warning">Inhalt hinter Inhaltswarnungen anzeigen</string>
+    <string name="kagari_set_hide_words">Lokale Filter</string>
+    <string name="kagari_set_links_in_app">In-App-Browser</string>
+    <string name="kagari_set_links_by_site">Linköffnung</string>
+    <string name="kagari_set_ai_translation">Übersetzung</string>
+    <string name="kagari_set_ai_provider">Übersetzungsanbieter</string>
+    <string name="kagari_set_ai_auto">Auto-Übersetzung aktivieren</string>
+    <string name="kagari_set_ai_original">Original mit Übersetzung anzeigen</string>
+    <string name="kagari_set_ai_excluded">Sprachen für Auto-Übersetzung überspringen</string>
+    <string name="kagari_set_ai_platform">Plattformübersetzungen bevorzugen</string>
+    <string name="kagari_set_ai_images">Bildübersetzung</string>
+    <string name="kagari_set_ai_tldr">KI-Zusammenfassungen aktivieren</string>
+    <string name="kagari_set_ai_agent">KI-Agent</string>
+    <string name="kagari_set_data_images">Bild-Cache löschen</string>
+    <string name="kagari_set_data_posts">Datenbank-Cache löschen</string>
+    <string name="kagari_set_data_export">Daten exportieren</string>
+    <string name="kagari_set_data_import">Daten importieren</string>
+</resources>

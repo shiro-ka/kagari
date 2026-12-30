@@ -22,6 +22,7 @@ internal data class KagariJudgement(
     val mediaLabelBy: String? = null,
     val sensitive: Boolean = false,
     val labelSensitive: Boolean = false,
+    val labelWarnOnly: Boolean = false,
     val badges: List<String> = emptyList(),
 )
 
@@ -38,6 +39,7 @@ internal fun kagariJudge(
         return KagariJudgement(
             sensitive = labels.sensitive || folded,
             labelSensitive = labels.sensitiveByLabelSettings || folded,
+            labelWarnOnly = labels.warnOnly,
             mediaLabel = labels.hiddenLabel ?: labels.warnLabel ?: labels.mediaLabel,
             mediaLabelBy =
                 when {
@@ -57,6 +59,7 @@ internal fun kagariJudge(
         mediaLabelBy = labels.mediaLabelBy,
         sensitive = labels.sensitive,
         labelSensitive = labels.sensitiveByLabelSettings,
+        labelWarnOnly = labels.warnOnly,
         badges = labels.badges,
     )
 }
@@ -143,8 +146,9 @@ private fun KagariModerationSettings.kagariKnowsLabels(source: KagariModerationS
 
 private fun KagariJudgement.kagariStrictness(): Int =
     when {
-        hiddenLabel != null -> 4
-        warnLabel != null -> 3
+        hiddenLabel != null -> 5
+        warnLabel != null -> 4
+        labelSensitive && !labelWarnOnly -> 3
         labelSensitive -> 2
         sensitive || badges.isNotEmpty() -> 1
         else -> 0
@@ -161,6 +165,7 @@ private fun UiTimelineV2.Post.kagariSavedJudgement(mutedWord: String?): KagariJu
         mediaLabelBy = kagariMediaLabelBy,
         sensitive = sensitive,
         labelSensitive = kagariLabelSensitive,
+        labelWarnOnly = kagariLabelWarnOnly,
         badges = kagariLabelBadges,
     )
 
@@ -175,6 +180,7 @@ internal fun UiTimelineV2.Post.kagariWith(judgement: KagariJudgement): UiTimelin
         kagariMediaLabelBy == judgement.mediaLabelBy &&
         sensitive == judgement.sensitive &&
         kagariLabelSensitive == judgement.labelSensitive &&
+        kagariLabelWarnOnly == judgement.labelWarnOnly &&
         kagariLabelBadges == judgement.badges
     ) {
         return this
@@ -189,6 +195,7 @@ internal fun UiTimelineV2.Post.kagariWith(judgement: KagariJudgement): UiTimelin
         kagariMediaLabelBy = judgement.mediaLabelBy,
         sensitive = judgement.sensitive,
         kagariLabelSensitive = judgement.labelSensitive,
+        kagariLabelWarnOnly = judgement.labelWarnOnly,
         kagariLabelBadges = judgement.badges.toPersistentList(),
     )
 }

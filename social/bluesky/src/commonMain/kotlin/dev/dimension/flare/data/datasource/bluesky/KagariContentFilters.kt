@@ -70,6 +70,7 @@ internal data class KagariLabelDecision(
     val mediaLabelBy: String? = null,
     val sensitive: Boolean = false,
     val sensitiveByLabelSettings: Boolean = false,
+    val warnOnly: Boolean = false,
     val badges: List<String> = emptyList(),
 )
 
@@ -140,6 +141,7 @@ internal fun kagariDecideLabels(
                 (it.visibility == KagariLabelVisibility.Warn || (isFromMe && it.visibility == KagariLabelVisibility.Hide))
         }
     val media = hits.firstOrNull { it.blursMedia && it.visibility != KagariLabelVisibility.Show }
+    val covering = hits.filter { (it.blursMedia || it.blursContent) && it.visibility != KagariLabelVisibility.Show }
     return KagariLabelDecision(
         hiddenLabel = hidden?.name,
         hiddenLabelBy = hidden?.by,
@@ -149,6 +151,7 @@ internal fun kagariDecideLabels(
         mediaLabelBy = media?.by,
         sensitive = media != null,
         sensitiveByLabelSettings = media != null,
+        warnOnly = covering.isNotEmpty() && covering.all { it.visibility == KagariLabelVisibility.Warn && !it.name.startsWith("!") },
         badges =
             hits
                 .filter { !it.blursContent && !it.blursMedia && it.visibility == KagariLabelVisibility.Warn }

@@ -1,11 +1,8 @@
 package dev.dimension.flare.ui.screen.settings
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -13,36 +10,33 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Bell
 import compose.icons.fontawesomeicons.solid.CircleInfo
 import compose.icons.fontawesomeicons.solid.CircleUser
 import compose.icons.fontawesomeicons.solid.Database
-import compose.icons.fontawesomeicons.solid.FaceSmile
-import compose.icons.fontawesomeicons.solid.Filter
 import compose.icons.fontawesomeicons.solid.Gear
-import compose.icons.fontawesomeicons.solid.Globe
+import compose.icons.fontawesomeicons.solid.Heart
+import compose.icons.fontawesomeicons.solid.House
 import compose.icons.fontawesomeicons.solid.Language
-import compose.icons.fontawesomeicons.solid.List
 import compose.icons.fontawesomeicons.solid.Newspaper
 import compose.icons.fontawesomeicons.solid.Palette
 import compose.icons.fontawesomeicons.solid.PhotoFilm
 import compose.icons.fontawesomeicons.solid.PuzzlePiece
-import compose.icons.fontawesomeicons.solid.Robot
+import compose.icons.fontawesomeicons.solid.Shield
 import compose.icons.fontawesomeicons.solid.Sliders
-import compose.icons.fontawesomeicons.solid.TableList
 import dev.dimension.flare.BuildConfig
 import dev.dimension.flare.R
 import dev.dimension.flare.ui.component.BackButton
@@ -87,25 +81,21 @@ internal fun SettingsDetailPlaceholder(modifier: Modifier = Modifier) {
 @Composable
 internal fun SettingsScreen(
     toAccounts: () -> Unit,
-    toProxy: () -> Unit,
-    toPlugins: () -> Unit,
-    toAppearanceTheme: () -> Unit,
-    toFrameSettings: () -> Unit,
-    toTimelineSettings: () -> Unit,
-    toPostSettings: () -> Unit,
-    toReactionSettings: () -> Unit,
-    toNotificationSettings: () -> Unit,
-    toAppearanceMedia: () -> Unit,
-    toBehavior: () -> Unit,
-    toStorage: () -> Unit,
+    toNotifications: () -> Unit,
+    toLook: () -> Unit,
+    toHome: () -> Unit,
+    toPost: () -> Unit,
+    toButtons: () -> Unit,
+    toMedia: () -> Unit,
+    toHide: () -> Unit,
+    toLinks: () -> Unit,
+    toAi: () -> Unit,
+    toData: () -> Unit,
+    toNetwork: () -> Unit,
     toAbout: () -> Unit,
     toColorSpace: () -> Unit,
-    toLocalFilter: () -> Unit,
-    toAiConfig: () -> Unit,
-    toTranslationConfig: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     FlareScaffold(
         topBar = {
@@ -131,377 +121,150 @@ internal fun SettingsScreen(
                     .padding(horizontal = screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SegmentedListItem(
-                onClick = {
-                    toAccounts.invoke()
-                },
-                shapes = ListItemDefaults.single(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_accounts_title))
-                },
-                leadingContent = {
-                    ThemedIcon(
-                        imageVector = FontAwesomeIcons.Solid.CircleUser,
-                        contentDescription = null,
-                        color = ThemeIconData.Color.ImperialMagenta,
-                    )
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_accounts_subtitle))
-                },
-            )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                SegmentedListItem(
-                    onClick = { toAppearanceTheme.invoke() },
+            KagariSettingsGroup {
+                KagariSettingsTopItem(
+                    title = R.string.settings_accounts_title,
+                    subtitle = R.string.kagari_set_accounts_sub,
+                    icon = FontAwesomeIcons.Solid.CircleUser,
+                    color = ThemeIconData.Color.ImperialMagenta,
+                    onClick = toAccounts,
                     shapes = ListItemDefaults.first(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_theme_group_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Palette,
-                            contentDescription = stringResource(id = R.string.settings_appearance_theme_group_title),
-                            color = ThemeIconData.Color.RoyalPurple,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_theme_group_subtitle))
-                    },
                 )
-                SegmentedListItem(
-                    onClick = toFrameSettings,
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_frame))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.TableList,
-                            contentDescription = stringResource(id = R.string.kagari_settings_group_frame),
-                            color = ThemeIconData.Color.SapphireBlue,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_frame_subtitle))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = toTimelineSettings,
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_timeline))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.List,
-                            contentDescription = stringResource(id = R.string.kagari_settings_group_timeline),
-                            color = ThemeIconData.Color.ImperialMagenta,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_timeline_subtitle))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = toPostSettings,
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_post))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Newspaper,
-                            contentDescription = stringResource(id = R.string.kagari_settings_group_post),
-                            color = ThemeIconData.Color.ForestGreen,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_post_subtitle))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = toReactionSettings,
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_reactions))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.FaceSmile,
-                            contentDescription = stringResource(id = R.string.kagari_settings_group_reactions),
-                            color = ThemeIconData.Color.DarkAmber,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_reactions_subtitle))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = toNotificationSettings,
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_notification))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Bell,
-                            contentDescription = stringResource(id = R.string.kagari_settings_group_notification),
-                            color = ThemeIconData.Color.SapphireBlue,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.kagari_settings_group_notification_subtitle))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = { toAppearanceMedia.invoke() },
-                    shapes =
-                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-                            ListItemDefaults.last()
-                        } else {
-                            ListItemDefaults.item()
-                        },
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_media_group_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.PhotoFilm,
-                            contentDescription = stringResource(id = R.string.settings_appearance_media_group_title),
-                            color = ThemeIconData.Color.BurntUmber,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_media_group_subtitle))
-                    },
-                )
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                    SegmentedListItem(
-                        onClick = {
-                            try {
-                                val intent =
-                                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
-                                        data = "package:${BuildConfig.APPLICATION_ID}".toUri()
-                                    }
-                                context.startActivity(intent)
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                        },
-                        shapes = ListItemDefaults.last(),
-                        content = {
-                            Text(text = stringResource(id = R.string.settings_language_title))
-                        },
-                        leadingContent = {
-                            ThemedIcon(
-                                imageVector = FontAwesomeIcons.Solid.Language,
-                                contentDescription = stringResource(id = R.string.settings_language_title),
-                                color = ThemeIconData.Color.SapphireBlue,
-                            )
-                        },
-                        supportingContent = {
-                            Text(text = stringResource(id = R.string.settings_language_description))
-                        },
-                    )
-                }
-            }
-
-            SegmentedListItem(
-                onClick = {
-                    toBehavior.invoke()
-                },
-                shapes = ListItemDefaults.single(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_behavior_title))
-                },
-                leadingContent = {
-                    ThemedIcon(
-                        imageVector = FontAwesomeIcons.Solid.Sliders,
-                        contentDescription = stringResource(id = R.string.settings_behavior_title),
-                        color = ThemeIconData.Color.SapphireBlue,
-                    )
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_behavior_description))
-                },
-            )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                SegmentedListItem(
-                    onClick = {
-                        toLocalFilter.invoke()
-                    },
-                    shapes = ListItemDefaults.first(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_local_filter_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Filter,
-                            contentDescription = stringResource(id = R.string.settings_local_filter_title),
-                            color = ThemeIconData.Color.BurntUmber,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_local_filter_description))
-                    },
-                )
-                SegmentedListItem(
-                    onClick = {
-                        toStorage.invoke()
-                    },
+                KagariSettingsTopItem(
+                    title = R.string.kagari_settings_group_notification,
+                    subtitle = R.string.kagari_set_notification_sub,
+                    icon = FontAwesomeIcons.Solid.Bell,
+                    color = ThemeIconData.Color.DarkAmber,
+                    onClick = toNotifications,
                     shapes = ListItemDefaults.last(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_storage_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Database,
-                            contentDescription = stringResource(id = R.string.settings_storage_title),
-                            color = ThemeIconData.Color.DarkAmber,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_storage_subtitle))
-                    },
                 )
             }
-//            ListItem(
-//                headlineContent = {
-//                    Text(text = stringResource(id = R.string.settings_notifications_title))
-//                },
-//                leadingContent = {
-//                    ThemedIcon(
-//                        imageVector = Icons.Default.Notifications,
-//                        contentDescription = null,
-//                    )
-//                },
-//                supportingContent = {
-//                    Text(text = stringResource(id = R.string.settings_notifications_subtitle))
-//                },
-//                modifier =
-//                    Modifier.clickable {
-//                        toNotifications.invoke()
-//                    },
-//            )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                SegmentedListItem(
-                    onClick = {
-                        toAiConfig.invoke()
-                    },
+            KagariSettingsGroup {
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_look,
+                    subtitle = R.string.kagari_set_look_sub,
+                    icon = FontAwesomeIcons.Solid.Palette,
+                    color = ThemeIconData.Color.RoyalPurple,
+                    onClick = toLook,
                     shapes = ListItemDefaults.first(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_ai_config_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Robot,
-                            contentDescription = stringResource(id = R.string.settings_ai_config_title),
-                            color = ThemeIconData.Color.ForestGreen,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_ai_config_description))
-                    },
                 )
-                SegmentedListItem(
-                    onClick = {
-                        toTranslationConfig.invoke()
-                    },
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_home,
+                    subtitle = R.string.kagari_set_home_sub,
+                    icon = FontAwesomeIcons.Solid.House,
+                    color = ThemeIconData.Color.SapphireBlue,
+                    onClick = toHome,
                     shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_translation_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Language,
-                            contentDescription = stringResource(id = R.string.settings_translation_title),
-                            color = ThemeIconData.Color.SapphireBlue,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_translation_description))
-                    },
                 )
-                SegmentedListItem(
-                    onClick = toProxy,
+                KagariSettingsTopItem(
+                    title = R.string.kagari_settings_group_post,
+                    subtitle = R.string.kagari_set_post_sub,
+                    icon = FontAwesomeIcons.Solid.Newspaper,
+                    color = ThemeIconData.Color.DeepTeal,
+                    onClick = toPost,
                     shapes = ListItemDefaults.item(),
-                    content = { Text(stringResource(R.string.proxy_title)) },
-                    supportingContent = { Text(stringResource(R.string.proxy_settings_subtitle)) },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.Globe,
-                            contentDescription = null,
-                            color = ThemeIconData.Color.SapphireBlue,
-                        )
-                    },
                 )
-                SegmentedListItem(
-                    onClick = toPlugins,
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_buttons,
+                    subtitle = R.string.kagari_set_buttons_sub,
+                    icon = FontAwesomeIcons.Solid.Heart,
+                    color = ThemeIconData.Color.ImperialMagenta,
+                    onClick = toButtons,
+                    shapes = ListItemDefaults.item(),
+                )
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_media,
+                    subtitle = R.string.kagari_set_media_sub,
+                    icon = FontAwesomeIcons.Solid.PhotoFilm,
+                    color = ThemeIconData.Color.ForestGreen,
+                    onClick = toMedia,
+                    shapes = ListItemDefaults.item(),
+                )
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_hide,
+                    subtitle = R.string.kagari_set_hide_sub,
+                    icon = FontAwesomeIcons.Solid.Shield,
+                    color = ThemeIconData.Color.CharcoalGrey,
+                    onClick = toHide,
                     shapes = ListItemDefaults.last(),
-                    content = { Text(text = stringResource(id = R.string.settings_plugins_title)) },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.PuzzlePiece,
-                            contentDescription = null,
-                            color = ThemeIconData.Color.ForestGreen,
-                        )
-                    },
-                    supportingContent = { Text(text = stringResource(id = R.string.settings_plugins_subtitle)) },
                 )
             }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                if (BuildConfig.DEBUG) {
-                    SegmentedListItem(
-                        onClick = {
-                            toColorSpace.invoke()
-                        },
-                        shapes = ListItemDefaults.first(),
-                        content = {
-                            Text(text = "Color Space")
-                        },
-                        leadingContent = {
-                            ThemedIcon(
-                                imageVector = FontAwesomeIcons.Solid.CircleInfo,
-                                contentDescription = null,
-                                color = ThemeIconData.Color.CharcoalGrey,
-                            )
-                        },
-                    )
-                }
+            KagariSettingsGroup {
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_links,
+                    subtitle = R.string.kagari_set_links_sub,
+                    icon = FontAwesomeIcons.Solid.Sliders,
+                    color = ThemeIconData.Color.SapphireBlue,
+                    onClick = toLinks,
+                    shapes = ListItemDefaults.first(),
+                )
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_ai,
+                    subtitle = R.string.kagari_set_ai_sub,
+                    icon = FontAwesomeIcons.Solid.Language,
+                    color = ThemeIconData.Color.RoyalPurple,
+                    onClick = toAi,
+                    shapes = ListItemDefaults.last(),
+                )
+            }
+            KagariSettingsGroup {
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_data,
+                    subtitle = R.string.kagari_set_data_sub,
+                    icon = FontAwesomeIcons.Solid.Database,
+                    color = ThemeIconData.Color.ForestGreen,
+                    onClick = toData,
+                    shapes = ListItemDefaults.first(),
+                )
+                KagariSettingsTopItem(
+                    title = R.string.kagari_set_network,
+                    subtitle = R.string.kagari_set_network_sub,
+                    icon = FontAwesomeIcons.Solid.PuzzlePiece,
+                    color = ThemeIconData.Color.DeepTeal,
+                    onClick = toNetwork,
+                    shapes = ListItemDefaults.item(),
+                )
+                KagariSettingsTopItem(
+                    title = R.string.settings_about_title,
+                    subtitle = R.string.kagari_set_about_sub,
+                    icon = FontAwesomeIcons.Solid.CircleInfo,
+                    color = ThemeIconData.Color.CharcoalGrey,
+                    onClick = toAbout,
+                    shapes = ListItemDefaults.last(),
+                )
+            }
+            if (BuildConfig.DEBUG) {
                 SegmentedListItem(
-                    onClick = {
-                        toAbout.invoke()
-                    },
-                    shapes =
-                        if (BuildConfig.DEBUG) {
-                            ListItemDefaults.last()
-                        } else {
-                            ListItemDefaults.single()
-                        },
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_about_title))
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            imageVector = FontAwesomeIcons.Solid.CircleInfo,
-                            contentDescription = stringResource(id = R.string.settings_about_title),
-                            color = ThemeIconData.Color.CharcoalGrey,
-                        )
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_about_subtitle))
-                    },
+                    onClick = toColorSpace,
+                    shapes = ListItemDefaults.single(),
+                    content = { Text(text = "Color Space") },
                 )
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun KagariSettingsTopItem(
+    title: Int,
+    subtitle: Int,
+    icon: ImageVector,
+    color: ThemeIconData.Color,
+    onClick: () -> Unit,
+    shapes: ListItemShapes,
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = shapes,
+        content = { Text(text = stringResource(id = title)) },
+        leadingContent = {
+            ThemedIcon(
+                imageVector = icon,
+                contentDescription = null,
+                color = color,
+            )
+        },
+        supportingContent = { Text(text = stringResource(id = subtitle)) },
+    )
 }

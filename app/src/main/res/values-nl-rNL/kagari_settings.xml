@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Hoogcontrastmodus</string>
+    <string name="kagari_set_wallpaper_color">Dynamisch thema</string>
+    <string name="kagari_set_font_size">Lettergrootte</string>
+    <string name="kagari_set_remember_position">Onthoud leespositie Home</string>
+    <string name="kagari_set_refresh_on_launch">Vernieuw de starttijdlijn bij opstarten</string>
+    <string name="kagari_set_auto_refresh">Starttijdlijn automatisch vernieuwen</string>
+    <string name="kagari_set_bar_style">Stijl onderbalk</string>
+    <string name="kagari_set_bar_scroll">Gedrag onderbalk</string>
+    <string name="kagari_set_bar_labels">Tekst in onderbalk tonen</string>
+    <string name="kagari_set_display_mode">Tijdlijnweergavemodus</string>
+    <string name="kagari_set_full_width">Berichten over volledige breedte</string>
+    <string name="kagari_set_absolute_time">Absoluut tijdstempel</string>
+    <string name="kagari_set_platform_logo">Bronplatform-iconen tonen</string>
+    <string name="kagari_set_link_card">Linkvoorbeelden tonen</string>
+    <string name="kagari_set_link_card_small">Compacte linkvoorbeelden</string>
+    <string name="kagari_set_buttons_choose">Acties aanpassen</string>
+    <string name="kagari_set_buttons_position">Stijl berichtacties</string>
+    <string name="kagari_set_buttons_counts">Aantallen tonen</string>
+    <string name="kagari_set_reactions_show">Reacties weergeven</string>
+    <string name="kagari_set_media">Medium</string>
+    <string name="kagari_set_media_show">Media tonen</string>
+    <string name="kagari_set_media_many">Media lay-out</string>
+    <string name="kagari_set_media_nine">Mediasten beperken tot 9 items</string>
+    <string name="kagari_set_media_uncropped">Aspectratio media behouden</string>
+    <string name="kagari_set_media_tall">Limiet hoogte enkele media</string>
+    <string name="kagari_set_media_with_post">Toon bericht in mediabewijzer</string>
+    <string name="kagari_set_media_save">Opslaglocatie voor media</string>
+    <string name="kagari_set_content_warning">Toon content achter inhoudswaarschuwingen</string>
+    <string name="kagari_set_hide_words">Lokale filters</string>
+    <string name="kagari_set_links_in_app">In-app browser</string>
+    <string name="kagari_set_links_by_site">Links openen</string>
+    <string name="kagari_set_ai_translation">Vertaling</string>
+    <string name="kagari_set_ai_provider">Vertaalprovider</string>
+    <string name="kagari_set_ai_auto">Automatisch vertalen inschakelen</string>
+    <string name="kagari_set_ai_original">Toon origineel met vertaling</string>
+    <string name="kagari_set_ai_excluded">Talen overslaan voor automatisch vertalen</string>
+    <string name="kagari_set_ai_platform">Voorkeur platform vertalingen</string>
+    <string name="kagari_set_ai_images">Afbeeldingsvertaling</string>
+    <string name="kagari_set_ai_tldr">AI-samenvattingen inschakelen</string>
+    <string name="kagari_set_ai_agent">AI-agent</string>
+    <string name="kagari_set_data_images">Afbeeldingencache wissen</string>
+    <string name="kagari_set_data_posts">Gecachte database wissen</string>
+    <string name="kagari_set_data_export">Gegevens exporteren</string>
+    <string name="kagari_set_data_import">Gegevens importeren</string>
+</resources>

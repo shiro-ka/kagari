@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Yüksek kontrast modu</string>
+    <string name="kagari_set_wallpaper_color">Dinamik tema</string>
+    <string name="kagari_set_font_size">Yazı tipi boyutu</string>
+    <string name="kagari_set_remember_position">Ana akış okuma konumunu hatırla</string>
+    <string name="kagari_set_refresh_on_launch">Başlangıçta ana sayfa zaman akışını yenile</string>
+    <string name="kagari_set_auto_refresh">Ana sayfa zaman akışını otomatik yenile</string>
+    <string name="kagari_set_bar_style">Alt çubuk stili</string>
+    <string name="kagari_set_bar_scroll">Alt çubuk davranışı</string>
+    <string name="kagari_set_bar_labels">Alt çubuk metnini göster</string>
+    <string name="kagari_set_display_mode">Zaman akışı görüntüleme modu</string>
+    <string name="kagari_set_full_width">Tam genişlikte gönderiler</string>
+    <string name="kagari_set_absolute_time">Mutlak zaman damgası</string>
+    <string name="kagari_set_platform_logo">Kaynak platform simgelerini göster</string>
+    <string name="kagari_set_link_card">Bağlantı ön izlemelerini göster</string>
+    <string name="kagari_set_link_card_small">Sıkıştırılmış bağlantı önizlemeleri</string>
+    <string name="kagari_set_buttons_choose">Eylemleri özelleştir</string>
+    <string name="kagari_set_buttons_position">Gönderi eylem stili</string>
+    <string name="kagari_set_buttons_counts">Sayıları göster</string>
+    <string name="kagari_set_reactions_show">Tepkileri göster</string>
+    <string name="kagari_set_media">Medya</string>
+    <string name="kagari_set_media_show">Medyayı göster</string>
+    <string name="kagari_set_media_many">Medya düzeni</string>
+    <string name="kagari_set_media_nine">Medya ızgaralarını 9 öğeyle sınırla</string>
+    <string name="kagari_set_media_uncropped">Medya en boy oranını koru</string>
+    <string name="kagari_set_media_tall">Tek medya yüksekliğini sınırla</string>
+    <string name="kagari_set_media_with_post">Gönderiyi medya görüntüleyicide göster</string>
+    <string name="kagari_set_media_save">Medya kaydetme konumu</string>
+    <string name="kagari_set_content_warning">Mostrar contenido detrás de advertencias</string>
+    <string name="kagari_set_hide_words">Yerel Filtreler</string>
+    <string name="kagari_set_links_in_app">Uygulama içi tarayıcı</string>
+    <string name="kagari_set_links_by_site">Bağlantı açma</string>
+    <string name="kagari_set_ai_translation">Çeviri</string>
+    <string name="kagari_set_ai_provider">Çeviri Sağlayıcı</string>
+    <string name="kagari_set_ai_auto">Otomatik çeviriyi etkinleştir</string>
+    <string name="kagari_set_ai_original">Orijinali çeviriyle birlikte göster</string>
+    <string name="kagari_set_ai_excluded">Otomatik çeviri için atlanacak diller</string>
+    <string name="kagari_set_ai_platform">Platform çevirilerini tercih et</string>
+    <string name="kagari_set_ai_images">Görsel modeli</string>
+    <string name="kagari_set_ai_tldr">AI özetlerini etkinleştir</string>
+    <string name="kagari_set_ai_agent">Yapay Zeka Ajanı</string>
+    <string name="kagari_set_data_images">Görüntü ön belleğini temizle</string>
+    <string name="kagari_set_data_posts">Önbelleğe alınmış veritabanını temizle</string>
+    <string name="kagari_set_data_export">Verileri dışa aktar</string>
+    <string name="kagari_set_data_import">Verileri içe aktar</string>
+</resources>

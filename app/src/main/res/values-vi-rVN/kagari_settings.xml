@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Chế độ độ tương phản cao</string>
+    <string name="kagari_set_wallpaper_color">Chủ đề động</string>
+    <string name="kagari_set_font_size">Cỡ chữ</string>
+    <string name="kagari_set_remember_position">Ghi nhớ vị trí đọc trên trang chủ</string>
+    <string name="kagari_set_refresh_on_launch">Làm mới dòng thời gian trang chủ khi khởi chạy</string>
+    <string name="kagari_set_auto_refresh">Tự động làm mới dòng thời gian trang chủ</string>
+    <string name="kagari_set_bar_style">Kiểu thanh dưới cùng</string>
+    <string name="kagari_set_bar_scroll">Hành vi thanh dưới cùng</string>
+    <string name="kagari_set_bar_labels">Hiển thị chữ trên thanh dưới cùng</string>
+    <string name="kagari_set_display_mode">Chế độ hiển thị dòng thời gian</string>
+    <string name="kagari_set_full_width">Bài đăng toàn chiều rộng</string>
+    <string name="kagari_set_absolute_time">Dấu thời gian tuyệt đối</string>
+    <string name="kagari_set_platform_logo">Hiển thị biểu tượng nền tảng nguồn</string>
+    <string name="kagari_set_link_card">Hiển thị xem trước liên kết</string>
+    <string name="kagari_set_link_card_small">Xem trước liên kết thu gọn</string>
+    <string name="kagari_set_buttons_choose">Tùy chỉnh hành động</string>
+    <string name="kagari_set_buttons_position">Kiểu hành động bài đăng</string>
+    <string name="kagari_set_buttons_counts">Hiển thị số liệu</string>
+    <string name="kagari_set_reactions_show">Hiển thị phản ứng</string>
+    <string name="kagari_set_media">Phương tiện</string>
+    <string name="kagari_set_media_show">Hiển thị phương tiện</string>
+    <string name="kagari_set_media_many">Bố cục phương tiện</string>
+    <string name="kagari_set_media_nine">Giới hạn lưới phương tiện ở 9 mục</string>
+    <string name="kagari_set_media_uncropped">Giữ nguyên tỷ lệ khung hình phương tiện</string>
+    <string name="kagari_set_media_tall">Giới hạn chiều cao của một phương tiện</string>
+    <string name="kagari_set_media_with_post">Hiển thị bài đăng trong trình xem phương tiện</string>
+    <string name="kagari_set_media_save">Vị trí lưu phương tiện</string>
+    <string name="kagari_set_content_warning">Hiển thị nội dung sau cảnh báo nội dung</string>
+    <string name="kagari_set_hide_words">Bộ lọc nội bộ</string>
+    <string name="kagari_set_links_in_app">Trình duyệt trong ứng dụng</string>
+    <string name="kagari_set_links_by_site">Mở liên kết</string>
+    <string name="kagari_set_ai_translation">Dịch thuật</string>
+    <string name="kagari_set_ai_provider">Nhà cung cấp dịch thuật</string>
+    <string name="kagari_set_ai_auto">Bật tự động dịch</string>
+    <string name="kagari_set_ai_original">Hiển thị bản gốc cùng bản dịch</string>
+    <string name="kagari_set_ai_excluded">Các ngôn ngữ cần bỏ qua khi tự động dịch</string>
+    <string name="kagari_set_ai_platform">Ưu tiên bản dịch của nền tảng</string>
+    <string name="kagari_set_ai_images">Dịch thuật hình ảnh</string>
+    <string name="kagari_set_ai_tldr">Bật tóm tắt bằng AI</string>
+    <string name="kagari_set_ai_agent">Tác nhân AI</string>
+    <string name="kagari_set_data_images">Xóa bộ nhớ tạm ảnh</string>
+    <string name="kagari_set_data_posts">Xóa bộ nhớ tạm cơ sở dữ liệu</string>
+    <string name="kagari_set_data_export">Xuất dữ liệu</string>
+    <string name="kagari_set_data_import">Nhập dữ liệu</string>
+</resources>

@@ -248,6 +248,11 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
             update(AppearanceKeys.KagariWarnMismatchedLinks, value)
         }
 
+        public fun updateKagariShowSensitiveMedia(value: Boolean) {
+            update(AppearanceKeys.ShowSensitiveContent, value)
+            update(AppearanceKeys.KagariShowWarnedLabels, value)
+        }
+
         public fun updateKagariPixivOpenPostOnMediaClick(value: Boolean) {
             update(AppearanceKeys.KagariPixivOpenPostOnMediaClick, value)
         }

@@ -1,6 +1,8 @@
 package dev.dimension.flare.data.datasource.bluesky
 
 import dev.dimension.flare.common.encodeJson
+import dev.dimension.flare.data.model.appearance.AppearancePatch
+import dev.dimension.flare.data.model.appearance.toGlobalAppearance
 import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
@@ -10,12 +12,14 @@ import dev.dimension.flare.ui.model.KagariModerationText
 import dev.dimension.flare.ui.model.UiTranslatableText
 import dev.dimension.flare.ui.model.createSampleStatus
 import dev.dimension.flare.ui.model.createSampleUser
+import dev.dimension.flare.ui.model.kagariCoversSensitiveMedia
 import dev.dimension.flare.ui.render.toUiPlainText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -91,6 +95,40 @@ class KagariBlueskyJudgeTest {
         assertEquals("porn", judged.mediaLabel)
         assertTrue(judged.sensitive)
         assertTrue(judged.labelSensitive)
+    }
+
+    @Test
+    fun onlyWarnedLabelsMayBeShownWithoutACover() {
+        val warned = KagariContentFilters(adultContentEnabled = true, labels = mapOf(KagariContentLabel.Porn to KagariLabelVisibility.Warn))
+        val hidden = KagariContentFilters(adultContentEnabled = true, labels = mapOf(KagariContentLabel.Porn to KagariLabelVisibility.Hide))
+        for (embedded in listOf(false, true)) {
+            val source = KagariModerationSource(labels = porn, embedded = embedded)
+            assertTrue(judge(source, filters = warned).labelWarnOnly)
+            assertFalse(judge(source, filters = hidden).labelWarnOnly)
+            assertFalse(judge(source, filters = adultOff).labelWarnOnly)
+            assertFalse(judge(source, filters = hidden, isFromMe = true).labelWarnOnly)
+            assertFalse(judge(source, filters = null).labelWarnOnly)
+            val moderated = porn.add(KagariModerationLabel(value = "!warn", src = "did:plc:someone"))
+            assertFalse(judge(source.copy(labels = moderated), filters = warned).labelWarnOnly)
+        }
+    }
+
+    @Test
+    fun updatingKeepsLabeledMediaCoveredUntilTheUserChooses() {
+        fun covered(
+            filters: KagariContentFilters,
+            showSensitiveContent: Boolean,
+            showWarnedLabels: Boolean,
+        ) = post(KagariModerationSource(labels = porn))
+            .kagariWith(judge(KagariModerationSource(labels = porn), filters = filters))
+            .kagariCoversSensitiveMedia(showSensitiveContent, showWarnedLabels)
+
+        val warned = KagariContentFilters(adultContentEnabled = true, labels = mapOf(KagariContentLabel.Porn to KagariLabelVisibility.Warn))
+        assertTrue(covered(warned, showSensitiveContent = true, showWarnedLabels = false))
+        assertFalse(covered(warned, showSensitiveContent = true, showWarnedLabels = true))
+        assertTrue(covered(warned, showSensitiveContent = false, showWarnedLabels = true))
+        assertTrue(covered(adultOff, showSensitiveContent = true, showWarnedLabels = true))
+        assertFalse(AppearancePatch.EMPTY.toGlobalAppearance().kagariShowWarnedLabels)
     }
 
     private val me = MicroBlogKey("did:plc:judge-test", "bsky.social")

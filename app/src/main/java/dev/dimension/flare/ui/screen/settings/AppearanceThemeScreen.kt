@@ -1,12 +1,13 @@
 package dev.dimension.flare.ui.screen.settings
 
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,13 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Minus
 import compose.icons.fontawesomeicons.solid.Plus
+import dev.dimension.flare.BuildConfig
 import dev.dimension.flare.R
 import dev.dimension.flare.data.model.AvatarShape
 import dev.dimension.flare.data.model.Theme
@@ -68,7 +73,7 @@ internal fun AppearanceThemeScreen(
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_appearance_theme_group_title))
+                    Text(text = stringResource(id = R.string.kagari_set_look))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)
@@ -90,7 +95,6 @@ internal fun AppearanceThemeScreen(
         ) {
             SingleChoiceSettingsItem(
                 headline = { Text(text = stringResource(id = R.string.settings_appearance_theme)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_theme_description)) },
                 items =
                     persistentMapOf(
                         Theme.LIGHT to stringResource(id = R.string.settings_appearance_theme_light),
@@ -109,10 +113,7 @@ internal fun AppearanceThemeScreen(
                 },
                 shapes = ListItemDefaults.item(),
                 content = {
-                    Text(text = stringResource(id = R.string.settings_appearance_theme_pure_color))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_appearance_theme_pure_color_description))
+                    Text(text = stringResource(id = R.string.kagari_set_high_contrast))
                 },
                 trailingContent = {
                     Switch(
@@ -130,10 +131,7 @@ internal fun AppearanceThemeScreen(
                     },
                     shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_appearance_dynamic_theme))
-                    },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_dynamic_theme_description))
+                        Text(text = stringResource(id = R.string.kagari_set_wallpaper_color))
                     },
                     trailingContent = {
                         Switch(
@@ -154,9 +152,6 @@ internal fun AppearanceThemeScreen(
                     content = {
                         Text(text = stringResource(id = R.string.settings_appearance_theme_color))
                     },
-                    supportingContent = {
-                        Text(text = stringResource(id = R.string.settings_appearance_theme_color_description))
-                    },
                     trailingContent = {
                         Box(
                             modifier =
@@ -171,7 +166,6 @@ internal fun AppearanceThemeScreen(
             }
             SingleChoiceSettingsItem(
                 headline = { Text(text = stringResource(id = R.string.settings_appearance_avatar_shape)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_avatar_shape_description)) },
                 items =
                     persistentMapOf(
                         AvatarShape.CIRCLE to stringResource(id = R.string.settings_appearance_avatar_shape_round),
@@ -192,11 +186,16 @@ internal fun AppearanceThemeScreen(
                 )
             SegmentedListItem(
                 onClick = {},
-                shapes = ListItemDefaults.last(),
+                shapes =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        ListItemDefaults.item()
+                    } else {
+                        ListItemDefaults.last()
+                    },
                 content = {
                     Column {
                         Text(
-                            text = stringResource(id = R.string.settings_appearance_font_size_diff),
+                            text = stringResource(id = R.string.kagari_set_font_size),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -204,11 +203,6 @@ internal fun AppearanceThemeScreen(
                 },
                 supportingContent = {
                     Column {
-                        Text(
-                            text = stringResource(id = R.string.settings_appearance_font_size_diff_description),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                         Row {
                             IconButton(
                                 onClick = {
@@ -257,6 +251,26 @@ internal fun AppearanceThemeScreen(
                     }
                 },
             )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val context = LocalContext.current
+                val configuration = LocalConfiguration.current
+                KagariLinkItem(
+                    title = stringResource(id = R.string.settings_language_title),
+                    value = configuration.locales[0].let { it.getDisplayLanguage(it) },
+                    onClick = {
+                        try {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                                    data = "package:${BuildConfig.APPLICATION_ID}".toUri()
+                                },
+                            )
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    },
+                    shapes = ListItemDefaults.last(),
+                )
+            }
         }
     }
 }

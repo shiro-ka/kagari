@@ -5,12 +5,15 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
-import dev.dimension.flare.ui.route.KagariFrameSettingsRoute
-import dev.dimension.flare.ui.route.KagariModerationRoute
-import dev.dimension.flare.ui.route.KagariPostSettingsRoute
+import dev.dimension.flare.ui.route.KagariAiAgentSettingsRoute
+import dev.dimension.flare.ui.route.KagariButtonSettingsRoute
+import dev.dimension.flare.ui.route.KagariHideSettingsRoute
+import dev.dimension.flare.ui.route.KagariHomeSettingsRoute
+import dev.dimension.flare.ui.route.KagariImageTranslationSettingsRoute
+import dev.dimension.flare.ui.route.KagariLinkSettingsRoute
+import dev.dimension.flare.ui.route.KagariNetworkSettingsRoute
 import dev.dimension.flare.ui.route.KagariNotificationSettingsRoute
-import dev.dimension.flare.ui.route.KagariReactionSettingsRoute
-import dev.dimension.flare.ui.route.KagariTimelineSettingsRoute
+import dev.dimension.flare.ui.route.KagariPostSettingsRoute
 import dev.dimension.flare.ui.route.Route
 import dev.dimension.flare.ui.screen.agent.AgentChatHistoryScreen
 import kotlin.time.Clock
@@ -30,55 +33,20 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             ),
     ) {
         SettingsScreen(
-            toProxy = { navigate(Route.Settings.Proxy) },
-            toAccounts = {
-                navigate(Route.Settings.Accounts)
-            },
-            toPlugins = {
-                navigate(Route.Settings.Plugins)
-            },
-            toAppearanceTheme = {
-                navigate(Route.Settings.AppearanceTheme)
-            },
-            toFrameSettings = {
-                navigate(KagariFrameSettingsRoute)
-            },
-            toTimelineSettings = {
-                navigate(KagariTimelineSettingsRoute)
-            },
-            toPostSettings = {
-                navigate(KagariPostSettingsRoute)
-            },
-            toReactionSettings = {
-                navigate(KagariReactionSettingsRoute)
-            },
-            toNotificationSettings = {
-                navigate(KagariNotificationSettingsRoute)
-            },
-            toAppearanceMedia = {
-                navigate(Route.Settings.AppearanceMedia)
-            },
-            toBehavior = {
-                navigate(Route.Settings.Behavior)
-            },
-            toStorage = {
-                navigate(Route.Settings.Storage)
-            },
-            toAbout = {
-                navigate(Route.Settings.About)
-            },
-            toLocalFilter = {
-                navigate(Route.Settings.LocalFilter)
-            },
-            toAiConfig = {
-                navigate(Route.Settings.AiConfig)
-            },
-            toColorSpace = {
-                navigate(Route.Settings.ColorSpace)
-            },
-            toTranslationConfig = {
-                navigate(Route.Settings.TranslationConfig)
-            },
+            toAccounts = { navigate(Route.Settings.Accounts) },
+            toNotifications = { navigate(KagariNotificationSettingsRoute) },
+            toLook = { navigate(Route.Settings.AppearanceTheme) },
+            toHome = { navigate(KagariHomeSettingsRoute) },
+            toPost = { navigate(KagariPostSettingsRoute) },
+            toButtons = { navigate(KagariButtonSettingsRoute) },
+            toMedia = { navigate(Route.Settings.AppearanceMedia) },
+            toHide = { navigate(KagariHideSettingsRoute) },
+            toLinks = { navigate(KagariLinkSettingsRoute) },
+            toAi = { navigate(Route.Settings.TranslationConfig) },
+            toData = { navigate(Route.Settings.Storage) },
+            toNetwork = { navigate(KagariNetworkSettingsRoute) },
+            toAbout = { navigate(Route.Settings.About) },
+            toColorSpace = { navigate(Route.Settings.ColorSpace) },
             onBack = onBack,
         )
     }
@@ -105,9 +73,6 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             },
             toNostrRelays = {
                 navigate(Route.Settings.NostrRelays(it))
-            },
-            toKagariModeration = { accountKey ->
-                navigate(KagariModerationRoute(accountKey))
             },
             toPlugins = {
                 navigate(Route.Settings.Plugins)
@@ -209,20 +174,6 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
             ),
     ) {
         AppearanceMediaScreen(
-            onBack = onBack,
-        )
-    }
-
-    entry<Route.Settings.Behavior>(
-        metadata =
-            ListDetailSceneStrategy.detailPane(
-                sceneKey = "Settings",
-            ),
-    ) {
-        BehaviorScreen(
-            toLinkOpenDefaults = {
-                navigate(Route.Settings.LinkOpenDefaults)
-            },
             onBack = onBack,
         )
     }
@@ -340,6 +291,9 @@ internal fun EntryProviderScope<NavKey>.settingsSelectEntryBuilder(
     ) {
         TranslationConfigScreen(
             onBack = onBack,
+            toImageTranslation = { navigate(KagariImageTranslationSettingsRoute) },
+            toAiServer = { navigate(Route.Settings.AiConfig) },
+            toAiAgent = { navigate(KagariAiAgentSettingsRoute) },
         )
     }
 
