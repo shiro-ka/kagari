@@ -341,6 +341,11 @@ internal fun KagariModerationScreen(
 }
 
 @Composable
+internal fun KagariModerationSection(title: Int) {
+    KagariSectionHeading(stringResource(title))
+}
+
+@Composable
 internal fun KagariSectionHeading(text: String) {
     Text(
         text = text,

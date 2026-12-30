@@ -82,24 +82,63 @@ def profile_tabs():
         record("profile-edit-closed")
 
 
-def account_menu(item, name):
+def settings_shots():
+    for label, name in (
+        ("見た目", "look"),
+        ("更新、開いたときの位置、デッキ、下部バー", "home"),
+        ("投稿", "post"),
+        ("ボタンとリアクション", "buttons"),
+        ("画像と動画", "media"),
+        ("隠すもの", "hide"),
+        ("投稿画面とリンク", "links"),
+        ("翻訳と AI", "ai"),
+        ("データ", "data"),
+        ("プロキシとプラグイン", "network"),
+    ):
+        reset_home()
+        if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+            return
+        time.sleep(3)
+        if name == "look":
+            record("settings-top")
+            swipe_up()
+            record("settings-top-end")
+        if not tap_scrolling(label):
+            write_note("settings", f"{label} が見つからない")
+            continue
+        time.sleep(3)
+        record(f"settings-{name}")
+        swipe_up()
+        record(f"settings-{name}-end")
+    reset_home()
+
+
+def swipe_up():
+    e.adb("shell", "input", "swipe", "540", "1900", "540", "700", "400")
+    time.sleep(2)
+
+
+def tap_scrolling(label):
+    for _ in range(4):
+        if e.tap(label, timeout=3, exact=True):
+            return True
+        swipe_up()
+    return False
+
+
+def moderation_page(section, item, name):
     if not open_drawer():
         return False
     if not e.tap("設定", timeout=5, exact=True):
         return False
     time.sleep(3)
-    if not e.tap("アカウント", timeout=5, exact=True):
+    if not tap_scrolling("隠すもの"):
         return False
     time.sleep(3)
-    record(f"{name}-accounts")
-    if not e.tap("さらに表示", timeout=5, exact=True):
-        return False
-    time.sleep(2)
-    record(f"{name}-menu")
-    if not e.tap("モデレーション", timeout=5, exact=True):
+    if not tap_scrolling(section):
         return False
     time.sleep(6)
-    record(f"{name}-moderation")
+    record(f"{name}-section")
     if item is None:
         return True
     if not e.tap(item, timeout=5, exact=True):
@@ -125,7 +164,7 @@ def muted_words():
 
 
 def add_and_remove_muted_word():
-    if not account_menu("ミュートワード", "muted-words"):
+    if not moderation_page("ミュートとブロック", "ミュートワード", "muted-words"):
         return
     word = "kagaritest"
     root = e.dump()
@@ -159,7 +198,7 @@ def add_and_remove_muted_word():
 
 
 def moderation():
-    if not account_menu(None, "moderation"):
+    if not moderation_page("ラベルごとの見せ方", None, "moderation"):
         return
     e.adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
     time.sleep(2)
@@ -167,9 +206,9 @@ def moderation():
 
 
 def moderation_lists():
-    if account_menu("ミュートしたアカウント", "muted-accounts"):
+    if moderation_page("ミュートとブロック", "ミュートしたアカウント", "muted-accounts"):
         reset_home()
-    if account_menu("ブロックしたアカウント", "blocked-accounts"):
+    if moderation_page("ミュートとブロック", "ブロックしたアカウント", "blocked-accounts"):
         pass
 
 
@@ -207,7 +246,7 @@ def compose_full_screen():
     if not e.tap("設定", timeout=5, exact=True):
         return
     time.sleep(3)
-    if not e.tap("画面の作り", timeout=5, exact=True):
+    if not e.tap("投稿画面とリンク", timeout=5, exact=True):
         return
     time.sleep(3)
     record("settings-frame")
@@ -378,14 +417,14 @@ def frame_settings():
     if not e.tap("設定", timeout=5, exact=True):
         return False
     time.sleep(3)
-    if not e.tap("画面の作り", timeout=5, exact=True):
+    if not e.tap("更新、開いたときの位置、デッキ、下部バー", timeout=5, exact=True):
         return False
     time.sleep(3)
     return True
 
 
 def bar_style(label):
-    if not e.tap("下部バーのスタイル", timeout=5, exact=True):
+    if not tap_scrolling("形"):
         return False
     time.sleep(2)
     if not e.tap(label, last=True, timeout=5, exact=True):
@@ -405,7 +444,7 @@ def deck_bar_styles():
             return
         for step in steps:
             if step == "labels":
-                if not e.tap("下部バーのテキストを表示", timeout=5, exact=True):
+                if not tap_scrolling("文字を出す"):
                     return
                 time.sleep(2)
             elif not bar_style(step):
@@ -419,7 +458,7 @@ def newest_at_bottom():
     if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
         return
     time.sleep(3)
-    if not e.tap("タイムライン", timeout=5, exact=True):
+    if not e.tap("更新、開いたときの位置、デッキ、下部バー", timeout=5, exact=True):
         return
     time.sleep(3)
     for _ in range(4):
@@ -556,7 +595,7 @@ def toggle_compose_full_screen():
     if not e.tap("設定", timeout=5, exact=True):
         return False
     time.sleep(3)
-    if not e.tap("画面の作り", timeout=5, exact=True):
+    if not e.tap("投稿画面とリンク", timeout=5, exact=True):
         return False
     time.sleep(3)
     if not e.tap("投稿画面を全画面で開く", timeout=5, exact=True):
@@ -657,7 +696,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (settings_shots, draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
         try:
             step()
         except Exception as error:

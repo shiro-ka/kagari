@@ -4,6 +4,7 @@
 	import { useDeepLink } from '$lib/deeplink/deepLink.svelte';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { coversSensitiveMedia } from '$lib/timeline/sensitiveMedia';
 	import type { UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
 	import PostAvatar from './post/PostAvatar.svelte';
 	import {
@@ -21,6 +22,10 @@
 	const environmentSettings = useEnvironmentSettings();
 	const deepLink = useDeepLink();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
+	const globalAppearanceState = $derived(environmentSettings.globalAppearance());
+	const kagariShowsWarnedLabels = $derived(
+		globalAppearanceState.type === 'Success' && globalAppearanceState.data.kagariShowWarnedLabels
+	);
 	const appSettingsState = $derived(environmentSettings.appSettings());
 	const appearance = $derived(
 		timelineAppearanceState.type === 'Success' ? timelineAppearanceState.data : defaultTimelineAppearance
@@ -43,7 +48,7 @@
 	const hideSensitive = $derived(
 		post !== null &&
 			post.sensitive &&
-			(!appearance.showSensitiveContent || post.kagariLabelSensitive) &&
+			coversSensitiveMedia(post, appearance.showSensitiveContent, kagariShowsWarnedLabels) &&
 			revealedKey !== postKey(post)
 	);
 	const visibleContents = $derived(

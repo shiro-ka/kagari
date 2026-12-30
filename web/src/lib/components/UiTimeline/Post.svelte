@@ -3,6 +3,7 @@
     import { useDeepLink } from "$lib/deeplink/deepLink.svelte";
     import { useEnvironmentSettings } from "$lib/environment/environmentSettings.svelte";
     import { m } from "$lib/paraglide/messages.js";
+    import { coversSensitiveMedia } from "$lib/timeline/sensitiveMedia";
     import type { UiTimelineV2Message, UiTimelineV2Post, UiTimelineV2TimelinePostItem } from "@flare/web-presenters/timeline.svelte";
     import PostActions from "./post/PostActions.svelte";
     import PostAvatar from "./post/PostAvatar.svelte";
@@ -61,6 +62,9 @@
     );
     const appSettingsState = $derived(environmentSettings.appSettings());
     const globalAppearanceState = $derived(environmentSettings.globalAppearance());
+    const kagariShowsWarnedLabels = $derived(
+        globalAppearanceState.type === "Success" && globalAppearanceState.data.kagariShowWarnedLabels,
+    );
     const showPostInMediaViewer = $derived(
         globalAppearanceState.type === "Success"
             ? globalAppearanceState.data.showPostInMediaViewer
@@ -140,7 +144,8 @@
     );
     const kagariFoldText = $derived(isDetail ? null : kagariFilteredText(post));
     const coverSensitive = $derived(
-        post.sensitive && (!appearance.showSensitiveContent || post.kagariLabelSensitive),
+        post.sensitive &&
+            coversSensitiveMedia(post, appearance.showSensitiveContent, kagariShowsWarnedLabels),
     );
     const hideSensitiveMedia = $derived(
         shouldShowMediaGrid &&

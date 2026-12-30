@@ -1,7 +1,6 @@
 <script lang="ts">
 	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { appHref } from '$lib/routing';
-	import { formatMicroBlogKey } from '$lib/routeKeys';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -73,7 +72,7 @@
 			{#if accountsState.type === 'Success'}
 				{#if accountsState.data.length > 0}
 					<div class="list rounded-box border border-kagari-line bg-base-100">
-						{#each accountsState.data as item, index (accountKeyText(item.account.accountKey))}
+						{#each accountsState.data as item (accountKeyText(item.account.accountKey))}
 							<div class="list-row account-row">
 								{#if item.profile.type === 'Success'}
 									<div class="account-user">
@@ -90,31 +89,6 @@
 								{/if}
 
 								<div class="account-actions">
-									{#if item.account.platformId === 'Bluesky'}
-										{@const accountPath = `/${encodeURIComponent(formatMicroBlogKey(item.account.accountKey))}`}
-										{@const menuId = `account-menu-${index}`}
-										<button
-											class="btn btn-ghost btn-square btn-sm"
-											type="button"
-											aria-label={m.actionMore()}
-											popovertarget={menuId}
-											style="anchor-name: --{menuId};"
-										>
-											<FaIcon name="More" size={14} />
-										</button>
-										<ul
-											class="dropdown dropdown-end menu bg-base-100 rounded-box w-56 shadow-sm"
-											popover="auto"
-											id={menuId}
-											style="position-anchor: --{menuId};"
-										>
-											<li>
-												<a href={appHref(`${accountPath}/moderation`)}>
-													<FaIcon name="Moderation" size={14} />{m.kagariModerationTitle()}
-												</a>
-											</li>
-										</ul>
-									{/if}
 									<button
 										class="btn btn-ghost btn-square btn-sm text-error"
 										type="button"

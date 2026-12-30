@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
 import dev.dimension.flare.data.datastore.model.ImageTranslationProvider
 import dev.dimension.flare.ui.component.FlareDropdownMenu
+import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.settings.ImageTranslationSettingsPresenter
 import dev.dimension.flare.ui.theme.segmentedShapes2
 import moe.tlaster.precompose.molecule.producePresenter

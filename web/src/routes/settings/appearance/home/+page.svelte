@@ -2,4 +2,4 @@
 	import AppearanceSettingsPage from '$lib/components/settings/AppearanceSettingsPage.svelte';
 </script>
 
-<AppearanceSettingsPage kind="theme" />
+<AppearanceSettingsPage kind="home" />

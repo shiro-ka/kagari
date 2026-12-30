@@ -60,11 +60,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsLocalFilterTitle()} | kagari</title>
+	<title>{m.kagariSetHideWords()} | kagari</title>
 </svelte:head>
 
 <div class="settings-subpage bg-base-200">
-	<AppTopBar title={m.settingsLocalFilterTitle()}>
+	<AppTopBar title={m.kagariSetHideWords()}>
 		{#snippet start()}
 			<AppBackButton />
 		{/snippet}

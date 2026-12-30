@@ -108,7 +108,7 @@ class KagariBlueskyJudgeTest {
             assertFalse(judge(source, filters = adultOff).labelWarnOnly)
             assertFalse(judge(source, filters = hidden, isFromMe = true).labelWarnOnly)
             assertFalse(judge(source, filters = null).labelWarnOnly)
-            val moderated = porn.add(KagariModerationLabel(value = "!warn", src = "did:plc:someone"))
+            val moderated = porn.adding(KagariModerationLabel(value = "!warn", src = "did:plc:someone"))
             assertFalse(judge(source.copy(labels = moderated), filters = warned).labelWarnOnly)
         }
     }

@@ -102,11 +102,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsStorageTitle()} | kagari</title>
+	<title>{m.kagariSetData()} | kagari</title>
 </svelte:head>
 
 <div class="storage-page bg-base-200">
-	<AppTopBar title={m.settingsStorageTitle()}>
+	<AppTopBar title={m.kagariSetData()}>
 		{#snippet start()}
 			<AppBackButton />
 		{/snippet}
@@ -150,11 +150,11 @@
 		</section>
 
 		<section class="storage-section" aria-labelledby="storage-actions-heading">
-			<h2 id="storage-actions-heading" class="section-title">{m.settingsStorageTitle()}</h2>
+			<h2 id="storage-actions-heading" class="section-title">{m.kagariSetData()}</h2>
 			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('Database')}
-					{@render Copy(m.settingsStorageClearDatabaseCache(), m.settingsStorageClearDatabaseCacheDescription())}
+					{@render Copy(m.kagariSetDataPosts(), '')}
 					<button class="btn btn-warning btn-sm" type="button" disabled={clearingCache} onclick={clearCache}>
 						{#if clearingCache}
 							<span class="loading loading-spinner loading-xs"></span>
@@ -164,14 +164,6 @@
 						<span>{m.settingsStorageClear()}</span>
 					</button>
 				</div>
-
-				<a class="list-row storage-row" href={appHref('/settings/logs')}>
-					{@render Icon('FileLines')}
-					{@render Copy(m.settingsAppLogsTitle(), m.settingsAppLogsSubtitle())}
-					<span class="storage-trailing">
-						<FaIcon name="ChevronRight" size={13} />
-					</span>
-				</a>
 			</div>
 		</section>
 
@@ -180,27 +172,27 @@
 			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('FileExport')}
-					{@render Copy(m.settingsStorageExportData(), m.settingsStorageExportDataDescription())}
+					{@render Copy(m.kagariSetDataExport(), m.kagariSetDataExportDesc())}
 					<button class="btn btn-sm" type="button" disabled={exportingData} onclick={exportData}>
 						{#if exportingData}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
 							<FaIcon name="FileExport" size={13} />
 						{/if}
-						<span>{m.settingsStorageExport()}</span>
+						<span>{m.kagariSetDataExport()}</span>
 					</button>
 				</div>
 
 				<label class="list-row storage-row">
 					{@render Icon('FileImport')}
-					{@render Copy(m.settingsStorageImportData(), m.settingsStorageImportDataDescription())}
+					{@render Copy(m.kagariSetDataImport(), '')}
 					<span class="btn btn-sm" aria-disabled={importingData}>
 						{#if importingData}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
 							<FaIcon name="FileImport" size={13} />
 						{/if}
-						<span>{m.settingsStorageImport()}</span>
+						<span>{m.kagariSetDataImport()}</span>
 					</span>
 					<input
 						bind:this={importInput}
@@ -211,6 +203,13 @@
 						onchange={importData}
 					/>
 				</label>
+				<a class="list-row storage-row" href={appHref('/settings/logs')}>
+					{@render Icon('FileLines')}
+					{@render Copy(m.settingsAppLogsTitle(), '')}
+					<span class="storage-trailing">
+						<FaIcon name="ChevronRight" size={13} />
+					</span>
+				</a>
 			</div>
 		</section>
 	</div>
@@ -225,7 +224,7 @@
 {#snippet Copy(title: string, description: string)}
 	<span class="storage-copy">
 		<span class="storage-title">{title}</span>
-		<span class="storage-description">{description}</span>
+		{#if description}<span class="storage-description">{description}</span>{/if}
 	</span>
 {/snippet}
 

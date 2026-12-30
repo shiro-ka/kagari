@@ -27,11 +27,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.kagariLinkOpenDefaultsTitle()} | kagari</title>
+	<title>{m.kagariSetLinksBySite()} | kagari</title>
 </svelte:head>
 
 <div class="link-defaults-page bg-base-200">
-	<AppTopBar title={m.kagariLinkOpenDefaultsTitle()}>
+	<AppTopBar title={m.kagariSetLinksBySite()}>
 		{#snippet start()}
 			<AppBackButton iconSize={14} />
 		{/snippet}
