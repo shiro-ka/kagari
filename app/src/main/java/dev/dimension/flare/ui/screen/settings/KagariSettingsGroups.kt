@@ -128,7 +128,7 @@ internal fun KagariSettingsHeading(text: String) {
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
     )
 }
 

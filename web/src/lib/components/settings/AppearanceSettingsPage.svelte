@@ -30,7 +30,7 @@
 	import { createAppearancePresenter } from '@flare/web-presenters/appearance.svelte';
 	import { createSettingsPresenter } from '@flare/web-presenters/settings.svelte';
 	import HideSettings from '$lib/components/settings/HideSettings.svelte';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import { getLocale, locales } from '$lib/paraglide/runtime';
 	import type { UiTimelineV2Post as TimelinePost } from '@flare/web-presenters/timeline.svelte';
 
 	type PageKind = 'look' | 'home' | 'post' | 'buttons' | 'media' | 'hide' | 'links';
@@ -57,7 +57,14 @@
 		appSettingsState.type === 'Success' ? appSettingsState.data : null
 	);
 	const pageTitle = $derived(titleForKind(kind));
-	const languageName = new Intl.DisplayNames([getLocale()], { type: 'language' }).of(getLocale()) ?? getLocale();
+	const languageName = currentLanguageName();
+
+	function currentLanguageName(): string {
+		const locale = getLocale();
+		const language = locale.split('-')[0];
+		const shared = new Set(locales.filter((item) => item.includes('-') && item.split('-')[0] === language)).size > 1;
+		return new Intl.DisplayNames([locale], { type: 'language' }).of(shared ? locale : language) ?? locale;
+	}
 	const sampleStatus = $derived(appearancePreview.sampleStatus);
 
 	const themeOptions = $derived<SelectOption<Theme>[]>([

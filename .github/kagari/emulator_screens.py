@@ -83,34 +83,15 @@ def profile_tabs():
 
 
 def settings_shots():
-    for label, name in (
-        ("見た目", "look"),
-        ("更新、開いたときの位置、デッキ、下部バー", "home"),
-        ("投稿", "post"),
-        ("ボタンとリアクション", "buttons"),
-        ("画像と動画", "media"),
-        ("隠すもの", "hide"),
-        ("投稿画面とリンク", "links"),
-        ("翻訳と AI", "ai"),
-        ("データ", "data"),
-        ("プロキシとプラグイン", "network"),
-    ):
-        reset_home()
-        if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
-            return
-        time.sleep(3)
-        if name == "look":
-            record("settings-top")
-            swipe_up()
-            record("settings-top-end")
-        if not tap_scrolling(label):
-            write_note("settings", f"{label} が見つからない")
-            continue
-        time.sleep(3)
-        record(f"settings-{name}")
-        swipe_up()
-        record(f"settings-{name}-end")
-    reset_home()
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("settings-top")
+    if not e.tap("見た目", timeout=5, exact=True):
+        write_note("settings", "見た目 が見つからない")
+        return
+    time.sleep(3)
+    record("settings-look")
 
 
 def swipe_up():
