@@ -4,7 +4,9 @@
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { formatBytes, getStorageOverview, type StorageOverview } from '$lib/storage/webStorage';
+	import { clearTransferStatus, transferStatus } from '$lib/storage/transferStatus.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { createDataTransferPresenter } from '@flare/web-presenters/dataTransfer.svelte';
 	import { createStoragePresenter } from '@flare/web-presenters/storage.svelte';
@@ -13,32 +15,31 @@
 	const dataTransfer = createDataTransferPresenter(
 		(data) => {
 			downloadText('flare-data.json', data);
-			statusMessage = m.settingsStorageExportDone();
+			transferStatus.message = m.settingsStorageExportDone();
 			exportingData = false;
 		},
 		() => {
-			statusMessage = m.settingsStorageImportDone();
-			importingData = false;
+			transferStatus.message = m.settingsStorageImportDone();
+			transferStatus.importing = false;
 			void refreshOverview();
 		},
 		(message) => {
-			errorMessage = message;
+			transferStatus.error = message;
 			exportingData = false;
-			importingData = false;
+			transferStatus.importing = false;
 		}
 	);
 	let overview = $state<StorageOverview | null>(null);
 	let loadingOverview = $state(true);
 	let clearingCache = $state(false);
 	let exportingData = $state(false);
-	let importingData = $state(false);
-	let statusMessage = $state<string | null>(null);
-	let errorMessage = $state<string | null>(null);
 	let importInput = $state<HTMLInputElement | null>(null);
 
 	onMount(() => {
 		refreshOverview();
 	});
+
+	beforeNavigate(clearTransferStatus);
 
 	async function refreshOverview(): Promise<void> {
 		loadingOverview = true;
@@ -51,15 +52,14 @@
 
 	async function clearCache(): Promise<void> {
 		clearingCache = true;
-		statusMessage = null;
-		errorMessage = null;
+		clearTransferStatus();
 		try {
 			storage.clearCache();
 			await new Promise((resolve) => setTimeout(resolve, 650));
 			await refreshOverview();
-			statusMessage = m.settingsStorageCacheCleared();
+			transferStatus.message = m.settingsStorageCacheCleared();
 		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : m.settingsStorageCacheClearFailed();
+			transferStatus.error = error instanceof Error ? error.message : m.settingsStorageCacheClearFailed();
 		} finally {
 			clearingCache = false;
 		}
@@ -67,8 +67,7 @@
 
 	function exportData(): void {
 		exportingData = true;
-		statusMessage = null;
-		errorMessage = null;
+		clearTransferStatus();
 		dataTransfer.exportData();
 	}
 
@@ -76,15 +75,14 @@
 		const file = (event.currentTarget as HTMLInputElement).files?.[0];
 		if (!file) return;
 
-		importingData = true;
-		statusMessage = null;
-		errorMessage = null;
+		transferStatus.importing = true;
+		clearTransferStatus();
 		try {
 			const jsonContent = await file.text();
 			dataTransfer.importData(jsonContent);
 		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : m.settingsStorageImportFailed();
-			importingData = false;
+			transferStatus.error = error instanceof Error ? error.message : m.settingsStorageImportFailed();
+			transferStatus.importing = false;
 		} finally {
 			if (importInput) importInput.value = '';
 		}
@@ -113,17 +111,17 @@
 	</AppTopBar>
 
 	<div class="storage-content">
-		{#if statusMessage}
+		{#if transferStatus.message}
 			<div class="alert alert-success">
 				<FaIcon name="Check" size={18} />
-				<span>{statusMessage}</span>
+				<span>{transferStatus.message}</span>
 			</div>
 		{/if}
 
-		{#if errorMessage}
+		{#if transferStatus.error}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={18} />
-				<span>{errorMessage}</span>
+				<span>{transferStatus.error}</span>
 			</div>
 		{/if}
 
@@ -186,8 +184,8 @@
 				<label class="list-row storage-row">
 					{@render Icon('FileImport')}
 					{@render Copy(m.kagariSetDataImport(), '')}
-					<span class="btn btn-sm" aria-disabled={importingData}>
-						{#if importingData}
+					<span class="btn btn-sm" aria-disabled={transferStatus.importing}>
+						{#if transferStatus.importing}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
 							<FaIcon name="FileImport" size={13} />
@@ -199,7 +197,7 @@
 						class="hidden"
 						type="file"
 						accept="application/json,.json"
-						disabled={importingData}
+						disabled={transferStatus.importing}
 						onchange={importData}
 					/>
 				</label>

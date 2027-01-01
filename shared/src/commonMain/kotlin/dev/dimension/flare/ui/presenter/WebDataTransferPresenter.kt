@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.dimension.flare.web.shared.WebPresenter
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @WebPresenter("dataTransfer")
 public class WebDataTransferPresenter(
@@ -31,12 +33,14 @@ public class WebDataTransferPresenter(
 
             override fun importData(jsonContent: String) {
                 scope.launch {
-                    runCatching {
-                        ImportDataPresenter(jsonContent).import()
-                    }.onSuccess {
-                        onImported()
-                    }.onFailure { throwable ->
-                        onError(throwable.message ?: throwable::class.simpleName ?: "Import failed")
+                    withContext(NonCancellable) {
+                        runCatching {
+                            ImportDataPresenter(jsonContent).import()
+                        }.onSuccess {
+                            onImported()
+                        }.onFailure { throwable ->
+                            onError(throwable.message ?: throwable::class.simpleName ?: "Import failed")
+                        }
                     }
                 }
             }
