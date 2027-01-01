@@ -1,4 +1,5 @@
 <script lang="ts">
+    import KagariErrorText from '$lib/components/KagariErrorText.svelte';
     import VerifiedCheck from "./VerifiedCheck.svelte";
     import { formatMicroBlogKey, parseAccountType, parseMicroBlogKey } from "$lib/routeKeys";
     import { appHref } from "$lib/routing";
@@ -168,9 +169,9 @@
         hasProfileRoute &&
         lookupState.lookupRouteKey === lookupRouteKey &&
         lookupState.user.type === "Error"
-            ? (lookupState.user.message ?? m.profileUnableToLoad())
+            ? lookupState.user
             : hasResolvedProfileRoute && hasCurrentProfileState && profileState.userState.type === "Error"
-            ? (profileState.userState.message ?? m.profileUnableToLoad())
+            ? profileState.userState
             : null,
     );
     const followButtonState = $derived(
@@ -530,7 +531,7 @@
     {#if profileError}
         <section class="profile-state">
             <div class="alert alert-error">
-                <span>{profileError}</span>
+                <KagariErrorText text={m.kagariProfileEditLoadFailed()} detail={profileError.message} />
             </div>
         </section>
     {:else if displayProfile}
@@ -672,7 +673,7 @@
     {/if}
 
     <nav
-        class="profile-tabs-shell border-b border-base-300 bg-base-100"
+        class="profile-tabs-shell border-b border-kagari-line bg-base-100"
         class:single-timeline={profileTabs.length === 1}
         aria-label={m.profileTimelinesAriaLabel()}
     >
@@ -707,7 +708,7 @@
                 <div class="alert alert-error">
                     <span
                         >{profileState.tabs.message ??
-                            m.profileUnableToLoadTabs()}</span
+                            m.kagariLoadFailed()}</span
                     >
                     <button class="btn btn-sm" type="button" onclick={() => profileState.retryTabs()}>
                         {m.actionRetry()}
@@ -1021,7 +1022,7 @@
 
         .profile-header:has(+ .profile-tabs-shell.single-timeline) {
             padding-bottom: 1rem;
-            border-bottom: 1px solid var(--color-base-300);
+            border-bottom: 1px solid var(--kagari-line);
         }
 
         .profile-tabs-shell.single-timeline {

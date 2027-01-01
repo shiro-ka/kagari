@@ -56,20 +56,22 @@ export type UiState<T> =
 		kind: 'pagingState',
 		is: (item) => item?.kind === 'pagingState',
 		content: (item) => item.item,
-		renderTypes: () => `export type PagingLoadState =
+		renderTypes: () => `export type KagariRelogin = { id: string; host: string; platformId: string };
+
+export type PagingLoadState =
 \t| { type: "Loading" }
-\t| { type: "Error"; message: string | null }
+\t| { type: "Error"; message: string | null; relogin: KagariRelogin | null }
 \t| { type: "NotLoading"; endOfPaginationReached: boolean };
 
 type PagingStateSnapshot =
 \t| { type: "Loading" }
-\t| { type: "Error"; message: string | null }
+\t| { type: "Error"; message: string | null; relogin: KagariRelogin | null }
 \t| { type: "Empty" }
 \t| { type: "Success"; itemCount: number; isRefreshing: boolean; appendState: PagingLoadState };
 
 export type PagingState<T> =
 \t| { type: "Loading" }
-\t| { type: "Error"; message: string | null }
+\t| { type: "Error"; message: string | null; relogin: KagariRelogin | null; retry(): void }
 \t| { type: "Empty" }
 \t| { type: "Success"; itemCount: number; isRefreshing: boolean; appendState: PagingLoadState; peek(index: number): T | null; get(index: number): void; retry(): void };
 
@@ -88,7 +90,7 @@ export type PagingState<T> =
 				peekPath === undefined
 					? 'return null;'
 					: `const result = ${callExpression}(${JSON.stringify(peekPath)}, { index });\n\t\treturn ${decodeReturnExpression('result', peekReturn)};`;
-			return `((value: ${snapshotTsType(item)}) => value.type === "Success" ? { ...value, peek(index: number) { ${peekStatement} }, get(index: number) { ${getStatement}; }, retry() { ${retryStatement}; } } : value)(${valueExpression})`;
+			return `((value: ${snapshotTsType(item)}) => value.type === "Success" ? { ...value, peek(index: number) { ${peekStatement} }, get(index: number) { ${getStatement}; }, retry() { ${retryStatement}; } } : value.type === "Error" ? { ...value, retry() { ${retryStatement}; } } : value)(${valueExpression})`;
 		},
 		toBridgeExpression: (item, valueExpression, refsExpression, refTypes, visitedRefs) =>
 			valueExpression

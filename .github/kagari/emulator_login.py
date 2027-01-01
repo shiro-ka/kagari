@@ -307,7 +307,7 @@ def main():
                             shot("post-menu-after-save")
                             dump("post-menu-after-save")
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        adb("shell", "cmd", "locale", "set-app-locales", "lab49.kagari", "--locales", "ja-JP")
+        adb("shell", "cmd", "locale", "set-app-locales", "cafe49.kagari", "--locales", "ja-JP")
         time.sleep(6)
         shot("ja-home")
         if open_own_post_menu(more="その他", markers=("リアクションの設定",), banner="新しい投稿"):

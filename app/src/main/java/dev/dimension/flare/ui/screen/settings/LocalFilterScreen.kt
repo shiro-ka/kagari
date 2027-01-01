@@ -36,8 +36,6 @@ import dev.dimension.flare.ui.component.status.ListEmptyView
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.settings.LocalFilterPresenter
-import dev.dimension.flare.ui.presenter.settings.LocalFilterState
-import dev.dimension.flare.ui.presenter.settings.MxgaSettingsPresenter
 import dev.dimension.flare.ui.presenter.settings.MxgaSettingsState
 import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import dev.dimension.flare.ui.theme.segmentedShapes2
@@ -59,7 +57,7 @@ internal fun LocalFilterScreen(
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_local_filter_title))
+                    Text(text = stringResource(id = R.string.kagari_set_hide_words))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)
@@ -86,13 +84,8 @@ internal fun LocalFilterScreen(
                     .padding(horizontal = screenHorizontalPadding),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            if (state.mxgaState.hasXQtAccount) {
-                item {
-                    MxgaSettingsSection(state.mxgaState)
-                }
-            }
             state.items.onSuccess { list ->
-                if (list.isEmpty() && !state.mxgaState.hasXQtAccount) {
+                if (list.isEmpty()) {
                     item {
                         ListEmptyView(
                             modifier = Modifier.fillParentMaxSize(),
@@ -132,7 +125,7 @@ internal fun LocalFilterScreen(
 }
 
 @Composable
-private fun MxgaSettingsSection(state: MxgaSettingsState) {
+internal fun MxgaSettingsSection(state: MxgaSettingsState) {
     val uriHandler = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         SegmentedListItem(
@@ -180,14 +173,7 @@ private fun MxgaSettingsSection(state: MxgaSettingsState) {
 }
 
 @Composable
-private fun presenter() =
-    run {
-        val localFilterState = remember { LocalFilterPresenter() }.invoke()
-        val mxgaState = remember { MxgaSettingsPresenter() }.invoke()
-        object : LocalFilterState by localFilterState {
-            val mxgaState = mxgaState
-        }
-    }
+private fun presenter() = remember { LocalFilterPresenter() }.invoke()
 
 @Composable
 private fun mxgaStatusText(state: MxgaSettingsState): String =

@@ -209,6 +209,9 @@ internal open class MastodonDataSource(
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>
         get() = loader.supportedTypes
 
+    override fun kagariReportUserRoute(userKey: MicroBlogKey): DeeplinkRoute =
+        DeeplinkRoute.Status.MastodonReport(userKey = userKey, statusKey = null, accountType = AccountType.Specific(accountKey))
+
     override val postEventHandler by lazy {
         PostEventHandler(
             accountType = AccountType.Specific(accountKey),
@@ -462,7 +465,7 @@ internal open class MastodonDataSource(
     suspend fun report(
         userKey: MicroBlogKey,
         statusKey: MicroBlogKey?,
-    ) {
+    ): Boolean =
         tryRun {
             service.report(
                 PostReport(
@@ -470,8 +473,7 @@ internal open class MastodonDataSource(
                     statusIds = statusKey?.let { listOf(it.id) },
                 ),
             )
-        }
-    }
+        }.isSuccess
 
     override fun discoverUsers(): RemoteLoader<UiProfile> =
         TrendsUserLoader(

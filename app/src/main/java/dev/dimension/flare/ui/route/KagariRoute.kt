@@ -78,8 +78,17 @@ internal data class KagariLabelerScreenRoute(
 ) : Route.Settings
 
 @Serializable
+internal enum class KagariModerationSectionKind {
+    Labels,
+    Mutes,
+    Lists,
+    Labelers,
+}
+
+@Serializable
 internal data class KagariModerationRoute(
     val accountKey: MicroBlogKey,
+    val section: KagariModerationSectionKind,
 ) : Route.Settings
 
 @Serializable
@@ -88,16 +97,31 @@ internal data class KagariMuteWordsRoute(
 ) : Route.Settings
 
 @Serializable
-internal data object KagariFrameSettingsRoute : Route.Settings
+internal data object KagariHomeSettingsRoute : Route.Settings
 
 @Serializable
-internal data object KagariTimelineSettingsRoute : Route.Settings
+internal data object KagariHideSettingsRoute : Route.Settings
 
 @Serializable
 internal data object KagariPostSettingsRoute : Route.Settings
 
 @Serializable
-internal data object KagariReactionSettingsRoute : Route.Settings
+internal data object KagariButtonSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariLinkSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariNetworkSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariMxgaSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariImageTranslationSettingsRoute : Route.Settings
+
+@Serializable
+internal data object KagariAiAgentSettingsRoute : Route.Settings
 
 @Serializable
 internal data object KagariNotificationSettingsRoute : Route.Settings
@@ -133,6 +157,12 @@ internal data class KagariPostEditSheetRoute(
 ) : Route.Status
 
 @Serializable
+internal data class KagariPostVersionsSheetRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : Route.Status
+
+@Serializable
 internal data class KagariPixivBookmarkSheetRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
@@ -142,6 +172,9 @@ internal data class KagariPixivBookmarkSheetRoute(
 internal data class KagariComposeWithTextRoute(
     val text: String,
 ) : Route.Compose
+
+@Serializable
+internal data object KagariComposeDraftBoxRoute : Route.Compose
 
 @Serializable
 internal data class KagariHashtagMenuSheetRoute(
@@ -248,6 +281,13 @@ internal fun KagariDeeplink.toKagariRoute(): Route =
 
         is KagariPostEditRoute -> {
             KagariPostEditSheetRoute(
+                statusKey = statusKey,
+                accountType = accountType,
+            )
+        }
+
+        is KagariPostVersionsRoute -> {
+            KagariPostVersionsSheetRoute(
                 statusKey = statusKey,
                 accountType = accountType,
             )

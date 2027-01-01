@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -32,6 +33,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>{m.dmListTitle()} | kagari</title>
+</svelte:head>
+
 <div class="dm-redirect bg-base-100">
 	<AppTopBar title={m.dmListTitle()}>
 		{#snippet start()}
@@ -41,7 +46,8 @@
 	<div class="dm-redirect-state">
 		{#if lookup.roomKey.type === 'Error'}
 			<div class="alert alert-error">
-				<span>{lookup.roomKey.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<KagariErrorText text={m.kagariLoadFailed()} detail={lookup.roomKey.message} />
+				<button class="btn btn-sm" type="button" onclick={() => location.reload()}>{m.actionRetry()}</button>
 			</div>
 		{:else}
 			<span class="loading loading-spinner loading-md"></span>

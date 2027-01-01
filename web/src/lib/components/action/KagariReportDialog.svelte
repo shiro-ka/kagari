@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
@@ -229,6 +230,7 @@
 		if (!labeler || !reason) return;
 		presenter.send(labeler, reason, details, (ok) => {
 			if (ok) {
+				onNotice(m.kagariReportSent());
 				onClose();
 			} else {
 				onNotice(m.kagariReportFailed());
@@ -241,7 +243,7 @@
 	);
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box max-w-md rounded-box">
 		{#if presenter.ready && !presenter.supported}
 			<h2 class="text-lg font-bold">{m.reportTitle()}</h2>
@@ -257,7 +259,7 @@
 					<p>{presenter.isAccount ? m.kagariReportUserQuestion() : m.kagariReportPostQuestion()}</p>
 					{#each categories as item (item.value)}
 						<button
-							class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+							class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 							type="button"
 							onclick={() => chooseCategory(item.value)}
 						>
@@ -271,7 +273,7 @@
 				{:else if step === 'Reason' && category}
 					{#each reasons[category] as [value, label] (value)}
 						<button
-							class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+							class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 							class:bg-base-200={reason === value}
 							type="button"
 							onclick={() => chooseReason(value)}
@@ -304,7 +306,7 @@
 						{:else}
 							{#each candidates.data as item (item.did)}
 								<button
-									class="report-card rounded-box border border-base-300 px-4 py-3 text-left hover:bg-base-200"
+									class="report-card rounded-box border border-kagari-line px-4 py-3 text-left hover:bg-base-200"
 									class:bg-base-200={labelerDid === item.did}
 									type="button"
 									onclick={() => chooseLabeler(item.did)}
@@ -317,7 +319,10 @@
 							{/each}
 						{/if}
 					{:else if candidates?.type === 'Error'}
-						<p>{m.kagariReportLoadFailed()}</p>
+						<div class="flex flex-wrap items-center gap-2">
+							<p>{m.kagariReportLoadFailed()}</p>
+							<button class="btn btn-sm" type="button" onclick={() => presenter.refresh()}>{m.actionRetry()}</button>
+						</div>
 					{:else}
 						<div class="grid place-items-center py-4">
 							<span class="loading loading-spinner"></span>
@@ -359,4 +364,4 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>

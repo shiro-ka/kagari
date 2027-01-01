@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Режим високог контраста</string>
+    <string name="kagari_set_wallpaper_color">Динамичка тема</string>
+    <string name="kagari_set_font_size">Величина фонта</string>
+    <string name="kagari_set_remember_position">Запомнити позицију читања на Почетној линији</string>
+    <string name="kagari_set_refresh_on_launch">Освежи почетну временску линију при покретању</string>
+    <string name="kagari_set_auto_refresh">Аутоматски освежавај почетну временску линију</string>
+    <string name="kagari_set_bar_style">Стил доње траке</string>
+    <string name="kagari_set_bar_scroll">Понашање доње траке</string>
+    <string name="kagari_set_bar_labels">Прикажи текст доње траке</string>
+    <string name="kagari_set_display_mode">Режим приказа временске линије</string>
+    <string name="kagari_set_full_width">Објаве пуне ширине</string>
+    <string name="kagari_set_absolute_time">Апсолутна временска ознака</string>
+    <string name="kagari_set_platform_logo">Прикажи иконе изворних платформи</string>
+    <string name="kagari_set_link_card">Прикажи прегледе линкова</string>
+    <string name="kagari_set_link_card_small">Компактни прегледи линкова</string>
+    <string name="kagari_set_buttons_choose">Прилагоди радње</string>
+    <string name="kagari_set_buttons_position">Стил акције објаве</string>
+    <string name="kagari_set_buttons_counts">Прикажи бројеве</string>
+    <string name="kagari_set_reactions_show">Прикажи реакције</string>
+    <string name="kagari_set_media">Медији</string>
+    <string name="kagari_set_media_show">Прикажи медије</string>
+    <string name="kagari_set_media_many">Распоред медија</string>
+    <string name="kagari_set_media_nine">Ограничи медијске мреже на 9 ставки</string>
+    <string name="kagari_set_media_uncropped">Задржи однос ширине и висине медија</string>
+    <string name="kagari_set_media_tall">Ограничење висине једног медија</string>
+    <string name="kagari_set_media_with_post">Прикажи објаву у медијском прегледачу</string>
+    <string name="kagari_set_media_save">Локација за чување медија</string>
+    <string name="kagari_set_content_warning">Показывать содержимое за предупреждениями</string>
+    <string name="kagari_set_hide_words">Локални филтери</string>
+    <string name="kagari_set_links_in_app">Прегледач у апликацији</string>
+    <string name="kagari_set_links_by_site">Отварање веза</string>
+    <string name="kagari_set_ai_translation">Превод</string>
+    <string name="kagari_set_ai_provider">Провајдер превода</string>
+    <string name="kagari_set_ai_auto">Омогући аутоматско превођење</string>
+    <string name="kagari_set_ai_original">Прикажи оригинал са преводом</string>
+    <string name="kagari_set_ai_excluded">Језици које треба прескочити за аутоматски превод</string>
+    <string name="kagari_set_ai_platform">Дај предност преводима платформе</string>
+    <string name="kagari_set_ai_images">Превод слика</string>
+    <string name="kagari_set_ai_tldr">Омогући ВИ резимее</string>
+    <string name="kagari_set_ai_agent">Агент вештачке интелигенције</string>
+    <string name="kagari_set_data_images">Обриши кеш слика</string>
+    <string name="kagari_set_data_posts">Обриши кеширану базу података</string>
+    <string name="kagari_set_data_export">Извези податке</string>
+    <string name="kagari_set_data_import">Увези податке</string>
+</resources>

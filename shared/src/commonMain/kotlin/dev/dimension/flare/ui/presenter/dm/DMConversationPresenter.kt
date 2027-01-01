@@ -35,6 +35,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @WebPresenter("dmConversation")
 public class DMConversationPresenter(
@@ -51,6 +52,7 @@ public class DMConversationPresenter(
                 serviceState.map { requireNotNull(it.capabilities.directMessage) }
             }
         val scope = rememberCoroutineScope()
+        val leaving = remember(roomKey) { MutableStateFlow(false) }
         val directMessage = (directMessageState as? UiState.Success)?.data
         var image by remember(directMessage, roomKey) { mutableStateOf<FileItem?>(null) }
         var imageSending by remember(directMessage, roomKey) { mutableStateOf(false) }
@@ -136,8 +138,16 @@ public class DMConversationPresenter(
             }
 
             override fun leave() {
-                directMessageState.onSuccess {
-                    if (it.supportsLeavingDirectMessage) it.leaveDirectMessage(roomKey)
+                kagariLeave {}
+            }
+
+            override fun kagariLeave(onResult: (Boolean) -> Unit) {
+                val dataSource = directMessage?.takeIf { it.supportsLeavingDirectMessage } ?: return onResult(false)
+                if (!leaving.compareAndSet(expect = false, update = true)) return
+                scope.launch {
+                    val left = dataSource.leaveDirectMessage(roomKey).await().isSuccess
+                    if (!left) leaving.value = false
+                    onResult(left)
                 }
             }
 
@@ -176,9 +186,13 @@ public class DMConversationPresenter(
                 }
             }
 
-            override fun kagariDeleteForMe(key: MicroBlogKey) {
-                directMessageState.onSuccess {
-                    it.deleteDirectMessage(roomKey, key)
+            override fun kagariDeleteForMe(
+                key: MicroBlogKey,
+                onResult: (Boolean) -> Unit,
+            ) {
+                val dataSource = directMessage ?: return onResult(false)
+                scope.launch {
+                    onResult(dataSource.deleteDirectMessage(roomKey, key).await().isSuccess)
                 }
             }
         }
@@ -208,6 +222,8 @@ public interface DMConversationState {
 
     public fun leave()
 
+    public fun kagariLeave(onResult: (Boolean) -> Unit)
+
     public val kagariCanReact: Boolean
 
     public fun kagariReact(
@@ -217,7 +233,10 @@ public interface DMConversationState {
         onResult: (Boolean) -> Unit,
     )
 
-    public fun kagariDeleteForMe(key: MicroBlogKey)
+    public fun kagariDeleteForMe(
+        key: MicroBlogKey,
+        onResult: (Boolean) -> Unit,
+    )
 
     public val kagariRoom: UiDMRoom?
 

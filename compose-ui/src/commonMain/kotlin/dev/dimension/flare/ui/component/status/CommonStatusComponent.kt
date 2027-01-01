@@ -50,10 +50,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -71,6 +73,7 @@ import compose.icons.fontawesomeicons.solid.Image
 import compose.icons.fontawesomeicons.solid.Language
 import compose.icons.fontawesomeicons.solid.Lock
 import compose.icons.fontawesomeicons.solid.LockOpen
+import compose.icons.fontawesomeicons.solid.Pen
 import compose.icons.fontawesomeicons.solid.Reply
 import compose.icons.fontawesomeicons.solid.Robot
 import compose.icons.fontawesomeicons.solid.TriangleExclamation
@@ -85,6 +88,7 @@ import dev.dimension.flare.compose.ui.delete
 import dev.dimension.flare.compose.ui.favourite
 import dev.dimension.flare.compose.ui.fx_share
 import dev.dimension.flare.compose.ui.hide_media
+import dev.dimension.flare.compose.ui.kagari_status_edited
 import dev.dimension.flare.compose.ui.like
 import dev.dimension.flare.compose.ui.mastodon_item_show_less
 import dev.dimension.flare.compose.ui.mastodon_item_show_more
@@ -223,7 +227,7 @@ public fun CommonStatusComponent(
         PlatformContentColor provides StatusComponentDefaults.contentColor,
     ) {
         val kagariFilteredText = kagariFilteredText(item)
-        var kagariRevealed by remember(item.statusKey) { mutableStateOf(false) }
+        var kagariRevealed by rememberSaveable(item.statusKey) { mutableStateOf(false) }
         if (kagariFilteredText != null && !kagariRevealed && !isDetail) {
             KagariFilteredPlaceholder(
                 text = kagariFilteredText,
@@ -421,6 +425,14 @@ public fun CommonStatusComponent(
                                             ),
                                         size = iconSize,
                                         color = StatusComponentDefaults.secondaryColor,
+                                    )
+                                }
+                                if (!isDetail && item.kagariEditedAt != null) {
+                                    FAIcon(
+                                        imageVector = FontAwesomeIcons.Solid.Pen,
+                                        contentDescription = stringResource(Res.string.kagari_status_edited),
+                                        modifier = Modifier.size(iconSize * 0.8f),
+                                        tint = StatusComponentDefaults.secondaryColor,
                                     )
                                 }
                                 if (!isDetail) {
@@ -672,12 +684,34 @@ public fun CommonStatusComponent(
 
                 if (isDetail) {
                     Spacer(modifier = Modifier.height(if (replyBeforeTimestampOrActions) 0.dp else 8.dp))
-                    DateTimeText(
-                        item.createdAt,
-                        style = PlatformTheme.typography.postBody,
-                        color = StatusComponentDefaults.secondaryColor,
-                        fullTime = true,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        DateTimeText(
+                            item.createdAt,
+                            style = PlatformTheme.typography.postBody,
+                            color = StatusComponentDefaults.secondaryColor,
+                            fullTime = true,
+                        )
+                        if (item.kagariEditedAt != null) {
+                            PlatformText(
+                                text = stringResource(Res.string.kagari_status_edited),
+                                style = PlatformTheme.typography.postBody.copy(textDecoration = TextDecoration.Underline),
+                                color = StatusComponentDefaults.secondaryColor,
+                                modifier =
+                                    Modifier.clickable(role = Role.Button) {
+                                        item.kagariEditHistory?.onClicked?.invoke(
+                                            ClickContext(
+                                                launcher = { url ->
+                                                    uriHandler.openUri(url)
+                                                },
+                                            ),
+                                        )
+                                    },
+                            )
+                        }
+                    }
                 }
                 if (showsActions) {
                     val actionsTopSpacing =
@@ -713,7 +747,7 @@ internal fun StatusMediasComponent(
     onMediaClick: (Int) -> Unit,
 ) {
     val appearanceSettings = LocalTimelineAppearance.current
-    var showMedia by remember { mutableStateOf(false) }
+    var showMedia by rememberSaveable { mutableStateOf(false) }
     if (appearanceSettings.showMedia || showMedia) {
         if (!appearanceSettings.showMedia) {
             Row(
@@ -1472,6 +1506,7 @@ private fun PlatformDropdownMenuScope.StatusActionItemMenu(
     launcher: UriHandler,
     kagariSave: (() -> Unit)?,
 ) {
+    if (subActions.kagariExpired) return
     val color = subActions.color?.toComposeColor() ?: PlatformContentColor.current
     PlatformDropdownMenuItem(
         enabled = subActions.enabled,

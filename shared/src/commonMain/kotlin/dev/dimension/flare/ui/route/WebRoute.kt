@@ -189,6 +189,10 @@ public fun DeeplinkRoute.toWebPath(): String? =
             statusActionPath("post-edit", accountType, statusKey)
         }
 
+        is KagariPostVersionsRoute -> {
+            statusActionPath("post-versions", accountType, statusKey)
+        }
+
         is KagariPixivBookmarkRoute -> {
             statusActionPath("pixiv-bookmark", accountType, statusKey)
         }

@@ -1,10 +1,12 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { appHref } from '$lib/routing';
 	import { createHomeTimelineWithTabsPresenterController } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import { tick } from 'svelte';
 	import type { UiText } from '@flare/web-presenters/homeTimelineWithTabs.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import KagariDeckSwitcher from '$lib/components/home/KagariDeckSwitcher.svelte';
 	import HomeDeck from '$lib/components/home/HomeDeck.svelte';
 	import HomeTimelineTabPanel from '$lib/components/home/HomeTimelineTabPanel.svelte';
 	import LoginExtendBanner from '$lib/components/login/LoginExtendBanner.svelte';
@@ -117,7 +119,7 @@
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
 				<div class="alert alert-error">
-					<span>{homeTimeline.tabState.message ?? m.timelineUnableToLoadTabs()}</span>
+					<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={homeTimeline.tabState.message} />
 				</div>
 			</div>
 		{:else if homeTimeline.tabState.type === 'Success' && tabs.length === 0}
@@ -127,6 +129,7 @@
 				{tabs}
 				appearanceFor={(tab) =>
 					timelineAppearance ? homeTimeline.resolveAppearance(tab, timelineAppearance) : null}
+				ownsTab={homeTimeline.kagariOwnsTab}
 			/>
 		{:else}
 			<TimelineLoadingPlaceholderList />
@@ -194,6 +197,8 @@
 				</button>
 			{/if}
 
+			<KagariDeckSwitcher buttonClass="btn btn-ghost btn-square btn-sm rounded-box" yieldToDock />
+
 			<a
 				class="btn btn-ghost btn-square btn-sm rounded-box"
 				href={appHref('/tabs')}
@@ -228,7 +233,7 @@
 		{#if homeTimeline.tabState.type === 'Error'}
 			<div class="home-state">
 				<div class="alert alert-error">
-					<span>{homeTimeline.tabState.message ?? m.timelineUnableToLoadTabs()}</span>
+					<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={homeTimeline.tabState.message} />
 				</div>
 			</div>
 		{:else if homeTimeline.tabState.type === 'Success' && tabs.length === 0}
@@ -345,11 +350,11 @@
 
 	@media (max-width: 760px) {
 		.home-deck-page {
-			height: calc(100vh - 4rem);
+			height: calc(100vh - var(--app-bottom-bar-height));
 		}
 
 		.home-page {
-			min-height: calc(100vh - 4rem);
+			min-height: calc(100vh - var(--app-bottom-bar-height));
 		}
 	}
 </style>

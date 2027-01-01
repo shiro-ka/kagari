@@ -125,7 +125,7 @@ internal fun StorageScreen(
             topBar = {
                 FlareLargeFlexibleTopAppBar(
                     title = {
-                        Text(text = stringResource(id = R.string.settings_storage_title))
+                        Text(text = stringResource(id = R.string.kagari_set_data))
                     },
                     navigationIcon = {
                         BackButton(onBack = onBack)
@@ -149,7 +149,7 @@ internal fun StorageScreen(
                     },
                     shapes = ListItemDefaults.first(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_storage_clear_image_cache))
+                        Text(text = stringResource(id = R.string.kagari_set_data_images))
                     },
                     supportingContent = {
                         Text(
@@ -163,7 +163,7 @@ internal fun StorageScreen(
                     leadingContent = {
                         ThemedIcon(
                             FontAwesomeIcons.Solid.Images,
-                            contentDescription = stringResource(id = R.string.settings_storage_clear_image_cache),
+                            contentDescription = stringResource(id = R.string.kagari_set_data_images),
                             color = ThemeIconData.Color.ForestGreen,
                         )
                     },
@@ -174,7 +174,7 @@ internal fun StorageScreen(
                     },
                     shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_storage_clear_database))
+                        Text(text = stringResource(id = R.string.kagari_set_data_posts))
                     },
                     supportingContent = {
                         Text(
@@ -189,34 +189,11 @@ internal fun StorageScreen(
                     leadingContent = {
                         ThemedIcon(
                             FontAwesomeIcons.Solid.Database,
-                            contentDescription = stringResource(id = R.string.settings_storage_clear_database),
+                            contentDescription = stringResource(id = R.string.kagari_set_data_posts),
                             color = ThemeIconData.Color.ImperialMagenta,
                         )
                     },
                 )
-                SegmentedListItem(
-                    onClick = {
-                        toAppLog.invoke()
-                    },
-                    shapes = ListItemDefaults.item(),
-                    content = {
-                        Text(text = stringResource(id = R.string.settings_storage_app_log))
-                    },
-                    supportingContent = {
-                        Text(
-                            text =
-                                stringResource(id = R.string.settings_storage_app_log_description),
-                        )
-                    },
-                    leadingContent = {
-                        ThemedIcon(
-                            FontAwesomeIcons.Solid.Envelope,
-                            contentDescription = stringResource(id = R.string.settings_storage_app_log),
-                            color = ThemeIconData.Color.DeepTeal,
-                        )
-                    },
-                )
-
                 val exportLauncher =
                     rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -231,18 +208,18 @@ internal fun StorageScreen(
                     },
                     shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_storage_export_data))
+                        Text(text = stringResource(id = R.string.kagari_set_data_export))
                     },
                     supportingContent = {
                         Text(
                             text =
-                                stringResource(id = R.string.settings_storage_export_data_description),
+                                stringResource(id = R.string.kagari_set_data_export_desc),
                         )
                     },
                     leadingContent = {
                         ThemedIcon(
                             FontAwesomeIcons.Solid.FileExport,
-                            contentDescription = stringResource(id = R.string.settings_storage_export_data),
+                            contentDescription = stringResource(id = R.string.kagari_set_data_export),
                             color = ThemeIconData.Color.DarkAmber,
                         )
                     },
@@ -263,21 +240,32 @@ internal fun StorageScreen(
                     onClick = {
                         importLauncher.launch(arrayOf("*/*"))
                     },
-                    shapes = ListItemDefaults.last(),
+                    shapes = ListItemDefaults.item(),
                     content = {
-                        Text(text = stringResource(id = R.string.settings_storage_import_data))
-                    },
-                    supportingContent = {
-                        Text(
-                            text =
-                                stringResource(id = R.string.settings_storage_import_data_description),
-                        )
+                        Text(text = stringResource(id = R.string.kagari_set_data_import))
                     },
                     leadingContent = {
                         ThemedIcon(
                             FontAwesomeIcons.Solid.FileImport,
-                            contentDescription = stringResource(id = R.string.settings_storage_import_data),
+                            contentDescription = stringResource(id = R.string.kagari_set_data_import),
                             color = ThemeIconData.Color.SapphireBlue,
+                        )
+                    },
+                )
+
+                SegmentedListItem(
+                    onClick = {
+                        toAppLog.invoke()
+                    },
+                    shapes = ListItemDefaults.last(),
+                    content = {
+                        Text(text = stringResource(id = R.string.settings_storage_app_log))
+                    },
+                    leadingContent = {
+                        ThemedIcon(
+                            FontAwesomeIcons.Solid.Envelope,
+                            contentDescription = stringResource(id = R.string.settings_storage_app_log),
+                            color = ThemeIconData.Color.DeepTeal,
                         )
                     },
                 )

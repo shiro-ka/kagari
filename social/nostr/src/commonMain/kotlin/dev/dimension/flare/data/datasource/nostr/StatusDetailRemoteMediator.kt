@@ -3,6 +3,7 @@ package dev.dimension.flare.data.datasource.nostr
 import androidx.paging.ExperimentalPagingApi
 import dev.dimension.flare.data.datasource.microblog.paging.ContextPageUpdate
 import dev.dimension.flare.data.datasource.microblog.paging.ContextUpdate
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.PostContextLoader
@@ -18,7 +19,7 @@ internal class StatusDetailRemoteMediator(
 ) : PostContextLoader {
     override val pagingKey: String =
         buildString {
-            append("status_detail_")
+            append(KAGARI_STATUS_DETAIL_PREFIX)
             append(statusKey.toString())
             append("_")
             append(accountKey.toString())

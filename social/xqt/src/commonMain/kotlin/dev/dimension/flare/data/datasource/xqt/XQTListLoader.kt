@@ -111,6 +111,9 @@ internal class XQTListLoader(
                         ),
                 ),
         )
+            .body()
+            ?.data
+            .let { checkNotNull(it) { "X did not change the list" } }
         return info(listId).copy(
             title = metaData.title,
             description = metaData.description,
@@ -127,6 +130,9 @@ internal class XQTListLoader(
                         ),
                 ),
         )
+            .body()
+            ?.data
+            .let { checkNotNull(it) { "X did not change the list" } }
     }
 
     override val supportedMetaData: ImmutableList<ListMetaDataType>

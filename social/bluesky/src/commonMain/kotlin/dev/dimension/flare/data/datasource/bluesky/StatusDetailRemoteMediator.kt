@@ -8,11 +8,13 @@ import app.bsky.unspecced.GetPostThreadV2Sort
 import app.bsky.unspecced.GetPostThreadV2ThreadItem
 import app.bsky.unspecced.GetPostThreadV2ThreadItemValueUnion
 import dev.dimension.flare.data.datasource.microblog.paging.ContextUpdate
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.PostContextLoader
 import dev.dimension.flare.data.datasource.microblog.paging.toContextUpdate
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.resolveBlueskyVideoDownloadUrls
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -31,7 +33,7 @@ internal class StatusDetailRemoteMediator(
 ) : PostContextLoader {
     override val pagingKey: String =
         buildString {
-            append("status_detail_")
+            append(KAGARI_STATUS_DETAIL_PREFIX)
             if (statusOnly) {
                 append("status_only_")
             }
@@ -84,7 +86,7 @@ internal class StatusDetailRemoteMediator(
                                         below = 10,
                                         sort = sort,
                                     ),
-                                ).requireResponse()
+                                ).requireSuccess()
                         kagariHasHiddenReplies = context.hasOtherReplies == true && showHiddenReplies()
                         context.thread.renderThread(
                             accountKey,
@@ -109,7 +111,7 @@ internal class StatusDetailRemoteMediator(
                                 GetPostsQueryParams(
                                     persistentListOf(AtUri(statusKey.id)),
                                 ),
-                            ).requireResponse()
+                            ).requireSuccess()
                             .posts
                             .firstOrNull()
                     listOfNotNull(current).map(::FeedViewPost).renderWithDownloadUrls(accountKey)

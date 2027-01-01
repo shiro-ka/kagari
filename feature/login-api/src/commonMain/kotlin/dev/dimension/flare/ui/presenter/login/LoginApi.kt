@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.annotation.Provided
@@ -172,6 +173,8 @@ public interface LoginPlatformProvider {
     public suspend fun instanceMetadata(host: String): UiInstanceMetadata
 
     public fun createHandler(context: LoginContext): LoginMethodHandler
+
+    public fun reloginMethodFlow(accountKey: MicroBlogKey): Flow<LoginMethodType?> = flowOf(null)
 }
 
 public data class LoginContext(

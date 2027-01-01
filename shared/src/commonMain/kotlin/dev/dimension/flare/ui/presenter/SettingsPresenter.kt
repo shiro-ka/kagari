@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.AvatarShape
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge
@@ -231,12 +232,25 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
             update(AppearanceKeys.KagariVerifiedBadge, value)
         }
 
+        public fun updateKagariDeckButton(value: KagariDeckButton) {
+            update(AppearanceKeys.KagariDeckButton, value)
+        }
+
         public fun updateKagariShowHiddenReplies(value: Boolean) {
             update(AppearanceKeys.KagariShowHiddenReplies, value)
         }
 
         public fun updateKagariShortenLinks(value: Boolean) {
             update(AppearanceKeys.KagariShortenLinks, value)
+        }
+
+        public fun updateKagariWarnMismatchedLinks(value: Boolean) {
+            update(AppearanceKeys.KagariWarnMismatchedLinks, value)
+        }
+
+        public fun updateKagariShowSensitiveMedia(value: Boolean) {
+            update(AppearanceKeys.ShowSensitiveContent, value)
+            update(AppearanceKeys.KagariShowWarnedLabels, value)
         }
 
         public fun updateKagariPixivOpenPostOnMediaClick(value: Boolean) {
@@ -253,10 +267,6 @@ public class SettingsPresenter : PresenterBase<SettingsPresenter.State>() {
 
         public fun updateKagariAvailableReactionsFirst(value: Boolean) {
             update(AppearanceKeys.KagariAvailableReactionsFirst, value)
-        }
-
-        public fun updateKagariSearchTop(value: Boolean) {
-            update(AppearanceKeys.KagariSearchTop, value)
         }
 
         public fun updatePureColorMode(value: Boolean) {

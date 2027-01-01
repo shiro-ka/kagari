@@ -22,4 +22,5 @@ onconnect = (event) => {
     }
     router.receive(client, message);
   };
+  port.postMessage({ kagariReady: true });
 };

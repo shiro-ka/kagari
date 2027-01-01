@@ -2,12 +2,15 @@ package dev.dimension.flare.ui.screen.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
@@ -37,6 +40,7 @@ import dev.dimension.flare.data.datasource.bluesky.KagariMuteWord
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FAIcon
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariMuteWordsPresenter
@@ -75,7 +79,7 @@ internal fun KagariMuteWordsScreen(
     var excludeFollowing by remember { mutableStateOf(false) }
     val failed = stringResource(R.string.kagari_mute_words_failed)
 
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.kagari_mute_words_title)) },
@@ -89,7 +93,7 @@ internal fun KagariMuteWordsScreen(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = failed, padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_load_failed), padding = padding, onRetry = { state.retry() })
             }
 
             is UiState.Success -> {
@@ -120,7 +124,7 @@ internal fun KagariMuteWordsScreen(
                                 )
                             }
                             Text(text = stringResource(R.string.kagari_mute_words_duration), style = MaterialTheme.typography.labelMedium)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 KagariMuteDuration.entries.forEach { item ->
                                     FilterChip(
                                         selected = duration == item,
@@ -129,8 +133,16 @@ internal fun KagariMuteWordsScreen(
                                     )
                                 }
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = excludeFollowing, onCheckedChange = { excludeFollowing = it })
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .toggleable(value = excludeFollowing, role = Role.Checkbox, onValueChange = { excludeFollowing = it }),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Checkbox(checked = excludeFollowing, onCheckedChange = null)
                                 Text(text = stringResource(R.string.kagari_mute_words_exclude_following))
                             }
                             Button(
@@ -189,7 +201,7 @@ internal fun KagariMuteWordsScreen(
                                     }
                                 },
                             ) {
-                                FAIcon(imageVector = FontAwesomeIcons.Solid.Trash, contentDescription = null)
+                                FAIcon(imageVector = FontAwesomeIcons.Solid.Trash, contentDescription = stringResource(R.string.delete))
                             }
                         }
                         HorizontalDivider()
@@ -222,5 +234,5 @@ private fun kagariMuteWordSummary(word: KagariMuteWord): String {
             }
     }
     if (word.excludeFollowing) parts += stringResource(R.string.kagari_mute_words_exclude_following)
-    return parts.joinToString("・")
+    return parts.joinToString(stringResource(R.string.kagari_separator))
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -36,11 +37,11 @@
 		{ keepRecent: true }
 	);
 	const currentError = $derived(
-		statusState.current.type === 'Error' ? (statusState.current.message ?? m.statusUnableToLoadPost()) : null
+		statusState.current.type === 'Error' ? { text: m.statusUnableToLoadPost(), detail: statusState.current.message } : null
 	);
 	const listError = $derived(
 		statusState.listState.type === 'Error'
-			? (statusState.listState.message ?? m.statusUnableToLoadConversation())
+			? { text: m.statusUnableToLoadConversation(), detail: statusState.listState.message }
 			: null
 	);
 	const isRefreshing = $derived(
@@ -86,13 +87,13 @@
 
 	<div class={onClose ? 'w-full bg-base-100' : 'min-h-[calc(100vh-3.5rem)] w-full bg-base-100'}>
 		{#each statusState.header as item}
-			<article class="border-b border-base-300 px-4">
+			<article class="border-b border-kagari-line px-4">
 				<TimelineItem {item} {detailStatusKey} />
 			</article>
 		{/each}
 
 		{#if statusState.tabs.length > 1 || statusState.filters.length}
-			<div class="sticky top-14 z-10 flex min-w-0 items-center gap-2 border-b border-base-300 bg-base-100 px-3">
+			<div class="sticky top-14 z-10 flex min-w-0 items-center gap-2 border-b border-kagari-line bg-base-100 px-3">
 				{#if statusState.tabs.length > 1}
 					<div class="tabs tabs-border min-w-0 flex-1 flex-nowrap overflow-x-auto" role="tablist" aria-label={m.statusDetailTabs()}>
 						{#each statusState.tabs as tab (tab.id)}
@@ -125,7 +126,7 @@
 		{#if currentError || listError}
 			<div class="grid gap-3 p-4">
 				<div class="alert alert-error">
-					<span>{currentError ?? listError}</span>
+					<KagariErrorText {...(currentError ?? listError)!} />
 				</div>
 				<button class="btn btn-primary btn-sm rounded-box justify-self-start" type="button" onclick={() => currentError ? statusState.refreshAsync() : statusState.retryChildren()}>
 					{m.actionRetry()}

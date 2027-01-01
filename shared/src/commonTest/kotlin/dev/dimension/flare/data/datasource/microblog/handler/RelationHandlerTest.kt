@@ -378,7 +378,7 @@ class RelationHandlerTest : RobolectricTest() {
         }
 
     @Test
-    fun muteFailureKeepsLocalDeletionAndRevertsRelation() =
+    fun muteFailureKeepsCacheAndRevertsRelation() =
         runTest {
             startKoin {
                 modules(
@@ -391,7 +391,7 @@ class RelationHandlerTest : RobolectricTest() {
             }
 
             val accountType = AccountType.Specific(accountKey)
-            val (_, otherStatusId) = saveTargetAndOtherPosts(pagingKey = "home")
+            val (targetStatusId, otherStatusId) = saveTargetAndOtherPosts(pagingKey = "home")
             db.userDao().insertUserRelation(
                 DbUserRelation(
                     accountType = accountType,
@@ -400,13 +400,14 @@ class RelationHandlerTest : RobolectricTest() {
                 ),
             )
             loader.failMute = true
-            var cacheDeletedBeforeRemote = false
+            var cacheKeptUntilRemote = false
             loader.onMute = {
-                cacheDeletedBeforeRemote =
+                cacheKeptUntilRemote =
                     db
                         .pagingTimelineDao()
                         .getByPagingKey("home")
-                        .map { it.statusId } == listOf(otherStatusId)
+                        .map { it.statusId }
+                        .toSet() == setOf(targetStatusId, otherStatusId)
             }
 
             handler = RelationHandler(accountType = accountType, dataSource = loader)
@@ -414,10 +415,56 @@ class RelationHandlerTest : RobolectricTest() {
             advanceUntilIdle()
 
             assertEquals(1, loader.muteCallCount)
-            assertTrue(cacheDeletedBeforeRemote)
-            assertEquals(listOf(otherStatusId), db.pagingTimelineDao().getByPagingKey("home").map { it.statusId })
+            assertTrue(cacheKeptUntilRemote)
+            assertEquals(
+                setOf(targetStatusId, otherStatusId),
+                db.pagingTimelineDao().getByPagingKey("home").map { it.statusId }.toSet(),
+            )
             val saved = assertNotNull(db.userDao().getUserRelation(accountType, userKey).first())
             assertTrue(saved.relation.muted == false)
+        }
+
+    @Test
+    fun muteDeletesCacheOnlyAfterRemoteSucceeds() =
+        runTest {
+            startKoin {
+                modules(
+                    module {
+                        testSingle { db }
+                        testSingle<CoroutineScope> { this@runTest }
+                        testSingle<PlatformFormatter> { TestFormatter() }
+                    },
+                )
+            }
+
+            val accountType = AccountType.Specific(accountKey)
+            val (targetStatusId, otherStatusId) = saveTargetAndOtherPosts(pagingKey = "home")
+            db.userDao().insertUserRelation(
+                DbUserRelation(
+                    accountType = accountType,
+                    userKey = userKey,
+                    relation = UiRelation(muted = false),
+                ),
+            )
+            var cacheKeptUntilRemote = false
+            loader.onMute = {
+                cacheKeptUntilRemote =
+                    db
+                        .pagingTimelineDao()
+                        .getByPagingKey("home")
+                        .map { it.statusId }
+                        .toSet() == setOf(targetStatusId, otherStatusId)
+            }
+
+            handler = RelationHandler(accountType = accountType, dataSource = loader)
+            handler.mute(userKey)
+            advanceUntilIdle()
+
+            assertEquals(1, loader.muteCallCount)
+            assertTrue(cacheKeptUntilRemote)
+            assertEquals(listOf(otherStatusId), db.pagingTimelineDao().getByPagingKey("home").map { it.statusId })
+            val saved = assertNotNull(db.userDao().getUserRelation(accountType, userKey).first())
+            assertTrue(saved.relation.muted == true)
         }
 
     @Test

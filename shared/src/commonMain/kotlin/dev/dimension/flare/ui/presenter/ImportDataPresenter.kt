@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import dev.dimension.flare.common.decodeJson
 import dev.dimension.flare.data.model.DataExport
 import dev.dimension.flare.ui.presenter.settings.ImportAppDatabasePresenter
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 public class ImportDataPresenter(
     private val jsonContent: String,
@@ -17,12 +19,14 @@ public class ImportDataPresenter(
         }
 
     internal suspend fun import() {
-        val export = jsonContent.decodeJson(DataExport.serializer())
+        withContext(NonCancellable) {
+            val export = jsonContent.decodeJson(DataExport.serializer())
 
-        val importAppDatabasePresenter = ImportAppDatabasePresenter(export.appDatabase.toString())
-        importAppDatabasePresenter.import()
+            val importAppDatabasePresenter = ImportAppDatabasePresenter(export.appDatabase.toString())
+            importAppDatabasePresenter.import()
 
-        val importSettingsPresenter = ImportSettingsPresenter(export.settings.toString())
-        importSettingsPresenter.import()
+            val importSettingsPresenter = ImportSettingsPresenter(export.settings.toString())
+            importSettingsPresenter.import()
+        }
     }
 }

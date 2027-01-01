@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -94,6 +95,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{kind === 'antennas' ? m.antennaTitle() : m.homeTabChannelsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="misskey-lists-page bg-base-200">
 	<AppTopBar title={kind === 'antennas' ? m.antennaTitle() : m.homeTabChannelsTitle()}>
 		{#snippet start()}
@@ -127,7 +132,7 @@
 		{:else if items.type === 'Error'}
 			<div class="misskey-lists-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
 					<button class="btn btn-sm" type="button" onclick={refresh}>{m.actionRetry()}</button>
 				</div>
 			</div>
@@ -136,7 +141,7 @@
 				<span>{kind === 'antennas' ? m.kagariAntennasEmpty() : m.kagariChannelsEmpty()}</span>
 			</div>
 		{:else}
-			<ul class="list rounded-box border border-base-300 bg-base-100">
+			<ul class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const target = row(index)}
 					<li class="list-row misskey-lists-row" use:loadWhenVisible={{ state: items, index }}>
@@ -198,7 +203,7 @@
 			{:else if items.appendState.type === 'Error'}
 				<div class="misskey-lists-state">
 					<div class="alert alert-error">
-						<span>{items.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+						<KagariErrorText text={m.kagariLoadFailed()} detail={items.appendState.message} />
 						<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>

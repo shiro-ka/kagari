@@ -3,7 +3,10 @@ package dev.dimension.flare.ui.presenter.profile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.KagariMadoProfile
@@ -26,7 +29,9 @@ public class KagariMadoPresenter : PresenterBase<KagariMadoState> {
 
     @Composable
     override fun body(): KagariMadoState {
-        val state by produceState<UiState<KagariMadoProfile>>(UiState.Loading(), source, userKey) {
+        var attempt by remember { mutableIntStateOf(0) }
+        val state by produceState<UiState<KagariMadoProfile>>(UiState.Loading(), source, userKey, attempt) {
+            value = UiState.Loading()
             value =
                 runCatching { source.kagariMadoProfile(userKey) }
                     .fold(
@@ -36,6 +41,10 @@ public class KagariMadoPresenter : PresenterBase<KagariMadoState> {
         }
         return object : KagariMadoState {
             override val profile: UiState<KagariMadoProfile> = state
+
+            override fun refresh() {
+                attempt++
+            }
         }
     }
 }
@@ -43,4 +52,6 @@ public class KagariMadoPresenter : PresenterBase<KagariMadoState> {
 @Immutable
 public interface KagariMadoState {
     public val profile: UiState<KagariMadoProfile>
+
+    public fun refresh()
 }

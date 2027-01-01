@@ -6,6 +6,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoade
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.model.mapper.KagariFeedSource
@@ -47,7 +48,7 @@ internal class FeedTimelineRemoteMediator(
                                 feed = AtUri(atUri = uri),
                                 limit = pageSize.toLong(),
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 is PagingRequest.Prepend -> {
@@ -64,7 +65,7 @@ internal class FeedTimelineRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
             }
 

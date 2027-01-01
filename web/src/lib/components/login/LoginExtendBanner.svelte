@@ -31,7 +31,7 @@
 
 <section class="login-extend">
 	{#each loginExtend.accounts as account (`${account.accountKey.id}@${account.accountKey.host}`)}
-		<div class="login-extend-row rounded-box border border-base-300 bg-base-100">
+		<div class="login-extend-row rounded-box border border-kagari-line bg-base-100">
 			<span class="login-extend-message">{message(account)}</span>
 			<a class="btn btn-primary btn-sm rounded-box" href={extendHref(account)}>
 				{m.kagariLoginExtendButton()}

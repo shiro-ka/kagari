@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -59,7 +60,7 @@
 	<div class="search-tabs-content">
 		{#if !edit.loaded}
 			<section class="settings-section">
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					<div class="list-row tab-row">
 						<div class="skeleton h-9 w-9 rounded-box"></div>
 						<div class="grid gap-2">
@@ -72,7 +73,7 @@
 		{:else}
 			{#if edit.tabs.length >= 2}
 				<section class="settings-section">
-					<div class="list rounded-box border border-base-300 bg-base-100">
+					<div class="list rounded-box border border-kagari-line bg-base-100">
 						<label class="list-row tab-row">
 							<span class="setting-icon bg-base-200 text-base-content">
 								<FaIcon name="Rss" size={18} />
@@ -94,7 +95,7 @@
 
 			<section class="settings-section" aria-label={m.kagariSearchTabsTitle()}>
 				<h2 class="section-title">{m.kagariSearchTabsTitle()}</h2>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#if edit.tabs.length === 0}
 						<div class="list-row tab-row">
 							<span class="setting-copy">
@@ -161,7 +162,7 @@
 </div>
 
 {#if showAddDialog}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (showAddDialog = false)}>
 		<div class="modal-box add-sheet">
 			<header class="add-sheet-header">
 				<button
@@ -204,7 +205,7 @@
 				showAddDialog = false;
 			}}
 		></button>
-	</div>
+	</dialog>
 {/if}
 
 <style>
@@ -317,7 +318,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.6rem 0.75rem;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 	}
 
 	.add-sheet-header h3 {
@@ -345,7 +346,7 @@
 	}
 
 	.add-account + .add-account {
-		border-top: 1px solid var(--color-base-300);
+		border-top: 1px solid var(--kagari-line);
 	}
 
 	.add-account-name {
@@ -374,6 +375,7 @@
 
 		.tab-actions {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

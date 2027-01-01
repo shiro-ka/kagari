@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
 	import { appHref } from '$lib/routing';
@@ -38,7 +39,8 @@
 	{:else if items.type === 'Error'}
 		<div class="dm-list-state">
 			<div class="alert alert-error">
-				<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
+				<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 			</div>
 		</div>
 	{:else if items.type === 'Empty'}
@@ -46,7 +48,7 @@
 			<span>{emptyText}</span>
 		</div>
 	{:else}
-		<ul class="list rounded-box border border-base-300 bg-base-100">
+		<ul class="list rounded-box border border-kagari-line bg-base-100">
 			{#each itemIndexes as index (index)}
 				{@const room = items.peek(index)}
 				<li class="list-row dm-list-row" use:loadWhenVisible={{ state: items, index }}>
@@ -100,7 +102,7 @@
 		{:else if items.appendState.type === 'Error'}
 			<div class="dm-list-state">
 				<div class="alert alert-error">
-					<span>{items.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.appendState.message} />
 					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>

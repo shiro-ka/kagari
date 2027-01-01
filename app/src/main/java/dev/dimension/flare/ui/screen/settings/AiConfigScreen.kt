@@ -82,16 +82,19 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AiConfigScreen(onBack: () -> Unit) {
+internal fun AiConfigScreen(
+    onBack: () -> Unit,
+    agentConfig: Boolean = false,
+) {
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val baseState by producePresenter("ai_config_basic") { presenter() }
     val agentState by producePresenter("ai_config_agent") { presenter(agentConfig = true) }
-    val states = listOf(baseState, agentState)
+    val states = listOf(if (agentConfig) agentState else baseState)
     FlareScaffold(
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_ai_config_title))
+                    Text(text = stringResource(id = if (agentConfig) R.string.kagari_set_ai_agent else R.string.kagari_set_ai_server))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)
@@ -130,20 +133,12 @@ internal fun AiConfigScreen(onBack: () -> Unit) {
                 val extraBodyHint = """{"thinking": {"type": "enabled"}}"""
                 val modelTitle = stringResource(id = R.string.settings_ai_config_model)
                 val modelPlaceholder = stringResource(id = R.string.settings_ai_config_model_select)
-                val tldrPromptTitle = stringResource(id = R.string.settings_ai_config_tldr_prompt)
                 val shouldShowManualModelInput =
                     when (val openAIModels = state.openAIModels) {
                         is UiState.Error -> true
                         is UiState.Success -> openAIModels.data.isEmpty()
                         is UiState.Loading -> false
                     }
-                Text(
-                    stringResource(
-                        if (state.isAgentConfig) R.string.settings_ai_config_agent_title else R.string.settings_ai_config_basic_title,
-                    ),
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
                 if (state.isAgentConfig) {
                     SegmentedListItem(
                         onClick = {
@@ -508,73 +503,6 @@ internal fun AiConfigScreen(onBack: () -> Unit) {
                         )
                     }
                 }
-                if (!state.isAgentConfig) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SegmentedListItem(
-                        onClick = {
-                            state.setAITldr(!state.aiTldr)
-                        },
-                        shapes =
-                            if (state.aiTldr) {
-                                ListItemDefaults.first()
-                            } else {
-                                ListItemDefaults.single()
-                            },
-                        content = {
-                            Text(
-                                text = stringResource(id = R.string.settings_ai_config_enable_tldr),
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                text = stringResource(id = R.string.settings_ai_config_tldr_description),
-                            )
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = state.aiTldr,
-                                onCheckedChange = {
-                                    state.setAITldr(it)
-                                },
-                            )
-                        },
-                    )
-                    AnimatedVisibility(visible = state.aiTldr) {
-                        SegmentedListItem(
-                            checked = state.textEditDialog?.field == AiConfigEditField.TldrPrompt,
-                            onCheckedChange = { checked ->
-                                if (checked) {
-                                    state.setTextEditDialog(
-                                        TextEditDialogState(
-                                            field = AiConfigEditField.TldrPrompt,
-                                            title = tldrPromptTitle,
-                                            placeholder = "",
-                                            value = state.tldrPrompt,
-                                            onConfirm = { newValue ->
-                                                state.setTldrPrompt(newValue)
-                                            },
-                                        ),
-                                    )
-                                } else if (state.textEditDialog?.field == AiConfigEditField.TldrPrompt) {
-                                    state.setTextEditDialog(null)
-                                }
-                            },
-                            shapes = ListItemDefaults.last(),
-                            content = {
-                                Text(text = tldrPromptTitle)
-                            },
-                            supportingContent = {
-                                Text(
-                                    text =
-                                        state.tldrPrompt.ifBlank {
-                                            stringResource(id = R.string.settings_ai_config_value_empty_placeholder)
-                                        },
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            },
-                        )
-                    }
-                }
             }
         }
     }
@@ -596,6 +524,103 @@ internal fun AiConfigScreen(onBack: () -> Unit) {
                 },
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun KagariAiSettingsGroup(
+    toAiServer: () -> Unit,
+    toAiAgent: () -> Unit,
+) {
+    val state by producePresenter("kagari_ai_group") { presenter() }
+    val agentState by producePresenter("kagari_ai_group_agent") { presenter(agentConfig = true) }
+    val tldrPromptTitle = stringResource(id = R.string.settings_ai_config_tldr_prompt)
+    KagariSettingsGroup(title = R.string.kagari_set_ai_group) {
+        KagariLinkItem(
+            title = stringResource(id = R.string.kagari_set_ai_server),
+            supporting = stringResource(id = R.string.kagari_set_ai_server_desc),
+            value =
+                stringResource(id = R.string.kagari_set_unset)
+                    .takeIf { state.aiType == AiTypeOption.OpenAI && state.openAIModel.isBlank() },
+            onClick = toAiServer,
+            shapes = ListItemDefaults.first(),
+        )
+        SegmentedListItem(
+            onClick = {
+                state.setAITldr(!state.aiTldr)
+            },
+            shapes = ListItemDefaults.item(),
+            content = {
+                Text(
+                    text = stringResource(id = R.string.kagari_set_ai_tldr),
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = state.aiTldr,
+                    onCheckedChange = {
+                        state.setAITldr(it)
+                    },
+                )
+            },
+        )
+        AnimatedVisibility(visible = state.aiTldr) {
+            SegmentedListItem(
+                checked = state.textEditDialog?.field == AiConfigEditField.TldrPrompt,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        state.setTextEditDialog(
+                            TextEditDialogState(
+                                field = AiConfigEditField.TldrPrompt,
+                                title = tldrPromptTitle,
+                                placeholder = "",
+                                value = state.tldrPrompt,
+                                onConfirm = { newValue ->
+                                    state.setTldrPrompt(newValue)
+                                },
+                            ),
+                        )
+                    } else if (state.textEditDialog?.field == AiConfigEditField.TldrPrompt) {
+                        state.setTextEditDialog(null)
+                    }
+                },
+                shapes = ListItemDefaults.item(),
+                content = {
+                    Text(text = tldrPromptTitle)
+                },
+                supportingContent = {
+                    Text(
+                        text =
+                            state.tldrPrompt.ifBlank {
+                                stringResource(id = R.string.settings_ai_config_value_empty_placeholder)
+                            },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+            )
+        }
+        KagariLinkItem(
+            title = stringResource(id = R.string.kagari_set_ai_agent),
+            value = stringResource(id = if (agentState.aiAgent) R.string.kagari_set_on else R.string.kagari_set_off),
+            onClick = toAiAgent,
+            shapes = ListItemDefaults.last(),
+        )
+    }
+    state.textEditDialog?.let { dialog ->
+        TextEditDialog(
+            isValid = dialog.isValid,
+            title = dialog.title,
+            placeholder = dialog.placeholder,
+            value = dialog.value,
+            suggestions = dialog.suggestions,
+            hint = dialog.hint,
+            onDismiss = { state.setTextEditDialog(null) },
+            onConfirm = { newValue ->
+                dialog.onConfirm(newValue)
+                state.setTextEditDialog(null)
+            },
+        )
     }
 }
 
@@ -784,14 +809,19 @@ internal fun TextEditDialog(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun TranslationConfigScreen(onBack: () -> Unit) {
+internal fun TranslationConfigScreen(
+    onBack: () -> Unit,
+    toImageTranslation: () -> Unit,
+    toAiServer: () -> Unit,
+    toAiAgent: () -> Unit,
+) {
     val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val state by producePresenter { translationPresenter() }
     FlareScaffold(
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_translation_title))
+                    Text(text = stringResource(id = R.string.kagari_set_ai))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)
@@ -809,423 +839,403 @@ internal fun TranslationConfigScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(it)
                     .padding(horizontal = screenHorizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val translatePromptTitle = stringResource(id = R.string.settings_ai_config_translate_prompt)
             val deepLApiKeyTitle = stringResource(id = R.string.settings_ai_config_translate_provider_deepl_api_key)
             val googleCloudApiKeyTitle = stringResource(id = R.string.settings_ai_config_translate_provider_google_cloud_api_key)
             val libreTranslateBaseUrlTitle = stringResource(id = R.string.settings_ai_config_translate_provider_libretranslate_base_url)
             val libreTranslateApiKeyTitle = stringResource(id = R.string.settings_ai_config_translate_provider_libretranslate_api_key)
-            val excludedLanguagesTitle = stringResource(id = R.string.settings_translation_auto_excluded_languages)
+            val excludedLanguagesTitle = stringResource(id = R.string.kagari_set_ai_excluded)
             val emptyPlaceholder = stringResource(id = R.string.settings_ai_config_value_empty_placeholder)
             val hasProviderSettings = state.translateProvider != TranslateProviderOption.GoogleWeb
-            SegmentedListItem(
-                checked = state.showProviderDropdown,
-                onCheckedChange = { checked ->
-                    state.setShowProviderDropdown(checked)
-                },
-                shapes = ListItemDefaults.first(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_ai_config_translate_provider))
-                },
-                supportingContent = {
-                    Text(
-                        text = stringResource(id = R.string.settings_ai_config_translate_provider_description),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                },
-                trailingContent = {
-                    Box {
-                        TextButton(
-                            onClick = {
-                                state.setShowProviderDropdown(true)
-                            },
-                        ) {
-                            Text(
-                                text =
-                                    state.pluginTranslateProviders
-                                        .firstOrNull { it.pluginId == state.selectedTranslationPluginId }
-                                        ?.name
-                                        ?.resolveText()
-                                        ?: state.selectedTranslationPluginId?.let {
-                                            "$it (${stringResource(
-                                                R.string.plugin_operation_failed,
-                                            )})"
-                                        }
-                                        ?: translateProviderOptionLabel(state.translateProvider),
-                            )
-                        }
-                        FlareDropdownMenu(
-                            expanded = state.showProviderDropdown,
-                            onDismissRequest = {
-                                state.setShowProviderDropdown(false)
-                            },
-                        ) {
-                            state.supportedTranslateProviders.forEach { provider ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = translateProviderOptionLabel(provider))
-                                    },
-                                    onClick = {
-                                        state.setShowProviderDropdown(false)
-                                        state.selectTranslateProvider(provider)
-                                    },
+            KagariSettingsGroup(title = R.string.kagari_set_ai_translation) {
+                SegmentedListItem(
+                    checked = state.showProviderDropdown,
+                    onCheckedChange = { checked ->
+                        state.setShowProviderDropdown(checked)
+                    },
+                    shapes = ListItemDefaults.first(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_set_ai_provider))
+                    },
+                    trailingContent = {
+                        Box {
+                            TextButton(
+                                onClick = {
+                                    state.setShowProviderDropdown(true)
+                                },
+                            ) {
+                                Text(
+                                    text =
+                                        state.pluginTranslateProviders
+                                            .firstOrNull { it.pluginId == state.selectedTranslationPluginId }
+                                            ?.name
+                                            ?.resolveText()
+                                            ?: state.selectedTranslationPluginId?.let {
+                                                "$it (${stringResource(
+                                                    R.string.plugin_operation_failed,
+                                                )})"
+                                            }
+                                            ?: translateProviderOptionLabel(state.translateProvider),
                                 )
                             }
-                            state.pluginTranslateProviders.forEach { plugin ->
-                                DropdownMenuItem(text = { Text(plugin.name.resolveText()) }, onClick = {
+                            FlareDropdownMenu(
+                                expanded = state.showProviderDropdown,
+                                onDismissRequest = {
                                     state.setShowProviderDropdown(false)
-                                    state.selectTranslationPlugin(plugin.pluginId)
-                                })
+                                },
+                            ) {
+                                state.supportedTranslateProviders.forEach { provider ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(text = translateProviderOptionLabel(provider))
+                                        },
+                                        onClick = {
+                                            state.setShowProviderDropdown(false)
+                                            state.selectTranslateProvider(provider)
+                                        },
+                                    )
+                                }
+                                state.pluginTranslateProviders.forEach { plugin ->
+                                    DropdownMenuItem(text = { Text(plugin.name.resolveText()) }, onClick = {
+                                        state.setShowProviderDropdown(false)
+                                        state.selectTranslationPlugin(plugin.pluginId)
+                                    })
+                                }
                             }
                         }
-                    }
-                },
-            )
-            SegmentedListItem(
-                onClick = {
-                    state.setPreTranslate(!state.preTranslate)
-                },
-                shapes = ListItemDefaults.item(),
-                content = {
-                    Text(
-                        text = stringResource(id = R.string.settings_ai_config_enable_pre_translation),
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        text = stringResource(id = R.string.settings_ai_config_pre_translation_description),
-                    )
-                },
-                trailingContent = {
-                    Switch(
-                        checked = state.preTranslate,
-                        onCheckedChange = {
-                            state.setPreTranslate(it)
-                        },
-                    )
-                },
-            )
-            SegmentedListItem(
-                onClick = {
-                    state.setShowOriginalWithTranslation(!state.showOriginalWithTranslation)
-                },
-                shapes =
-                    if (state.preTranslate || hasProviderSettings) {
-                        ListItemDefaults.item()
-                    } else {
-                        ListItemDefaults.last()
                     },
-                content = {
-                    Text(text = stringResource(id = R.string.settings_translation_show_original_with_translation))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_translation_show_original_with_translation_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = state.showOriginalWithTranslation,
-                        onCheckedChange = state::setShowOriginalWithTranslation,
-                    )
-                },
-            )
-            AnimatedVisibility(state.preTranslate) {
-                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                    SegmentedListItem(
-                        onClick = {
-                            state.setPreferPlatformTranslation(!state.preferPlatformTranslation)
-                        },
-                        shapes = ListItemDefaults.item(),
-                        content = {
-                            Text(text = stringResource(id = R.string.settings_translation_prefer_platform))
-                        },
-                        supportingContent = {
-                            Text(text = stringResource(id = R.string.settings_translation_prefer_platform_description))
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = state.preferPlatformTranslation,
-                                onCheckedChange = state::setPreferPlatformTranslation,
-                            )
-                        },
-                    )
-                    SegmentedListItem(
-                        checked = state.showExcludedLanguagesDialog,
-                        onCheckedChange = { checked ->
-                            state.setShowExcludedLanguagesDialog(checked)
-                        },
-                        shapes =
-                            if (hasProviderSettings) {
-                                ListItemDefaults.item()
-                            } else {
-                                ListItemDefaults.last()
+                )
+                SegmentedListItem(
+                    onClick = {
+                        state.setPreTranslate(!state.preTranslate)
+                    },
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(
+                            text = stringResource(id = R.string.kagari_set_ai_auto),
+                        )
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = state.preTranslate,
+                            onCheckedChange = {
+                                state.setPreTranslate(it)
                             },
-                        content = {
-                            Text(text = excludedLanguagesTitle)
-                        },
-                        supportingContent = {
-                            Text(
-                                text =
-                                    state.autoTranslateExcludedLanguages
-                                        .takeIf { it.isNotEmpty() }
-                                        ?.joinToString()
-                                        ?: emptyPlaceholder,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        },
-                    )
+                        )
+                    },
+                )
+                SegmentedListItem(
+                    onClick = {
+                        state.setShowOriginalWithTranslation(!state.showOriginalWithTranslation)
+                    },
+                    shapes = ListItemDefaults.item(),
+                    content = {
+                        Text(text = stringResource(id = R.string.kagari_set_ai_original))
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = state.showOriginalWithTranslation,
+                            onCheckedChange = state::setShowOriginalWithTranslation,
+                        )
+                    },
+                )
+                AnimatedVisibility(state.preTranslate) {
+                    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                        SegmentedListItem(
+                            onClick = {
+                                state.setPreferPlatformTranslation(!state.preferPlatformTranslation)
+                            },
+                            shapes = ListItemDefaults.item(),
+                            content = {
+                                Text(text = stringResource(id = R.string.kagari_set_ai_platform))
+                            },
+                            trailingContent = {
+                                Switch(
+                                    checked = state.preferPlatformTranslation,
+                                    onCheckedChange = state::setPreferPlatformTranslation,
+                                )
+                            },
+                        )
+                        SegmentedListItem(
+                            checked = state.showExcludedLanguagesDialog,
+                            onCheckedChange = { checked ->
+                                state.setShowExcludedLanguagesDialog(checked)
+                            },
+                            shapes = ListItemDefaults.item(),
+                            content = {
+                                Text(text = excludedLanguagesTitle)
+                            },
+                            supportingContent = {
+                                Text(
+                                    text =
+                                        state.autoTranslateExcludedLanguages
+                                            .takeIf { it.isNotEmpty() }
+                                            ?.joinToString()
+                                            ?: emptyPlaceholder,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            },
+                        )
+                    }
                 }
-            }
-            AnimatedVisibility(
-                visible = hasProviderSettings,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                    when (state.translateProvider) {
-                        TranslateProviderOption.AI -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                AnimatedVisibility(
+                    visible = hasProviderSettings,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                        when (state.translateProvider) {
+                            TranslateProviderOption.AI -> {
+                                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                                    SegmentedListItem(
+                                        checked = state.textEditDialog?.field == TranslationEditField.TranslatePrompt,
+                                        onCheckedChange = { checked ->
+                                            if (checked) {
+                                                state.setTextEditDialog(
+                                                    TranslationTextEditDialogState(
+                                                        field = TranslationEditField.TranslatePrompt,
+                                                        title = translatePromptTitle,
+                                                        placeholder = "",
+                                                        value = state.translatePrompt,
+                                                        onConfirm = { newValue ->
+                                                            state.setTranslatePrompt(newValue)
+                                                        },
+                                                    ),
+                                                )
+                                            } else if (state.textEditDialog?.field == TranslationEditField.TranslatePrompt) {
+                                                state.setTextEditDialog(null)
+                                            }
+                                        },
+                                        shapes = ListItemDefaults.item(),
+                                        content = {
+                                            Text(text = translatePromptTitle)
+                                        },
+                                        supportingContent = {
+                                            Text(
+                                                text = state.translatePrompt.ifBlank { emptyPlaceholder },
+                                                style = MaterialTheme.typography.bodySmall,
+                                            )
+                                        },
+                                    )
+                                    SegmentedListItem(
+                                        onClick = {},
+                                        shapes = ListItemDefaults.item(),
+                                        content = {
+                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Text(text = stringResource(id = R.string.settings_translation_ai_test_title))
+                                                Text(
+                                                    text = stringResource(id = R.string.settings_translation_ai_test_description),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                )
+                                                Text(
+                                                    text = stringResource(id = R.string.settings_translation_ai_test_original),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                )
+                                                RichText(text = state.aiTranslationTestState.sampleText)
+                                                Button(
+                                                    onClick = {
+                                                        state.aiTranslationTestState.runTest()
+                                                    },
+                                                ) {
+                                                    Text(text = stringResource(id = R.string.settings_translation_ai_test_action))
+                                                }
+                                                if (state.aiTranslationTestState.isLoading) {
+                                                    Text(
+                                                        text = stringResource(id = R.string.settings_ai_config_model_loading),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                    )
+                                                }
+                                                state.aiTranslationTestState.errorMessage?.let { message ->
+                                                    Text(
+                                                        text = message,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.error,
+                                                    )
+                                                }
+                                                state.aiTranslationTestState.translatedText?.let { translated ->
+                                                    Text(
+                                                        text = stringResource(id = R.string.settings_translation_ai_test_result),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                    )
+                                                    RichText(text = translated)
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+
+                            TranslateProviderOption.DeepL -> {
                                 SegmentedListItem(
-                                    checked = state.textEditDialog?.field == TranslationEditField.TranslatePrompt,
+                                    checked = state.textEditDialog?.field == TranslationEditField.DeepLApiKey,
                                     onCheckedChange = { checked ->
                                         if (checked) {
                                             state.setTextEditDialog(
                                                 TranslationTextEditDialogState(
-                                                    field = TranslationEditField.TranslatePrompt,
-                                                    title = translatePromptTitle,
+                                                    field = TranslationEditField.DeepLApiKey,
+                                                    title = deepLApiKeyTitle,
                                                     placeholder = "",
-                                                    value = state.translatePrompt,
+                                                    value = state.deepLApiKey,
                                                     onConfirm = { newValue ->
-                                                        state.setTranslatePrompt(newValue)
+                                                        state.setDeepLApiKey(newValue)
                                                     },
                                                 ),
                                             )
-                                        } else if (state.textEditDialog?.field == TranslationEditField.TranslatePrompt) {
+                                        } else if (state.textEditDialog?.field == TranslationEditField.DeepLApiKey) {
                                             state.setTextEditDialog(null)
                                         }
                                     },
                                     shapes = ListItemDefaults.item(),
                                     content = {
-                                        Text(text = translatePromptTitle)
+                                        Text(text = deepLApiKeyTitle)
                                     },
                                     supportingContent = {
                                         Text(
-                                            text = state.translatePrompt.ifBlank { emptyPlaceholder },
+                                            text = state.deepLApiKey.ifBlank { emptyPlaceholder },
                                             style = MaterialTheme.typography.bodySmall,
                                         )
                                     },
                                 )
                                 SegmentedListItem(
-                                    onClick = {},
-                                    shapes = ListItemDefaults.last(),
+                                    onClick = {
+                                        state.setDeepLUsePro(!state.deepLUsePro)
+                                    },
+                                    shapes = ListItemDefaults.item(),
                                     content = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Text(text = stringResource(id = R.string.settings_translation_ai_test_title))
-                                            Text(
-                                                text = stringResource(id = R.string.settings_translation_ai_test_description),
-                                                style = MaterialTheme.typography.bodySmall,
-                                            )
-                                            Text(
-                                                text = stringResource(id = R.string.settings_translation_ai_test_original),
-                                                style = MaterialTheme.typography.labelMedium,
-                                            )
-                                            RichText(text = state.aiTranslationTestState.sampleText)
-                                            Button(
-                                                onClick = {
-                                                    state.aiTranslationTestState.runTest()
-                                                },
-                                            ) {
-                                                Text(text = stringResource(id = R.string.settings_translation_ai_test_action))
-                                            }
-                                            if (state.aiTranslationTestState.isLoading) {
-                                                Text(
-                                                    text = stringResource(id = R.string.settings_ai_config_model_loading),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                )
-                                            }
-                                            state.aiTranslationTestState.errorMessage?.let { message ->
-                                                Text(
-                                                    text = message,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.error,
-                                                )
-                                            }
-                                            state.aiTranslationTestState.translatedText?.let { translated ->
-                                                Text(
-                                                    text = stringResource(id = R.string.settings_translation_ai_test_result),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                )
-                                                RichText(text = translated)
-                                            }
-                                        }
+                                        Text(text = stringResource(id = R.string.settings_ai_config_translate_provider_deepl_use_pro))
+                                    },
+                                    supportingContent = {
+                                        Text(
+                                            text =
+                                                stringResource(
+                                                    id = R.string.settings_ai_config_translate_provider_deepl_use_pro_description,
+                                                ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    },
+                                    trailingContent = {
+                                        Switch(
+                                            checked = state.deepLUsePro,
+                                            onCheckedChange = {
+                                                state.setDeepLUsePro(it)
+                                            },
+                                        )
                                     },
                                 )
                             }
-                        }
 
-                        TranslateProviderOption.DeepL -> {
-                            SegmentedListItem(
-                                checked = state.textEditDialog?.field == TranslationEditField.DeepLApiKey,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        state.setTextEditDialog(
-                                            TranslationTextEditDialogState(
-                                                field = TranslationEditField.DeepLApiKey,
-                                                title = deepLApiKeyTitle,
-                                                placeholder = "",
-                                                value = state.deepLApiKey,
-                                                onConfirm = { newValue ->
-                                                    state.setDeepLApiKey(newValue)
-                                                },
-                                            ),
+                            TranslateProviderOption.GoogleCloud -> {
+                                SegmentedListItem(
+                                    checked = state.textEditDialog?.field == TranslationEditField.GoogleCloudApiKey,
+                                    onCheckedChange = { checked ->
+                                        if (checked) {
+                                            state.setTextEditDialog(
+                                                TranslationTextEditDialogState(
+                                                    field = TranslationEditField.GoogleCloudApiKey,
+                                                    title = googleCloudApiKeyTitle,
+                                                    placeholder = "",
+                                                    value = state.googleCloudApiKey,
+                                                    onConfirm = { newValue ->
+                                                        state.setGoogleCloudApiKey(newValue)
+                                                    },
+                                                ),
+                                            )
+                                        } else if (state.textEditDialog?.field == TranslationEditField.GoogleCloudApiKey) {
+                                            state.setTextEditDialog(null)
+                                        }
+                                    },
+                                    content = {
+                                        Text(text = googleCloudApiKeyTitle)
+                                    },
+                                    supportingContent = {
+                                        Text(
+                                            text = state.googleCloudApiKey.ifBlank { emptyPlaceholder },
+                                            style = MaterialTheme.typography.bodySmall,
                                         )
-                                    } else if (state.textEditDialog?.field == TranslationEditField.DeepLApiKey) {
-                                        state.setTextEditDialog(null)
-                                    }
-                                },
-                                shapes = ListItemDefaults.item(),
-                                content = {
-                                    Text(text = deepLApiKeyTitle)
-                                },
-                                supportingContent = {
-                                    Text(
-                                        text = state.deepLApiKey.ifBlank { emptyPlaceholder },
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                },
-                            )
-                            SegmentedListItem(
-                                onClick = {
-                                    state.setDeepLUsePro(!state.deepLUsePro)
-                                },
-                                shapes = ListItemDefaults.last(),
-                                content = {
-                                    Text(text = stringResource(id = R.string.settings_ai_config_translate_provider_deepl_use_pro))
-                                },
-                                supportingContent = {
-                                    Text(
-                                        text =
-                                            stringResource(
-                                                id = R.string.settings_ai_config_translate_provider_deepl_use_pro_description,
-                                            ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                },
-                                trailingContent = {
-                                    Switch(
-                                        checked = state.deepLUsePro,
-                                        onCheckedChange = {
-                                            state.setDeepLUsePro(it)
-                                        },
-                                    )
-                                },
-                            )
-                        }
+                                    },
+                                    shapes = ListItemDefaults.item(),
+                                )
+                            }
 
-                        TranslateProviderOption.GoogleCloud -> {
-                            SegmentedListItem(
-                                checked = state.textEditDialog?.field == TranslationEditField.GoogleCloudApiKey,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        state.setTextEditDialog(
-                                            TranslationTextEditDialogState(
-                                                field = TranslationEditField.GoogleCloudApiKey,
-                                                title = googleCloudApiKeyTitle,
-                                                placeholder = "",
-                                                value = state.googleCloudApiKey,
-                                                onConfirm = { newValue ->
-                                                    state.setGoogleCloudApiKey(newValue)
-                                                },
-                                            ),
+                            TranslateProviderOption.LibreTranslate -> {
+                                SegmentedListItem(
+                                    checked = state.textEditDialog?.field == TranslationEditField.LibreTranslateBaseUrl,
+                                    onCheckedChange = { checked ->
+                                        if (checked) {
+                                            state.setTextEditDialog(
+                                                TranslationTextEditDialogState(
+                                                    field = TranslationEditField.LibreTranslateBaseUrl,
+                                                    title = libreTranslateBaseUrlTitle,
+                                                    placeholder = "https://libretranslate.example.com",
+                                                    value = state.libreTranslateBaseUrl,
+                                                    onConfirm = { newValue ->
+                                                        state.setLibreTranslateBaseUrl(newValue)
+                                                    },
+                                                ),
+                                            )
+                                        } else if (state.textEditDialog?.field == TranslationEditField.LibreTranslateBaseUrl) {
+                                            state.setTextEditDialog(null)
+                                        }
+                                    },
+                                    shapes = ListItemDefaults.item(),
+                                    content = {
+                                        Text(text = libreTranslateBaseUrlTitle)
+                                    },
+                                    supportingContent = {
+                                        Text(
+                                            text = state.libreTranslateBaseUrl.ifBlank { emptyPlaceholder },
+                                            style = MaterialTheme.typography.bodySmall,
                                         )
-                                    } else if (state.textEditDialog?.field == TranslationEditField.GoogleCloudApiKey) {
-                                        state.setTextEditDialog(null)
-                                    }
-                                },
-                                content = {
-                                    Text(text = googleCloudApiKeyTitle)
-                                },
-                                supportingContent = {
-                                    Text(
-                                        text = state.googleCloudApiKey.ifBlank { emptyPlaceholder },
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                },
-                                shapes = ListItemDefaults.last(),
-                            )
-                        }
+                                    },
+                                )
+                                SegmentedListItem(
+                                    checked = state.textEditDialog?.field == TranslationEditField.LibreTranslateApiKey,
+                                    onCheckedChange = { checked ->
+                                        if (checked) {
+                                            state.setTextEditDialog(
+                                                TranslationTextEditDialogState(
+                                                    field = TranslationEditField.LibreTranslateApiKey,
+                                                    title = libreTranslateApiKeyTitle,
+                                                    placeholder = "",
+                                                    value = state.libreTranslateApiKey,
+                                                    onConfirm = { newValue ->
+                                                        state.setLibreTranslateApiKey(newValue)
+                                                    },
+                                                ),
+                                            )
+                                        } else if (state.textEditDialog?.field == TranslationEditField.LibreTranslateApiKey) {
+                                            state.setTextEditDialog(null)
+                                        }
+                                    },
+                                    shapes = ListItemDefaults.item(),
+                                    content = {
+                                        Text(text = libreTranslateApiKeyTitle)
+                                    },
+                                    supportingContent = {
+                                        Text(
+                                            text = state.libreTranslateApiKey.ifBlank { emptyPlaceholder },
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    },
+                                )
+                            }
 
-                        TranslateProviderOption.LibreTranslate -> {
-                            SegmentedListItem(
-                                checked = state.textEditDialog?.field == TranslationEditField.LibreTranslateBaseUrl,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        state.setTextEditDialog(
-                                            TranslationTextEditDialogState(
-                                                field = TranslationEditField.LibreTranslateBaseUrl,
-                                                title = libreTranslateBaseUrlTitle,
-                                                placeholder = "https://libretranslate.example.com",
-                                                value = state.libreTranslateBaseUrl,
-                                                onConfirm = { newValue ->
-                                                    state.setLibreTranslateBaseUrl(newValue)
-                                                },
-                                            ),
-                                        )
-                                    } else if (state.textEditDialog?.field == TranslationEditField.LibreTranslateBaseUrl) {
-                                        state.setTextEditDialog(null)
-                                    }
-                                },
-                                shapes = ListItemDefaults.item(),
-                                content = {
-                                    Text(text = libreTranslateBaseUrlTitle)
-                                },
-                                supportingContent = {
-                                    Text(
-                                        text = state.libreTranslateBaseUrl.ifBlank { emptyPlaceholder },
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                },
-                            )
-                            SegmentedListItem(
-                                checked = state.textEditDialog?.field == TranslationEditField.LibreTranslateApiKey,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        state.setTextEditDialog(
-                                            TranslationTextEditDialogState(
-                                                field = TranslationEditField.LibreTranslateApiKey,
-                                                title = libreTranslateApiKeyTitle,
-                                                placeholder = "",
-                                                value = state.libreTranslateApiKey,
-                                                onConfirm = { newValue ->
-                                                    state.setLibreTranslateApiKey(newValue)
-                                                },
-                                            ),
-                                        )
-                                    } else if (state.textEditDialog?.field == TranslationEditField.LibreTranslateApiKey) {
-                                        state.setTextEditDialog(null)
-                                    }
-                                },
-                                shapes = ListItemDefaults.last(),
-                                content = {
-                                    Text(text = libreTranslateApiKeyTitle)
-                                },
-                                supportingContent = {
-                                    Text(
-                                        text = state.libreTranslateApiKey.ifBlank { emptyPlaceholder },
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                },
-                            )
+                            TranslateProviderOption.GoogleWeb, TranslateProviderOption.Plugin -> {}
                         }
-
-                        TranslateProviderOption.GoogleWeb, TranslateProviderOption.Plugin -> {}
                     }
                 }
+                KagariLinkItem(
+                    title = stringResource(id = R.string.kagari_set_ai_images),
+                    onClick = toImageTranslation,
+                    shapes = ListItemDefaults.last(),
+                )
             }
-            ImageTranslationSettingsSection()
+            KagariAiSettingsGroup(toAiServer = toAiServer, toAiAgent = toAiAgent)
         }
     }
     if (state.showExcludedLanguagesDialog) {
         ExcludedLanguagesDialog(
-            title = stringResource(id = R.string.settings_translation_auto_excluded_languages),
+            title = stringResource(id = R.string.kagari_set_ai_excluded),
             options = remember(state.autoTranslateExcludedLanguages) { translationLanguageOptions(state.autoTranslateExcludedLanguages) },
             selectedLanguages = state.autoTranslateExcludedLanguages,
             onDismiss = {

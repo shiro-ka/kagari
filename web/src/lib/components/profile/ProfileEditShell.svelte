@@ -15,6 +15,7 @@
 		fieldsChanged,
 		fieldsValid,
 		onSave,
+		onRetry,
 		children,
 	}: {
 		loadState: 'Loading' | 'Error' | 'Success';
@@ -23,6 +24,7 @@
 		fieldsChanged: boolean;
 		fieldsValid: boolean;
 		onSave: (imagesJson: string, onResult: (ok: boolean) => void) => void;
+		onRetry: () => void;
 		children: Snippet;
 	} = $props();
 
@@ -39,14 +41,23 @@
 	const changed = $derived(fieldsChanged || avatar !== null || banner !== null || bannerRemoved);
 
 	let cropping = $state<{ bitmap: ImageBitmap; kind: ProfileImageKind } | null>(null);
+	let imageFailed = $state(false);
 
 	async function pickImage(event: Event, kind: ProfileImageKind) {
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
+		imageFailed = false;
+		let bitmap: ImageBitmap;
+		try {
+			bitmap = await createImageBitmap(file);
+		} catch {
+			imageFailed = true;
+			return;
+		}
 		cropping?.bitmap.close();
-		cropping = { bitmap: await createImageBitmap(file), kind };
+		cropping = { bitmap, kind };
 	}
 
 	function cancelCrop() {
@@ -58,8 +69,15 @@
 		if (!cropping) return;
 		const { bitmap, kind } = cropping;
 		cropping = null;
-		const encoded = await encodeProfileImage(bitmap, kind, crop);
-		bitmap.close();
+		let encoded: Awaited<ReturnType<typeof encodeProfileImage>>;
+		try {
+			encoded = await encodeProfileImage(bitmap, kind, crop);
+		} catch {
+			imageFailed = true;
+			return;
+		} finally {
+			bitmap.close();
+		}
 		if (kind === 'avatar') {
 			avatar = encoded;
 		} else {
@@ -107,6 +125,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariProfileEditTitle()} | kagari</title>
+</svelte:head>
+
 <div class="profile-edit-page bg-base-100">
 	<AppTopBar title={m.kagariProfileEditTitle()}>
 		{#snippet start()}
@@ -127,12 +149,18 @@
 		</div>
 	{:else if loadState === 'Error'}
 		<div class="profile-edit-state">
-			<div class="alert alert-error"><span>{m.kagariProfileEditLoadFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariProfileEditLoadFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={onRetry}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="profile-edit-content">
 			{#if failed}
 				<div class="alert alert-error"><span>{m.kagariProfileEditFailed()}</span></div>
+			{/if}
+			{#if imageFailed}
+				<div class="alert alert-error"><span>{m.kagariProfileImageFailed()}</span></div>
 			{/if}
 
 			<div class="profile-edit-images">

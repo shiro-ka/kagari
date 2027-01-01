@@ -82,6 +82,7 @@
 	let saving = $state(false);
 	let ugoiraSrc = $state<string | null>(null);
 	let ugoiraLoading = $state(false);
+	let ugoiraFailed = $state(false);
 	let saveFailed = $state(false);
 
 	$effect(() => {
@@ -323,9 +324,12 @@
 							statusKey={item.statusKey}
 							bind:src={ugoiraSrc}
 							bind:loading={ugoiraLoading}
+							bind:failed={ugoiraFailed}
 						/>
 						{#if ugoiraLoading}
 							<span class="loading loading-spinner loading-lg viewer-ugoira-loading"></span>
+						{:else if ugoiraFailed}
+							<span class="viewer-ugoira-loading viewer-ugoira-failed">{m.kagariUgoiraFailed()}</span>
 						{/if}
 					{/if}
 					<img
@@ -588,6 +592,13 @@
 		font-size: 0.85rem;
 	}
 
+	.viewer-ugoira-failed {
+		border-radius: var(--radius-box);
+		background: hsl(0 0% 0% / 0.68);
+		padding: 0.25rem 0.75rem;
+		font-size: 0.85rem;
+	}
+
 	.viewer-save-error {
 		position: absolute;
 		top: 4.25rem;
@@ -619,5 +630,16 @@
 		transform: translateX(-50%);
 		font-size: 0.85rem;
 		font-weight: 700;
+	}
+
+	@media (max-width: 720px) {
+		.viewer-stage {
+			padding-inline: 0.5rem;
+		}
+
+		.viewer-prev,
+		.viewer-next {
+			background: hsl(0 0% 0% / 0.45);
+		}
 	}
 </style>

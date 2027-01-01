@@ -6,6 +6,7 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbUserRelation
+import dev.dimension.flare.data.datasource.microblog.kagariRememberOwnMute
 import dev.dimension.flare.data.datasource.microblog.loader.RelationLoader
 import dev.dimension.flare.data.datasource.microblog.mixedTimelineSourceKeys
 import dev.dimension.flare.data.repository.KagariHomeRefreshes
@@ -19,7 +20,9 @@ import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -120,8 +123,8 @@ public class RelationHandler(
             }
         }
 
-    public fun block(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun block(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 updateRelation(
                     userKey = userKey,
@@ -147,11 +150,11 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
-    public fun unblock(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun unblock(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 dataSource.unblock(userKey)
                 updateRelation(
@@ -162,12 +165,13 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
-    public fun mute(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun mute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
+                kagariRememberOwnMute(accountType, userKey)
                 updateRelation(
                     userKey = userKey,
                     defaultRelation = UiRelation(),
@@ -178,11 +182,14 @@ public class RelationHandler(
                         )
                     },
                 )
-                deleteUserFromLocalCaches(
-                    userKey = userKey,
-                    deleteUserHistory = false,
-                )
                 dataSource.mute(userKey)
+            }.onSuccess {
+                tryRun {
+                    deleteUserFromLocalCaches(
+                        userKey = userKey,
+                        deleteUserHistory = false,
+                    )
+                }
             }.onFailure {
                 updateRelation(
                     userKey = userKey,
@@ -192,14 +199,16 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
-    public fun unmute(userKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun unmute(userKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
+                kagariRememberOwnMute(accountType, userKey)
                 updateRelation(
                     userKey = userKey,
+                    defaultRelation = UiRelation(),
                     update = { relation ->
                         relation.copy(
                             muted = false,
@@ -216,7 +225,7 @@ public class RelationHandler(
                         )
                     },
                 )
-            }
+            }.map { }
         }
 
     public suspend fun approveFollowRequest(userKey: MicroBlogKey) {
@@ -349,8 +358,9 @@ public class RelationHandler(
             val page =
                 database
                     .pagingTimelineDao()
-                    .getByAccountTypeWithStatus(
+                    .kagariGetByAccountTypeContaining(
                         accountType = accountType as DbAccountType,
+                        needle = userKey.id.encodeToByteArray(),
                         afterId = afterId,
                         limit = CACHE_CLEANUP_PAGE_SIZE,
                     )
@@ -374,24 +384,54 @@ public class RelationHandler(
                 else -> false
             }
 
+    public suspend fun kagariForgetUsers(
+        userKeys: List<MicroBlogKey>,
+        deleteUserHistory: Boolean,
+    ) {
+        if (userKeys.isEmpty()) return
+        deleteUsersFromLocalCaches(
+            userKeys = userKeys.toSet(),
+            deleteUserHistory = deleteUserHistory,
+        )
+    }
+
     private suspend fun deleteUserFromLocalCaches(
         userKey: MicroBlogKey,
         deleteUserHistory: Boolean,
     ) {
+        deleteUsersFromLocalCaches(
+            userKeys = setOf(userKey),
+            deleteUserHistory = deleteUserHistory,
+        )
+    }
+
+    private suspend fun deleteUsersFromLocalCaches(
+        userKeys: Set<MicroBlogKey>,
+        deleteUserHistory: Boolean,
+    ) {
         val dbAccountType = accountType as DbAccountType
+        val needle = userKeys.singleOrNull()?.id?.encodeToByteArray()
         val timelines = mutableListOf<DbPagingTimeline>()
         var afterId: String? = null
         do {
+            val dao = database.pagingTimelineDao()
             val page =
-                database
-                    .pagingTimelineDao()
-                    .getByAccountTypeWithStatus(
+                if (needle != null) {
+                    dao.kagariGetByAccountTypeContaining(
+                        accountType = dbAccountType,
+                        needle = needle,
+                        afterId = afterId,
+                        limit = CACHE_CLEANUP_PAGE_SIZE,
+                    )
+                } else {
+                    dao.getByAccountTypeWithStatus(
                         accountType = dbAccountType,
                         afterId = afterId,
                         limit = CACHE_CLEANUP_PAGE_SIZE,
                     )
+                }
             page
-                .filter { it.containsUser(userKey) }
+                .filter { it.containsUser(userKeys) }
                 .mapTo(timelines) { it.timeline }
             afterId = page.lastOrNull()?.timeline?._id
         } while (page.size == CACHE_CLEANUP_PAGE_SIZE)
@@ -401,67 +441,69 @@ public class RelationHandler(
                 database.pagingTimelineDao().delete(timelines)
             }
             if (deleteUserHistory) {
-                database.userDao().deleteHistory(
-                    accountType = dbAccountType,
-                    userKey = userKey,
-                )
+                userKeys.forEach { userKey ->
+                    database.userDao().deleteHistory(
+                        accountType = dbAccountType,
+                        userKey = userKey,
+                    )
+                }
             }
         }
     }
 
-    private fun DbPagingTimelineWithStatus.containsUser(userKey: MicroBlogKey): Boolean =
-        timeline.message?.user?.key == userKey ||
+    private fun DbPagingTimelineWithStatus.containsUser(userKeys: Set<MicroBlogKey>): Boolean =
+        timeline.message?.user?.key in userKeys ||
             status.status.data.content
-                .containsUser(userKey) ||
+                .containsUser(userKeys) ||
             status.references.any { reference ->
                 reference.status
                     ?.data
                     ?.content
-                    ?.containsUser(userKey) == true
+                    ?.containsUser(userKeys) == true
             } ||
             presentationReferences.any { reference ->
                 reference.status?.let { parent ->
                     parent.status.data.content
-                        .containsUser(userKey) ||
+                        .containsUser(userKeys) ||
                         parent.references.any {
                             it.status
                                 ?.data
                                 ?.content
-                                ?.containsUser(userKey) == true
+                                ?.containsUser(userKeys) == true
                         }
                 } == true
             }
 
-    private fun UiTimelineV2.containsUser(userKey: MicroBlogKey): Boolean =
+    private fun UiTimelineV2.containsUser(userKeys: Set<MicroBlogKey>): Boolean =
         when (this) {
             is UiTimelineV2.Gap, is UiTimelineV2.Feed -> {
                 false
             }
 
             is UiTimelineV2.Message -> {
-                user?.key == userKey
+                user?.key in userKeys
             }
 
             is UiTimelineV2.Post -> {
-                user?.key == userKey
+                user?.key in userKeys
             }
 
             is UiTimelineV2.TimelinePostItem -> {
-                post.containsUser(userKey) ||
-                    presentation.message?.user?.key == userKey ||
-                    presentation.inlineParents.any { it.containsUser(userKey) } ||
-                    presentation.quotes.any { it.containsUser(userKey) } ||
-                    presentation.repost?.containsUser(userKey) == true
+                post.containsUser(userKeys) ||
+                    presentation.message?.user?.key in userKeys ||
+                    presentation.inlineParents.any { it.containsUser(userKeys) } ||
+                    presentation.quotes.any { it.containsUser(userKeys) } ||
+                    presentation.repost?.containsUser(userKeys) == true
             }
 
             is UiTimelineV2.User -> {
-                value.key == userKey || message?.user?.key == userKey
+                value.key in userKeys || message?.user?.key in userKeys
             }
 
             is UiTimelineV2.UserList -> {
-                users.any { it.key == userKey } ||
-                    message?.user?.key == userKey ||
-                    post?.containsUser(userKey) == true
+                users.any { it.key in userKeys } ||
+                    message?.user?.key in userKeys ||
+                    post?.containsUser(userKeys) == true
             }
         }
 }

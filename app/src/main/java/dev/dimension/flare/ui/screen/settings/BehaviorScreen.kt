@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -29,13 +28,11 @@ import compose.icons.FontAwesomeIcons
 import compose.icons.fontawesomeicons.Solid
 import compose.icons.fontawesomeicons.solid.Link
 import dev.dimension.flare.R
-import dev.dimension.flare.data.model.appearance.AppearanceKeys
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
 import dev.dimension.flare.ui.component.FlareDropdownMenu
 import dev.dimension.flare.ui.component.FlareLargeFlexibleTopAppBar
 import dev.dimension.flare.ui.component.FlareScaffold
-import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.status.ListEmptyView
 import dev.dimension.flare.ui.model.onError
@@ -43,7 +40,6 @@ import dev.dimension.flare.ui.model.onLoading
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.model.takeSuccessOr
-import dev.dimension.flare.ui.presenter.SettingsPresenter
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.settings.LinkOpenDefaultsPresenter
 import dev.dimension.flare.ui.theme.first
@@ -53,95 +49,6 @@ import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import dev.dimension.flare.ui.theme.single
 import kotlinx.collections.immutable.persistentListOf
 import moe.tlaster.precompose.molecule.producePresenter
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun BehaviorScreen(
-    toLinkOpenDefaults: () -> Unit,
-    onBack: () -> Unit,
-) {
-    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val state by producePresenter("behavior_settings") {
-        remember { SettingsPresenter() }.invoke()
-    }
-    val globalAppearance = LocalGlobalAppearance.current
-    FlareScaffold(
-        topBar = {
-            FlareLargeFlexibleTopAppBar(
-                title = {
-                    Text(text = stringResource(id = R.string.settings_behavior_title))
-                },
-                navigationIcon = {
-                    BackButton(onBack = onBack)
-                },
-                scrollBehavior = topAppBarScrollBehavior,
-            )
-        },
-        modifier =
-            Modifier
-                .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(it)
-                    .padding(horizontal = screenHorizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
-            SegmentedListItem(
-                onClick = {
-                    state.update(AppearanceKeys.KagariSearchTop, !globalAppearance.kagariSearchTop)
-                },
-                shapes = ListItemDefaults.first(),
-                content = {
-                    Text(text = stringResource(id = R.string.kagari_settings_search_top))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.kagari_settings_search_top_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = globalAppearance.kagariSearchTop,
-                        onCheckedChange = {
-                            state.update(AppearanceKeys.KagariSearchTop, it)
-                        },
-                    )
-                },
-            )
-            SegmentedListItem(
-                onClick = {
-                    state.update(AppearanceKeys.InAppBrowser, !globalAppearance.inAppBrowser)
-                },
-                shapes = ListItemDefaults.item(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_appearance_in_app_browser))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_appearance_in_app_browser_description))
-                },
-                trailingContent = {
-                    Switch(
-                        checked = globalAppearance.inAppBrowser,
-                        onCheckedChange = {
-                            state.update(AppearanceKeys.InAppBrowser, it)
-                        },
-                    )
-                },
-            )
-            SegmentedListItem(
-                onClick = toLinkOpenDefaults,
-                shapes = ListItemDefaults.last(),
-                content = {
-                    Text(text = stringResource(id = R.string.settings_link_open_defaults_title))
-                },
-                supportingContent = {
-                    Text(text = stringResource(id = R.string.settings_link_open_defaults_description))
-                },
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -155,7 +62,7 @@ internal fun LinkOpenDefaultsScreen(onBack: () -> Unit) {
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_link_open_defaults_title))
+                    Text(text = stringResource(id = R.string.kagari_set_links_by_site))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)

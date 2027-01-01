@@ -162,7 +162,7 @@
 						{/if}
 					</button>
 					{#if showAccountMenu && canSwitchAccount}
-						<ul class="menu dropdown-content z-20 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+						<ul class="menu dropdown-content z-20 mt-2 w-64 rounded-box border border-kagari-line bg-base-100 p-2 shadow-lg">
 							{#each accounts as account (account.key.host + ':' + account.key.id)}
 								<li>
 									<button type="button" onclick={() => selectAccount(account)}>
@@ -206,14 +206,14 @@
 			<div class="user-row">
 				{#if discover.users.type === 'Loading'}
 					{#each Array.from({ length: 4 }) as _, index (index)}
-						<div class="user-card card rounded-box border border-base-300 bg-base-100">
+						<div class="user-card card rounded-box border border-kagari-line bg-base-100">
 							{@render UserSkeleton()}
 						</div>
 					{/each}
 				{:else}
 					{#each indexes(discover.users, 12) as index (index)}
 						{@const user = discover.users.type === 'Success' ? discover.users.peek(index) : null}
-						<div class="user-card card rounded-box border border-base-300 bg-base-100" use:loadWhenVisible={{ state: discover.users, index }}>
+						<div class="user-card card rounded-box border border-kagari-line bg-base-100" use:loadWhenVisible={{ state: discover.users, index }}>
 							{#if user}
 								<UserDisplay user={user as unknown as TimelineUiProfile} variant="compact" />
 							{:else}

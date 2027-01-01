@@ -1,7 +1,12 @@
 package dev.dimension.flare.ui.screen.compose
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.dimension.flare.ui.route.KagariComposeDraftBoxRoute
 import dev.dimension.flare.ui.route.KagariComposeWithTextRoute
 import dev.dimension.flare.ui.route.Route
 
@@ -20,8 +25,21 @@ internal fun EntryProviderScope<NavKey>.kagariComposeEntryBuilder(
             accountType = null,
             initialText = args.text,
             onOpenDraftBox = {
-                navigate(Route.DraftBox)
+                navigate(KagariComposeDraftBoxRoute)
             },
         )
+    }
+
+    entry<KagariComposeDraftBoxRoute>(
+        metadata = composeMetadata,
+    ) {
+        Box(modifier = if (fullScreen) Modifier else Modifier.clip(MaterialTheme.shapes.large)) {
+            DraftBoxScreen(
+                onBack = onBack,
+                onEdit = { draftGroupId ->
+                    navigate(Route.Compose.Draft(draftGroupId = draftGroupId))
+                },
+            )
+        }
     }
 }

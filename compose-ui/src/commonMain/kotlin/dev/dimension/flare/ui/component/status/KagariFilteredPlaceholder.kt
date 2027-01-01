@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.compose.ui.Res
+import dev.dimension.flare.compose.ui.kagari_embed_separator
 import dev.dimension.flare.compose.ui.kagari_label_graphic_media
 import dev.dimension.flare.compose.ui.kagari_label_hidden
 import dev.dimension.flare.compose.ui.kagari_label_moderator_hide
@@ -82,10 +83,11 @@ internal fun kagariLabelWarningText(label: String): String =
         else -> stringResource(Res.string.kagari_label_warn, kagariLabelName(label))
     }
 
+@Composable
 internal fun kagariWithLabeler(
     text: String,
     labeler: String?,
-): String = if (labeler.isNullOrBlank()) text else "$text · $labeler"
+): String = if (labeler.isNullOrBlank()) text else text + stringResource(Res.string.kagari_embed_separator) + labeler
 
 @Composable
 internal fun kagariLabelName(label: String): String =

@@ -22,6 +22,7 @@ import dev.dimension.flare.data.datasource.microblog.loader.KagariDMRoomLoader
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.data.repository.tryRun
 import dev.dimension.flare.model.MicroBlogKey
@@ -79,7 +80,7 @@ internal class BlueskyDirectMessageLoader(
                             limit = pageSize.toLong(),
                             cursor = (request as? PagingRequest.Append)?.nextKey,
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         return PagingResult(
             data = Bluesky.rooms(accountKey, response.convos),
             nextKey = response.cursor,
@@ -109,7 +110,7 @@ internal class BlueskyDirectMessageLoader(
                             limit = pageSize.toLong(),
                             cursor = (request as? PagingRequest.Append)?.nextKey,
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         return PagingResult(
             data =
                 response.messages.mapNotNull {
@@ -148,7 +149,7 @@ internal class BlueskyDirectMessageLoader(
         val response =
             getService()
                 .getConvo(params = GetConvoQueryParams(convoId = roomKey.id))
-                .requireResponse()
+                .requireSuccess()
         return Bluesky.rooms(accountKey, listOf(response.convo)).single()
     }
 
@@ -173,7 +174,7 @@ internal class BlueskyDirectMessageLoader(
             .messages(
                 accountKey = accountKey,
                 roomKey = roomKey,
-                data = listOf(response.requireResponse()),
+                data = listOf(response.requireSuccess()),
             ).single()
     }
 
@@ -187,7 +188,7 @@ internal class BlueskyDirectMessageLoader(
                     convoId = roomKey.id,
                     messageId = messageKey.id,
                 ),
-        )
+        ).requireSuccess()
     }
 
     override suspend fun fetchNewMessages(
@@ -202,7 +203,7 @@ internal class BlueskyDirectMessageLoader(
                         GetLogQueryParams(
                             cursor = cursor,
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         service.updateRead(
             request =
                 UpdateReadRequest(
@@ -262,7 +263,7 @@ internal class BlueskyDirectMessageLoader(
                 LeaveConvoRequest(
                     convoId = roomKey.id,
                 ),
-        )
+        ).requireSuccess()
     }
 
     override fun createRoom(userKey: MicroBlogKey): Flow<UiState<UiDMRoom>> =
@@ -274,7 +275,7 @@ internal class BlueskyDirectMessageLoader(
                             GetConvoForMembersQueryParams(
                                 members = persistentListOf(Did(did = userKey.id)),
                             ),
-                    ).requireResponse()
+                    ).requireSuccess()
             }.fold(
                 onSuccess = {
                     emit(UiState.Success(Bluesky.rooms(accountKey, listOf(it.convo)).single()))
@@ -293,7 +294,7 @@ internal class BlueskyDirectMessageLoader(
                         GetConvoForMembersQueryParams(
                             members = persistentListOf(Did(did = userKey.id)),
                         ),
-                ).requireResponse()
+                ).requireSuccess()
         }.isSuccess
 
     override suspend fun loadBadgeCount(): Int {
@@ -301,7 +302,7 @@ internal class BlueskyDirectMessageLoader(
             getService()
                 .listConvos(
                     params = ListConvosQueryParams(),
-                ).requireResponse()
+                ).requireSuccess()
         return response.convos.sumOf { it.unreadCount.toInt() }
     }
 }

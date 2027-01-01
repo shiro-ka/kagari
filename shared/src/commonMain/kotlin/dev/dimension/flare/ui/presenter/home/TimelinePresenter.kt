@@ -31,6 +31,9 @@ import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.app.AppDatabase
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.kagariDisplay
+import dev.dimension.flare.data.datasource.microblog.kagariJudged
+import dev.dimension.flare.data.datasource.microblog.kagariWithMuteOverrides
 import dev.dimension.flare.data.datasource.microblog.offsetPagingConfig
 import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.HomeTimelineRefreshSessions
@@ -129,6 +132,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
     private val viewport = MutableStateFlow<TimelineViewport?>(null)
     private val homeMediator = MutableStateFlow<TimelineRemoteMediator?>(null)
     private val startupRefresh = MutableStateFlow(false)
+    private val kagariPagingKey = MutableStateFlow<String?>(null)
     internal var sourceActive: Flow<Boolean> = flowOf(true)
     internal var sourceAccounts: Set<dev.dimension.flare.model.MicroBlogKey> = emptySet()
 
@@ -203,6 +207,9 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     kagariHideFiltered = remoteLoader !is PostContextLoader,
                                 )
                             }.shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
+                        val kagariDisplays =
+                            kagariDisplay(database, platformRegistry)
+                                .shareIn(sourceScope, SharingStarted.Lazily, replay = 1)
                         viewport.value?.deactivate()
                         viewport.value = null
                         contextMediator.value = null
@@ -221,8 +228,10 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                         scope = sourceScope,
                                         rememberPosition = isHomeTimeline && timelineTabItemId != null && enabled,
                                     ).cachedIn(sourceScope).flatMapLatest { pagingData ->
-                                        translationSettingsFlow
-                                            .combine(gapActivity) { translationDisplayOptions, activity ->
+                                        combine(translationSettingsFlow, gapActivity) {
+                                                translationDisplayOptions,
+                                                activity,
+                                            ->
                                                 withContext(PlatformDispatchers.IO) {
                                                     pagingData.map { item ->
                                                         val ui = item.toUi(translationDisplayOptions)
@@ -250,11 +259,12 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                                     ).cachedIn(sourceScope)
                                 }
                             }.flatMapLatest { pager ->
-                                visibility.map { visible ->
+                                combine(visibility, kagariDisplays) { visible, display ->
                                     pager
+                                        .map { it.kagariJudged(display.judges) }
                                         .filter { (keepContextAnchor(it) || visible.isVisible(it)) && (enabled || it !is UiTimelineV2.Gap) }
                                         .map {
-                                            if (it is UiTimelineV2.Gap) it else transform(it)
+                                            if (it is UiTimelineV2.Gap) it else transform(it.kagariWithMuteOverrides(display.muteOverrides))
                                         }
                                 }
                             },
@@ -262,7 +272,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                     }
                 }
             }.catch {
-                emitAll(PagingData.emptyFlow(isError = true))
+                emitAll(PagingData.emptyFlow(error = it))
             }.cachedIn(scope)
 
     private fun cachePager(
@@ -273,6 +283,7 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
         flow {
             val allowLongText = allowLongTextTranslationDisplay(loader)
             val pageCache = TimelineDbPageCache()
+            kagariPagingKey.value = loader.pagingKey
             val notifyError: (Throwable) -> Unit = { e ->
                 if (e is LoginExpiredException) {
                     scope.launch(Dispatchers.Main.immediate) {
@@ -465,6 +476,11 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
                 if (account in sourceAccounts) items.refresh()
             }
         }
+        LaunchedEffect(items) {
+            dev.dimension.flare.data.repository.KagariTimelineRefreshes.pagingKeys.collect { matches ->
+                if (kagariPagingKey.value?.let(matches) == true) items.refresh()
+            }
+        }
         LaunchedEffect(reading, target, items.itemSnapshotList, items.loadState.source) {
             val source = items.loadState.source
             if (source.refresh is LoadState.NotLoading) {
@@ -517,7 +533,10 @@ public open class TimelinePresenter : PresenterBase<TimelineState> {
 
                         override fun savePosition() = value.savePosition()
 
-                        override fun restorationFinished() = value.restorationFinished(target)
+                        override fun restorationFinished() {
+                            target?.index?.takeIf { it in 0 until items.itemCount }?.let { items[it] }
+                            value.restorationFinished(target)
+                        }
 
                         override fun restoreCurrentPosition() = value.restoreCurrentPosition()
 

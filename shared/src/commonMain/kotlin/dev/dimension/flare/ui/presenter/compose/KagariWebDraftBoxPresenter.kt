@@ -2,8 +2,15 @@ package dev.dimension.flare.ui.presenter.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import dev.dimension.flare.data.repository.DraftRepository
+import dev.dimension.flare.di.koinInject
+import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.settings.AccountsPresenter
+import kotlinx.coroutines.flow.map
 import dev.dimension.flare.web.shared.WebPresenter
 
 public enum class KagariWebDraftStatus {
@@ -27,15 +34,20 @@ public data class KagariWebDraft(
 @Immutable
 public interface KagariWebDraftBoxState {
     public val items: List<KagariWebDraft>
+    public val loaded: Boolean
 
     public fun delete(groupId: String)
 }
 
 @WebPresenter("kagariWebDraftBox")
 public class KagariWebDraftBoxPresenter : PresenterBase<KagariWebDraftBoxState>() {
+    private val draftRepository: DraftRepository by koinInject()
+
     @Composable
     override fun body(): KagariWebDraftBoxState {
         val state = remember { DraftBoxPresenter() }.body()
+        val draftsLoaded by remember { draftRepository.visibleDrafts.map { true } }.collectAsState(false)
+        val accountsLoaded = remember { AccountsPresenter() }.body().accounts !is UiState.Loading
         val items =
             remember(state.items) {
                 state.items.map { draft ->
@@ -53,6 +65,7 @@ public class KagariWebDraftBoxPresenter : PresenterBase<KagariWebDraftBoxState>(
             }
         return object : KagariWebDraftBoxState {
             override val items: List<KagariWebDraft> = items
+            override val loaded: Boolean = draftsLoaded && accountsLoaded
 
             override fun delete(groupId: String) {
                 state.delete(groupId)

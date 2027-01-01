@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Suuren kontrastin tila</string>
+    <string name="kagari_set_wallpaper_color">Dynaaminen teema</string>
+    <string name="kagari_set_font_size">Fonttikoko</string>
+    <string name="kagari_set_remember_position">Muista etusivun aikajanalla sijainti</string>
+    <string name="kagari_set_refresh_on_launch">Päivitä aloitusnäytön aikajana käynnistettäessä</string>
+    <string name="kagari_set_auto_refresh">Päivitä kotisi automaattisesti</string>
+    <string name="kagari_set_bar_style">Alapalkin tyyli</string>
+    <string name="kagari_set_bar_scroll">Alapalkin toiminta</string>
+    <string name="kagari_set_bar_labels">Näytä alapalkin tekstit</string>
+    <string name="kagari_set_display_mode">Aikajanan näyttötila</string>
+    <string name="kagari_set_full_width">Koko leveyden julkaisut</string>
+    <string name="kagari_set_absolute_time">Tarkka aikaleima</string>
+    <string name="kagari_set_platform_logo">Näytä alustakuvakkeet</string>
+    <string name="kagari_set_link_card">Näytä linkkien esikatselut</string>
+    <string name="kagari_set_link_card_small">Tiiviit linkkien esikatselut</string>
+    <string name="kagari_set_buttons_choose">Mukauta toimintoja</string>
+    <string name="kagari_set_buttons_position">Julkaisun toimintojen tyyli</string>
+    <string name="kagari_set_buttons_counts">Näytä luvut</string>
+    <string name="kagari_set_reactions_show">Näytä reaktiot</string>
+    <string name="kagari_set_media">Media</string>
+    <string name="kagari_set_media_show">Näytä media</string>
+    <string name="kagari_set_media_many">Median asettelu</string>
+    <string name="kagari_set_media_nine">Rajoita mediaverkot 9 kohteisiin</string>
+    <string name="kagari_set_media_uncropped">Säilytä median kuvasuhde</string>
+    <string name="kagari_set_media_tall">Rajoita yksittäisen mediatiedoston korkeutta</string>
+    <string name="kagari_set_media_with_post">Näytä julkaisu mediakatseluohjaimessa</string>
+    <string name="kagari_set_media_save">Median tallennussijainti</string>
+    <string name="kagari_set_content_warning">Näytä sisältö sisältövaroitusten takana</string>
+    <string name="kagari_set_hide_words">Paikalliset suodattimet</string>
+    <string name="kagari_set_links_in_app">Sovelluksen sisäinen selain</string>
+    <string name="kagari_set_links_by_site">Linkkien avaaminen</string>
+    <string name="kagari_set_ai_translation">Kääntäminen</string>
+    <string name="kagari_set_ai_provider">Käännöspalvelu</string>
+    <string name="kagari_set_ai_auto">Ota automaattinen kääntäminen käyttöön</string>
+    <string name="kagari_set_ai_original">Näytä alkuperäinen käännös</string>
+    <string name="kagari_set_ai_excluded">Kielet, joita ei käännetä automaattisesti</string>
+    <string name="kagari_set_ai_platform">Suosi alustan käännöksiä</string>
+    <string name="kagari_set_ai_images">Kuvakäännös</string>
+    <string name="kagari_set_ai_tldr">Ota tekoälyyhteenvedot käyttöön</string>
+    <string name="kagari_set_ai_agent">AI-agentti</string>
+    <string name="kagari_set_data_images">Tyhjennä kuvien välimuisti</string>
+    <string name="kagari_set_data_posts">Tyhjennä tietokannan välimuisti</string>
+    <string name="kagari_set_data_export">Vie tiedot</string>
+    <string name="kagari_set_data_import">Tuo tiedot</string>
+</resources>

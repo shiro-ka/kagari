@@ -29,6 +29,10 @@ public class KagariBlueskyWebProfileEditPresenter(
             override val draft: UiState<KagariProfileDraft> = state.draft
             override val saving: Boolean = state.saving
 
+            override fun refresh() {
+                state.refresh()
+            }
+
             override fun save(
                 displayName: String,
                 description: String,
@@ -73,6 +77,8 @@ private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimi
 public interface KagariBlueskyWebProfileEditState {
     public val draft: UiState<KagariProfileDraft>
     public val saving: Boolean
+
+    public fun refresh()
 
     public fun save(
         displayName: String,

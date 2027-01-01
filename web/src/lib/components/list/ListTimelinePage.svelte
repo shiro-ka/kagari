@@ -22,6 +22,10 @@
 	const title = $derived(info.listInfo.type === 'Success' ? info.listInfo.data.title : '');
 </script>
 
+<svelte:head>
+	<title>{title || m.kagariListsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="list-timeline-page bg-base-200">
 	<AppTopBar title={title || m.kagariListsTitle()}>
 		{#snippet start()}

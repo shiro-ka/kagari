@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -50,6 +51,8 @@ import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.status.ListEmptyView
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.presenter.home.HomeTabSettingsPresenter
+import dev.dimension.flare.ui.presenter.home.KagariDecksPresenter
+import dev.dimension.flare.ui.presenter.home.KagariHomeTabsDraft
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.screen.settings.AllTabsPresenter
 import dev.dimension.flare.ui.screen.settings.EditTabDialog
@@ -62,6 +65,7 @@ import dev.dimension.flare.ui.theme.segmentedShapes2
 import dev.dimension.flare.ui.theme.single
 import kotlinx.collections.immutable.toImmutableList
 import moe.tlaster.precompose.molecule.producePresenter
+import org.koin.compose.koinInject
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -166,6 +170,34 @@ internal fun TabSettingScreen(
                     )
                 }
             }
+            state.decks.onSuccess { decks ->
+                item("kagari_deck") {
+                    Column(
+                        modifier = Modifier.animateItem(),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.kagari_deck_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.kagari_deck_settings_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        KagariDeckList(
+                            decks = decks,
+                            onSwitch = state::switchDeck,
+                            onAdd = state::addDeck,
+                            onRename = state::renameDeck,
+                            onRemove = state::removeDeck,
+                            showTitle = false,
+                        )
+                    }
+                }
+            }
             if (state.canShowMixedTimelineSetting) {
                 item("header") {
                     Column(
@@ -256,6 +288,8 @@ private fun presenter() =
         var selectedEditTab by remember { mutableStateOf<UiTimelineTabItem?>(null) }
         val tabSettingsState = remember { HomeTabSettingsPresenter() }.invoke()
         val allTabsState = remember { AllTabsPresenter() }.invoke()
+        val decksState = remember { KagariDecksPresenter() }.invoke()
+        val draft: KagariHomeTabsDraft = koinInject()
         val cacheTabs =
             remember {
                 mutableStateListOf<UiTimelineTabItem>()
@@ -274,6 +308,7 @@ private fun presenter() =
             val currentTabs = cacheTabs
             val loadedTabs = loadedTabs
             val allTabsState = allTabsState
+            val decks = decksState.decks
             val canSwipeToDelete = true
             val showAddTab = showAddTab
             val selectedEditTab = selectedEditTab
@@ -288,6 +323,7 @@ private fun presenter() =
 
             fun setEnableMixedTimeline(enable: Boolean) {
                 replaceTabs(cacheTabs.toList().withSystemHomeMixedTimelineEnabled(enable))
+                draft.keep(cacheTabs.toList())
             }
 
             fun setSystemHomeMergePolicy(mergePolicy: TimelineMergePolicy) {
@@ -299,6 +335,7 @@ private fun presenter() =
                             mergePolicy = mergePolicy,
                         ),
                 )
+                draft.keep(cacheTabs.toList())
             }
 
             fun setEditTab(tab: UiTimelineTabItem?) {
@@ -310,6 +347,7 @@ private fun presenter() =
                 if (index != -1) {
                     cacheTabs[index] = tab
                     syncSystemHomeMixedTimeline()
+                    draft.keep(cacheTabs.toList())
                 }
             }
 
@@ -322,28 +360,50 @@ private fun presenter() =
                 if (fromIndex != -1 && toIndex != -1) {
                     cacheTabs.add(toIndex, cacheTabs.removeAt(fromIndex))
                     syncSystemHomeMixedTimeline()
+                    draft.keep(cacheTabs.toList())
                 }
             }
 
             fun commit() {
-                if (!loadedTabs) return
-                tabSettingsState.replaceHomeTimelineTabs(cacheTabs)
+                draft.save()
+            }
+
+            fun switchDeck(id: String) {
+                decksState.switchTo(id)
+            }
+
+            fun addDeck(name: String) {
+                decksState.addFromCurrent(name)
+            }
+
+            fun renameDeck(
+                id: String,
+                name: String,
+            ) {
+                decksState.rename(id, name)
+            }
+
+            fun removeDeck(id: String) {
+                decksState.remove(id)
             }
 
             fun deleteTab(tab: UiTimelineTabItem) {
                 cacheTabs.removeIf { it.id == tab.id }
                 syncSystemHomeMixedTimeline()
+                draft.keep(cacheTabs.toList())
             }
 
             fun deleteTab(key: String) {
                 cacheTabs.removeIf { it.id == key }
                 syncSystemHomeMixedTimeline()
+                draft.keep(cacheTabs.toList())
             }
 
             fun addTab(tab: UiTimelineTabItem) {
                 if (cacheTabs.none { it.id == tab.id }) {
                     cacheTabs.add(tab)
                     syncSystemHomeMixedTimeline()
+                    draft.keep(cacheTabs.toList())
                 }
             }
 

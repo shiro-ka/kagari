@@ -4,6 +4,7 @@ import app.bsky.feed.FeedViewPost
 import app.bsky.unspecced.GetPostThreadOtherV2QueryParams
 import app.bsky.unspecced.GetPostThreadOtherV2ThreadItemValueUnion
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.resolveBlueskyVideoDownloadUrls
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.toAccountType
@@ -23,7 +24,7 @@ internal suspend fun BlueskyService.kagariHiddenReplies(
     val response =
         getPostThreadOtherV2Unspecced(
             GetPostThreadOtherV2QueryParams(anchor = AtUri(statusKey.id)),
-        ).requireResponse()
+        ).requireSuccess()
     val posts =
         response.thread.mapNotNull {
             (it.value as? GetPostThreadOtherV2ThreadItemValueUnion.ThreadItemPost)?.value?.post

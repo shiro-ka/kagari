@@ -25,6 +25,7 @@
 	let openItem = $state<SecondaryTabsPresenterItem | null>(null);
 	let menuElement = $state<HTMLDivElement | null>(null);
 	let anchorElement: HTMLElement | null = null;
+	let openAtPress = false;
 
 	const links = [
 		{ href: '/subscriptions', icon: 'Rss', title: () => m.settingsRssManagementTitle() },
@@ -55,8 +56,10 @@
 
 	function toggleMenu(item: SecondaryTabsPresenterItem, event: MouseEvent): void {
 		if (!menuElement) return;
-		if (openItem === item && menuElement.matches(':popover-open')) {
-			menuElement.hidePopover();
+		const wasOpen = openAtPress || (openItem === item && menuElement.matches(':popover-open'));
+		openAtPress = false;
+		if (wasOpen) {
+			closeMenu();
 			return;
 		}
 		anchorElement = event.currentTarget as HTMLElement;
@@ -76,7 +79,7 @@
 			<li>
 				<a
 					class:active-primary={isHrefActive(link.href)}
-					class="tooltip tooltip-right rounded-box"
+					class="rounded-box"
 					href={appHref(link.href)}
 					aria-label={link.title()}
 					aria-current={isHrefActive(link.href) ? 'page' : undefined}
@@ -93,11 +96,12 @@
 			{#each items as item (item.__webPresenterRef)}
 				<button
 					class:account-open={openItem === item}
-					class="sidebar-account tooltip tooltip-right"
+					class="sidebar-account"
 					type="button"
 					aria-label={userName(item)}
 					aria-haspopup="menu"
 					data-tip={userName(item)}
+					onpointerdown={() => (openAtPress = openItem === item)}
 					onclick={(event) => toggleMenu(item, event)}
 				>
 					{#if item.user.type === 'Success' && item.user.data.avatar?.url}
@@ -112,7 +116,7 @@
 </div>
 
 <div
-	class="sidebar-account-menu rounded-box border border-base-300 bg-base-100 shadow"
+	class="sidebar-account-menu rounded-box border border-kagari-line bg-base-100 shadow"
 	popover="auto"
 	bind:this={menuElement}
 	ontoggle={(event) => {

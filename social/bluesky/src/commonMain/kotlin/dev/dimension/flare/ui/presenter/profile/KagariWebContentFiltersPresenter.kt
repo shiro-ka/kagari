@@ -63,7 +63,12 @@ public class KagariWebContentFiltersPresenter(
             }
         return object : KagariWebContentFiltersState {
             override val filters: UiState<KagariWebContentFilters> = filters
+            override val labelerFailed: Boolean = state.labelerFailed
             override val saving: Boolean = state.saving
+
+            override fun retry() {
+                state.retry()
+            }
 
             override fun setAdultContentEnabled(
                 enabled: Boolean,
@@ -145,7 +150,10 @@ public data class KagariWebLabelerLabel(
 @Immutable
 public interface KagariWebContentFiltersState {
     public val filters: UiState<KagariWebContentFilters>
+    public val labelerFailed: Boolean
     public val saving: Boolean
+
+    public fun retry()
 
     public fun setAdultContentEnabled(
         enabled: Boolean,

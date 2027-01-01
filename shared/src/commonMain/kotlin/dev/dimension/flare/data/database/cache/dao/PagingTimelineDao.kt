@@ -26,6 +26,8 @@ import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationR
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationType
 import dev.dimension.flare.data.database.cache.model.DbTranslation
 import dev.dimension.flare.data.database.cache.model.TranslationEntityType
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_PINNED_ROW_SUFFIX
+import dev.dimension.flare.data.datasource.microblog.paging.KAGARI_STATUS_DETAIL_PREFIX
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
 import dev.dimension.flare.model.MicroBlogKey
@@ -81,6 +83,29 @@ private const val TIMELINE_WITH_STATUS_QUERY =
         "DbStatus.id AS status_id " +
         "FROM DbPagingTimeline " +
         "INNER JOIN DbStatus ON DbStatus.id = DbPagingTimeline.statusId "
+
+private const val KAGARI_ROW_REFERENCE_CONTAINS =
+    "EXISTS (SELECT 1 FROM status_reference " +
+        "INNER JOIN DbStatus AS kagari_referenced ON kagari_referenced.id = status_reference.referenceStatusId " +
+        "WHERE status_reference.statusId = DbPagingTimeline.statusId " +
+        "AND kagari_referenced.accountType = :accountType " +
+        "AND instr(kagari_referenced.content, :needle) > 0)"
+
+private const val KAGARI_ROW_PRESENTATION_CONTAINS =
+    "EXISTS (SELECT 1 FROM timeline_item_presentation_reference " +
+        "INNER JOIN DbStatus AS kagari_presented ON kagari_presented.id = timeline_item_presentation_reference.referenceStatusId " +
+        "WHERE timeline_item_presentation_reference.pagingKey = DbPagingTimeline.pagingKey " +
+        "AND timeline_item_presentation_reference.timelineId = DbPagingTimeline._id " +
+        "AND kagari_presented.accountType = :accountType " +
+        "AND (" +
+        "instr(kagari_presented.content, :needle) > 0 " +
+        "OR EXISTS (SELECT 1 FROM status_reference AS kagari_presented_reference " +
+        "INNER JOIN DbStatus AS kagari_presented_referenced " +
+        "ON kagari_presented_referenced.id = kagari_presented_reference.referenceStatusId " +
+        "WHERE kagari_presented_reference.statusId = kagari_presented.id " +
+        "AND kagari_presented_referenced.accountType = :accountType " +
+        "AND instr(kagari_presented_referenced.content, :needle) > 0)" +
+        "))"
 
 private fun DbStatus.withTranslations(translationsByStatusId: Map<String, List<DbTranslation>>) =
     DbStatusWithUser(
@@ -540,6 +565,51 @@ internal interface PagingTimelineDao {
         afterId: String?,
         limit: Int,
     ): List<DbPagingTimelineWithStatus>
+
+    @Transaction
+    @Query(
+        TIMELINE_WITH_STATUS_QUERY +
+            "WHERE DbStatus.accountType = :accountType " +
+            "AND (:afterId IS NULL OR DbPagingTimeline._id > :afterId) " +
+            "AND (" +
+            "instr(DbPagingTimeline.message, :needle) > 0 " +
+            "OR instr(DbStatus.content, :needle) > 0 " +
+            "OR " + KAGARI_ROW_REFERENCE_CONTAINS + " " +
+            "OR " + KAGARI_ROW_PRESENTATION_CONTAINS +
+            ") " +
+            "ORDER BY DbPagingTimeline._id " +
+            "LIMIT :limit",
+    )
+    suspend fun kagariGetByAccountTypeContaining(
+        accountType: DbAccountType,
+        needle: ByteArray,
+        afterId: String?,
+        limit: Int,
+    ): List<DbPagingTimelineWithStatus>
+
+    @Query("DELETE FROM DbPagingTimeline WHERE statusId = :statusId AND pagingKey LIKE '" + KAGARI_STATUS_DETAIL_PREFIX + "%'")
+    suspend fun kagariDeleteFromStatusDetails(statusId: String)
+
+    @Query(
+        "DELETE FROM DbPagingTimeline WHERE _id LIKE '%" + KAGARI_PINNED_ROW_SUFFIX + "' " +
+            "AND pagingKey LIKE 'user_timeline%' || :accountKey || '%' || :accountKey " +
+            "AND EXISTS(" +
+            "SELECT 1 FROM DbStatus " +
+            "WHERE DbStatus.id = DbPagingTimeline.statusId " +
+            "AND DbStatus.accountType = :accountType" +
+            ")",
+    )
+    suspend fun kagariDeletePinnedRows(
+        accountType: DbAccountType,
+        accountKey: String,
+    )
+
+    @Query(
+        "DELETE FROM DbPagingTimeline WHERE statusId IN (" +
+            "SELECT statusId FROM status_reference WHERE referenceStatusId = :statusId AND referenceType = 'Retweet'" +
+            ")",
+    )
+    suspend fun kagariDeleteReposts(statusId: String)
 
     @Delete
     suspend fun delete(timeline: List<DbPagingTimeline>)

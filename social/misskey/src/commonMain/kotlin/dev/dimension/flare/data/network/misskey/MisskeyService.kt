@@ -1,7 +1,6 @@
 package dev.dimension.flare.data.network.misskey
 
 import dev.dimension.flare.common.UploadMedia
-import dev.dimension.flare.common.decodeJson
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.network.appendMedia
 import dev.dimension.flare.data.network.ktorfit
@@ -28,16 +27,11 @@ import dev.dimension.flare.data.network.misskey.api.createNotesApi
 import dev.dimension.flare.data.network.misskey.api.createReactionsApi
 import dev.dimension.flare.data.network.misskey.api.createUsersApi
 import dev.dimension.flare.data.network.misskey.api.model.DriveFile
-import dev.dimension.flare.data.network.misskey.api.model.MisskeyException
-import dev.dimension.flare.data.platform.MISSKEY_PLATFORM_ID
-import dev.dimension.flare.data.repository.RequireReLoginException
 import dev.dimension.flare.model.MicroBlogKey
 import io.ktor.client.plugins.DefaultRequest
-import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.header
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentLength
@@ -63,26 +57,7 @@ private fun config(
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
             }
         }
-        HttpResponseValidator {
-            validateResponse {
-                runCatching {
-                    it
-                        .bodyAsText()
-                        .decodeJson<MisskeyException>()
-                }.getOrNull()
-                    ?.takeIf { it.error != null }
-                    ?.let {
-                        if (it.error?.code == "PERMISSION_DENIED" && accountKey != null) {
-                            throw RequireReLoginException(
-                                accountKey = accountKey,
-                                platformId = MISSKEY_PLATFORM_ID,
-                            )
-                        } else {
-                            throw it
-                        }
-                    }
-            }
-        }
+        failOnMisskeyError(accountKey)
     },
 )
 

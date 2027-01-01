@@ -19,6 +19,10 @@
 	const subscribed = $derived(feed.subscribed.type === 'Success' ? feed.subscribed.data : null);
 </script>
 
+<svelte:head>
+	<title>{info?.title || m.kagariFeedsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="feed-page bg-base-200">
 	<AppTopBar title={info?.title || m.kagariFeedsTitle()}>
 		{#snippet start()}
@@ -71,6 +75,13 @@
 						<span>{m.kagariFeedLikes({ count: info.likedCount.humanized })}</span>
 					{/if}
 				</button>
+			</div>
+		</div>
+	{:else if feed.info.type === 'Error'}
+		<div class="feed-header bg-base-100">
+			<p class="text-error">{m.kagariLoadFailed()}</p>
+			<div class="feed-header-actions">
+				<button class="btn btn-sm" type="button" onclick={() => feed.retry()}>{m.actionRetry()}</button>
 			</div>
 		</div>
 	{/if}

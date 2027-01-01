@@ -775,7 +775,7 @@ private fun TopMessageComponent(
             user = data.user,
             text = text,
             isPost = usePostStyle,
-            standalone = topMessageOnly && usePostStyle,
+            standalone = usePostStyle && (topMessageOnly || !isPost),
             isAbovePost = isPost && !isGallery,
             iconColor = iconColor,
             textColor = if (topMessageOnly && !isGallery) StatusComponentDefaults.contentColor else iconColor,

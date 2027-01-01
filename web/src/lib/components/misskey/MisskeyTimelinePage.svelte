@@ -26,6 +26,10 @@
 	);
 </script>
 
+<svelte:head>
+	<title>{title || (kind === 'antennas' ? m.antennaTitle() : m.homeTabChannelsTitle())} | kagari</title>
+</svelte:head>
+
 <div class="misskey-timeline-page bg-base-200">
 	<AppTopBar title={title || (kind === 'antennas' ? m.antennaTitle() : m.homeTabChannelsTitle())}>
 		{#snippet start()}

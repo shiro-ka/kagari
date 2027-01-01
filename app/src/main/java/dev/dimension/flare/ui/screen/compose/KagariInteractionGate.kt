@@ -58,9 +58,12 @@ internal class KagariInteractionGateState(
     var gate by mutableStateOf(InteractionGate())
     var lists by mutableStateOf<List<InteractionGateList>?>(null)
         private set
+    var listsFailed by mutableStateOf(false)
+        private set
     var showDialog by mutableStateOf(false)
         private set
     var defaultLoadFailed by mutableStateOf(false)
+    var defaultSaveFailed by mutableStateOf(false)
     var defaultLoading by mutableStateOf(false)
     var userChanged = false
 
@@ -87,10 +90,19 @@ internal class KagariInteractionGateState(
     fun openDialog() {
         val config = configProvider() ?: return
         showDialog = true
-        if (lists == null) {
-            scope.launch {
-                lists = runCatching { config.loadLists() }.getOrDefault(emptyList())
-            }
+        if (lists == null) loadLists(config)
+    }
+
+    fun retryLists() {
+        configProvider()?.let { loadLists(it) }
+    }
+
+    private fun loadLists(config: InteractionGateConfig) {
+        listsFailed = false
+        scope.launch {
+            runCatching { config.loadLists() }
+                .onSuccess { lists = it }
+                .onFailure { listsFailed = true }
         }
     }
 
@@ -105,13 +117,14 @@ internal class KagariInteractionGateState(
         userChanged = true
         gate = gate.copy(reply = reply)
         defaultLoadFailed = false
+        defaultSaveFailed = false
         defaultLoading = false
         showDialog = false
         if (saveAsDefault) {
             val config = configProvider() ?: return
             val value = gate
             scope.launch {
-                runCatching { config.saveDefault(value) }
+                runCatching { config.saveDefault(value) }.onFailure { defaultSaveFailed = true }
             }
         }
     }
@@ -159,7 +172,7 @@ internal fun KagariReplyGateRow(
     val restricted = reply !is InteractionGate.Reply.Anyone && !(reply is InteractionGate.Reply.Some && reply.isEmpty)
     val color =
         when {
-            state.defaultLoadFailed -> MaterialTheme.colorScheme.error
+            state.defaultLoadFailed || state.defaultSaveFailed -> MaterialTheme.colorScheme.error
             restricted -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
@@ -189,6 +202,8 @@ internal fun KagariReplyGateRow(
                     stringResource(R.string.kagari_gate_default_loading)
                 } else if (state.defaultLoadFailed) {
                     stringResource(R.string.kagari_gate_default_load_failed, replySummary(reply))
+                } else if (state.defaultSaveFailed) {
+                    stringResource(R.string.kagari_gate_default_save_failed, replySummary(reply))
                 } else {
                     stringResource(R.string.kagari_gate_reply_label, replySummary(reply))
                 },
@@ -200,6 +215,8 @@ internal fun KagariReplyGateRow(
         KagariGateDialog(
             initial = state.gate,
             lists = state.lists,
+            listsFailed = state.listsFailed,
+            onRetryLists = state::retryLists,
             showReply = true,
             showQuote = false,
             showSaveDefault = true,
@@ -272,6 +289,8 @@ private fun replySummary(reply: InteractionGate.Reply): String =
 internal fun KagariGateDialog(
     initial: InteractionGate,
     lists: List<InteractionGateList>?,
+    listsFailed: Boolean,
+    onRetryLists: () -> Unit,
     showReply: Boolean,
     showQuote: Boolean,
     showSaveDefault: Boolean,
@@ -347,6 +366,21 @@ internal fun KagariGateDialog(
                 }
                 if (showLists) {
                     when {
+                        lists == null && listsFailed ->
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.kagari_gate_lists_failed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = onRetryLists) {
+                                    Text(stringResource(R.string.kagari_retry))
+                                }
+                            }
                         lists == null -> CircularProgressIndicator(modifier = Modifier.padding(8.dp).size(24.dp))
                         lists.isEmpty() ->
                             Text(
@@ -428,7 +462,7 @@ private fun GateCheckRow(
                     onValueChange = onCheckedChange,
                 ).padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Text(

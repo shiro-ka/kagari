@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Režim vysokého kontrastu</string>
+    <string name="kagari_set_wallpaper_color">Dynamický motiv</string>
+    <string name="kagari_set_font_size">Velikost písma</string>
+    <string name="kagari_set_remember_position">Zapamatovat pozici čtení domovské časové osy</string>
+    <string name="kagari_set_refresh_on_launch">Obnovit časovou osu domů při spuštění</string>
+    <string name="kagari_set_auto_refresh">Automaticky obnovit časovou osu domů</string>
+    <string name="kagari_set_bar_style">Styl spodní lišty</string>
+    <string name="kagari_set_bar_scroll">Chování spodní lišty</string>
+    <string name="kagari_set_bar_labels">Zobrazit text na spodní liště</string>
+    <string name="kagari_set_display_mode">Režim zobrazení časové osy</string>
+    <string name="kagari_set_full_width">Příspěvky na celou šířku</string>
+    <string name="kagari_set_absolute_time">Absolutní časové razítko</string>
+    <string name="kagari_set_platform_logo">Zobrazit ikony zdrojových platforem</string>
+    <string name="kagari_set_link_card">Zobrazit náhledy odkazů</string>
+    <string name="kagari_set_link_card_small">Kompaktní náhledy odkazů</string>
+    <string name="kagari_set_buttons_choose">Přizpůsobit akce</string>
+    <string name="kagari_set_buttons_position">Styl akcí příspěvku</string>
+    <string name="kagari_set_buttons_counts">Zobrazit čísla</string>
+    <string name="kagari_set_reactions_show">Zobrazit reakce</string>
+    <string name="kagari_set_media">Média</string>
+    <string name="kagari_set_media_show">Zobrazit média</string>
+    <string name="kagari_set_media_many">Rozložení médií</string>
+    <string name="kagari_set_media_nine">Omezit mediální mřížky na 9 položek</string>
+    <string name="kagari_set_media_uncropped">Zachovat poměr stran médií</string>
+    <string name="kagari_set_media_tall">Omezení výšky jednoho média</string>
+    <string name="kagari_set_media_with_post">Zobrazit příspěvek v médiálním prohlížeči</string>
+    <string name="kagari_set_media_save">Umístění pro ukládání médií</string>
+    <string name="kagari_set_content_warning">Zobrazit obsah za obsahem varování</string>
+    <string name="kagari_set_hide_words">Místní filtry</string>
+    <string name="kagari_set_links_in_app">Prohlížeč v aplikaci</string>
+    <string name="kagari_set_links_by_site">Otevírání odkazů</string>
+    <string name="kagari_set_ai_translation">Překlad</string>
+    <string name="kagari_set_ai_provider">Poskytovatel překladu</string>
+    <string name="kagari_set_ai_auto">Povolit automatický překlad</string>
+    <string name="kagari_set_ai_original">Zobrazit originál s překladem</string>
+    <string name="kagari_set_ai_excluded">Jazyky, které mají být při automatickém překladu vynechány</string>
+    <string name="kagari_set_ai_platform">Preferovat překlady platformy</string>
+    <string name="kagari_set_ai_images">Překlad obrázku</string>
+    <string name="kagari_set_ai_tldr">Povolit shrnutí pomocí AI</string>
+    <string name="kagari_set_ai_agent">Agent AI</string>
+    <string name="kagari_set_data_images">Vymazat mezipaměť obrázků</string>
+    <string name="kagari_set_data_posts">Vymazat mezipaměť databáze</string>
+    <string name="kagari_set_data_export">Exportovat data</string>
+    <string name="kagari_set_data_import">Importovat data</string>
+</resources>

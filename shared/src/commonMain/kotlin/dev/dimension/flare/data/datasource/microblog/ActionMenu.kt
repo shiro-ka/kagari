@@ -15,6 +15,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.native.HiddenFromObjC
+import kotlin.time.Clock
 
 @Serializable
 @Immutable
@@ -115,6 +116,7 @@ public sealed class ActionMenu {
         public val clickEvent: ClickEvent = ClickEvent.Noop,
         val actionFamily: PostActionFamily? = null,
         val enabled: Boolean = true,
+        val kagariExpiresAt: Long? = null,
     ) : ActionMenu() {
         init {
             require(icon != null || text != null) {
@@ -125,6 +127,9 @@ public sealed class ActionMenu {
         val onClicked: ClickContext.() -> Unit by lazy {
             clickEvent.onClicked
         }
+
+        val kagariExpired: Boolean
+            get() = kagariExpiresAt != null && Clock.System.now().toEpochMilliseconds() >= kagariExpiresAt
 
         @Serializable
         public enum class Color {
@@ -607,26 +612,80 @@ private fun ActionMenu.Item.isDisplayOnlyPostActionContainer(): Boolean =
         icon == UiIcon.More &&
         text == ActionMenu.Item.Text.Localized(ActionMenu.Item.Text.Localized.Type.More)
 
+internal fun List<ActionMenu>.kagariUserMuted(): Boolean? =
+    firstNotNullOfOrNull { menu ->
+        when {
+            menu is ActionMenu.Item && menu.actionFamily == PostActionFamily.MuteUser -> menu.icon == UiIcon.UnMute
+            menu is ActionMenu.Group -> menu.actions.kagariUserMuted()
+            else -> null
+        }
+    }
+
+@HiddenFromObjC
+public fun List<ActionMenu>.kagariWithUserMuted(
+    accountKey: MicroBlogKey?,
+    userKey: MicroBlogKey,
+    handle: String,
+    muted: Boolean,
+): ImmutableList<ActionMenu> {
+    val shownHandle =
+        filterIsInstance<ActionMenu.Item>()
+            .firstOrNull { it.actionFamily == PostActionFamily.BlockUser }
+            ?.let { (it.text as? ActionMenu.Item.Text.Localized)?.parameters?.firstOrNull() }
+            ?: handle
+    return map { menu ->
+        when {
+            menu is ActionMenu.Item && menu.actionFamily == PostActionFamily.MuteUser -> {
+                userActionsMenu(accountKey, userKey, shownHandle, muted).first()
+            }
+
+            menu is ActionMenu.Group -> {
+                menu.copy(actions = menu.actions.kagariWithUserMuted(accountKey, userKey, handle, muted))
+            }
+
+            else -> {
+                menu
+            }
+        }
+    }.toPersistentList()
+}
+
 @HiddenFromObjC
 public fun userActionsMenu(
     accountKey: MicroBlogKey?,
     userKey: MicroBlogKey,
     handle: String,
+    muted: Boolean = false,
 ): List<ActionMenu> =
     listOfNotNull(
-        ActionMenu.Item(
-            icon = UiIcon.Mute,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type = ActionMenu.Item.Text.Localized.Type.MuteWithHandleParameter,
-                    parameters = persistentListOf(handle),
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    DeeplinkRoute.MuteUser(accountKey, userKey),
-                ),
-            actionFamily = PostActionFamily.MuteUser,
-        ),
+        if (muted) {
+            ActionMenu.Item(
+                icon = UiIcon.UnMute,
+                text =
+                    ActionMenu.Item.Text.Localized(
+                        type = ActionMenu.Item.Text.Localized.Type.UnMute,
+                    ),
+                clickEvent =
+                    ClickEvent.Deeplink(
+                        DeeplinkRoute.UnmuteUser(accountKey, userKey),
+                    ),
+                actionFamily = PostActionFamily.MuteUser,
+            )
+        } else {
+            ActionMenu.Item(
+                icon = UiIcon.Mute,
+                text =
+                    ActionMenu.Item.Text.Localized(
+                        type = ActionMenu.Item.Text.Localized.Type.MuteWithHandleParameter,
+                        parameters = persistentListOf(handle),
+                    ),
+                clickEvent =
+                    ClickEvent.Deeplink(
+                        DeeplinkRoute.MuteUser(accountKey, userKey),
+                    ),
+                actionFamily = PostActionFamily.MuteUser,
+            )
+        },
         ActionMenu.Item(
             icon = UiIcon.Block,
             text =

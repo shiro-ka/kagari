@@ -13,6 +13,7 @@ import com.atproto.repo.StrongRef
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.data.datasource.microblog.KagariReportLabeler
 import dev.dimension.flare.data.datasource.microblog.KagariReportReason
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -35,7 +36,7 @@ internal suspend fun BlueskyDataSource.kagariReportLabelers(): List<KagariReport
                     dids = dids.map { Did(it) }.toImmutableList(),
                     detailed = true,
                 ),
-            ).requireResponse()
+            ).requireSuccess()
             .views
             .mapNotNull { view ->
                 when (view) {
@@ -90,7 +91,7 @@ internal suspend fun BlueskyDataSource.kagariSendReport(
             val post =
                 service
                     .getPosts(GetPostsQueryParams(persistentListOf(AtUri(statusKey.id))))
-                    .requireResponse()
+                    .requireSuccess()
                     .posts
                     .firstOrNull()
                     ?: error("post not found")
@@ -110,5 +111,5 @@ internal suspend fun BlueskyDataSource.kagariSendReport(
                 reason = details?.trim()?.takeIf { it.isNotEmpty() },
                 subject = subject,
             ),
-        ).requireResponse()
+        ).requireSuccess()
 }

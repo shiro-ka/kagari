@@ -96,6 +96,7 @@ public fun RichText(
     val h6 = PlatformTheme.typography.h6
     val uriHandler = LocalUriHandler.current
     val kagariLinkLongPress = LocalKagariLinkLongPress.current
+    val kagariLinkGuard = LocalKagariLinkGuard.current
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
     ) {
@@ -141,7 +142,7 @@ public fun RichText(
                                         if (allowLinkAnnotation) {
                                             it
                                         } else {
-                                            it.pointerInput(Unit) {
+                                            it.pointerInput(kagariLinkGuard) {
                                                 awaitEachGesture {
                                                     val change = awaitFirstDown()
                                                     val annotation =
@@ -157,7 +158,10 @@ public fun RichText(
                                                                 if (it.pressed != it.previousPressed) it.consume()
                                                             }
                                                         if (up != null) {
-                                                            uriHandler.openUri(annotation.item)
+                                                            kagariLinkGuard.open(
+                                                                label = content.content.kagariLinkLabel(annotation),
+                                                                url = annotation.item,
+                                                            ) { uriHandler.openUri(annotation.item) }
                                                         }
                                                     }
                                                 }

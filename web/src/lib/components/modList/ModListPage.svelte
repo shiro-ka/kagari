@@ -54,7 +54,10 @@
 		<div class="mod-list-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if modList.detail.type === 'Error' || !detail}
 		<div class="mod-list-state">
-			<div class="alert alert-error"><span>{m.kagariModListFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariModListFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => modList.refresh()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="mod-list-header bg-base-100">
@@ -126,7 +129,7 @@
 			<button class="btn btn-error" type="button" onclick={() => setBlocked(true)}>{m.kagariModListBlock()}</button>
 		</div>
 	</div>
-	<form method="dialog" class="modal-backdrop"><button>close</button></form>
+	<form method="dialog" class="modal-backdrop"><button type="submit">{m.actionCancel()}</button></form>
 </dialog>
 
 <style>
@@ -187,9 +190,11 @@
 
 	.mod-list-heading {
 		padding: 0.75rem 1rem 0.25rem;
-		color: var(--color-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
+		color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0;
+		text-transform: uppercase;
 	}
 
 	.mod-list-member {

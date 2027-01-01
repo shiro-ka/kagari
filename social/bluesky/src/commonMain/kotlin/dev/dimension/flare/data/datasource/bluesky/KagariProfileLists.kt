@@ -12,6 +12,7 @@ import dev.dimension.flare.common.BasePagingSource
 import dev.dimension.flare.data.datasource.microblog.KagariProfileListKind
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
 import dev.dimension.flare.data.model.ProxyRef
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.mapper.render
@@ -51,7 +52,7 @@ internal fun BlueskyDataSource.kagariProfileListPager(
                             val result =
                                 service
                                     .getActorFeeds(GetActorFeedsQueryParams(actor = actor, limit = limit, cursor = params.key))
-                                    .requireResponse()
+                                    .requireSuccess()
                             result.feeds.map { it.render(accountKey) } to result.cursor
                         }
 
@@ -59,7 +60,7 @@ internal fun BlueskyDataSource.kagariProfileListPager(
                             val result =
                                 service
                                     .getLists(GetListsQueryParams(actor = actor, limit = limit, cursor = params.key))
-                                    .requireResponse()
+                                    .requireSuccess()
                             result.lists
                                 .filter { it.purpose == Token.Curatelist || it.purpose == Token.Modlist }
                                 .map { it.render(accountKey) } to result.cursor
@@ -70,7 +71,7 @@ internal fun BlueskyDataSource.kagariProfileListPager(
                                 service
                                     .getActorStarterPacks(
                                         GetActorStarterPacksQueryParams(actor = actor, limit = limit, cursor = params.key),
-                                    ).requireResponse()
+                                    ).requireSuccess()
                             result.starterPacks.map { it.kagariRender(accountKey) } to result.cursor
                         }
                     }

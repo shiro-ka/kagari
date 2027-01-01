@@ -49,6 +49,8 @@ import dev.dimension.flare.data.datasource.microblog.KagariMadoSource
 import dev.dimension.flare.data.datasource.microblog.KagariMentionSearch
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDataSource
+import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostVersion
+import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostVersionsDataSource
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDetail
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditFailure
 import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
@@ -102,6 +104,7 @@ import dev.dimension.flare.data.network.bluesky.BlueskyService
 import dev.dimension.flare.data.network.bluesky.KagariTokimekiPollClient
 import dev.dimension.flare.data.network.bluesky.kagariPreview
 import dev.dimension.flare.data.network.bluesky.model.DidDoc
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.toExternalEmbed
 import dev.dimension.flare.data.platform.BlueskyCredential
 import dev.dimension.flare.data.platform.BlueskyPlatformSpec
@@ -139,6 +142,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -150,6 +154,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import sh.christian.ozone.api.AtUri
 import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
@@ -162,11 +167,13 @@ import sh.christian.ozone.api.model.JsonContent
 import sh.christian.ozone.api.model.JsonContent.Companion.encodeAsJsonContent
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val AT_PROTO_PERSONAL_DATA_SERVER = "AtprotoPersonalDataServer"
 private const val LINK_CARD_THUMB_MAX_BYTES = 1_000_000L
 private val KAGARI_PREFERENCES_RETRY_INTERVAL = 1.minutes
+private val KAGARI_PREFERENCES_WAIT = 5.seconds
 
 private val MEDIA_COMPRESSION =
     ComposeConfig.Media.Compression(
@@ -197,6 +204,7 @@ internal class BlueskyDataSource(
     KagariSortableSearch,
     KagariPostModerationSource,
     KagariPostEditDataSource,
+    KagariPostVersionsDataSource,
     PostEventHandler.Handler {
     private val coroutineScope: CoroutineScope by koinInject()
     private val imageCompressor: ImageCompressor by koinInject()
@@ -211,6 +219,7 @@ internal class BlueskyDataSource(
 
     private var kagariPreferencesLoaded = false
     private var kagariPreferencesTriedAt: Instant? = null
+    private var kagariPreferencesJob: Job? = null
 
     override fun kagariHomeNewPosts(): Flow<Unit> = kagariJetstreamHomeSignal(accountKey, this::pdsService)
 
@@ -234,6 +243,8 @@ internal class BlueskyDataSource(
 
     override suspend fun kagariPostEditDetail(statusKey: MicroBlogKey): KagariPostEditDetail = kagariLoadPostEdit(statusKey)
 
+    override suspend fun kagariPostVersions(statusKey: MicroBlogKey): List<KagariPostVersion> = kagariLoadPostVersions(statusKey)
+
     override suspend fun kagariSavePostEdit(
         statusKey: MicroBlogKey,
         text: String,
@@ -252,13 +263,18 @@ internal class BlueskyDataSource(
         mute: Boolean,
     ) {
         if (mute) {
-            pdsService().muteThread(MuteThreadRequest(root = AtUri(rootId))).requireResponse()
+            pdsService().muteThread(MuteThreadRequest(root = AtUri(rootId))).requireSuccess()
         } else {
-            pdsService().unmuteThread(UnmuteThreadRequest(root = AtUri(rootId))).requireResponse()
+            pdsService().unmuteThread(UnmuteThreadRequest(root = AtUri(rootId))).requireSuccess()
         }
     }
 
-    internal suspend fun pdsService(): BlueskyService =
+    internal suspend fun pdsService(): BlueskyService {
+        kagariRestoreModeration()
+        return kagariConnectedService().also { kagariAwaitPreferences() }
+    }
+
+    private suspend fun kagariConnectedService(): BlueskyService =
         mutex.withLock {
             cachedPdsService ?: run {
                 val service =
@@ -270,7 +286,7 @@ internal class BlueskyDataSource(
                 val didDoc: DidDoc? =
                     service
                         .getSession()
-                        .requireResponse()
+                        .requireSuccess()
                         .didDoc
                         ?.decodeAs()
                 val entryPoint =
@@ -286,24 +302,31 @@ internal class BlueskyDataSource(
                     cachedPdsService = it
                 }
             }
-        }.also { kagariLoadPreferencesIfNeeded() }
+        }
+
+    private suspend fun kagariAwaitPreferences() {
+        kagariLoadPreferencesIfNeeded()
+        if (kagariKnowsModeration(accountKey)) return
+        withTimeoutOrNull(KAGARI_PREFERENCES_WAIT) { kagariPreferencesJob?.join() }
+    }
 
     private fun kagariLoadPreferencesIfNeeded() {
         if (kagariPreferencesLoaded) return
         val now = Clock.System.now()
         kagariPreferencesTriedAt?.let { if (now - it < KAGARI_PREFERENCES_RETRY_INTERVAL) return }
         kagariPreferencesTriedAt = now
-        coroutineScope.launch {
-            val preferencesLoaded =
-                runCatching {
-                    val preferences = pdsService().getPreferences().requireResponse().preferences
-                    kagariRememberDefaultGate(accountKey, preferences)
-                    kagariRememberMuteWords(accountKey, preferences)
-                    kagariRememberContentFilters(accountKey, preferences)
-                }.isSuccess
-            val labelersLoaded = runCatching { pdsService().kagariLoadLabelers(accountKey) }.isSuccess
-            kagariPreferencesLoaded = preferencesLoaded && labelersLoaded
-        }
+        kagariPreferencesJob =
+            coroutineScope.launch {
+                val preferencesLoaded =
+                    runCatching {
+                        val preferences = kagariConnectedService().getPreferences().requireSuccess().preferences
+                        kagariRememberDefaultGate(accountKey, preferences)
+                        kagariRememberMuteWords(accountKey, preferences)
+                        kagariRememberContentFilters(accountKey, preferences)
+                    }.isSuccess
+                val labelersLoaded = runCatching { kagariConnectedService().kagariLoadLabelers(accountKey) }.isSuccess
+                kagariPreferencesLoaded = preferencesLoaded && labelersLoaded
+            }
     }
 
     val loader by lazy {
@@ -347,6 +370,9 @@ internal class BlueskyDataSource(
 
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>
         get() = loader.supportedTypes
+
+    override fun kagariReportUserRoute(userKey: MicroBlogKey): DeeplinkRoute =
+        DeeplinkRoute.ReportUser(accountKey = accountKey, userKey = userKey)
 
     override val postEventHandler by lazy {
         PostEventHandler(
@@ -565,7 +591,7 @@ internal class BlueskyDataSource(
                         "Compressed Bluesky image exceeds ${MEDIA_COMPRESSION.maxSizeBytes} bytes"
                     }
                     val aspectRatio = finalBytes.imageAspectRatioOrNull()
-                    val blob = service.uploadBlob(finalBytes).requireResponse().blob
+                    val blob = service.uploadBlob(finalBytes).requireSuccess().blob
                     mediaProgress?.report(index, 1f)
                     progress()
                     ImagesImage(
@@ -580,7 +606,7 @@ internal class BlueskyDataSource(
                 resolveMentionDid = { userName ->
                     service
                         .getProfile(GetProfileQueryParams(actor = Handle(handle = userName)))
-                        .requireResponse()
+                        .requireSuccess()
                         .did.did
                 },
             )
@@ -590,7 +616,7 @@ internal class BlueskyDataSource(
                     requireNotNull(
                         service
                             .getPosts(GetPostsQueryParams(persistentListOf(AtUri(it))))
-                            .requireResponse()
+                            .requireSuccess()
                             .posts
                             .firstOrNull(),
                     ) {
@@ -704,7 +730,7 @@ internal class BlueskyDataSource(
                                 collection = Nsid("app.bsky.feed.post"),
                                 rkey = RKey(postUri.substringAfterLast('/')),
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                         .cid
                         ?.cid
                 }.getOrNull()
@@ -721,7 +747,7 @@ internal class BlueskyDataSource(
                         collection = Nsid("app.bsky.feed.post"),
                         record = post.bskyJson(),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         if (tokimekiPoll != null) {
             kagariCreateTokimekiPollOrDeletePost(service, tokimekiPoll, tokimekiRkey, created.uri.atUri, created.cid.cid, withGates = false)
         }
@@ -762,7 +788,7 @@ internal class BlueskyDataSource(
                                     collection = Nsid(collection),
                                     rkey = RKey(postUri.substringAfterLast('/')),
                                 ),
-                            ).requireResponse()
+                            ).requireSuccess()
                     }.onFailure { cause.addSuppressed(it) }
                 }
             }
@@ -871,7 +897,7 @@ internal class BlueskyDataSource(
                                     ),
                             ),
                     ),
-                )
+                ).requireSuccess()
             }
         }
     }
@@ -884,53 +910,61 @@ internal class BlueskyDataSource(
         val cid = event.cid
         val uri = event.uri
         val repostUri = event.repostUri
-        if (repostUri != null) {
-            val created = repostUri.ifEmpty { kagariPendingReposts.awaitCreated(uri) ?: return }
-            service.deleteRecord(
-                DeleteRecordRequest(
-                    repo = Did(did = accountKey.id),
-                    collection = Nsid("app.bsky.feed.repost"),
-                    rkey = RKey(created.substringAfterLast('/')),
-                ),
-            )
-            if (repostUri.isEmpty()) {
-                updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
-            }
-        } else {
-            kagariPendingReposts.create(uri) {
-                val response =
-                    service
-                        .createRecord(
-                            CreateRecordRequest(
-                                repo = Did(did = accountKey.id),
-                                collection = Nsid("app.bsky.feed.repost"),
-                                record =
-                                    app.bsky.feed
-                                        .Repost(
-                                            subject =
-                                                StrongRef(
-                                                    uri = AtUri(uri),
-                                                    cid = Cid(cid),
-                                                ),
-                                            createdAt =
-                                                Clock.System
-                                                    .now(),
-                                        ).bskyJson(),
-                            ),
-                        ).requireResponse()
-                updater.updateActionMenu(
-                    postKey = event.postKey,
-                    newActionMenu =
-                        ActionMenu.blueskyReblog(
-                            accountKey = accountKey,
-                            postKey = event.postKey,
-                            cid = cid,
-                            uri = uri,
-                            count = event.count + 1,
-                            repostUri = response.uri.atUri,
+        kagariPendingReposts.serial(uri) {
+            if (repostUri != null) {
+                val created =
+                    repostUri.ifEmpty {
+                        kagariPendingReposts.awaitCreated(uri)
+                            ?: service.kagariPostView(uri).viewer?.repost?.atUri
+                    }
+                if (created != null) {
+                    service.deleteRecord(
+                        DeleteRecordRequest(
+                            repo = Did(did = accountKey.id),
+                            collection = Nsid("app.bsky.feed.repost"),
+                            rkey = RKey(created.substringAfterLast('/')),
                         ),
-                )
-                response.uri.atUri
+                    ).requireSuccess()
+                }
+                if (repostUri.isEmpty()) {
+                    updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
+                }
+            } else {
+                kagariPendingReposts.create(uri) {
+                    val response =
+                        service
+                            .createRecord(
+                                CreateRecordRequest(
+                                    repo = Did(did = accountKey.id),
+                                    collection = Nsid("app.bsky.feed.repost"),
+                                    record =
+                                        app.bsky.feed
+                                            .Repost(
+                                                subject =
+                                                    StrongRef(
+                                                        uri = AtUri(uri),
+                                                        cid = Cid(cid),
+                                                    ),
+                                                createdAt =
+                                                    Clock.System
+                                                        .now(),
+                                            ).bskyJson(),
+                                ),
+                            ).requireSuccess()
+                    updater.updateActionMenu(
+                        postKey = event.postKey,
+                        newActionMenu =
+                            ActionMenu.blueskyReblog(
+                                accountKey = accountKey,
+                                postKey = event.postKey,
+                                cid = cid,
+                                uri = uri,
+                                count = event.count + 1,
+                                repostUri = response.uri.atUri,
+                            ),
+                    )
+                    response.uri.atUri
+                }
             }
         }
     }
@@ -942,28 +976,34 @@ internal class BlueskyDataSource(
         val cid = event.cid
         val uri = event.uri
         val likedUri = event.likedUri
-        if (likedUri != null) {
-            val created = likedUri.ifEmpty { kagariPendingLikes.awaitCreated(uri) ?: return }
-            deleteLikeRecord(created)
-            if (likedUri.isEmpty()) {
-                updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
-            }
-        } else {
-            kagariPendingLikes.create(uri) {
-                val response = createLikeRecord(cid, uri)
-                updater.updateActionMenu(
-                    postKey = event.postKey,
-                    newActionMenu =
-                        ActionMenu.blueskyLike(
-                            accountKey = accountKey,
-                            postKey = event.postKey,
-                            cid = cid,
-                            uri = uri,
-                            count = event.count + 1,
-                            likedUri = response.uri.atUri,
-                        ),
-                )
-                response.uri.atUri
+        kagariPendingLikes.serial(uri) {
+            if (likedUri != null) {
+                val created =
+                    likedUri.ifEmpty {
+                        kagariPendingLikes.awaitCreated(uri)
+                            ?: pdsService().kagariPostView(uri).viewer?.like?.atUri
+                    }
+                if (created != null) deleteLikeRecord(created)
+                if (likedUri.isEmpty()) {
+                    updater.updateActionMenu(postKey = event.postKey, newActionMenu = event.nextActionMenu())
+                }
+            } else {
+                kagariPendingLikes.create(uri) {
+                    val response = createLikeRecord(cid, uri)
+                    updater.updateActionMenu(
+                        postKey = event.postKey,
+                        newActionMenu =
+                            ActionMenu.blueskyLike(
+                                accountKey = accountKey,
+                                postKey = event.postKey,
+                                cid = cid,
+                                uri = uri,
+                                count = event.count + 1,
+                                likedUri = response.uri.atUri,
+                            ),
+                    )
+                    response.uri.atUri
+                }
             }
         }
     }
@@ -981,7 +1021,7 @@ internal class BlueskyDataSource(
                     DeleteBookmarkRequest(
                         uri = AtUri(uri),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         } else {
             service
                 .createBookmark(
@@ -989,7 +1029,7 @@ internal class BlueskyDataSource(
                         uri = AtUri(uri),
                         cid = Cid(cid),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         }
     }
 
@@ -1015,7 +1055,7 @@ internal class BlueskyDataSource(
                                     createdAt = Clock.System.now(),
                                 ).bskyJson(),
                     ),
-                ).requireResponse()
+                ).requireSuccess()
         return result
     }
 
@@ -1026,7 +1066,7 @@ internal class BlueskyDataSource(
                 collection = Nsid("app.bsky.feed.like"),
                 rkey = RKey(likedUri.substringAfterLast('/')),
             ),
-        )
+        ).requireSuccess()
 
     override val searchOperations: Set<SearchOperation> =
         SearchOperation.entries.toSet() - SearchOperation.DiscoverPosts
@@ -1094,7 +1134,7 @@ internal class BlueskyDataSource(
                 KagariMentionSearch { query ->
                     pdsService()
                         .searchActorsTypeahead(SearchActorsTypeaheadQueryParams(q = query, limit = 5))
-                        .requireResponse()
+                        .requireSuccess()
                         .actors
                         .map { it.render(accountKey) }
                 },

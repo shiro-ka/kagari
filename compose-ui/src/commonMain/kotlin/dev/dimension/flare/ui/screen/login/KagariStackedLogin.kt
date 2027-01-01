@@ -222,7 +222,7 @@ private fun KagariLoginEffects(
 private fun KagariLoginStatus(loginState: LoginFlowPresenter.State) {
     val flow = loginState.flowState
     flow.error?.let {
-        PlatformText(text = it, textAlign = TextAlign.Center)
+        PlatformText(text = it, color = PlatformTheme.colorScheme.error, textAlign = TextAlign.Center)
     }
     if (flow.loading) {
         PlatformText(

@@ -41,6 +41,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{detail?.name || m.kagariStarterPackTitle()} | kagari</title>
+</svelte:head>
+
 <div class="starter-pack-page bg-base-200">
 	<AppTopBar title={detail?.name || m.kagariStarterPackTitle()}>
 		{#snippet start()}
@@ -52,7 +56,10 @@
 		<div class="starter-pack-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if pack.detail.type === 'Error' || !detail}
 		<div class="starter-pack-state">
-			<div class="alert alert-error"><span>{m.kagariStarterPackFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariStarterPackFailed()}</span>
+				<button class="btn btn-sm" type="button" onclick={() => pack.refresh()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else}
 		<div class="starter-pack-header bg-base-100">
@@ -98,7 +105,7 @@
 
 		<div class="starter-pack-content">
 			{#if tab === 'members'}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each detail.members as member (formatMicroBlogKey(member.profile.key))}
 						{@const key = formatMicroBlogKey(member.profile.key)}
 						<li class="list-row starter-pack-row">
@@ -135,7 +142,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each detail.feeds as feed (feed.id)}
 						<li class="list-row starter-pack-row">
 							<FeedRow {feed} href={accountPath(`/feeds/${encodeURIComponent(feed.id)}`)} />

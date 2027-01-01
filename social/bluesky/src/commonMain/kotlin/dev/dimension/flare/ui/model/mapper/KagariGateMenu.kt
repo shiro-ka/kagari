@@ -4,9 +4,12 @@ import app.bsky.embed.RecordViewRecordUnion
 import app.bsky.feed.PostView
 import app.bsky.feed.PostViewEmbedUnion
 import dev.dimension.flare.data.datasource.bluesky.kagariIsReply
+import dev.dimension.flare.data.datasource.bluesky.kagariObject
 import dev.dimension.flare.data.datasource.bluesky.kagariReplyRootUri
 import dev.dimension.flare.data.datasource.bluesky.kagariString
 import dev.dimension.flare.data.datasource.microblog.ActionMenu
+import dev.dimension.flare.data.datasource.microblog.kagariMuteThreadItem
+import dev.dimension.flare.data.datasource.microblog.kagariPinPostItem
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.ClickEvent
@@ -14,8 +17,6 @@ import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.route.KagariDetachQuoteRoute
 import dev.dimension.flare.ui.route.KagariHideReplyRoute
 import dev.dimension.flare.ui.route.KagariInteractionGateRoute
-import dev.dimension.flare.ui.route.KagariMuteThreadRoute
-import dev.dimension.flare.ui.route.KagariPinPostRoute
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -92,60 +93,18 @@ internal fun PostView.kagariHideReplyMenu(
 internal fun PostView.kagariPinMenu(
     accountKey: MicroBlogKey,
     statusKey: MicroBlogKey,
-): List<ActionMenu> {
-    val pinned = viewer?.pinned == true
-    return listOf(
-        ActionMenu.Item(
-            icon = UiIcon.KagariPin,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type =
-                        if (pinned) {
-                            ActionMenu.Item.Text.Localized.Type.KagariUnpinPost
-                        } else {
-                            ActionMenu.Item.Text.Localized.Type.KagariPinPost
-                        },
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    KagariPinPostRoute(
-                        statusKey = statusKey,
-                        accountType = AccountType.Specific(accountKey),
-                        pin = !pinned,
-                    ),
-                ),
-        ),
+): List<ActionMenu> =
+    listOf(
+        kagariPinPostItem(statusKey, AccountType.Specific(accountKey), pin = viewer?.pinned != true),
     )
-}
 
 internal fun PostView.kagariMuteThreadMenu(
     accountKey: MicroBlogKey,
     statusKey: MicroBlogKey,
 ): List<ActionMenu> {
     val rootUri = runCatching { record.kagariReplyRootUri() }.getOrNull() ?: uri.atUri
-    val muted = viewer?.threadMuted == true
     return listOf(
-        ActionMenu.Item(
-            icon = if (muted) UiIcon.KagariUnmuteThread else UiIcon.KagariMuteThread,
-            text =
-                ActionMenu.Item.Text.Localized(
-                    type =
-                        if (muted) {
-                            ActionMenu.Item.Text.Localized.Type.KagariUnmuteThread
-                        } else {
-                            ActionMenu.Item.Text.Localized.Type.KagariMuteThread
-                        },
-                ),
-            clickEvent =
-                ClickEvent.Deeplink(
-                    KagariMuteThreadRoute(
-                        statusKey = statusKey,
-                        accountType = AccountType.Specific(accountKey),
-                        rootUri = rootUri,
-                        mute = !muted,
-                    ),
-                ),
-        ),
+        kagariMuteThreadItem(statusKey, AccountType.Specific(accountKey), rootUri, mute = viewer?.threadMuted != true),
     )
 }
 
@@ -153,11 +112,11 @@ internal fun PostView.kagariDetachQuoteMenu(
     accountKey: MicroBlogKey,
     statusKey: MicroBlogKey,
 ): List<ActionMenu> {
-    val embed = runCatching { record.decodeAs<JsonObject>()["embed"]?.jsonObject }.getOrNull() ?: return emptyList()
-    val inner = embed["record"]?.jsonObject ?: return emptyList()
+    val embed = runCatching { record.decodeAs<JsonObject>().kagariObject("embed") }.getOrNull() ?: return emptyList()
+    val inner = embed.kagariObject("record") ?: return emptyList()
     val quotedUri =
         inner.kagariString("uri")
-            ?: inner["record"]?.jsonObject?.kagariString("uri")
+            ?: inner.kagariObject("record")?.kagariString("uri")
             ?: return emptyList()
     if (quotedUri.removePrefix("at://").substringBefore('/') != accountKey.id) return emptyList()
     val quoted =

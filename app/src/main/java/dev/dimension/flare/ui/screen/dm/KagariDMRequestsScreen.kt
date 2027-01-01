@@ -10,7 +10,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.BackButton
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.dm.dmList
 import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.presenter.dm.KagariDMRequestsPresenter
@@ -40,7 +40,7 @@ internal fun KagariDMRequestsScreen(
     val items by producePresenter("kagari_dm_requests_$accountType") {
         remember(accountType) { KagariDMRequestsPresenter(accountType) }.invoke()
     }
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.kagari_dm_requests)) },

@@ -9,6 +9,7 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.firstOrNull
@@ -25,11 +26,27 @@ public class UnmuteUserPresenter(
     @Immutable
     public interface State {
         public fun confirm()
+
+        public fun kagariConfirm(onResult: (Boolean) -> Unit)
     }
 
     @Composable
     override fun body(): State =
         object : State {
+            override fun kagariConfirm(onResult: (Boolean) -> Unit) {
+                val type = accountType ?: return onResult(false)
+                scope.kagariLaunch(onDone = { onResult(it.getOrNull() == true) }) {
+                    accountServiceFlow(type, repository = accountRepository)
+                        .firstOrNull()
+                        ?.capabilities
+                        ?.relation
+                        ?.relationHandler
+                        ?.unmute(userKey)
+                        ?.await()
+                        ?.isSuccess == true
+                }
+            }
+
             override fun confirm() {
                 if (accountType != null) {
                     scope.launch {

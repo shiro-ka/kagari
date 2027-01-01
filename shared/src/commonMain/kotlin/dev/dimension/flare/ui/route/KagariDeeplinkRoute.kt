@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.route
 
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.model.DeeplinkEvent
 import dev.dimension.flare.ui.model.KagariProfileEditPlatform
 import kotlinx.serialization.Serializable
 
@@ -100,6 +101,13 @@ public data class KagariPostEditRoute(
     KagariDeeplink
 
 @Serializable
+public data class KagariPostVersionsRoute(
+    val statusKey: MicroBlogKey,
+    val accountType: AccountType,
+) : DeeplinkRoute.Status(),
+    KagariDeeplink
+
+@Serializable
 public data class KagariPixivBookmarkRoute(
     val statusKey: MicroBlogKey,
     val accountType: AccountType,
@@ -133,8 +141,11 @@ public data class KagariModListRoute(
     KagariDeeplink
 
 public fun String.isKagariInAppOnlyDeeplink(): Boolean =
-    DeeplinkRoute.isDeeplink(this) &&
-        when (DeeplinkRoute.parse(this)) {
-            is KagariPinPostRoute, is KagariMuteThreadRoute, is KagariFeedFeedbackRoute -> true
-            else -> false
-        }
+    DeeplinkEvent.isDeeplinkEvent(this) ||
+        (
+            DeeplinkRoute.isDeeplink(this) &&
+                when (DeeplinkRoute.parse(this)) {
+                    is KagariPinPostRoute, is KagariMuteThreadRoute, is KagariFeedFeedbackRoute -> true
+                    else -> false
+                }
+        )

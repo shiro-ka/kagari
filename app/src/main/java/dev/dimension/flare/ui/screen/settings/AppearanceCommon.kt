@@ -30,12 +30,12 @@ import org.koin.compose.koinInject
 @Composable
 internal fun <T> SingleChoiceSettingsItem(
     headline: @Composable () -> Unit,
-    supporting: @Composable () -> Unit,
     items: ImmutableMap<T, String>,
     selected: T,
     onSelected: (T) -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
+    supporting: (@Composable () -> Unit)? = null,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     SegmentedListItem(

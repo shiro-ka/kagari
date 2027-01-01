@@ -1,4 +1,6 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
+	import { modal } from '$lib/dialog/modal';
 	import { appHref } from '$lib/routing';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -555,7 +557,7 @@
 						<FaIcon name="Plus" size={14} />
 						<span>{m.tabSettingsAdd()}</span>
 					</button>
-					<ul class="menu dropdown-content z-10 mt-2 w-40 rounded-box border border-base-300 bg-base-100 p-2 shadow">
+					<ul class="menu dropdown-content z-10 mt-2 w-40 rounded-box border border-kagari-line bg-base-100 p-2 shadow">
 						<li>
 							<button type="button" onclick={() => openGroupDialog()}>
 								<FaIcon name="TableList" size={14} />
@@ -595,7 +597,7 @@
 
 		{#if tabSettings.homeTimelineTabs.type === 'Loading'}
 			<section class="settings-section" aria-label={m.tabSettingsHomeTabs()}>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					<div class="list-row setting-row">
 						<div class="skeleton h-9 w-9 rounded-box"></div>
 						<div class="grid gap-2">
@@ -607,13 +609,13 @@
 			</section>
 		{:else if tabSettings.homeTimelineTabs.type === 'Error'}
 			<div class="alert alert-error">
-				<span>{tabSettings.homeTimelineTabs.message ?? m.timelineUnableToLoadTabs()}</span>
+				<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={tabSettings.homeTimelineTabs.message} />
 			</div>
 		{:else}
 			{#if canShowMixedTimelineSetting}
 				<section class="settings-section" aria-labelledby="mixed-timeline-heading">
 					<h2 id="mixed-timeline-heading" class="section-title">{m.tabSettingsMixedTimeline()}</h2>
-					<div class="list rounded-box border border-base-300 bg-base-100">
+					<div class="list rounded-box border border-kagari-line bg-base-100">
 						<label class="list-row setting-row">
 							<span class="setting-icon bg-base-200 text-base-content">
 								<FaIcon name="Feeds" size={18} />
@@ -656,7 +658,7 @@
 
 			<section class="settings-section" aria-labelledby="home-tabs-heading">
 				<h2 id="home-tabs-heading" class="section-title">{m.tabSettingsHomeTabs()}</h2>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#if tabItems.length === 0}
 						<div class="list-row setting-row">
 							<span class="setting-copy">
@@ -734,7 +736,7 @@
 </div>
 
 {#if showAddDialog}
-	<div class="modal modal-open" class:modal-stack-top={!!groupForm} role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (showAddDialog = false)} class:modal-stack-top={!!groupForm}>
 		<div class="modal-box tab-picker-modal ios-sheet">
 			<header class="ios-sheet-header">
 				<button
@@ -786,7 +788,7 @@
 					</div>
 				{:else if allTabs.flattenedAccountTabs.type === 'Error'}
 					<div class="alert alert-error">
-						<span>{allTabs.flattenedAccountTabs.message ?? m.timelineUnableToLoadTabs()}</span>
+						<KagariErrorText text={m.timelineUnableToLoadTabs()} detail={allTabs.flattenedAccountTabs.message} />
 					</div>
 				{:else}
 					{#each accountGroups as group (group.profile.key.id + group.profile.key.host)}
@@ -842,11 +844,11 @@
 				showAddDialog = false;
 			}}
 		></button>
-	</div>
+	</dialog>
 {/if}
 
 {#if editForm}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (editForm = null)}>
 		<div class="modal-box tab-edit-modal">
 			<div class="desktop-dialog-title">
 				<div>
@@ -876,11 +878,11 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.close()} onclick={() => (editForm = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 {#if groupForm}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (groupForm = null)}>
 		<div class="modal-box group-edit-modal">
 			<div class="desktop-dialog-title">
 				<div>
@@ -912,7 +914,7 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.close()} onclick={() => (groupForm = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 {#snippet CandidateRow(tab: CandidateUiTimelineTabItem | UiTimelineTabItem)}
@@ -972,7 +974,7 @@
 			<section class="tab-edit-panel">
 				{#if !isSystemHomeMixedTimeline(form.tab)}
 					<h4 class="section-title">{m.editTabEnabled()}</h4>
-					<label class="list-row compact-row rounded-box border border-base-300 bg-base-100">
+					<label class="list-row compact-row rounded-box border border-kagari-line bg-base-100">
 						<span class="setting-copy">
 							<span class="setting-title">{m.editTabEnabled()}</span>
 							<span class="setting-description">{m.editTabEnabledDescription()}</span>
@@ -1183,7 +1185,7 @@
 	enabled: boolean,
 	onchange: (value: boolean) => void
 )}
-	<label class="appearance-override-row rounded-box border border-base-300 bg-base-100">
+	<label class="appearance-override-row rounded-box border border-kagari-line bg-base-100">
 		<span class="setting-copy">
 			<span class="setting-title">{title}</span>
 			<span class="setting-description">{description}</span>
@@ -1285,7 +1287,7 @@
 				</div>
 
 				<h4 class="section-title">{m.editTabEnabled()}</h4>
-				<label class="list-row compact-row rounded-box border border-base-300 bg-base-100">
+				<label class="list-row compact-row rounded-box border border-kagari-line bg-base-100">
 					<span class="setting-copy">
 						<span class="setting-title">{m.editTabEnabled()}</span>
 						<span class="setting-description">{m.editTabEnabledDescription()}</span>
@@ -1300,7 +1302,7 @@
 
 				<h4 class="section-title">{m.tabSettingsBehaviorGroupTitle()}</h4>
 				<h4 class="section-title">{m.tabSettingsMergePolicy()}</h4>
-				<label class="appearance-setting-row rounded-box border border-base-300 bg-base-100">
+				<label class="appearance-setting-row rounded-box border border-kagari-line bg-base-100">
 					<span class="setting-copy">
 						<span class="setting-title">{m.tabSettingsMergePolicy()}</span>
 						<span class="setting-description">{m.tabSettingsMergePolicyDescription()}</span>
@@ -1521,7 +1523,7 @@
 							<span>{m.tabSettingsAddTab()}</span>
 						</button>
 					</div>
-					<div class="list group-tab-list rounded-box border border-base-300 bg-base-100">
+					<div class="list group-tab-list rounded-box border border-kagari-line bg-base-100">
 						{#if form.children.length === 0}
 							<div class="list-row setting-row">
 								<span class="setting-title">{m.tabSettingsGroupEmpty()}</span>
@@ -1711,7 +1713,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.7rem 0.8rem;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 		background: color-mix(in oklab, var(--color-base-100) 88%, var(--color-base-200));
 	}
 
@@ -1742,7 +1744,7 @@
 	}
 
 	.ios-disclosure {
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		background: var(--color-base-100);
 	}
@@ -1785,7 +1787,7 @@
 
 	.ios-disclosure-content {
 		display: grid;
-		border-top: 1px solid var(--color-base-300);
+		border-top: 1px solid var(--kagari-line);
 	}
 
 	.ios-disclosure-content.nested {
@@ -1795,7 +1797,7 @@
 	}
 
 	.ios-sub-disclosure {
-		border-color: color-mix(in oklab, var(--color-base-300) 78%, transparent);
+		border-color: color-mix(in oklab, var(--kagari-line) 78%, transparent);
 	}
 
 	.ios-sub-summary {
@@ -1819,7 +1821,7 @@
 		width: 100%;
 		min-height: 3.6rem;
 		padding: 0.72rem 0.9rem;
-		border-top: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent);
+		border-top: 1px solid color-mix(in oklab, var(--kagari-line) 70%, transparent);
 		cursor: pointer;
 		text-align: start;
 	}
@@ -1844,7 +1846,7 @@
 		gap: 0.75rem;
 		min-height: 3.4rem;
 		padding: 0.7rem 0.9rem;
-		border-top: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent);
+		border-top: 1px solid color-mix(in oklab, var(--kagari-line) 70%, transparent);
 		color: var(--color-primary);
 		font-weight: 650;
 	}
@@ -1883,7 +1885,7 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1rem 0.85rem;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 	}
 
 	.desktop-dialog-title p {
@@ -1913,7 +1915,7 @@
 		gap: 0.65rem;
 		min-width: 0;
 		padding: 0.9rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		background: var(--color-base-100);
 	}
@@ -1979,7 +1981,7 @@
 		margin-top: -0.25rem;
 		margin-bottom: 0.25rem;
 		padding: 0.35rem 0.55rem 0.45rem;
-		border-inline-start: 2px solid var(--color-base-300);
+		border-inline-start: 2px solid var(--kagari-line);
 	}
 
 	.appearance-setting-row {
@@ -1995,7 +1997,7 @@
 	.desktop-dialog-actions {
 		margin: 0;
 		padding: 0.85rem 1rem 1rem;
-		border-top: 1px solid var(--color-base-300);
+		border-top: 1px solid var(--kagari-line);
 		background: var(--color-base-100);
 	}
 
@@ -2037,6 +2039,7 @@
 		.merge-policy-row > :global(select),
 		.tab-actions {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 

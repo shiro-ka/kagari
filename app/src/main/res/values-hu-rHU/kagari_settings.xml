@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Nagy kontrasztú mód</string>
+    <string name="kagari_set_wallpaper_color">Dinamikus téma</string>
+    <string name="kagari_set_font_size">Betűméret</string>
+    <string name="kagari_set_remember_position">Emlékezzen a kezdőoldal olvasási pozíciójára</string>
+    <string name="kagari_set_refresh_on_launch">Kezdő idővonal frissítése indításkor</string>
+    <string name="kagari_set_auto_refresh">Kezdő idővonal automatikus frissítése</string>
+    <string name="kagari_set_bar_style">Alsó sáv stílusa</string>
+    <string name="kagari_set_bar_scroll">Alsó sáv viselkedése</string>
+    <string name="kagari_set_bar_labels">Alsó sáv feliratainak megjelenítése</string>
+    <string name="kagari_set_display_mode">Idővonal megjelenítési módja</string>
+    <string name="kagari_set_full_width">Teljes szélességű bejegyzések</string>
+    <string name="kagari_set_absolute_time">Abszolút időbélyeg</string>
+    <string name="kagari_set_platform_logo">Platform ikonok megjelenítése</string>
+    <string name="kagari_set_link_card">Link előnézetek megjelenítése</string>
+    <string name="kagari_set_link_card_small">Kompakt link előnézetek</string>
+    <string name="kagari_set_buttons_choose">Műveletek testreszabása</string>
+    <string name="kagari_set_buttons_position">Művelet gombok stílusa</string>
+    <string name="kagari_set_buttons_counts">Számok megjelenítése</string>
+    <string name="kagari_set_reactions_show">Reakciók megjelenítése</string>
+    <string name="kagari_set_media">Média</string>
+    <string name="kagari_set_media_show">Média megjelenítése</string>
+    <string name="kagari_set_media_many">Médiaelrendezés</string>
+    <string name="kagari_set_media_nine">Médiarácsok korlátozása 9 elemre</string>
+    <string name="kagari_set_media_uncropped">Média méretarányának megőrzése</string>
+    <string name="kagari_set_media_tall">Korlátoz single média magasságát</string>
+    <string name="kagari_set_media_with_post">Megjeleníti a posztot a média nézőben</string>
+    <string name="kagari_set_media_save">Média mentési helye</string>
+    <string name="kagari_set_content_warning">Inhalt hinter Inhaltswarnungen anzeigen</string>
+    <string name="kagari_set_hide_words">Helyi szűrők</string>
+    <string name="kagari_set_links_in_app">Alkalmazáson belüli böngésző</string>
+    <string name="kagari_set_links_by_site">Linkek megnyitása</string>
+    <string name="kagari_set_ai_translation">Fordítás</string>
+    <string name="kagari_set_ai_provider">Fordítási szolgáltató</string>
+    <string name="kagari_set_ai_auto">Automatikus fordítás engedélyezése</string>
+    <string name="kagari_set_ai_original">Eredeti megjelenítése a fordítással</string>
+    <string name="kagari_set_ai_excluded">Kihagyandó nyelvek az automatikus fordításnál</string>
+    <string name="kagari_set_ai_platform">Platformfordítások előnyben részesítése</string>
+    <string name="kagari_set_ai_images">Képfordítás</string>
+    <string name="kagari_set_ai_tldr">MI összegzések engedélyezése</string>
+    <string name="kagari_set_ai_agent">AI Ügynök</string>
+    <string name="kagari_set_data_images">Kép gyorsítótár törlése</string>
+    <string name="kagari_set_data_posts">Adatbázis gyorsítótár törlése</string>
+    <string name="kagari_set_data_export">Adatok exportálása</string>
+    <string name="kagari_set_data_import">Adatok importálása</string>
+</resources>

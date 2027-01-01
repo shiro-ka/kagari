@@ -37,6 +37,8 @@ export async function encodeProfileImage(
 	canvas.height = Math.max(1, Math.round(canvas.width / ratio));
 	const context = canvas.getContext('2d');
 	if (!context) throw new Error('canvas');
+	context.fillStyle = '#ffffff';
+	context.fillRect(0, 0, canvas.width, canvas.height);
 	context.drawImage(bitmap, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
 
 	let quality = 0.92;

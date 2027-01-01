@@ -48,11 +48,6 @@ internal fun ColumnScope.ImageTranslationSettingsSection(state: ImageTranslation
             -1
         }
     val rowCount = state.fields.size + fieldOffset + if (headersAfter >= 0) 1 else 0
-    Text(
-        imageTranslationText("Image translation"),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(vertical = 12.dp),
-    )
     SegmentedListItem(
         checked = showProviders,
         onCheckedChange = { showProviders = it },

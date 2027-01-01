@@ -7,6 +7,7 @@ import dev.dimension.flare.data.datasource.microblog.KagariProfileDraftImages
 import dev.dimension.flare.data.datasource.microblog.KagariProfileEditor
 import dev.dimension.flare.data.datasource.microblog.KagariProfileImageChanges
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -47,7 +48,7 @@ internal class KagariBlueskyProfileEditor(
         val did = Did(did = dataSource.accountKey.id)
         val stored = service.kagariProfileRecordWithCid(did)
         val record = stored.value
-        val view = service.getProfile(GetProfileQueryParams(actor = did)).requireResponse()
+        val view = service.getProfile(GetProfileQueryParams(actor = did)).requireSuccess()
         return KagariProfileDraft(
             displayName = record.string("displayName"),
             description = record.string("description"),
@@ -74,59 +75,61 @@ internal class KagariBlueskyProfileEditor(
         updated.setOrRemove("description", after.description)
         updated.setOrRemove("pronouns", after.pronouns)
         images.avatar?.let {
-            updated["avatar"] = service.uploadBlob(it.bytes).requireResponse().blob.bskyJson().decodeAs<JsonObject>()
+            updated["avatar"] = service.uploadBlob(it.bytes).requireSuccess().blob.bskyJson().decodeAs<JsonObject>()
         }
         val banner = images.banner
         if (banner != null) {
-            updated["banner"] = service.uploadBlob(banner.bytes).requireResponse().blob.bskyJson().decodeAs<JsonObject>()
+            updated["banner"] = service.uploadBlob(banner.bytes).requireSuccess().blob.bskyJson().decodeAs<JsonObject>()
         } else if (images.removeBanner) {
             updated.remove("banner")
         }
         val createdUris = mutableListOf<String>()
         val refs =
-            after.links.map { link ->
-                val same = before.links.firstOrNull { it.uri != null && it.uri == link.uri }
-                if (same != null && same.url == link.url && same.title == link.title && same.cid != null) {
-                    same.uri!! to same.cid
-                } else {
-                    val created =
-                        service
-                            .createRecord(
-                                CreateRecordRequest(
-                                    repo = repo,
-                                    collection = Nsid(LINK_COLLECTION),
-                                    record =
-                                        buildJsonObject {
-                                            put("\$type", LINK_COLLECTION)
-                                            put("url", link.url)
-                                            if (link.title.isNotBlank()) put("title", link.title)
-                                            put("createdAt", Clock.System.now().toString())
-                                        }.bskyJson(),
-                                ),
-                            ).requireResponse()
-                    createdUris += created.uri.atUri
-                    created.uri.atUri to created.cid.cid
-                }
-            }
-        if (refs.isEmpty()) {
-            updated.remove("links")
-        } else {
-            updated["links"] =
-                JsonArray(
-                    refs.map { (uri, cid) ->
-                        buildJsonObject {
-                            put("uri", uri)
-                            put("cid", cid)
+            try {
+                val made =
+                    after.links.map { link ->
+                        val same = before.links.firstOrNull { it.uri != null && it.uri == link.uri }
+                        if (same != null && same.url == link.url && same.title == link.title && same.cid != null) {
+                            same.uri!! to same.cid
+                        } else {
+                            val created =
+                                service
+                                    .createRecord(
+                                        CreateRecordRequest(
+                                            repo = repo,
+                                            collection = Nsid(LINK_COLLECTION),
+                                            record =
+                                                buildJsonObject {
+                                                    put("\$type", LINK_COLLECTION)
+                                                    put("url", link.url)
+                                                    if (link.title.isNotBlank()) put("title", link.title)
+                                                    put("createdAt", Clock.System.now().toString())
+                                                }.bskyJson(),
+                                        ),
+                                    ).requireSuccess()
+                            createdUris += created.uri.atUri
+                            created.uri.atUri to created.cid.cid
                         }
-                    },
-                )
-        }
-        try {
-            service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
-        } catch (cause: Exception) {
-            createdUris.forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
-            throw cause
-        }
+                    }
+                if (made.isEmpty()) {
+                    updated.remove("links")
+                } else {
+                    updated["links"] =
+                        JsonArray(
+                            made.map { (uri, cid) ->
+                                buildJsonObject {
+                                    put("uri", uri)
+                                    put("cid", cid)
+                                }
+                            },
+                        )
+                }
+                service.kagariPutProfileRecord(repo, JsonObject(updated), swapRecord = stored.cid)
+                made
+            } catch (cause: Exception) {
+                createdUris.forEach { uri -> runCatching { service.deleteLinkRecord(repo, uri) } }
+                throw cause
+            }
         val keptUris = refs.map { it.first }.toSet()
         before.links
             .mapNotNull { it.uri }
@@ -166,7 +169,7 @@ private suspend fun BlueskyService.deleteLinkRecord(
             collection = Nsid(LINK_COLLECTION),
             rkey = RKey(uri.substringAfterLast('/')),
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 private fun JsonObject.string(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()

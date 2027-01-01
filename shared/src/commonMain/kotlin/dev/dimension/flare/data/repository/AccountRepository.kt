@@ -361,6 +361,7 @@ internal class AccountRepository internal constructor(
                 lastAccounts = it.lastAccounts.filterNot { key -> key == accountKey },
             )
         }
+        appDataStore.kagariModerationStore.updateData { it.copy(accounts = it.accounts - accountKey.toString()) }
         if (appDatabase.accountDao().getAccount(accountKey) != null) {
             check(accountChangeChannel.trySend(AccountChange.Removed(accountKey)).isSuccess)
         }

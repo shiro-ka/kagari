@@ -11,13 +11,18 @@ import dev.dimension.flare.data.datasource.microblog.paging.NotificationTimeline
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.network.bluesky.resolveBlueskyVideoDownloadUrls
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.model.mapper.render
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
+import sh.christian.ozone.api.response.AtpResponse
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalPagingApi::class)
 internal class NotificationRemoteMediator(
@@ -44,22 +49,32 @@ internal class NotificationRemoteMediator(
         val response =
             when (request) {
                 PagingRequest.Refresh -> {
+                    val requestedAt = Clock.System.now()
                     service
                         .listNotifications(
                             ListNotificationsQueryParams(
                                 reasons = reasons,
                                 limit = pageSize.toLong(),
                             ),
-                        ).requireResponse()
-                        .also {
+                        ).requireSuccess()
+                        .also { page ->
                             if (reasons.isEmpty()) {
-                                service.updateSeen(
-                                    request =
-                                        UpdateSeenRequest(
-                                            seenAt = Clock.System.now(),
-                                        ),
-                                )
-                                onClearMarker.invoke()
+                                val seen =
+                                    runCatching {
+                                        service.updateSeen(
+                                            request =
+                                                UpdateSeenRequest(
+                                                    seenAt =
+                                                        kagariMarkReadAt(
+                                                            newestAt = page.notifications.maxOfOrNull { it.indexedAt },
+                                                            requestedAt = requestedAt,
+                                                        ),
+                                                ),
+                                        )
+                                    }.getOrNull()
+                                if (seen is AtpResponse.Success) {
+                                    onClearMarker.invoke()
+                                }
                             }
                         }
                 }
@@ -72,7 +87,7 @@ internal class NotificationRemoteMediator(
                                 limit = pageSize.toLong(),
                                 cursor = request.nextKey,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 else -> {
@@ -131,11 +146,15 @@ internal class NotificationRemoteMediator(
                         }
 
                         ListNotificationsNotificationReason.LikeViaRepost -> {
-                            it.uri
+                            it.record
+                                .decodeAs<Like>()
+                                .subject.uri
                         }
 
                         ListNotificationsNotificationReason.RepostViaRepost -> {
-                            it.uri
+                            it.record
+                                .decodeAs<Repost>()
+                                .subject.uri
                         }
 
                         ListNotificationsNotificationReason.SubscribedPost -> {
@@ -162,4 +181,12 @@ internal class NotificationRemoteMediator(
             nextKey = response.cursor,
         )
     }
+}
+
+internal fun kagariMarkReadAt(
+    newestAt: Instant?,
+    requestedAt: Instant,
+): Instant {
+    val safe = requestedAt - 10.seconds
+    return newestAt?.let { maxOf(it + 1.milliseconds, safe) } ?: safe
 }

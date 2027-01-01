@@ -18,6 +18,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,6 +100,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -116,6 +118,8 @@ import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
 import dev.dimension.flare.data.model.resolveBehavior
 import dev.dimension.flare.ui.theme.segmentedShapes2
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import soup.compose.material.motion.animation.materialElevationScaleIn
 import soup.compose.material.motion.animation.materialElevationScaleOut
@@ -799,18 +803,19 @@ private fun SharedTransitionScope.BottomBar(
                     ),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            provider.itemList.forEachIndexed { index, it ->
-                require(it is NavigationSuiteItem.DefaultItem) {
-                    "Only default items are supported in the bottom bar. Found: ${it::class.simpleName}"
+            provider.itemList.forEachIndexed { index, rawItem ->
+                require(rawItem is NavigationSuiteItem.DefaultItem) {
+                    "Only default items are supported in the bottom bar. Found: ${rawItem::class.simpleName}"
                 }
-                if ((state.showsAllItems || it.selected) && state.style == BottomBarStyle.FloatingCompact) {
+                val item = rawItem.kagariWithLongClick()
+                if ((state.showsAllItems || item.selected) && state.style == BottomBarStyle.FloatingCompact) {
                     CompactBarItem(
-                        selected = it.selected,
-                        onClick = it.onClick,
-                        enabled = it.enabled,
-                        interactionSource = it.interactionSource,
+                        selected = item.selected,
+                        onClick = item.onClick,
+                        enabled = item.enabled,
+                        interactionSource = item.interactionSource,
                         modifier =
-                            it.modifier.sharedElement(
+                            item.modifier.sharedElement(
                                 rememberSharedContentState("item_$index"),
                                 animatedVisibilityScope = animatedVisibilityScope,
                             ),
@@ -823,15 +828,15 @@ private fun SharedTransitionScope.BottomBar(
                                 ),
                         ) {
                             NavigationItemIcon(
-                                badge = it.badge,
-                                icon = it.icon,
+                                badge = item.badge,
+                                icon = item.icon,
                             )
                         }
                     }
-                } else if (state.showsAllItems || it.selected) {
+                } else if (state.showsAllItems || item.selected) {
                     ShortNavigationBarItem(
                         modifier =
-                            it.modifier
+                            item.modifier
                                 .sharedElement(
                                     rememberSharedContentState("item_$index"),
                                     animatedVisibilityScope = animatedVisibilityScope,
@@ -842,8 +847,8 @@ private fun SharedTransitionScope.BottomBar(
                                         it.weight(1f)
                                     }
                                 },
-                        selected = it.selected,
-                        onClick = it.onClick,
+                        selected = item.selected,
+                        onClick = item.onClick,
                         icon = {
                             Box(
                                 modifier =
@@ -856,14 +861,14 @@ private fun SharedTransitionScope.BottomBar(
                                         ),
                             ) {
                                 NavigationItemIcon(
-                                    badge = it.badge,
-                                    icon = it.icon,
+                                    badge = item.badge,
+                                    icon = item.icon,
                                 )
                             }
                         },
-                        enabled = it.enabled,
-                        label = if (!state.isCompact && showBottomBarLabels) it.label else null,
-                        interactionSource = it.interactionSource,
+                        enabled = item.enabled,
+                        label = if (!state.isCompact && showBottomBarLabels) item.label else null,
+                        interactionSource = item.interactionSource,
                     )
                 }
             }
@@ -1111,16 +1116,17 @@ private fun NavigationSuiteAdaptiveDefaultItem(
     actualLayoutType: NavigationSuiteType,
     modifier: Modifier = Modifier,
 ) {
+    val shown = item.kagariWithLongClick()
     androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem(
-        modifier = item.modifier.then(modifier),
-        selected = item.selected,
-        onClick = item.onClick,
-        icon = item.icon,
-        enabled = item.enabled,
-        label = item.label,
-        interactionSource = item.interactionSource,
+        modifier = shown.modifier.then(modifier),
+        selected = shown.selected,
+        onClick = shown.onClick,
+        icon = shown.icon,
+        enabled = shown.enabled,
+        label = shown.label,
+        interactionSource = shown.interactionSource,
         navigationSuiteType = actualLayoutType,
-        badge = item.badge,
+        badge = shown.badge,
     )
 }
 
@@ -1292,4 +1298,47 @@ private fun NavigationItemIcon(
     } else {
         iconContent.invoke()
     }
+}
+
+@Composable
+private fun NavigationSuiteItem.DefaultItem.kagariWithLongClick(): NavigationSuiteItem.DefaultItem {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val longClick by rememberUpdatedState(onLongClick)
+    val timeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    val fired = remember { BooleanArray(1) }
+    LaunchedEffect(source, timeout) {
+        var job: Job? = null
+        source.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    fired[0] = false
+                    job?.cancel()
+                    job =
+                        launch {
+                            delay(timeout)
+                            longClick?.let {
+                                fired[0] = true
+                                it()
+                            }
+                        }
+                }
+
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    job?.cancel()
+                }
+            }
+        }
+    }
+    if (onLongClick == null) return this
+    val click = onClick
+    return copy(
+        interactionSource = source,
+        onClick = {
+            if (fired[0]) {
+                fired[0] = false
+            } else {
+                click()
+            }
+        },
+    )
 }

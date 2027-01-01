@@ -1,11 +1,16 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import { parseAccountType, parseMicroBlogKey } from '$lib/routeKeys';
 	import { createMastodonReportPresenter } from '@flare/web-presenters/mastodonReport.svelte';
 	import { createMisskeyReportPresenter } from '@flare/web-presenters/misskeyReport.svelte';
 
-	let { routeUrl, onClose }: { routeUrl: string; onClose: () => void } = $props();
+	let {
+		routeUrl,
+		onClose,
+		onNotice
+	}: { routeUrl: string; onClose: () => void; onNotice: (message: string) => void } = $props();
 
 	const url = new URL(
 		untrack(() => routeUrl),
@@ -22,22 +27,22 @@
 	const report = withComment
 		? (() => {
 				const presenter = createMisskeyReportPresenter(accountType, userKey, statusKey);
-				return (comment: string) => presenter.report(comment);
+				return (comment: string, done: (ok: boolean) => void) => presenter.kagariReport(comment, done);
 			})()
 		: (() => {
 				const presenter = createMastodonReportPresenter(accountType, userKey, statusKey);
-				return () => presenter.report();
+				return (_comment: string, done: (ok: boolean) => void) => presenter.kagariReport(done);
 			})();
 
 	let comment = $state('');
 
 	function submit(): void {
-		report(comment);
+		report(comment, (ok) => onNotice(ok ? m.kagariReportSent() : m.kagariReportFailed()));
 		onClose();
 	}
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box max-w-sm rounded-box">
 		<h2 class="text-lg font-bold">{m.reportTitle()}</h2>
 		{#if withComment}
@@ -54,4 +59,4 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>

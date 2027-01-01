@@ -6,19 +6,20 @@ import com.atproto.repo.DeleteRecordRequest
 import com.atproto.repo.GetRecordQueryParams
 import com.atproto.repo.PutRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.platform.BLUESKY_PLATFORM_ID
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import sh.christian.ozone.api.Cid
 import sh.christian.ozone.api.Did
@@ -32,6 +33,8 @@ public fun kagariIsBluesky(platformId: String): Boolean = platformId == BLUESKY_
 internal class KagariAccountCache<T : Any> {
     private val values = MutableStateFlow<Map<MicroBlogKey, T>>(emptyMap())
 
+    val flow: StateFlow<Map<MicroBlogKey, T>> get() = values
+
     operator fun get(accountKey: MicroBlogKey): T? = values.value[accountKey]
 
     fun put(
@@ -40,11 +43,15 @@ internal class KagariAccountCache<T : Any> {
     ) {
         values.update { it + (accountKey to value) }
     }
+
+    fun restore(stored: Map<MicroBlogKey, T>) {
+        values.update { stored + it }
+    }
 }
 
 internal suspend inline fun <reified T : PreferencesUnion> BlueskyService.kagariPreferences(): List<T> =
     getPreferences()
-        .requireResponse()
+        .requireSuccess()
         .preferences
         .filterIsInstance<T>()
 
@@ -59,8 +66,8 @@ internal suspend fun <R> BlueskyService.kagariEditPreferences(
         .updateAndGet { if (accountKey in it) it else it + (accountKey to Mutex()) }
         .getValue(accountKey)
         .withLock {
-            val next = edit(getPreferences().requireResponse().preferences)
-            putPreferences(PutPreferencesRequest(preferences = next.toImmutableList())).requireResponse()
+            val next = edit(getPreferences().requireSuccess().preferences)
+            putPreferences(PutPreferencesRequest(preferences = next.toImmutableList())).requireSuccess()
             saved(next)
         }
 
@@ -110,7 +117,7 @@ internal suspend fun BlueskyService.kagariPutRecord(
             record = record,
             swapRecord = swapRecord,
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 internal suspend fun BlueskyService.kagariDeleteRecord(
@@ -140,15 +147,16 @@ internal suspend fun BlueskyService.kagariPutProfileRecord(
     kagariPutRecord(repo, KAGARI_PROFILE_COLLECTION, RKey("self"), record.bskyJson(), swapRecord)
 }
 
-internal fun JsonObject.kagariString(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
+internal fun JsonObject.kagariString(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
-internal fun JsonContent.kagariIsReply(): Boolean = runCatching { decodeAs<JsonObject>()["reply"] != null }.getOrDefault(false)
+internal fun JsonObject.kagariObject(key: String): JsonObject? = this[key] as? JsonObject
+
+internal fun JsonContent.kagariIsReply(): Boolean = runCatching { decodeAs<JsonObject>().kagariObject("reply") != null }.getOrDefault(false)
 
 internal fun JsonContent.kagariReplyRootUri(): String? =
-    decodeAs<JsonObject>()["reply"]
-        ?.jsonObject
-        ?.get("root")
-        ?.jsonObject
+    decodeAs<JsonObject>()
+        .kagariObject("reply")
+        ?.kagariObject("root")
         ?.kagariString("uri")
 
 internal fun JsonContent.kagariStarterPackName(): String? = runCatching { decodeAs<JsonObject>().kagariString("name") }.getOrNull()

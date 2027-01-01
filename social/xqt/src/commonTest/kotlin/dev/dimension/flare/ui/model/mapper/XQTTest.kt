@@ -1151,6 +1151,14 @@ class XQTTest {
     }
 
     @Test
+    fun renderStatus_threadMute_pointsAtTheConversation() {
+        val tweet = createPlainTweet().let { it.copy(legacy = it.legacy?.copy(conversationIdStr = "100")) }
+        val events = tweet.renderStatus(accountKey).moreMenuItems().map { it.clickEvent }
+
+        assertTrue(events.contains(ClickEvent.Deeplink(muteThreadRoute(mute = true).copy(rootUri = "100"))))
+    }
+
+    @Test
     fun decodeTweetLegacy_readsConversationMuted() {
         val legacy =
             XQT_JSON.decodeFromString<TweetLegacy>(

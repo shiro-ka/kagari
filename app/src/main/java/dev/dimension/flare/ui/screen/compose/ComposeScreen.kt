@@ -77,6 +77,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,6 +149,9 @@ import dev.dimension.flare.ui.theme.screenHorizontalPadding
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import moe.tlaster.precompose.molecule.producePresenter
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -245,7 +250,7 @@ internal fun ComposeScreen(
                 focusRequester.requestFocus()
             }
         }
-    BackHandler(state.hasTextContent) {
+    BackHandler(state.kagariNeedsConfirm) {
         showCloseConfirmDialog = true
     }
     Column(
@@ -287,7 +292,7 @@ internal fun ComposeScreen(
             navigationIcon = {
                 IconButton(
                     onClick = {
-                        if (state.hasTextContent) {
+                        if (state.kagariConfirmClose()) {
                             showCloseConfirmDialog = true
                         } else {
                             onBack()
@@ -1293,6 +1298,7 @@ private fun composePresenter(
     val notification = koinInject<InAppNotification>()
     val pollEnabled by rememberUpdatedState(pollState.enabled)
     val kagariThread = remember { KagariThreadComposeState() }
+    val kagariDraftBaseline = remember { KagariDraftBaseline() }
     val media =
         remember(context) {
             ComposeMediaState(
@@ -1413,6 +1419,7 @@ private fun composePresenter(
             pollState.setPoll(draft.data.poll)
             contentWarningState.takeSuccess()?.setText(draft.data.spoilerText)
             languageState.takeSuccess()?.setSelectedLanguages(draft.data.language)
+            kagariDraftBaseline.pending = true
             state.consumeLoadedDraft()
         }
     }
@@ -1489,6 +1496,10 @@ private fun composePresenter(
         if (index == active) return
         val removed = kagariThread.posts.getOrNull(index) ?: return
         removed.medias?.let(media::discard)
+        if (index == 0) {
+            pollState.setPoll(null)
+            kagariTokimekiPoll.restore(null)
+        }
         kagariThread.posts = kagariThread.posts.filterIndexed { i, _ -> i != index }
         if (index < active) {
             kagariThread.active = active - 1
@@ -1499,6 +1510,28 @@ private fun composePresenter(
     LaunchedEffect(kagariOthersHaveContent) { state.setKagariThreadOtherContent(kagariOthersHaveContent) }
     var showEmojiMenu by remember { mutableStateOf(false) }
     var showAccountSelectMenu by remember { mutableStateOf(false) }
+    val kagariSelfLabelsApply =
+        state.composeConfig.takeSuccess()?.selfLabels == true &&
+            kagariSelfLabelsApply(
+                kagariThread.posts
+                    .map { slot ->
+                        if (slot == null) {
+                            KagariLabelTarget(
+                                textFieldState.text,
+                                media.medias.isNotEmpty(),
+                                kagariLinkCard.isDismissed(kagariLinkCardUrl),
+                            )
+                        } else {
+                            KagariLabelTarget(slot.text, !slot.medias?.entries.isNullOrEmpty(), slot.noLinkCard)
+                        }
+                    }.filterIndexed { index, post ->
+                        (index == 0 && (pollState.enabled || kagariTokimekiPollActive)) ||
+                            post.text.isNotBlank() ||
+                            post.hasMedia
+                    },
+                state.composeStatus,
+                kagariTokimekiPollActive,
+            )
     val buildComposeData by rememberUpdatedState {
         fun composeMedias(items: List<MediaData>) =
             items.map {
@@ -1566,19 +1599,7 @@ private fun composePresenter(
                 },
             language = firstPost.language,
             interactionGate = interactionGate.composeValue(),
-            selfLabels =
-                selfLabels.composeValue(
-                    state.composeConfig.takeSuccess()?.selfLabels == true &&
-                        (
-                            media.medias.isNotEmpty() ||
-                                kagariThread.othersHaveMedia ||
-                                (
-                                    kagariHasLinkCard(textFieldState.text, false, state.composeStatus) &&
-                                        !kagariLinkCard.isDismissed(kagariLinkCardUrl) &&
-                                        !kagariTokimekiPollActive
-                                )
-                        ),
-                ),
+            selfLabels = selfLabels.composeValue(kagariSelfLabelsApply),
             kagariNoLinkCard = firstPost.kagariNoLinkCard,
             kagariTokimekiPoll =
                 kagariTokimekiPoll.composeValue(
@@ -1586,6 +1607,26 @@ private fun composePresenter(
                     label = context.getString(R.string.kagari_tokimeki_compose_title),
                 ),
         )
+    }
+    val kagariCurrentDraftKey = {
+        kagariDraftKey(
+            buildComposeData(),
+            kagariThread.posts.map { slot -> slot?.medias?.medias ?: media.medias },
+        )
+    }
+    LaunchedEffect(kagariDraftBaseline.pending) {
+        if (kagariDraftBaseline.pending) {
+            snapshotFlow { media.hasPendingImports }.first { !it }
+            withFrameNanos { }
+            kagariDraftBaseline.take(kagariCurrentDraftKey())
+        }
+    }
+    LaunchedEffect(kagariDraftBaseline.key) {
+        if (kagariDraftBaseline.key != null) {
+            snapshotFlow { kagariCurrentDraftKey() }
+                .flowOn(Dispatchers.Default)
+                .collect { kagariDraftBaseline.changed = !kagariDraftBaseline.matches(it) }
+        }
     }
     val currentState by rememberUpdatedState(state)
     object {
@@ -1610,11 +1651,7 @@ private fun composePresenter(
         val interactionGate = interactionGate
         val selfLabels = selfLabels
         val kagariSelfLabelsEnabled = state.composeConfig.takeSuccess()?.selfLabels == true
-        val kagariLinkCardWarning =
-            kagariSelfLabelsEnabled &&
-                kagariHasLinkCard(textFieldState.text, media.medias.isNotEmpty(), state.composeStatus) &&
-                !kagariLinkCard.isDismissed(kagariLinkCardUrl) &&
-                !kagariTokimekiPollActive
+        val kagariLinkCardWarning = kagariSelfLabelsApply && media.medias.isEmpty()
         val kagariComposeLinks = kagariComposeLinks
         val kagariTokimekiPoll = kagariTokimekiPoll
         val kagariTokimekiPollEnabled = kagariTokimekiPollEnabled
@@ -1655,6 +1692,10 @@ private fun composePresenter(
                 if (dispatched) onDispatched()
             }
         }
+
+        val kagariNeedsConfirm = hasTextContent && kagariDraftBaseline.changed
+
+        fun kagariConfirmClose() = hasTextContent && !kagariDraftBaseline.matches(kagariCurrentDraftKey())
 
         fun saveDraft(onDispatched: (Boolean) -> Unit) {
             media.dispatchWhenReady({ callback -> currentState.saveDraft(buildComposeData(), callback) }, onDispatched)

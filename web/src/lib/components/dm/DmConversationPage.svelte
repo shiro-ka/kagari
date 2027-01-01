@@ -1,9 +1,11 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { menuButton } from '$lib/dialog/menuButton';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
@@ -36,9 +38,14 @@
 
 	let draft = $state('');
 	const canSend = $derived(conversation.users.type === 'Success');
-	let menuOpen = $state(false);
+	let menuElement = $state<HTMLElement | null>(null);
 	let leaveDialog = $state<HTMLDialogElement | null>(null);
 	let roomActionPending = $state(false);
+	let actionFailed = $state(false);
+
+	function finished(ok: boolean) {
+		actionFailed = !ok;
+	}
 
 	function send(event: SubmitEvent) {
 		event.preventDefault();
@@ -57,31 +64,44 @@
 
 	function accept() {
 		roomActionPending = true;
-		conversation.kagariAccept(() => {
+		actionFailed = false;
+		conversation.kagariAccept((ok) => {
 			roomActionPending = false;
+			finished(ok);
 		});
 	}
 
 	function toggleMuted() {
 		if (!room) return;
-		menuOpen = false;
+		menuElement?.hidePopover();
 		roomActionPending = true;
-		conversation.kagariSetMuted(!room.kagariMuted, () => {
+		actionFailed = false;
+		conversation.kagariSetMuted(!room.kagariMuted, (ok) => {
 			roomActionPending = false;
+			finished(ok);
 		});
 	}
 
 	function openLeaveDialog() {
-		menuOpen = false;
+		menuElement?.hidePopover();
 		leaveDialog?.showModal();
 	}
 
 	function leave() {
 		leaveDialog?.close();
-		conversation.leave();
-		void goto(appHref(`/${encodeURIComponent(routeAccountKey)}/dm`), { replaceState: true });
+		roomActionPending = true;
+		actionFailed = false;
+		conversation.kagariLeave((ok) => {
+			roomActionPending = false;
+			if (ok) void goto(appHref(`/${encodeURIComponent(routeAccountKey)}/dm`), { replaceState: true });
+			else finished(ok);
+		});
 	}
 </script>
+
+<svelte:head>
+	<title>{title} | kagari</title>
+</svelte:head>
 
 <div class="dm-page bg-base-100">
 	<AppTopBar {title}>
@@ -90,18 +110,21 @@
 		{/snippet}
 		{#snippet end()}
 			{#if conversation.kagariCanManageRoom || conversation.canLeave}
-				<div class="dm-menu">
+				<div>
 					<button
 						class="btn btn-ghost btn-sm btn-square"
 						type="button"
 						aria-label={m.kagariDmMenu()}
-						aria-expanded={menuOpen}
-						onclick={() => (menuOpen = !menuOpen)}
+						use:menuButton={{ menu: menuElement, alignEnd: true }}
 					>
-						<FaIcon name="MoreVert" size={14} />
+						<FaIcon name="MoreVerticel" size={14} />
 					</button>
-					{#if menuOpen}
-						<ul class="menu dm-menu-list rounded-box border border-base-300 bg-base-100 shadow">
+					<div
+						class="dm-menu-list rounded-box border border-kagari-line bg-base-100 shadow"
+						popover="auto"
+						bind:this={menuElement}
+					>
+						<ul class="menu w-full">
 							{#if conversation.kagariCanManageRoom && room}
 								<li>
 									<button type="button" disabled={roomActionPending} onclick={toggleMuted}>
@@ -115,11 +138,17 @@
 								</li>
 							{/if}
 						</ul>
-					{/if}
+					</div>
 				</div>
 			{/if}
 		{/snippet}
 	</AppTopBar>
+
+	{#if actionFailed}
+		<div class="alert alert-error dm-action-failed" role="alert">
+			<span>{m.kagariDmActionFailed()}</span>
+		</div>
+	{/if}
 
 	<div class="dm-scroller">
 		{#if items.type === 'Loading'}
@@ -129,7 +158,8 @@
 		{:else if items.type === 'Error'}
 			<div class="dm-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
+					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>
 		{:else if items.type === 'Empty'}
@@ -145,8 +175,8 @@
 							{item}
 							canReact={conversation.kagariCanReact}
 							onRetry={() => conversation.retry(item.key)}
-							onReact={(value, add) => conversation.kagariReact(item.key, value, add, () => {})}
-							onDeleteForMe={() => conversation.kagariDeleteForMe(item.key)}
+							onReact={(value, add) => conversation.kagariReact(item.key, value, add, finished)}
+							onDeleteForMe={() => conversation.kagariDeleteForMe(item.key, finished)}
 						/>
 					{:else}
 						<div class="skeleton dm-placeholder"></div>
@@ -166,7 +196,7 @@
 	</div>
 
 	{#if room?.kagariRequest && conversation.kagariCanManageRoom}
-		<div class="dm-request border-t border-base-300 bg-base-200">
+		<div class="dm-request border-t border-kagari-line bg-base-200">
 			<span class="badge badge-primary">{m.kagariDmRequest()}</span>
 			<button class="btn btn-primary btn-sm" type="button" disabled={roomActionPending} onclick={accept}>
 				{m.kagariDmAccept()}
@@ -174,11 +204,12 @@
 		</div>
 	{/if}
 
-	<form class="dm-composer border-t border-base-300 bg-base-100" onsubmit={send}>
+	<form class="dm-composer border-t border-kagari-line bg-base-100" onsubmit={send}>
 		<textarea
 			class="textarea dm-input"
 			rows="1"
 			placeholder={m.kagariDmPlaceholder()}
+			aria-label={m.kagariDmPlaceholder()}
 			bind:value={draft}
 			onkeydown={onDraftKeydown}
 		></textarea>
@@ -206,17 +237,16 @@
 		height: calc(100vh - var(--app-bottom-bar-height, 0px));
 	}
 
-	.dm-menu {
-		position: relative;
-	}
-
 	.dm-menu-list {
-		position: absolute;
-		inset-block-start: calc(100% + 0.25rem);
-		inset-inline-end: 0;
-		z-index: 20;
+		position: fixed;
+		inset: auto;
+		margin: 0;
 		width: max-content;
 		min-width: 12rem;
+	}
+
+	.dm-action-failed {
+		margin: 0.75rem 1rem 0;
 	}
 
 	.dm-scroller {

@@ -31,5 +31,7 @@ public enum class KagariPostEditFailure {
     Expired,
     LinkChanged,
     Rejected,
+    Unconfirmed,
+    RevertFailed,
     Failed,
 }

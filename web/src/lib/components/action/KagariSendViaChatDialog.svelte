@@ -1,4 +1,6 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
+	import { modal } from '$lib/dialog/modal';
 	import { untrack } from 'svelte';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
@@ -50,7 +52,7 @@
 	}
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box flex max-w-sm flex-col gap-3 rounded-box">
 		<h2 class="text-lg font-bold">{m.kagariSendViaChatTitle()}</h2>
 		<div class="send-chat-rooms">
@@ -58,7 +60,10 @@
 				<div class="send-chat-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if rooms.type === 'Error'}
 				<div class="send-chat-state">
-					<div class="alert alert-error"><span>{rooms.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<KagariErrorText text={m.kagariLoadFailed()} detail={rooms.message} />
+						<button class="btn btn-sm" type="button" onclick={() => rooms.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if rooms.type === 'Empty'}
 				<div class="send-chat-state"><span>{m.kagariDmEmpty()}</span></div>
@@ -73,6 +78,7 @@
 									class:send-chat-selected={selected !== null &&
 										formatMicroBlogKey(selected.key) === formatMicroBlogKey(room.key)}
 									type="button"
+									aria-pressed={selected !== null && formatMicroBlogKey(selected.key) === formatMicroBlogKey(room.key)}
 									onclick={() => (selected = room)}
 								>
 									<span class="send-chat-avatars">
@@ -100,6 +106,7 @@
 				class="input w-full"
 				type="text"
 				placeholder={m.kagariSendViaChatHint()}
+				aria-label={m.kagariSendViaChatHint()}
 				bind:value={text}
 				onkeydown={(event) => {
 					if (event.key === 'Enter' && !event.isComposing) send();
@@ -117,7 +124,7 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={onClose}></button>
-</div>
+</dialog>
 
 <style>
 	.send-chat-rooms {

@@ -12,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,6 +29,7 @@ import dev.dimension.flare.R
 import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.BackButton
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.dm.dmList
 import dev.dimension.flare.ui.presenter.dm.KagariSendViaChatPresenter
 import dev.dimension.flare.ui.presenter.invoke
@@ -53,7 +53,7 @@ internal fun KagariSendViaChatScreen(
     var text by remember { mutableStateOf("") }
     val sentText = stringResource(R.string.kagari_dm_sent)
     val failedText = stringResource(R.string.kagari_dm_action_failed)
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.kagari_dm_send_via_chat)) },

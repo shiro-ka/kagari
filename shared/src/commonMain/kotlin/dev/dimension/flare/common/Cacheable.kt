@@ -207,14 +207,17 @@ private fun <T : Any> CacheableState<ImmutableList<T>>.toPagingState(): PagingSt
     }
 }
 
-internal fun <T : Any> PagingData.Companion.emptyFlow(isError: Boolean = false): Flow<PagingData<T>> =
+internal fun <T : Any> PagingData.Companion.emptyFlow(
+    isError: Boolean = false,
+    error: Throwable? = null,
+): Flow<PagingData<T>> =
     flowOf(
         PagingData.empty(
             sourceLoadStates =
                 LoadStates(
                     refresh =
-                        if (isError) {
-                            LoadState.Error(Exception("Empty paging data"))
+                        if (isError || error != null) {
+                            LoadState.Error(error ?: Exception("Empty paging data"))
                         } else {
                             LoadState.NotLoading(endOfPaginationReached = true)
                         },

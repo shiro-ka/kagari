@@ -29,7 +29,7 @@
 
 {#if voice}
 	<a
-		class="mado-voice rounded-box border border-base-300"
+		class="mado-voice rounded-box border border-kagari-line"
 		href={voice.url}
 		target="_blank"
 		rel="noopener"

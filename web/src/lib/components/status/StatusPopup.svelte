@@ -14,7 +14,7 @@
 
 	function handleKeydown(event: KeyboardEvent): void {
 		if (event.key !== 'Escape' || event.defaultPrevented) return;
-		if (document.querySelector('.compose-modal')) return;
+		if (document.querySelector('.compose-modal, dialog[open], [popover]:not([popover="manual"]):popover-open')) return;
 		event.preventDefault();
 		onClose();
 	}

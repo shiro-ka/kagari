@@ -7,6 +7,7 @@ import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditDe
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditFailure
 import dev.dimension.flare.data.datasource.microblog.datasource.KagariPostEditMedia
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiMedia
 import dev.dimension.flare.ui.model.mapper.render
@@ -34,7 +35,9 @@ private const val KAGARI_POST_EDIT_POLL_INTERVAL_MILLIS = 1_000L
 internal fun kagariPostEditable(
     indexedAtMillis: Long,
     nowMillis: Long = Clock.System.now().toEpochMilliseconds(),
-): Boolean = nowMillis < indexedAtMillis + KAGARI_POST_EDIT_WINDOW_MILLIS
+): Boolean = nowMillis < kagariPostEditDeadline(indexedAtMillis)
+
+internal fun kagariPostEditDeadline(indexedAtMillis: Long): Long = indexedAtMillis + KAGARI_POST_EDIT_WINDOW_MILLIS
 
 internal suspend fun BlueskyDataSource.kagariLoadPostEdit(statusKey: MicroBlogKey): KagariPostEditDetail {
     val service = pdsService()
@@ -89,28 +92,34 @@ internal suspend fun BlueskyDataSource.kagariSavePostEditRecord(
                     record = next.bskyJson(),
                     swapRecord = record.cid,
                 ),
-            ).requireResponse()
+            ).requireSuccess()
+    var read = false
     repeat(KAGARI_POST_EDIT_POLLS) {
         delay(KAGARI_POST_EDIT_POLL_INTERVAL_MILLIS)
-        val current = runCatching { service.kagariPostView(statusKey.id) }.getOrNull()
-        if (current?.cid?.cid == written.cid.cid) return null
+        val current = runCatching { service.kagariPostView(statusKey.id) }.getOrNull() ?: return@repeat
+        if (current.cid.cid == written.cid.cid) return null
+        read = true
     }
-    service
-        .putRecord(
-            PutRecordRequest(
-                repo = repo,
-                collection = Nsid(KAGARI_POST_COLLECTION),
-                rkey = rkey,
-                record = record.value.bskyJson(),
-                swapRecord = written.cid,
-            ),
-        ).requireResponse()
-    return KagariPostEditFailure.Rejected
+    if (!read) return KagariPostEditFailure.Unconfirmed
+    val reverted =
+        runCatching {
+            service
+                .putRecord(
+                    PutRecordRequest(
+                        repo = repo,
+                        collection = Nsid(KAGARI_POST_COLLECTION),
+                        rkey = rkey,
+                        record = record.value.bskyJson(),
+                        swapRecord = written.cid,
+                    ),
+                ).requireSuccess()
+        }
+    return if (reverted.isSuccess) KagariPostEditFailure.Rejected else KagariPostEditFailure.RevertFailed
 }
 
-private suspend fun BlueskyService.kagariPostView(uri: String): PostView =
+internal suspend fun BlueskyService.kagariPostView(uri: String): PostView =
     getPosts(GetPostsQueryParams(persistentListOf(AtUri(uri))))
-        .requireResponse()
+        .requireSuccess()
         .posts
         .first()
 
@@ -131,26 +140,33 @@ internal class KagariAltSlot(
 
 internal fun kagariAltSlots(record: JsonObject): List<KagariAltSlot> =
     buildList {
-        fun walk(element: JsonElement) {
-            when (element) {
-                is JsonObject -> {
-                    element.forEach { (key, child) ->
-                        if (key == "alt" && child is JsonPrimitive && child.isString) {
-                            add(KagariAltSlot(alt = child.content, isVideo = "video" in element))
-                        } else {
-                            walk(child)
-                        }
-                    }
-                }
-
-                is JsonArray -> {
-                    element.forEach(::walk)
-                }
-
-                else -> {}
-            }
+        record["embed"]?.kagariMapAlts { alt, owner ->
+            add(KagariAltSlot(alt = alt, isVideo = "video" in owner))
+            alt
         }
-        record["embed"]?.let(::walk)
+    }
+
+private fun JsonElement.kagariMapAlts(onAlt: (alt: String, owner: JsonObject) -> String): JsonElement =
+    when (this) {
+        is JsonObject -> {
+            JsonObject(
+                mapValues { (key, child) ->
+                    if (key == "alt" && child is JsonPrimitive && child.isString) {
+                        JsonPrimitive(onAlt(child.content, this))
+                    } else {
+                        child.kagariMapAlts(onAlt)
+                    }
+                },
+            )
+        }
+
+        is JsonArray -> {
+            JsonArray(map { it.kagariMapAlts(onAlt) })
+        }
+
+        else -> {
+            this
+        }
     }
 
 internal fun kagariEditedPostRecord(
@@ -164,35 +180,12 @@ internal fun kagariEditedPostRecord(
         facets?.let { kagariMoveFacets(it, oldText, text) ?: return null }
     val remainingAlts = alts.iterator()
 
-    fun replaceAlts(element: JsonElement): JsonElement =
-        when (element) {
-            is JsonObject -> {
-                JsonObject(
-                    element.mapValues { (key, child) ->
-                        if (key == "alt" && child is JsonPrimitive && child.isString) {
-                            if (remainingAlts.hasNext()) JsonPrimitive(remainingAlts.next()) else child
-                        } else {
-                            replaceAlts(child)
-                        }
-                    },
-                )
-            }
-
-            is JsonArray -> {
-                JsonArray(element.map(::replaceAlts))
-            }
-
-            else -> {
-                element
-            }
-        }
-
     return JsonObject(
         record.mapValues { (key, value) ->
             when (key) {
                 "text" -> JsonPrimitive(text)
                 "facets" -> movedFacets ?: value
-                "embed" -> replaceAlts(value)
+                "embed" -> value.kagariMapAlts { alt, _ -> if (remainingAlts.hasNext()) remainingAlts.next() else alt }
                 else -> value
             }
         },
@@ -208,9 +201,9 @@ private fun kagariMoveFacets(
     val newBytes = newText.encodeToByteArray()
     val ranges =
         facets.map { facet ->
-            val index = facet.jsonObject["index"]?.jsonObject ?: return null
-            val start = index["byteStart"]?.jsonPrimitive?.intOrNull ?: return null
-            val end = index["byteEnd"]?.jsonPrimitive?.intOrNull ?: return null
+            val index = (facet as? JsonObject)?.kagariObject("index") ?: return null
+            val start = (index["byteStart"] as? JsonPrimitive)?.intOrNull ?: return null
+            val end = (index["byteEnd"] as? JsonPrimitive)?.intOrNull ?: return null
             if (start < 0 || end > oldBytes.size || start > end) return null
             start to end
         }

@@ -6,5 +6,10 @@
         <exclude domain="database" path="app.db-shm" />
         <exclude domain="database" path="app.db-journal" />
         <exclude domain="file" path="datastore/app_settings.pb" />
+        <exclude domain="database" path="agent.db" />
+        <exclude domain="database" path="agent.db-wal" />
+        <exclude domain="database" path="agent.db-shm" />
+        <exclude domain="database" path="agent.db-journal" />
+        <exclude domain="file" path="datastore/social-plugins-v3/storage" />
     </cloud-backup>
 </data-extraction-rules>

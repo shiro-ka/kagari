@@ -6,6 +6,7 @@ import dev.dimension.flare.data.datasource.microblog.PostActionLayoutConfig
 import dev.dimension.flare.data.model.AvatarShape
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge
@@ -32,9 +33,12 @@ public data class GlobalAppearance(
     val kagariComposeFullScreen: Boolean = AppearanceKeys.KagariComposeFullScreen.default,
     val showPostInMediaViewer: Boolean = AppearanceKeys.ShowPostInMediaViewer.default,
     val kagariVerifiedBadge: KagariVerifiedBadge = AppearanceKeys.KagariVerifiedBadge.default,
+    val kagariDeckButton: KagariDeckButton = AppearanceKeys.KagariDeckButton.default,
     val kagariShowHiddenReplies: Boolean = AppearanceKeys.KagariShowHiddenReplies.default,
     val kagariSearchTop: Boolean = AppearanceKeys.KagariSearchTop.default,
     val kagariShortenLinks: Boolean = AppearanceKeys.KagariShortenLinks.default,
+    val kagariWarnMismatchedLinks: Boolean = AppearanceKeys.KagariWarnMismatchedLinks.default,
+    val kagariShowWarnedLabels: Boolean = AppearanceKeys.KagariShowWarnedLabels.default,
     val kagariPixivOpenPostOnMediaClick: Boolean = AppearanceKeys.KagariPixivOpenPostOnMediaClick.default,
     val kagariRemoteReactionMode: KagariRemoteReactionMode = AppearanceKeys.KagariRemoteReactionMode.default,
     val kagariReactionLayout: KagariReactionLayout = AppearanceKeys.KagariReactionLayout.default,
@@ -101,9 +105,12 @@ public fun AppearancePatch.toGlobalAppearance(): GlobalAppearance =
         kagariComposeFullScreen = get(AppearanceKeys.KagariComposeFullScreen),
         showPostInMediaViewer = get(AppearanceKeys.ShowPostInMediaViewer),
         kagariVerifiedBadge = get(AppearanceKeys.KagariVerifiedBadge),
+        kagariDeckButton = get(AppearanceKeys.KagariDeckButton),
         kagariShowHiddenReplies = get(AppearanceKeys.KagariShowHiddenReplies),
         kagariSearchTop = get(AppearanceKeys.KagariSearchTop),
         kagariShortenLinks = get(AppearanceKeys.KagariShortenLinks),
+        kagariWarnMismatchedLinks = get(AppearanceKeys.KagariWarnMismatchedLinks),
+        kagariShowWarnedLabels = get(AppearanceKeys.KagariShowWarnedLabels),
         kagariPixivOpenPostOnMediaClick = get(AppearanceKeys.KagariPixivOpenPostOnMediaClick),
         kagariRemoteReactionMode = get(AppearanceKeys.KagariRemoteReactionMode),
         kagariReactionLayout = get(AppearanceKeys.KagariReactionLayout),

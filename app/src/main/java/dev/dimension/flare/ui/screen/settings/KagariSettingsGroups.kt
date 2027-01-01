@@ -1,7 +1,9 @@
 package dev.dimension.flare.ui.screen.settings
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,8 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +38,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.dimension.flare.R
 import dev.dimension.flare.common.KagariNotificationPolling
 import dev.dimension.flare.common.KagariPush
@@ -41,6 +47,7 @@ import dev.dimension.flare.data.datastore.model.AppSettings
 import dev.dimension.flare.data.datastore.model.TimelineAutoRefreshInterval
 import dev.dimension.flare.data.model.BottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge
@@ -55,7 +62,6 @@ import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.status.StatusItem
-import dev.dimension.flare.ui.model.isSuccess
 import dev.dimension.flare.ui.model.onSuccess
 import dev.dimension.flare.ui.model.takeSuccessOr
 import dev.dimension.flare.ui.presenter.SettingsPresenter
@@ -72,7 +78,7 @@ import org.unifiedpush.android.connector.UnifiedPush
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun KagariSettingsPage(
+internal fun KagariSettingsPage(
     title: String,
     onBack: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -102,27 +108,62 @@ private fun KagariSettingsPage(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun KagariSettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+internal fun KagariSettingsGroup(
+    title: Int? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        content = content,
+    ) {
+        if (title != null) {
+            KagariSettingsHeading(stringResource(id = title))
+        }
+        content()
+    }
+}
+
+@Composable
+internal fun KagariSettingsHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun KagariSwitchItem(
+internal fun KagariLinkItem(
+    title: String,
+    onClick: () -> Unit,
+    shapes: ListItemShapes,
+    supporting: String? = null,
+    value: String? = null,
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = shapes,
+        content = { Text(text = title) },
+        supportingContent = supporting?.let { { Text(text = it) } },
+        trailingContent = value?.let { { Text(text = it) } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun KagariSwitchItem(
     title: Int,
-    description: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     shapes: ListItemShapes,
+    supporting: String? = null,
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
         shapes = shapes,
         content = { Text(text = stringResource(id = title)) },
-        supportingContent = { Text(text = stringResource(id = description)) },
+        supportingContent = supporting?.let { { Text(text = it) } },
         trailingContent = {
             Switch(
                 checked = checked,
@@ -138,7 +179,7 @@ private fun KagariSampleStatus(state: AppearanceSettingsUpdater) {
     state.sampleStatus.onSuccess { sample ->
         SegmentedListItem(
             onClick = {},
-            shapes = ListItemDefaults.first(),
+            shapes = ListItemDefaults.single(),
             contentPadding = PaddingValues(0.dp),
         ) {
             StatusItem(
@@ -151,31 +192,91 @@ private fun KagariSampleStatus(state: AppearanceSettingsUpdater) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun KagariFrameSettingsScreen(onBack: () -> Unit) {
+internal fun KagariHomeSettingsScreen(
+    onBack: () -> Unit,
+) {
     val state by producePresenter { appearancePresenter() }
+    val settingsState by producePresenter("kagari_home_settings") {
+        remember { SettingsPresenter() }.invoke()
+    }
+    val appSettings = settingsState.appSettings.takeSuccessOr(AppSettings(version = ""))
     val globalAppearance = LocalGlobalAppearance.current
     KagariSettingsPage(
-        title = stringResource(id = R.string.kagari_settings_group_frame),
+        title = stringResource(id = R.string.kagari_set_home),
         onBack = onBack,
     ) {
-        KagariSettingsGroup {
+        KagariSettingsGroup(title = R.string.kagari_set_home_refresh) {
+            KagariSwitchItem(
+                title = R.string.kagari_settings_timeline_newest_at_bottom,
+                checked = appSettings.timelineNewestAtBottom,
+                onCheckedChange = { value -> settingsState.updateAppSettings { copy(timelineNewestAtBottom = value) } },
+                shapes = ListItemDefaults.first(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_set_remember_position,
+                checked = appSettings.rememberHomeTimelinePosition,
+                onCheckedChange = settingsState::updateRememberHomeTimelinePosition,
+                shapes = ListItemDefaults.item(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_set_refresh_on_launch,
+                checked = appSettings.refreshHomeTimelineOnLaunch,
+                onCheckedChange = settingsState::updateRefreshHomeTimelineOnLaunch,
+                shapes = ListItemDefaults.item(),
+            )
             SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.settings_appearance_bottombar_style)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_bottombar_style_description)) },
+                headline = { Text(text = stringResource(id = R.string.kagari_set_auto_refresh)) },
+                items =
+                    persistentMapOf(
+                        TimelineAutoRefreshInterval.DISABLED to stringResource(id = R.string.settings_auto_refresh_disabled),
+                        TimelineAutoRefreshInterval.REALTIME to stringResource(id = R.string.kagari_settings_auto_refresh_realtime),
+                        TimelineAutoRefreshInterval.ONE_MINUTE to stringResource(id = R.string.settings_auto_refresh_one_minute),
+                        TimelineAutoRefreshInterval.FIVE_MINUTES to stringResource(id = R.string.settings_auto_refresh_five_minutes),
+                        TimelineAutoRefreshInterval.FIFTEEN_MINUTES to stringResource(id = R.string.settings_auto_refresh_fifteen_minutes),
+                        TimelineAutoRefreshInterval.THIRTY_MINUTES to stringResource(id = R.string.settings_auto_refresh_thirty_minutes),
+                        TimelineAutoRefreshInterval.ONE_HOUR to stringResource(id = R.string.settings_auto_refresh_one_hour),
+                    ),
+                selected = appSettings.homeTimelineAutoRefreshInterval,
+                onSelected = settingsState::updateHomeTimelineAutoRefreshInterval,
+                shapes = ListItemDefaults.last(),
+            )
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_home_tabs) {
+            KagariSwitchItem(
+                title = R.string.settings_appearance_deck_mode,
+                supporting = stringResource(id = R.string.kagari_set_deck_mode_desc),
+                checked = globalAppearance.deckMode,
+                onCheckedChange = { state.update(AppearanceKeys.DeckMode, it) },
+                shapes = ListItemDefaults.first(),
+            )
+            SingleChoiceSettingsItem(
+                headline = { Text(text = stringResource(id = R.string.kagari_settings_deck_button)) },
+                items =
+                    persistentMapOf(
+                        KagariDeckButton.Auto to stringResource(id = R.string.kagari_settings_deck_button_auto),
+                        KagariDeckButton.Always to stringResource(id = R.string.kagari_settings_deck_button_always),
+                        KagariDeckButton.Never to stringResource(id = R.string.kagari_settings_deck_button_never),
+                    ),
+                selected = globalAppearance.kagariDeckButton,
+                onSelected = { state.update(AppearanceKeys.KagariDeckButton, it) },
+                shapes = ListItemDefaults.last(),
+            )
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_bottom_bar) {
+            SingleChoiceSettingsItem(
+                headline = { Text(text = stringResource(id = R.string.kagari_set_bar_style)) },
                 items =
                     persistentMapOf(
                         BottomBarStyle.Classic to stringResource(id = R.string.settings_appearance_bottombar_style_classic),
                         BottomBarStyle.Floating to stringResource(id = R.string.settings_appearance_bottombar_style_floating),
-                        BottomBarStyle.FloatingCompact to
-                            stringResource(id = R.string.kagari_settings_appearance_bottombar_style_floating_compact),
+                        BottomBarStyle.FloatingCompact to stringResource(id = R.string.kagari_settings_appearance_bottombar_style_floating_compact),
                     ),
                 selected = globalAppearance.bottomBarStyle,
                 onSelected = { state.update(AppearanceKeys.BottomBarStyle, it) },
                 shapes = ListItemDefaults.first(),
             )
             SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.settings_appearance_bottombar_behavior)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_bottombar_behavior_description)) },
+                headline = { Text(text = stringResource(id = R.string.kagari_set_bar_scroll)) },
                 items =
                     persistentMapOf(
                         BottomBarBehavior.AlwaysShow to stringResource(id = R.string.settings_appearance_bottombar_behavior_fixed),
@@ -190,26 +291,9 @@ internal fun KagariFrameSettingsScreen(onBack: () -> Unit) {
                 shapes = ListItemDefaults.item(),
             )
             KagariSwitchItem(
-                title = R.string.settings_appearance_show_bottom_bar_labels,
-                description = R.string.settings_appearance_show_bottom_bar_labels_description,
+                title = R.string.kagari_set_bar_labels,
                 checked = globalAppearance.showBottomBarLabels,
                 onCheckedChange = { state.update(AppearanceKeys.ShowBottomBarLabels, it) },
-                shapes = ListItemDefaults.last(),
-            )
-        }
-        KagariSettingsGroup {
-            KagariSwitchItem(
-                title = R.string.settings_appearance_deck_mode,
-                description = R.string.settings_appearance_deck_mode_description,
-                checked = globalAppearance.deckMode,
-                onCheckedChange = { state.update(AppearanceKeys.DeckMode, it) },
-                shapes = ListItemDefaults.first(),
-            )
-            KagariSwitchItem(
-                title = R.string.kagari_settings_compose_full_screen,
-                description = R.string.kagari_settings_compose_full_screen_description,
-                checked = globalAppearance.kagariComposeFullScreen,
-                onCheckedChange = { state.update(AppearanceKeys.KagariComposeFullScreen, it) },
                 shapes = ListItemDefaults.last(),
             )
         }
@@ -218,21 +302,22 @@ internal fun KagariFrameSettingsScreen(onBack: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun KagariTimelineSettingsScreen(onBack: () -> Unit) {
+internal fun KagariPostSettingsScreen(
+    onBack: () -> Unit,
+) {
     val state by producePresenter { appearancePresenter() }
-    val settingsState by producePresenter("kagari_timeline_settings") {
-        remember { SettingsPresenter() }.invoke()
-    }
-    val appSettings = settingsState.appSettings.takeSuccessOr(AppSettings(version = ""))
     val timelineAppearance = LocalTimelineAppearance.current
+    val globalAppearance = LocalGlobalAppearance.current
     KagariSettingsPage(
-        title = stringResource(id = R.string.kagari_settings_group_timeline),
+        title = stringResource(id = R.string.kagari_settings_group_post),
         onBack = onBack,
     ) {
         KagariSettingsGroup {
+            KagariSampleStatus(state)
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_post_shape) {
             SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.settings_appearance_timeline_display_mode)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_timeline_display_mode_description)) },
+                headline = { Text(text = stringResource(id = R.string.kagari_set_display_mode)) },
                 items =
                     persistentMapOf(
                         TimelineDisplayMode.Card to stringResource(id = R.string.settings_appearance_timeline_display_mode_card),
@@ -244,90 +329,28 @@ internal fun KagariTimelineSettingsScreen(onBack: () -> Unit) {
                 shapes = ListItemDefaults.first(),
             )
             KagariSwitchItem(
-                title = R.string.settings_appearance_full_width_post,
-                description = R.string.settings_appearance_full_width_post_description,
+                title = R.string.kagari_set_full_width,
                 checked = timelineAppearance.fullWidthPost,
                 onCheckedChange = { state.update(AppearanceKeys.FullWidthPost, it) },
-                shapes = ListItemDefaults.item(),
-            )
-            KagariSwitchItem(
-                title = R.string.kagari_settings_timeline_newest_at_bottom,
-                description = R.string.kagari_settings_timeline_newest_at_bottom_description,
-                checked = appSettings.timelineNewestAtBottom,
-                onCheckedChange = { value -> settingsState.updateAppSettings { copy(timelineNewestAtBottom = value) } },
                 shapes = ListItemDefaults.last(),
             )
         }
-        KagariSettingsGroup {
+        KagariSettingsGroup(title = R.string.kagari_set_post_name) {
             KagariSwitchItem(
-                title = R.string.settings_refresh_home_timeline_on_launch,
-                description = R.string.settings_refresh_home_timeline_on_launch_description,
-                checked = appSettings.refreshHomeTimelineOnLaunch,
-                onCheckedChange = settingsState::updateRefreshHomeTimelineOnLaunch,
+                title = R.string.kagari_set_absolute_time,
+                supporting = stringResource(id = R.string.kagari_set_absolute_time_desc),
+                checked = timelineAppearance.absoluteTimestamp,
+                onCheckedChange = { state.update(AppearanceKeys.AbsoluteTimestamp, it) },
                 shapes = ListItemDefaults.first(),
             )
             KagariSwitchItem(
-                title = R.string.settings_remember_home_timeline_position,
-                description = R.string.settings_remember_home_timeline_position_description,
-                checked = appSettings.rememberHomeTimelinePosition,
-                onCheckedChange = settingsState::updateRememberHomeTimelinePosition,
-                shapes = ListItemDefaults.item(),
-            )
-            SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.settings_home_timeline_auto_refresh_interval)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_home_timeline_auto_refresh_interval_description)) },
-                items =
-                    persistentMapOf(
-                        TimelineAutoRefreshInterval.DISABLED to stringResource(id = R.string.settings_auto_refresh_disabled),
-                        TimelineAutoRefreshInterval.REALTIME to stringResource(id = R.string.kagari_settings_auto_refresh_realtime),
-                        TimelineAutoRefreshInterval.ONE_MINUTE to stringResource(id = R.string.settings_auto_refresh_one_minute),
-                        TimelineAutoRefreshInterval.FIVE_MINUTES to stringResource(id = R.string.settings_auto_refresh_five_minutes),
-                        TimelineAutoRefreshInterval.FIFTEEN_MINUTES to
-                            stringResource(id = R.string.settings_auto_refresh_fifteen_minutes),
-                        TimelineAutoRefreshInterval.THIRTY_MINUTES to
-                            stringResource(id = R.string.settings_auto_refresh_thirty_minutes),
-                        TimelineAutoRefreshInterval.ONE_HOUR to stringResource(id = R.string.settings_auto_refresh_one_hour),
-                    ),
-                selected = appSettings.homeTimelineAutoRefreshInterval,
-                onSelected = settingsState::updateHomeTimelineAutoRefreshInterval,
-                shapes = ListItemDefaults.last(),
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun KagariPostSettingsScreen(
-    onBack: () -> Unit,
-    toPostActionLayout: () -> Unit,
-) {
-    val state by producePresenter { appearancePresenter() }
-    val timelineAppearance = LocalTimelineAppearance.current
-    val globalAppearance = LocalGlobalAppearance.current
-    KagariSettingsPage(
-        title = stringResource(id = R.string.kagari_settings_group_post),
-        onBack = onBack,
-    ) {
-        KagariSettingsGroup {
-            KagariSampleStatus(state)
-            KagariSwitchItem(
-                title = R.string.settings_appearance_absolute_timestamp,
-                description = R.string.settings_appearance_absolute_timestamp_description,
-                checked = timelineAppearance.absoluteTimestamp,
-                onCheckedChange = { state.update(AppearanceKeys.AbsoluteTimestamp, it) },
-                shapes = if (state.sampleStatus.isSuccess) ListItemDefaults.item() else ListItemDefaults.first(),
-            )
-            KagariSwitchItem(
-                title = R.string.settings_appearance_show_platform_logo,
-                description = R.string.settings_appearance_show_platform_logo_description,
+                title = R.string.kagari_set_platform_logo,
                 checked = timelineAppearance.showPlatformLogo,
                 onCheckedChange = { state.update(AppearanceKeys.ShowPlatformLogo, it) },
                 shapes = ListItemDefaults.item(),
             )
             SingleChoiceSettingsItem(
                 headline = { Text(text = stringResource(id = R.string.kagari_settings_verified_badge)) },
-                supporting = { Text(text = stringResource(id = R.string.kagari_settings_verified_badge_description)) },
                 items =
                     persistentMapOf(
                         KagariVerifiedBadge.Off to stringResource(id = R.string.kagari_settings_verified_badge_off),
@@ -336,147 +359,177 @@ internal fun KagariPostSettingsScreen(
                     ),
                 selected = globalAppearance.kagariVerifiedBadge,
                 onSelected = { state.update(AppearanceKeys.KagariVerifiedBadge, it) },
-                shapes = ListItemDefaults.item(),
+                shapes = ListItemDefaults.last(),
             )
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_post_links) {
             KagariSwitchItem(
-                title = R.string.kagari_settings_show_hidden_replies,
-                description = R.string.kagari_settings_show_hidden_replies_description,
+                title = R.string.kagari_set_link_card,
+                checked = timelineAppearance.showLinkPreview,
+                onCheckedChange = { state.update(AppearanceKeys.ShowLinkPreview, it) },
+                shapes = ListItemDefaults.first(),
+            )
+            AnimatedVisibility(visible = timelineAppearance.showLinkPreview) {
+                KagariSwitchItem(
+                    title = R.string.kagari_set_link_card_small,
+                    checked = timelineAppearance.compatLinkPreview,
+                    onCheckedChange = { state.update(AppearanceKeys.CompatLinkPreview, it) },
+                    shapes = ListItemDefaults.item(),
+                )
+            }
+            KagariSwitchItem(
+                title = R.string.kagari_set_hidden_replies,
+                supporting = stringResource(id = R.string.kagari_set_hidden_replies_desc),
                 checked = globalAppearance.kagariShowHiddenReplies,
                 onCheckedChange = { state.update(AppearanceKeys.KagariShowHiddenReplies, it) },
                 shapes = ListItemDefaults.last(),
             )
-        }
-        KagariSettingsGroup {
-            KagariSwitchItem(
-                title = R.string.kagari_settings_shorten_links,
-                description = R.string.kagari_settings_shorten_links_description,
-                checked = globalAppearance.kagariShortenLinks,
-                onCheckedChange = { state.update(AppearanceKeys.KagariShortenLinks, it) },
-                shapes = ListItemDefaults.first(),
-            )
-            KagariSwitchItem(
-                title = R.string.settings_appearance_show_link_previews,
-                description = R.string.settings_appearance_show_link_previews_description,
-                checked = timelineAppearance.showLinkPreview,
-                onCheckedChange = { state.update(AppearanceKeys.ShowLinkPreview, it) },
-                shapes = if (timelineAppearance.showLinkPreview) ListItemDefaults.item() else ListItemDefaults.last(),
-            )
-            AnimatedVisibility(visible = timelineAppearance.showLinkPreview) {
-                KagariSwitchItem(
-                    title = R.string.settings_appearance_compat_link_previews,
-                    description = R.string.settings_appearance_compat_link_previews_description,
-                    checked = timelineAppearance.compatLinkPreview,
-                    onCheckedChange = { state.update(AppearanceKeys.CompatLinkPreview, it) },
-                    shapes = ListItemDefaults.last(),
-                )
-            }
-        }
-        KagariSettingsGroup {
-            SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.settings_appearance_post_action_style)) },
-                supporting = { Text(text = stringResource(id = R.string.settings_appearance_post_action_style_description)) },
-                items =
-                    persistentMapOf(
-                        PostActionStyle.Hidden to stringResource(id = R.string.settings_appearance_post_action_style_hidden),
-                        PostActionStyle.LeftAligned to
-                            stringResource(id = R.string.settings_appearance_post_action_style_left_aligned),
-                        PostActionStyle.RightAligned to
-                            stringResource(id = R.string.settings_appearance_post_action_style_right_aligned),
-                        PostActionStyle.Stretch to stringResource(id = R.string.settings_appearance_post_action_style_stretch),
-                    ),
-                selected = timelineAppearance.postActionStyle,
-                onSelected = { state.update(AppearanceKeys.PostActionStyle, it) },
-                shapes =
-                    if (timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
-                        ListItemDefaults.first()
-                    } else {
-                        ListItemDefaults.single()
-                    },
-            )
-            AnimatedVisibility(timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    KagariSwitchItem(
-                        title = R.string.settings_appearance_show_numbers,
-                        description = R.string.settings_appearance_show_numbers_description,
-                        checked = timelineAppearance.showNumbers,
-                        onCheckedChange = { state.update(AppearanceKeys.ShowNumbers, it) },
-                        shapes = ListItemDefaults.item(),
-                    )
-                    KagariSwitchItem(
-                        title = R.string.settings_post_action_fixed_width,
-                        description = R.string.settings_post_action_fixed_width_description,
-                        checked = timelineAppearance.postActionFixedWidth,
-                        onCheckedChange = { state.update(AppearanceKeys.PostActionFixedWidth, it) },
-                        shapes = ListItemDefaults.item(),
-                    )
-                    SegmentedListItem(
-                        onClick = toPostActionLayout,
-                        shapes = ListItemDefaults.last(),
-                        content = { Text(text = stringResource(id = R.string.settings_appearance_post_action_layout)) },
-                        supportingContent = {
-                            Text(text = stringResource(id = R.string.settings_appearance_post_action_layout_description))
-                        },
-                    )
-                }
-            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun KagariReactionSettingsScreen(onBack: () -> Unit) {
+internal fun KagariButtonSettingsScreen(
+    onBack: () -> Unit,
+    toPostActionLayout: () -> Unit,
+) {
     val state by producePresenter { appearancePresenter() }
     val timelineAppearance = LocalTimelineAppearance.current
     val globalAppearance = LocalGlobalAppearance.current
     KagariSettingsPage(
-        title = stringResource(id = R.string.kagari_settings_group_reactions),
+        title = stringResource(id = R.string.kagari_set_buttons),
         onBack = onBack,
     ) {
-        KagariSettingsGroup {
+        KagariSettingsGroup(title = R.string.kagari_set_buttons_group) {
+            AnimatedVisibility(visible = timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
+                KagariLinkItem(
+                    title = stringResource(id = R.string.kagari_set_buttons_choose),
+                    onClick = toPostActionLayout,
+                    shapes = ListItemDefaults.first(),
+                )
+            }
+            SingleChoiceSettingsItem(
+                headline = { Text(text = stringResource(id = R.string.kagari_set_buttons_position)) },
+                items =
+                    persistentMapOf(
+                        PostActionStyle.Hidden to stringResource(id = R.string.settings_appearance_post_action_style_hidden),
+                        PostActionStyle.LeftAligned to stringResource(id = R.string.settings_appearance_post_action_style_left_aligned),
+                        PostActionStyle.RightAligned to stringResource(id = R.string.settings_appearance_post_action_style_right_aligned),
+                        PostActionStyle.Stretch to stringResource(id = R.string.settings_appearance_post_action_style_stretch),
+                    ),
+                selected = timelineAppearance.postActionStyle,
+                onSelected = { state.update(AppearanceKeys.PostActionStyle, it) },
+                shapes =
+                    if (timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
+                        ListItemDefaults.item()
+                    } else {
+                        ListItemDefaults.single()
+                    },
+            )
+            AnimatedVisibility(visible = timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
+                KagariSwitchItem(
+                    title = R.string.kagari_set_buttons_counts,
+                    checked = timelineAppearance.showNumbers,
+                    onCheckedChange = { state.update(AppearanceKeys.ShowNumbers, it) },
+                    shapes = ListItemDefaults.item(),
+                )
+            }
+            AnimatedVisibility(visible = timelineAppearance.postActionStyle != PostActionStyle.Hidden) {
+                KagariSwitchItem(
+                    title = R.string.settings_post_action_fixed_width,
+                    checked = timelineAppearance.postActionFixedWidth,
+                    onCheckedChange = { state.update(AppearanceKeys.PostActionFixedWidth, it) },
+                    shapes = ListItemDefaults.last(),
+                )
+            }
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_reactions_group) {
             KagariSwitchItem(
-                title = R.string.settings_appearance_show_reactions,
-                description = R.string.settings_appearance_show_reactions_description,
+                title = R.string.kagari_set_reactions_show,
                 checked = timelineAppearance.showEmojiReactions,
                 onCheckedChange = { state.update(AppearanceKeys.ShowEmojiReactions, it) },
                 shapes = ListItemDefaults.first(),
             )
             SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.kagari_settings_remote_reactions)) },
-                supporting = { Text(text = stringResource(id = R.string.kagari_settings_remote_reactions_description)) },
+                headline = { Text(text = stringResource(id = R.string.kagari_set_reactions_amount)) },
+                items =
+                    persistentMapOf(
+                        KagariReactionLayout.FirstSixteen to stringResource(id = R.string.kagari_settings_reaction_layout_first_sixteen),
+                        KagariReactionLayout.TwoLines to stringResource(id = R.string.kagari_settings_reaction_layout_two_lines),
+                        KagariReactionLayout.OneLineScroll to stringResource(id = R.string.kagari_settings_reaction_layout_one_line_scroll),
+                    ),
+                selected = globalAppearance.kagariReactionLayout,
+                onSelected = { state.update(AppearanceKeys.KagariReactionLayout, it) },
+                shapes = ListItemDefaults.item(),
+            )
+            SingleChoiceSettingsItem(
+                headline = { Text(text = stringResource(id = R.string.kagari_set_reactions_remote)) },
+                supporting = { Text(text = "Misskey") },
                 items =
                     persistentMapOf(
                         KagariRemoteReactionMode.AsIs to stringResource(id = R.string.kagari_settings_remote_reactions_as_is),
-                        KagariRemoteReactionMode.MergeIntoHeart to
-                            stringResource(id = R.string.kagari_settings_remote_reactions_merge_into_heart),
+                        KagariRemoteReactionMode.MergeIntoHeart to stringResource(id = R.string.kagari_settings_remote_reactions_merge_into_heart),
                         KagariRemoteReactionMode.Hidden to stringResource(id = R.string.kagari_settings_remote_reactions_hidden),
                     ),
                 selected = globalAppearance.kagariRemoteReactionMode,
                 onSelected = { state.update(AppearanceKeys.KagariRemoteReactionMode, it) },
                 shapes = ListItemDefaults.item(),
             )
-            SingleChoiceSettingsItem(
-                headline = { Text(text = stringResource(id = R.string.kagari_settings_reaction_layout)) },
-                supporting = { Text(text = stringResource(id = R.string.kagari_settings_reaction_layout_description)) },
-                items =
-                    persistentMapOf(
-                        KagariReactionLayout.FirstSixteen to
-                            stringResource(id = R.string.kagari_settings_reaction_layout_first_sixteen),
-                        KagariReactionLayout.TwoLines to stringResource(id = R.string.kagari_settings_reaction_layout_two_lines),
-                        KagariReactionLayout.OneLineScroll to
-                            stringResource(id = R.string.kagari_settings_reaction_layout_one_line_scroll),
-                    ),
-                selected = globalAppearance.kagariReactionLayout,
-                onSelected = { state.update(AppearanceKeys.KagariReactionLayout, it) },
-                shapes = ListItemDefaults.item(),
-            )
             KagariSwitchItem(
-                title = R.string.kagari_settings_available_reactions_first,
-                description = R.string.kagari_settings_available_reactions_first_description,
+                title = R.string.kagari_set_reactions_available,
+                supporting = "Misskey",
                 checked = globalAppearance.kagariAvailableReactionsFirst,
                 onCheckedChange = { state.update(AppearanceKeys.KagariAvailableReactionsFirst, it) },
+                shapes = ListItemDefaults.last(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun KagariLinkSettingsScreen(
+    onBack: () -> Unit,
+    toLinkOpenDefaults: () -> Unit,
+) {
+    val state by producePresenter { appearancePresenter() }
+    val globalAppearance = LocalGlobalAppearance.current
+    KagariSettingsPage(
+        title = stringResource(id = R.string.kagari_set_links),
+        onBack = onBack,
+    ) {
+        KagariSettingsGroup(title = R.string.kagari_set_links_post) {
+            KagariSwitchItem(
+                title = R.string.kagari_settings_compose_full_screen,
+                checked = globalAppearance.kagariComposeFullScreen,
+                onCheckedChange = { state.update(AppearanceKeys.KagariComposeFullScreen, it) },
+                shapes = ListItemDefaults.first(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_set_links_shorten,
+                supporting = "Bluesky",
+                checked = globalAppearance.kagariShortenLinks,
+                onCheckedChange = { state.update(AppearanceKeys.KagariShortenLinks, it) },
+                shapes = ListItemDefaults.last(),
+            )
+        }
+        KagariSettingsGroup(title = R.string.kagari_set_links_open) {
+            KagariSwitchItem(
+                title = R.string.kagari_set_links_in_app,
+                checked = globalAppearance.inAppBrowser,
+                onCheckedChange = { state.update(AppearanceKeys.InAppBrowser, it) },
+                shapes = ListItemDefaults.first(),
+            )
+            KagariSwitchItem(
+                title = R.string.kagari_set_links_mismatch,
+                checked = globalAppearance.kagariWarnMismatchedLinks,
+                onCheckedChange = { state.update(AppearanceKeys.KagariWarnMismatchedLinks, it) },
+                shapes = ListItemDefaults.item(),
+            )
+            KagariLinkItem(
+                title = stringResource(id = R.string.kagari_set_links_by_site),
+                onClick = toLinkOpenDefaults,
                 shapes = ListItemDefaults.last(),
             )
         }
@@ -491,8 +544,17 @@ internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
     var polling by remember { mutableStateOf(KagariNotificationPolling.enabled(context)) }
     var push by remember { mutableStateOf(KagariPush.enabled(context)) }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var canPost by remember { mutableStateOf(KagariNotificationPolling.canPost(context)) }
+    var denied by remember { mutableStateOf(false) }
+    val pushFailed by KagariPush.failed.collectAsState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        canPost = KagariNotificationPolling.canPost(context)
+        KagariPush.refreshFailed(context)
+    }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            canPost = granted
+            denied = !granted
             if (granted) {
                 pending?.invoke()
             }
@@ -515,7 +577,6 @@ internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
         KagariSettingsGroup {
             KagariSwitchItem(
                 title = R.string.kagari_settings_notification_polling,
-                description = R.string.kagari_settings_notification_polling_description,
                 checked = polling,
                 onCheckedChange = { checked ->
                     if (checked) {
@@ -532,7 +593,7 @@ internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
             )
             KagariSwitchItem(
                 title = R.string.kagari_settings_notification_push,
-                description = R.string.kagari_settings_notification_push_description,
+                supporting = stringResource(id = R.string.kagari_set_notification_push_desc),
                 checked = push,
                 onCheckedChange = { checked ->
                     if (checked) {
@@ -559,6 +620,33 @@ internal fun KagariNotificationSettingsScreen(onBack: () -> Unit) {
                     }
                 },
                 shapes = ListItemDefaults.last(),
+            )
+        }
+        if (!canPost && (denied || polling || push)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    text = stringResource(R.string.kagari_settings_notification_denied),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(
+                    onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    },
+                ) {
+                    Text(text = stringResource(R.string.kagari_settings_notification_open_settings))
+                }
+            }
+        }
+        if (push && pushFailed) {
+            Text(
+                text = stringResource(R.string.kagari_settings_notification_push_failed),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
     }

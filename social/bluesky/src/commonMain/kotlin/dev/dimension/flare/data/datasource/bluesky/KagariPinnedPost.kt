@@ -2,6 +2,7 @@ package dev.dimension.flare.data.datasource.bluesky
 
 import app.bsky.feed.GetPostsQueryParams
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.json.JsonObject
@@ -24,7 +25,7 @@ internal suspend fun setBlueskyPinnedPost(
             val post =
                 service
                     .getPosts(GetPostsQueryParams(persistentListOf(AtUri(postUri))))
-                    .requireResponse()
+                    .requireSuccess()
                     .posts
                     .firstOrNull() ?: error("Post not found")
             JsonObject(

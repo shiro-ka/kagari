@@ -9,6 +9,7 @@ import dev.dimension.flare.data.datasource.microblog.PostActionLayoutConfig as A
 import dev.dimension.flare.data.model.AvatarShape as AppearanceAvatarShape
 import dev.dimension.flare.data.model.BottomBarBehavior as AppearanceBottomBarBehavior
 import dev.dimension.flare.data.model.BottomBarStyle as AppearanceBottomBarStyle
+import dev.dimension.flare.data.model.KagariDeckButton as AppearanceKagariDeckButton
 import dev.dimension.flare.data.model.KagariReactionLayout as AppearanceKagariReactionLayout
 import dev.dimension.flare.data.model.KagariRemoteReactionMode as AppearanceKagariRemoteReactionMode
 import dev.dimension.flare.data.model.KagariVerifiedBadge as AppearanceKagariVerifiedBadge
@@ -70,11 +71,22 @@ public object AppearanceKeys {
         AppearanceKagariVerifiedBadge.serializer(),
     )
 
+    public object KagariDeckButton : Global<AppearanceKagariDeckButton>(
+        "app.kagari_deck_button",
+        AppearanceKagariDeckButton.Auto,
+        AppearanceKagariDeckButton.serializer(),
+    )
+
     public object KagariShowHiddenReplies : Global<Boolean>("app.kagari_show_hidden_replies", false, Boolean.serializer())
 
     public object KagariSearchTop : Global<Boolean>("app.kagari_search_top", false, Boolean.serializer())
 
     public object KagariShortenLinks : Global<Boolean>("app.kagari_shorten_links", true, Boolean.serializer())
+
+    public object KagariWarnMismatchedLinks :
+        Global<Boolean>("app.kagari_warn_mismatched_links", true, Boolean.serializer())
+
+    public object KagariShowWarnedLabels : Global<Boolean>("app.kagari_show_warned_labels", false, Boolean.serializer())
 
     public object KagariPixivOpenPostOnMediaClick : Global<Boolean>(
         "app.kagari_pixiv_open_post_on_media_click",
@@ -189,9 +201,12 @@ public object AppearanceKeys {
             ShowMedia,
             ShowPostInMediaViewer,
             KagariVerifiedBadge,
+            KagariDeckButton,
             KagariShowHiddenReplies,
             KagariSearchTop,
             KagariShortenLinks,
+            KagariWarnMismatchedLinks,
+            KagariShowWarnedLabels,
             KagariPixivOpenPostOnMediaClick,
             KagariRemoteReactionMode,
             KagariReactionLayout,

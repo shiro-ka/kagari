@@ -1,5 +1,7 @@
 import type { TimelineAppearance } from '$lib/environment/environmentSettings.svelte';
 import { m } from '$lib/paraglide/messages.js';
+import { getLocale } from '$lib/paraglide/runtime';
+import { MISSKEY_ACHIEVEMENT_TITLES } from './misskeyAchievements';
 import type {
 	ActionMenu,
 	ActionMenuItem,
@@ -362,7 +364,7 @@ function localizedMessageText(id: string, args: string[] = []): string {
 			return m.messageChatRoomInvitationReceived();
 		case 'AchievementEarned':
 			return args[0]
-				? m.messageAchievementEarned({ name: args.join(' ') })
+				? m.messageAchievementEarned({ name: misskeyAchievementTitle(args[0]) })
 				: m.messageAchievementEarnedFallback();
 		case 'ExportCompleted':
 			return m.messageExportCompleted();
@@ -421,4 +423,10 @@ export function kagariFilteredText(post: UiTimelineV2Post): string | null {
 
 export function kagariMediaCoverText(post: UiTimelineV2Post): string {
 	return post.kagariMediaLabel ? kagariLabelWarningText(post.kagariMediaLabel, post.kagariMediaLabelBy) : m.postSensitiveMedia();
+}
+
+function misskeyAchievementTitle(id: string): string {
+	const title = MISSKEY_ACHIEVEMENT_TITLES[id];
+	if (!title) return id;
+	return getLocale().startsWith('ja') ? title.ja : title.en;
 }

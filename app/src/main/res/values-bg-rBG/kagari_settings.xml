@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Режим на висок контраст</string>
+    <string name="kagari_set_wallpaper_color">Динамична тема</string>
+    <string name="kagari_set_font_size">Размер на шрифта</string>
+    <string name="kagari_set_remember_position">Запомни позицията на лентата за новини в Начало</string>
+    <string name="kagari_set_refresh_on_launch">Обновяване на началната хронология при стартиране</string>
+    <string name="kagari_set_auto_refresh">Автоматично обновяване на началната хронология</string>
+    <string name="kagari_set_bar_style">Стил на долната лента</string>
+    <string name="kagari_set_bar_scroll">Поведение на долната лента</string>
+    <string name="kagari_set_bar_labels">Показване на текст в долната лента</string>
+    <string name="kagari_set_display_mode">Режим на показване на времевата линия</string>
+    <string name="kagari_set_full_width">Публикации с пълна ширина</string>
+    <string name="kagari_set_absolute_time">Абсолютно времево клеймо</string>
+    <string name="kagari_set_platform_logo">Показване на икони на платформата-източник</string>
+    <string name="kagari_set_link_card">Показване на визуализация на връзки</string>
+    <string name="kagari_set_link_card_small">Компактна визуализация на връзки</string>
+    <string name="kagari_set_buttons_choose">Персонализиране на действията</string>
+    <string name="kagari_set_buttons_position">Стил на действията за публикация</string>
+    <string name="kagari_set_buttons_counts">Показване на числа</string>
+    <string name="kagari_set_reactions_show">Показване на реакциите</string>
+    <string name="kagari_set_media">Медия</string>
+    <string name="kagari_set_media_show">Показване на медия</string>
+    <string name="kagari_set_media_many">Оформление на медията</string>
+    <string name="kagari_set_media_nine">Ограничаване на медийните мрежи до 9 елемента</string>
+    <string name="kagari_set_media_uncropped">Запазване на пропорциите на медията</string>
+    <string name="kagari_set_media_tall">Ограничи височината на единичен медиен файл</string>
+    <string name="kagari_set_media_with_post">Показвай пост в медиен изглед</string>
+    <string name="kagari_set_media_save">Място за запазване на медия</string>
+    <string name="kagari_set_content_warning">Показывать содержимое за предупреждениями</string>
+    <string name="kagari_set_hide_words">Локални филтри</string>
+    <string name="kagari_set_links_in_app">Браузър в приложението</string>
+    <string name="kagari_set_links_by_site">Отваряне на връзки</string>
+    <string name="kagari_set_ai_translation">Превод</string>
+    <string name="kagari_set_ai_provider">Доставчик на превод</string>
+    <string name="kagari_set_ai_auto">Активиране на автоматичен превод</string>
+    <string name="kagari_set_ai_original">Показване на оригинала с превода</string>
+    <string name="kagari_set_ai_excluded">Езици за пропускане при автоматичен превод</string>
+    <string name="kagari_set_ai_platform">Предпочитане на преводите от платформата</string>
+    <string name="kagari_set_ai_images">Модел на изображението</string>
+    <string name="kagari_set_ai_tldr">Активиране на ИИ резюмета</string>
+    <string name="kagari_set_ai_agent">AI Агент</string>
+    <string name="kagari_set_data_images">Изчистване на кеша с изображения</string>
+    <string name="kagari_set_data_posts">Изчистване на кешираната база данни</string>
+    <string name="kagari_set_data_export">Експортиране на данни</string>
+    <string name="kagari_set_data_import">Импортиране на данни</string>
+</resources>

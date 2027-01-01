@@ -219,8 +219,13 @@ internal fun DMConversationScreen(
                                 },
                                 onClick = {
                                     state.setShowDropdown(false)
-                                    state.leave()
-                                    onBack()
+                                    state.kagariLeave { ok ->
+                                        if (ok) {
+                                            onBack()
+                                        } else {
+                                            Toast.makeText(context, kagariFailedAction, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                 },
                             )
                         }
@@ -238,8 +243,13 @@ internal fun DMConversationScreen(
                             }
                         },
                         onReject = {
-                            state.leave()
-                            onBack()
+                            state.kagariLeave { ok ->
+                                if (ok) {
+                                    onBack()
+                                } else {
+                                    Toast.makeText(context, kagariFailedAction, Toast.LENGTH_SHORT).show()
+                                }
+                            }
                         },
                     )
                 }
@@ -437,7 +447,9 @@ internal fun DMConversationScreen(
             },
             onDeleteForMe = {
                 kagariMenuItem = null
-                state.kagariDeleteForMe(menuItem.key)
+                state.kagariDeleteForMe(menuItem.key) { ok ->
+                    if (!ok) Toast.makeText(context, kagariFailedAction, Toast.LENGTH_SHORT).show()
+                }
             },
             onDismiss = { kagariMenuItem = null },
         )

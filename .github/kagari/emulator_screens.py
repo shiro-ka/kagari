@@ -1,9 +1,11 @@
 import os
+import re
+import subprocess
 import time
 
 import emulator_login as e
 
-PACKAGE = "lab49.kagari"
+PACKAGE = "cafe49.kagari"
 ACTIVITY = "dev.dimension.flare.MainActivity"
 
 
@@ -20,7 +22,8 @@ def reset_home():
 
 
 def record(name):
-    e.shot(name)
+    if "newest-at-bottom-discover" not in name:
+        e.shot(name)
     e.dump(name)
 
 
@@ -53,7 +56,7 @@ def profile_tabs():
     time.sleep(8)
     record("profile")
     for label, name in (
-        ("ビデオ", "profile-videos"),
+        ("動画", "profile-videos"),
         ("フィード", "profile-feeds"),
         ("スターターパック", "profile-starter-packs"),
         ("リスト", "profile-lists"),
@@ -65,6 +68,7 @@ def profile_tabs():
             time.sleep(1)
             node = e.find(label, last=True, timeout=4, exact=True)
         if node is None:
+            write_note(name, f"{label} が見つからない")
             continue
         x, y = e.center(node)
         e.adb("shell", "input", "tap", str(x), str(y))
@@ -78,24 +82,44 @@ def profile_tabs():
         record("profile-edit-closed")
 
 
-def account_menu(item, name):
+def settings_shots():
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("settings-top")
+    if not e.tap("見た目", timeout=5, exact=True):
+        write_note("settings", "見た目 が見つからない")
+        return
+    time.sleep(3)
+    record("settings-look")
+
+
+def swipe_up():
+    e.adb("shell", "input", "swipe", "540", "1900", "540", "700", "400")
+    time.sleep(2)
+
+
+def tap_scrolling(label):
+    for _ in range(4):
+        if e.tap(label, timeout=3, exact=True):
+            return True
+        swipe_up()
+    return False
+
+
+def moderation_page(section, item, name):
     if not open_drawer():
         return False
     if not e.tap("設定", timeout=5, exact=True):
         return False
     time.sleep(3)
-    if not e.tap("アカウント", timeout=5, exact=True):
+    if not tap_scrolling("隠すもの"):
         return False
     time.sleep(3)
-    record(f"{name}-accounts")
-    if not e.tap("さらに表示", timeout=5, exact=True):
-        return False
-    time.sleep(2)
-    record(f"{name}-menu")
-    if not e.tap("モデレーション", timeout=5, exact=True):
+    if not tap_scrolling(section):
         return False
     time.sleep(6)
-    record(f"{name}-moderation")
+    record(f"{name}-section")
     if item is None:
         return True
     if not e.tap(item, timeout=5, exact=True):
@@ -105,8 +129,23 @@ def account_menu(item, name):
     return True
 
 
+def set_keyboards(*command):
+    for package in ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin"):
+        e.adb("shell", "pm", *command, package)
+    time.sleep(3)
+
+
 def muted_words():
-    if not account_menu("ミュートワード", "muted-words"):
+    set_keyboards("disable-user", "--user", "0")
+    try:
+        add_and_remove_muted_word()
+    finally:
+        set_keyboards("enable")
+        e.disable_ime()
+
+
+def add_and_remove_muted_word():
+    if not moderation_page("ミュートとブロック", "ミュートワード", "muted-words"):
         return
     word = "kagaritest"
     root = e.dump()
@@ -116,9 +155,9 @@ def muted_words():
     x, y = e.center(fields[0])
     e.adb("shell", "input", "tap", str(x), str(y))
     time.sleep(1)
-    e.type_text(word, 0.2)
-    time.sleep(1)
-    e.hide_ime()
+    e.clear_field()
+    e.type_text(word, 0.4)
+    time.sleep(2)
     record("muted-words-typed")
     if word in e.field_texts():
         if e.tap("追加", timeout=5, exact=True):
@@ -140,7 +179,7 @@ def muted_words():
 
 
 def moderation():
-    if not account_menu(None, "moderation"):
+    if not moderation_page("ラベルごとの見せ方", None, "moderation"):
         return
     e.adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
     time.sleep(2)
@@ -148,9 +187,9 @@ def moderation():
 
 
 def moderation_lists():
-    if account_menu("ミュートしたアカウント", "muted-accounts"):
+    if moderation_page("ミュートとブロック", "ミュートしたアカウント", "muted-accounts"):
         reset_home()
-    if account_menu("ブロックしたアカウント", "blocked-accounts"):
+    if moderation_page("ミュートとブロック", "ブロックしたアカウント", "blocked-accounts"):
         pass
 
 
@@ -188,7 +227,7 @@ def compose_full_screen():
     if not e.tap("設定", timeout=5, exact=True):
         return
     time.sleep(3)
-    if not e.tap("画面の作り", timeout=5, exact=True):
+    if not e.tap("投稿画面とリンク", timeout=5, exact=True):
         return
     time.sleep(3)
     record("settings-frame")
@@ -205,13 +244,440 @@ def compose_full_screen():
     time.sleep(2)
 
 
+def long_press(label):
+    node = e.find(label, last=True, timeout=10, exact=True)
+    if node is None:
+        return False
+    x, y = e.center(node)
+    e.adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "900")
+    time.sleep(2)
+    return True
+
+
+def decks():
+    record("deck-one")
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    record("deck-tab-settings")
+    if not e.tap("今の列を新しいデッキとして保存", timeout=5):
+        return
+    time.sleep(2)
+    record("deck-add-field")
+    if not e.tap("保存", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    record("deck-tab-settings-two")
+    back()
+    time.sleep(3)
+    record("deck-two")
+    if not e.tap("デッキ", last=True, timeout=10, exact=True):
+        return
+    time.sleep(3)
+    record("deck-sheet")
+    if not e.tap("デッキ 1", timeout=5, exact=True):
+        return
+    time.sleep(4)
+    record("deck-switched")
+    if e.tap("通知", timeout=10, exact=True):
+        time.sleep(4)
+        if long_press("デッキ"):
+            time.sleep(3)
+            record("deck-long-press-from-notifications")
+    if long_press("ホーム"):
+        time.sleep(3)
+        record("home-long-press")
+
+
+def deck_labels():
+    root = e.dump()
+    if root is None:
+        return []
+    return [n.get("text") for n in root.iter("node") if (n.get("text") or "").startswith("デッキ ")]
+
+
+def add_deck():
+    if not e.tap("今の列を新しいデッキとして保存", timeout=5):
+        return False
+    time.sleep(2)
+    if not e.tap("保存", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    return True
+
+
+def tap_in_row(label, button):
+    row = e.find(label, timeout=5, exact=True)
+    root = e.dump()
+    if row is None or root is None:
+        return False
+    _, y = e.center(row)
+    buttons = [n for n in root.iter("node") if button in (n.get("content-desc"), n.get("text"))]
+    if not buttons:
+        return False
+    x, y = e.center(min(buttons, key=lambda n: abs(e.center(n)[1] - y)))
+    e.adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(2)
+    return True
+
+
+def deck_names():
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    while len(deck_labels()) < 2:
+        if not add_deck():
+            return
+    back()
+    time.sleep(3)
+    if not e.tap("デッキ", last=True, timeout=10, exact=True):
+        return
+    time.sleep(3)
+    if not add_deck():
+        return
+    record("deck-names-three")
+    write_note("deck-names", f"three: {deck_labels()}")
+    if not tap_in_row("デッキ 2", "削除") or not e.tap("削除する?", timeout=5, exact=True):
+        write_note("deck-names", "could not delete")
+        return
+    time.sleep(3)
+    record("deck-names-deleted")
+    write_note("deck-names", f"deleted: {deck_labels()}")
+    if not add_deck():
+        return
+    record("deck-names-added-again")
+    write_note("deck-names", f"added again: {deck_labels()}")
+
+
+def scroll_down(times=3):
+    for _ in range(times):
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
+        time.sleep(1)
+    e.adb("shell", "input", "swipe", "540", "900", "540", "1500", "150")
+    time.sleep(2)
+
+
+def deck_positions():
+    if not e.tap("タブを編集", timeout=10):
+        return
+    time.sleep(4)
+    row = e.find("フォロー中", last=True, timeout=5, exact=True)
+    if row is None:
+        return
+    _, y = e.center(row)
+    e.adb("shell", "input", "swipe", "700", str(y), "40", str(y), "300")
+    time.sleep(3)
+    record("deck-position-removed")
+    back()
+    time.sleep(3)
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    if not e.tap("フォロー中", timeout=10, exact=True):
+        return
+    time.sleep(6)
+    scroll_down()
+    time.sleep(3)
+    record("deck-position-scrolled")
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    record("deck-position-other")
+    if not long_press("デッキ"):
+        return
+    time.sleep(4)
+    if not e.tap("フォロー中", timeout=10, exact=True):
+        return
+    time.sleep(4)
+    record("deck-position-back")
+
+
+def frame_settings():
+    if not open_drawer():
+        return False
+    if not e.tap("設定", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("更新、開いたときの位置、デッキ、下部バー", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    return True
+
+
+def bar_style(label):
+    if not tap_scrolling("形"):
+        return False
+    time.sleep(2)
+    if not e.tap(label, last=True, timeout=5, exact=True):
+        return False
+    time.sleep(2)
+    return True
+
+
+def deck_bar_styles():
+    for steps, name in (
+        (["フローティング(コンパクト)"], "deck-bar-compact"),
+        (["クラシック"], "deck-bar-classic"),
+        (["labels"], "deck-bar-classic-labels"),
+        (["フローティング"], "deck-bar-floating-labels"),
+    ):
+        if not frame_settings():
+            return
+        for step in steps:
+            if step == "labels":
+                if not tap_scrolling("文字を出す"):
+                    return
+                time.sleep(2)
+            elif not bar_style(step):
+                return
+        record(f"{name}-settings")
+        reset_home()
+        record(name)
+
+
+def newest_at_bottom():
+    if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    if not e.tap("更新、開いたときの位置、デッキ、下部バー", timeout=5, exact=True):
+        return
+    time.sleep(3)
+    for _ in range(4):
+        if e.find("新しい投稿を下に並べる", timeout=2, exact=True) is not None:
+            break
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "1000", "300")
+        time.sleep(1)
+    if not e.tap("新しい投稿を下に並べる", timeout=3, exact=True):
+        write_note("newest-at-bottom", "設定が見つからない")
+        return
+    time.sleep(2)
+    record("newest-at-bottom-settings")
+    reset_home()
+    for tab, tab_name in (("フォロー中", "following"), ("みつけよう", "discover")):
+        if e.tap(tab, timeout=10, exact=True):
+            newest_at_bottom_tab(f"newest-at-bottom-{tab_name}")
+
+
+def newest_at_bottom_tab(prefix):
+    time.sleep(6)
+    for _ in range(6):
+        e.adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
+        time.sleep(1)
+        leave_media_viewer()
+    time.sleep(3)
+    record(f"{prefix}-before")
+    for place in ("edge", "scrolled"):
+        if place == "scrolled":
+            e.adb("shell", "input", "swipe", "540", "900", "540", "1300", "600")
+            time.sleep(3)
+            leave_media_viewer()
+        for target in ("post", "profile"):
+            open_and_return(f"{prefix}-{place}-{target}", target)
+
+
+def leave_media_viewer():
+    if not screen_has("ホーム"):
+        back()
+        time.sleep(2)
+
+
+def timeline_marks(suffixes=("分前", "時間前", "日前", "昨日", "月", "日")):
+    root = e.dump()
+    if root is None:
+        return []
+    return [n for n in root.iter("node") if (n.get("text") or "").endswith(suffixes) and 350 < e.center(n)[1] < 1900]
+
+
+def element_positions():
+    root = e.dump()
+    if root is None:
+        return []
+    found = []
+    for n in root.iter("node"):
+        text = n.get("text") or n.get("content-desc") or ""
+        if not text or text.endswith("前") or text in ("ホーム", "通知", "見つける", "投稿の作成", "デッキ"):
+            continue
+        top = int(re.findall(r"\d+", n.get("bounds") or "0")[1])
+        if 300 < top < 2200:
+            found.append((re.sub(r"\d+", "0", text[:16]), top))
+    return found
+
+
+def open_and_return(name, target):
+    marks = timeline_marks()
+    if not marks:
+        write_note("newest-at-bottom", f"{name}: 押す投稿が見つからない")
+        return
+    x, y = e.center(marks[-1])
+    record(f"{name}-before")
+    before = element_positions()
+    e.adb("shell", "input", "tap", str(x if target == "post" else 90), str(y if target == "post" else y + 35))
+    time.sleep(5)
+    record(f"{name}-opened")
+    opened = screen_has("投稿") if target == "post" else e.find("フォロワー", timeout=3) is not None
+    back()
+    time.sleep(4)
+    record(f"{name}-after")
+    after = element_positions()
+    if not opened or not before:
+        result = "比べられない"
+    elif before == after:
+        result = "同じ"
+    else:
+        moved = [(old, new) for old, new in zip(before, after) if old != new]
+        result = f"ずれた {moved[:4]}"
+    write_note("newest-at-bottom", f"{name}: {result}(開いた={opened} 要素={len(before)}と{len(after)})")
+
+
+def screen_has(label):
+    return e.find(label, timeout=3, exact=True) is not None
+
+
+def write_note(name, text):
+    with open(f"{e.OUT}/{name}.txt", "a") as f:
+        f.write(text + "\n")
+    print(f"{name}: {text}", flush=True)
+
+
+def edge_back(distance=700, duration=300):
+    e.adb("shell", "input", "swipe", "1075", "1200", str(1075 - distance), "1200", str(duration))
+    time.sleep(3)
+
+
+def open_draft_box_from_compose(name):
+    if not e.tap("投稿の作成", timeout=10):
+        return False
+    time.sleep(4)
+    if not e.tap("下書き", timeout=5, exact=True):
+        record(f"{name}-no-draft-button")
+        return False
+    time.sleep(3)
+    record(f"{name}-list")
+    return True
+
+
+def hard_reset():
+    e.adb("shell", "am", "force-stop", PACKAGE)
+    e.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}")
+    time.sleep(8)
+
+
+def enable_ime():
+    out = e.adb("shell", "ime", "list", "-a", "-s", capture=True).decode("utf-8", "replace")
+    for ime in out.split():
+        e.adb("shell", "ime", "enable", ime)
+    if out.split():
+        e.adb("shell", "ime", "set", out.split()[0])
+
+
+def toggle_compose_full_screen():
+    if not open_drawer():
+        return False
+    if not e.tap("設定", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("投稿画面とリンク", timeout=5, exact=True):
+        return False
+    time.sleep(3)
+    if not e.tap("投稿画面を全画面で開く", timeout=5, exact=True):
+        return False
+    time.sleep(2)
+    return True
+
+
+def draft_state():
+    return f"compose={screen_has('投稿を送信')} list={screen_has('draftback')} ask={screen_has('下書きを保存しますか？')}"
+
+
+def draft_back_round(prefix):
+    for kind in ("key", "edge", "edge-short", "arrow"):
+        hard_reset()
+        if not open_draft_box_from_compose(f"{prefix}-{kind}"):
+            continue
+        if kind == "key":
+            back()
+        elif kind == "edge":
+            edge_back()
+        elif kind == "edge-short":
+            edge_back(150, 2500)
+        else:
+            e.tap("戻る", timeout=5, exact=True)
+            time.sleep(3)
+        record(f"{prefix}-{kind}-after")
+        write_note("draft-back", f"{prefix} {kind}: {draft_state()}")
+        if kind == "edge":
+            edge_back()
+            record(f"{prefix}-{kind}-after-2")
+            write_note("draft-back", f"{prefix} {kind} 2: {draft_state()}")
+    hard_reset()
+    if open_draft_box_from_compose(f"{prefix}-open"):
+        e.tap("draftback", timeout=5)
+        time.sleep(4)
+        record(f"{prefix}-open-compose")
+        write_note("draft-back", f"{prefix} open: text={'draftback' in ''.join(e.field_texts())}")
+        e.hide_ime()
+        edge_back()
+        record(f"{prefix}-open-after-back")
+        write_note("draft-back", f"{prefix} open-back: {draft_state()}")
+        edge_back()
+        record(f"{prefix}-open-after-back-2")
+        write_note("draft-back", f"{prefix} open-back 2: {draft_state()}")
+    hard_reset()
+    if open_draft_box_from_compose(f"{prefix}-edit"):
+        e.tap("draftback", timeout=5)
+        time.sleep(4)
+        e.type_text("x", 0.1)
+        time.sleep(1)
+        e.hide_ime()
+        edge_back()
+        record(f"{prefix}-edit-after-back")
+        write_note("draft-back", f"{prefix} edit-back: {draft_state()}")
+        e.tap("キャンセル", timeout=5, exact=True)
+        time.sleep(3)
+
+
+def draft_box_back():
+    e.adb("shell", "cmd", "overlay", "enable", "com.android.internal.systemui.navbar.gestural")
+    enable_ime()
+    time.sleep(3)
+    if not e.tap("投稿の作成", timeout=10):
+        return
+    time.sleep(4)
+    e.type_text("draftback", 0.1)
+    time.sleep(1)
+    e.tap("戻る", timeout=5, exact=True)
+    time.sleep(2)
+    write_note("draft-back", f"new-post close: {draft_state()}")
+    e.tap("保存", timeout=5, exact=True)
+    time.sleep(3)
+    recorder = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "180", "/sdcard/draft-back.mp4"])
+    time.sleep(1)
+    try:
+        draft_back_round("draft")
+    finally:
+        time.sleep(2)
+        e.adb("shell", "pkill", "-INT", "screenrecord")
+        time.sleep(4)
+        recorder.terminate()
+        e.adb("pull", "/sdcard/draft-back.mp4", f"{e.OUT}/draft-back.mp4")
+    hard_reset()
+    if toggle_compose_full_screen():
+        try:
+            draft_back_round("draft-full")
+        finally:
+            hard_reset()
+            toggle_compose_full_screen()
+    e.disable_ime()
+    hard_reset()
+
+
 def main():
     os.makedirs(e.OUT, exist_ok=True)
     e.adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages):
+    for step in (settings_shots, draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
         try:
             step()
         except Exception as error:

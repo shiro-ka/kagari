@@ -22,6 +22,10 @@ public class KagariTwitterWebProfileEditPresenter(
             override val draft: UiState<KagariTwitterProfileDraft> = state.draft
             override val saving: Boolean = state.saving
 
+            override fun refresh() {
+                state.refresh()
+            }
+
             override fun save(
                 name: String,
                 description: String,
@@ -49,6 +53,8 @@ public class KagariTwitterWebProfileEditPresenter(
 public interface KagariTwitterWebProfileEditState {
     public val draft: UiState<KagariTwitterProfileDraft>
     public val saving: Boolean
+
+    public fun refresh()
 
     public fun save(
         name: String,

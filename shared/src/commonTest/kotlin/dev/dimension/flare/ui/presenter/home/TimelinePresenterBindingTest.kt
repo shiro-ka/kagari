@@ -290,6 +290,27 @@ class TimelinePresenterBindingTest : RobolectricTest() {
         }
 
     @Test
+    fun systemHomeMixedTimelineStaysActiveWhenAnAccountIsAdded() =
+        runTest {
+            val firstSlot = homeSlot(accountId = "first")
+            val secondSlot = homeSlot(accountId = "second")
+            val thirdSlot = homeSlot(accountId = "third")
+            settingsRepository.updateTabSettingsV2 {
+                TabSettingsV2(homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot), firstSlot, secondSlot))
+            }
+            val presenter = TimelinePresenterFactory(timelineResolver, settingsRepository).create(systemHomeMixedTab(), true)
+            assertTrue(presenter.sourceActive.first())
+            settingsRepository.updateTabSettingsV2 {
+                TabSettingsV2(
+                    homeSlots = listOf(systemHomeMixedSlot(firstSlot, secondSlot, thirdSlot), firstSlot, secondSlot, thirdSlot),
+                )
+            }
+            assertTrue(presenter.sourceActive.first())
+            settingsRepository.updateTabSettingsV2 { TabSettingsV2(homeSlots = listOf(firstSlot, secondSlot, thirdSlot)) }
+            assertFalse(presenter.sourceActive.first())
+        }
+
+    @Test
     fun savingTabsPreservesExcludedSourcesAndGroupsInsideManualGroup() =
         runTest {
             val visible = homeSlot(accountId = "visible")

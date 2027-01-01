@@ -42,7 +42,7 @@ import dev.dimension.flare.ui.theme.segmentedShapes2
 private const val KAGARI_SOURCE_URL = "https://github.com/shiro-ka/kagari"
 private const val KAGARI_AMO_URL = "https://addons.mozilla.org/firefox/addon/kagari/"
 private const val FLARE_SOURCE_URL = "https://github.com/flaresocialapp/Flare"
-private const val KAGARI_FEEDBACK_URL = "https://mado.blue/@shiro-ka.bsky.social/lab49"
+private const val KAGARI_FEEDBACK_URL = "https://mado.blue/@shiro-ka.bsky.social/cafe49"
 private val KagariPink = Color(0xFFDC94AF)
 
 @OptIn(ExperimentalMaterial3Api::class)

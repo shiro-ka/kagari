@@ -14,6 +14,7 @@ import dev.dimension.flare.data.model.appearance.TimelineAppearance
 import dev.dimension.flare.feature.plugin.management.ProvidePluginTextResolverV1
 import dev.dimension.flare.ui.common.AppUriHandler
 import dev.dimension.flare.ui.common.BindAmberSignerLauncher
+import dev.dimension.flare.ui.component.KagariLinkWarning
 import dev.dimension.flare.ui.component.LocalAppSettings
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalKagariAccounts
@@ -90,6 +91,7 @@ fun FlareApp(content: @Composable () -> Unit) {
                         ),
                 )
             },
-        content = content,
-    )
+    ) {
+        KagariLinkWarning(enabled = globalAppearance.kagariWarnMismatchedLinks, content = content)
+    }
 }

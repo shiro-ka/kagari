@@ -6,8 +6,11 @@ import app.bsky.actor.MutedWordTarget
 import app.bsky.actor.MutedWordsPref
 import app.bsky.actor.PreferencesUnion
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.model.KagariModerationText
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -18,6 +21,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
+@Serializable
 public data class KagariMuteWord(
     val id: String?,
     val value: String,
@@ -30,8 +34,12 @@ private val kagariMuteWords = KagariAccountCache<List<KagariMuteWord>>()
 
 internal fun kagariMuteWordsFor(accountKey: MicroBlogKey): List<KagariMuteWord> = kagariMuteWords[accountKey].orEmpty()
 
+internal val kagariMuteWordsFlow get() = kagariMuteWords.flow
+
+internal fun kagariRestoreMuteWords(stored: Map<MicroBlogKey, List<KagariMuteWord>>) = kagariMuteWords.restore(stored)
+
 internal suspend fun BlueskyService.kagariLoadMuteWords(accountKey: MicroBlogKey): List<KagariMuteWord> =
-    kagariRememberMuteWords(accountKey, getPreferences().requireResponse().preferences)
+    kagariRememberMuteWords(accountKey, getPreferences().requireSuccess().preferences)
 
 internal fun kagariRememberMuteWords(
     accountKey: MicroBlogKey,
@@ -98,13 +106,23 @@ private val kagariSpaceOrPunctuation = Regex("(?:\\s|\\p{P})+?")
 
 internal fun kagariMatchMuteWord(
     words: List<KagariMuteWord>,
+    texts: List<KagariModerationText>,
+): String? {
+    if (words.isEmpty()) return null
+    val now = Clock.System.now()
+    for (target in texts) {
+        kagariMatchMuteWordIn(words, target, now)?.let { return it }
+    }
+    return null
+}
+
+internal fun kagariMuteTexts(
     record: JsonContent,
     languages: List<String>,
     authorFollowed: Boolean,
-): String? {
-    if (words.isEmpty()) return null
-    val json = runCatching { record.decodeAs<JsonObject>() }.getOrNull() ?: return null
-    val text = (json["text"] as? JsonPrimitive)?.contentOrNull.orEmpty().lowercase()
+): List<KagariModerationText> {
+    val json = runCatching { record.decodeAs<JsonObject>() }.getOrNull() ?: return emptyList()
+    val text = (json["text"] as? JsonPrimitive)?.contentOrNull.orEmpty()
     val tags =
         buildList {
             runCatching { json["tags"]?.jsonArray }.getOrNull()?.forEach { tag ->
@@ -119,13 +137,40 @@ internal fun kagariMatchMuteWord(
                 }
             }
         }
-    val exception = languages.firstOrNull()?.substringBefore('-')?.lowercase() in kagariSpacelessLanguages
-    val now = Clock.System.now()
+    return buildList {
+        add(KagariModerationText(text, tags.toImmutableList(), languages.toImmutableList(), authorFollowed))
+        val embed = runCatching { json["embed"]?.jsonObject }.getOrNull()
+        val media = runCatching { embed?.get("media")?.jsonObject }.getOrNull()
+        for (part in listOfNotNull(embed, media)) {
+            for (key in listOf("images", "items")) {
+                runCatching { part[key]?.jsonArray }.getOrNull()?.forEach { image ->
+                    val alt = runCatching { image.jsonObject.kagariString("alt") }.getOrNull()
+                    if (!alt.isNullOrBlank()) {
+                        add(KagariModerationText(alt, languages = languages.toImmutableList(), authorFollowed = authorFollowed))
+                    }
+                }
+            }
+            runCatching { part["external"]?.jsonObject }.getOrNull()?.let { external ->
+                val card = "${external.kagariString("title").orEmpty()} ${external.kagariString("description").orEmpty()}"
+                if (card.isNotBlank()) add(KagariModerationText(card, authorFollowed = authorFollowed))
+            }
+        }
+    }
+}
+
+private fun kagariMatchMuteWordIn(
+    words: List<KagariMuteWord>,
+    target: KagariModerationText,
+    now: Instant,
+): String? {
+    val text = target.text.lowercase()
+    val tags = target.tags
+    val exception = target.languages.firstOrNull()?.substringBefore('-')?.lowercase() in kagariSpacelessLanguages
     for (word in words) {
         val muted = word.value.lowercase().removePrefix("#")
         if (muted.isEmpty()) continue
         if (word.expiresAt != null && word.expiresAt < now) continue
-        if (word.excludeFollowing && authorFollowed) continue
+        if (word.excludeFollowing && target.authorFollowed) continue
         if (muted in tags) return word.value
         if (word.tagOnly) continue
         if ((muted.length == 1 || exception) && text.contains(muted)) return word.value

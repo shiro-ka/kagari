@@ -70,7 +70,7 @@
     <string name="mastodon_visibility_private_description">Vain seuraajasi voivat nähdä tämän julkaisun</string>
     <string name="mastodon_visibility_direct_description">Vain mainitut käyttäjät voivat nähdä tämän julkaisun</string>
     <string name="settings_notifications_title">Ilmoitukset</string>
-    <string name="settings_notifications_subtitle">Mukauta Flaren ilmoituksia</string>
+    <string name="settings_notifications_subtitle">Mukauta kagarin ilmoituksia</string>
     <string name="status_loadmore_end">Ei enempää julkaisuja</string>
     <string name="status_loadmore_error">Virhe ladattaessa lisää julkaisuja</string>
     <string name="status_loadmore_error_retry">Yritä uudelleen</string>
@@ -351,9 +351,9 @@
     <string name="mastodon_trending_statuses">Nousevat tilapäivitykset</string>
     <string name="mastodon_federated_timeline">Federoitu aikajana</string>
     <string name="mastodon_local_timeline">Paikallinen aikajana</string>
-    <string name="service_select_welcome_title">Tervetuloa Flareen</string>
+    <string name="service_select_welcome_title">Tervetuloa kagarien</string>
     <string name="service_select_welcome_message">Anna palvelin aloittaaksesi.</string>
-    <string name="service_select_welcome_hint">Flare tukee Mastodonia, Misskeytä, Blueskyta, Nostria ja X:ää.</string>
+    <string name="service_select_welcome_hint">kagari tukee Mastodonia, Misskeytä, Blueskyta, Nostria ja X:ää.</string>
     <string name="service_select_welcome_list_hint">Tai valitse näistä palvelimista</string>
     <string name="bluesky_login_username_hint">Käyttäjätunnus</string>
     <string name="bluesky_login_password_hint">Salasana</string>
@@ -381,7 +381,7 @@
     <string name="service_select_instance_input_placeholder">Palvelimen URL-osoite</string>
     <string name="service_select_next_button">Seuraava</string>
     <string name="service_select_empty_message">Palvelimia ei löytynyt</string>
-    <string name="service_select_compatibility_warning">Tämä palvelin käyttää versiota %1$s, Flare toimii yhteensopivuustilassa. Jotkut ominaisuudet eivät ehkä toimi oikein.</string>
+    <string name="service_select_compatibility_warning">Tämä palvelin käyttää versiota %1$s, kagari toimii yhteensopivuustilassa. Jotkut ominaisuudet eivät ehkä toimi oikein.</string>
     <string name="login_agreement">Kirjautumalla hyväksyt %1$s.</string>
     <string name="eula_privacy_policy">EULA:n ja tietosuojakäytännön</string>
     <string name="home_tab_home_title">Koti</string>

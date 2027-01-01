@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import FeedRow from '$lib/components/feed/FeedRow.svelte';
 	import { loadWhenVisible } from '$lib/paging/loadWhenVisible';
 	import { m } from '$lib/paraglide/messages.js';
@@ -77,7 +78,10 @@
 		<div class="profile-list-state"><span class="loading loading-spinner loading-md"></span></div>
 	{:else if items.type === 'Error'}
 		<div class="profile-list-state">
-			<div class="alert alert-error"><span>{items.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+			<div class="alert alert-error">
+				<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
+				<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
+			</div>
 		</div>
 	{:else if items.type === 'Empty'}
 		<div class="profile-list-state"><span>{emptyText}</span></div>
@@ -108,7 +112,7 @@
 		{:else if items.appendState.type === 'Error'}
 			<div class="profile-list-state">
 				<div class="alert alert-error">
-					<span>{items.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.appendState.message} />
 					<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>

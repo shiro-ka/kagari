@@ -1,8 +1,10 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { useEnvironmentSettings } from '$lib/environment/environmentSettings.svelte';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { TimelineDisplayMode } from '$lib/environment/environmentSettings.svelte';
-	import type { MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import type { KagariRelogin, MicroBlogKey, PagingState, UiTimelineV2, UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import { appHref } from '$lib/routing';
 	import type { TimelineReadingState } from '@flare/web-presenters/timelineItem.svelte';
 	import { distanceFromNewest, scrollParent, trackReadingPosition, type TimelineViewportMeasure } from '$lib/timeline/readingPosition';
 	import { tick, untrack } from 'svelte';
@@ -18,14 +20,21 @@
 		detailStatusKey = null,
 		loadGap = null,
 		reading = null,
-		newestAtBottom = false,
+		newestAtBottom: newestAtBottomSetting = false,
+		positionKey = null,
 	}: {
 		listState: PagingState<UiTimelineV2>;
 		detailStatusKey?: MicroBlogKey | null;
 		loadGap?: ((index: number) => void) | null;
 		reading?: TimelineReadingState | null;
 		newestAtBottom?: boolean;
+		positionKey?: string | null;
 	} = $props();
+
+	function reloginHref(relogin: KagariRelogin): string {
+		const params = new URLSearchParams({ host: relogin.host, account: relogin.id });
+		return appHref(`/login?${params.toString()}`);
+	}
 
 	const environmentSettings = useEnvironmentSettings();
 	const timelineAppearanceState = $derived(environmentSettings.timelineAppearance());
@@ -37,6 +46,7 @@
 			: defaultTimelineAppearance.timelineDisplayMode
 	);
 	const galleryMode = $derived(displayMode === 'Gallery');
+	const newestAtBottom = $derived(newestAtBottomSetting && !galleryMode);
 	const cardStyleItems = $derived(!galleryMode && displayMode !== 'Plain');
 	const items = $derived.by<(UiTimelineV2 | null)[] | null>(() => {
 		if (listState.type !== 'Success') return null;
@@ -216,7 +226,7 @@
 	class:card-mode={cardStyleItems}
 	class:plain-mode={!cardStyleItems}
 	class="timeline-list"
-	use:trackReadingPosition={{ reading, items, newestAtBottom, ordered: !galleryMode, onMeasure: viewportMeasured }}
+	use:trackReadingPosition={{ reading, items, newestAtBottom, ordered: !galleryMode, onMeasure: viewportMeasured, positionKey }}
 	bind:this={listElement}
 	style={`--timeline-content-padding: ${contentPadding}px; --timeline-card-gap: ${cardItemGap}px;`}
 >
@@ -237,8 +247,15 @@
 	{:else if listState.appendState.type === 'Error'}
 		<div class="timeline-append-state">
 			<div class="alert alert-error timeline-append-error">
-				<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
-				<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+				<KagariErrorText
+					text={listState.appendState.relogin ? m.kagariLoginExpired() : m.timelineUnableToLoadMorePosts()}
+					detail={listState.appendState.relogin ? null : listState.appendState.message}
+				/>
+				{#if listState.appendState.relogin}
+					<a class="btn btn-sm btn-primary" href={reloginHref(listState.appendState.relogin)}>{m.kagariRelogin()}</a>
+				{:else}
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+				{/if}
 			</div>
 		</div>
 	{:else if listState.appendState.endOfPaginationReached && (detailStatusKey === null || listState.itemCount === 0 || items?.[0]?.type !== 'User')}
@@ -254,7 +271,15 @@
 	{:else if listState.type === 'Error'}
 		<div class="timeline-list-state">
 			<div class="alert alert-error">
-				<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+				<KagariErrorText
+					text={listState.relogin ? m.kagariLoginExpired() : m.timelineUnableToLoadTimeline()}
+					detail={listState.relogin ? null : listState.message}
+				/>
+				{#if listState.relogin}
+					<a class="btn btn-sm btn-primary" href={reloginHref(listState.relogin)}>{m.kagariRelogin()}</a>
+				{:else}
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
+				{/if}
 			</div>
 		</div>
 	{:else if listState.type === 'Empty'}
@@ -290,6 +315,7 @@
 					class:plain-row={!cardStyleItems}
 					class="timeline-row"
 					data-timeline-index={index}
+					data-kagari-item={item?.itemKey}
 					use:loadWhenVisible={index}
 				>
 					<div class:rounded-box={cardStyleItems} class="timeline-row-content bg-base-100">
@@ -317,7 +343,7 @@
 <style>
 	.new-posts {
 		position: sticky;
-		top: 0.75rem;
+		top: calc(var(--app-top-bar-height, 0px) + 0.75rem);
 		z-index: 5;
 		display: flex;
 		height: 0;
@@ -327,7 +353,7 @@
 
 	.new-posts-bottom {
 		top: auto;
-		bottom: calc(0.75rem + 2rem);
+		bottom: calc(var(--app-bottom-bar-height, 0px) + 2.75rem);
 	}
 
 	.new-posts-button {
@@ -427,7 +453,7 @@
 	}
 
 	.card-row .timeline-row-content {
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 	}
 
 	.timeline-row-divider {

@@ -51,14 +51,20 @@ import kotlinx.serialization.decodeFromHexString
 import kotlinx.serialization.encodeToHexString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoNumber
 import org.koin.core.annotation.Single
 import kotlin.native.HiddenFromObjC
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalSerializationApi::class)
 @Immutable
 @Serializable
 internal data class TabSettingsV2(
     val homeSlots: List<TimelineSlot> = emptyList(),
+    @ProtoNumber(1001)
+    val kagariDecks: List<KagariDeck> = emptyList(),
+    @ProtoNumber(1002)
+    val kagariActiveDeckId: String? = null,
 )
 
 @Immutable
@@ -941,6 +947,8 @@ internal class TimelinePresenterFactory(
                             if (current != null) wasStored = true
                             if (current == null) {
                                 !wasStored
+                            } else if (item.isSystemHomeMixedTimeline) {
+                                current.isSystemHomeMixedTimeline
                             } else {
                                 current.contentSourceKey == item.contentSourceKey
                             }

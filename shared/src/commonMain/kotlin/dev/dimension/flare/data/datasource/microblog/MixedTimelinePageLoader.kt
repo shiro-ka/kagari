@@ -452,7 +452,7 @@ internal class MixedTimelinePageLoader(
                                 Triple(index, result, null)
                             } catch (error: CancellationException) {
                                 throw error
-                            } catch (error: Exception) {
+                            } catch (error: Throwable) {
                                 Triple(index, null, error)
                             }
                         }

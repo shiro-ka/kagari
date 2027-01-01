@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -76,6 +77,7 @@ import dev.dimension.flare.ui.component.AdaptiveGridOverflow
 import dev.dimension.flare.ui.component.AudioPlayer
 import dev.dimension.flare.ui.component.FAIcon
 import dev.dimension.flare.ui.component.FlareDividerDefaults
+import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.LocalTimelineCarouselItem
 import dev.dimension.flare.ui.component.LocalTimelinePlayback
@@ -100,6 +102,7 @@ import dev.dimension.flare.ui.model.TimelineCarouselLayout
 import dev.dimension.flare.ui.model.TimelineSingleMediaLayout
 import dev.dimension.flare.ui.model.UiMedia
 import dev.dimension.flare.ui.model.UiTimelineV2
+import dev.dimension.flare.ui.model.kagariCoversSensitiveMedia
 import dev.dimension.flare.ui.route.DeeplinkRoute
 import dev.dimension.flare.ui.route.toUri
 import dev.dimension.flare.ui.theme.PlatformTheme
@@ -142,10 +145,14 @@ internal fun StatusMediaComponent(
         } else {
             null
         }
-    val coverSensitive = sensitive && (!appearanceSettings.showSensitiveContent || post.kagariLabelSensitive)
-    var hideSensitive by remember(coverSensitive) {
-        mutableStateOf(coverSensitive)
-    }
+    val coverSensitive =
+        sensitive &&
+            post.kagariCoversSensitiveMedia(
+                showSensitiveContent = appearanceSettings.showSensitiveContent,
+                showWarnedLabels = LocalGlobalAppearance.current.kagariShowWarnedLabels,
+            )
+    var revealed by rememberSaveable(post.statusKey) { mutableStateOf(false) }
+    val hideSensitive = coverSensitive && !revealed
     val showSensitiveButton = coverSensitive
     val usesCarousel =
         allowCarousel &&
@@ -329,7 +336,7 @@ internal fun StatusMediaComponent(
                             if (hideSensitive) {
                                 it
                                     .clickable {
-                                        hideSensitive = false
+                                        revealed = true
                                     }.semantics {
                                         contentDescription = showSensitiveMediaLabel
                                     }
@@ -372,7 +379,7 @@ internal fun StatusMediaComponent(
                                         .mediaBadgePadding(horizontal = 16.dp, vertical = 16.dp),
                             ) {
                                 PlatformIconButton(
-                                    onClick = { hideSensitive = true },
+                                    onClick = { revealed = false },
                                     modifier =
                                         Modifier
                                             .alpha(0.5f)

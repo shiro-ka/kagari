@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
@@ -61,16 +62,19 @@
 	</AppTopBar>
 
 	<div class="labeler-content">
-		{#if filters.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariModerationFailed()}</span></div>
+		{#if filters.type === 'Error' || (!labeler && contentFilters.labelerFailed)}
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => contentFilters.retry()}>{m.actionRetry()}</button>
+			</div>
 		{:else if !labeler}
 			<div class="labeler-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else}
-			<div class="labeler-profile rounded-box border border-base-300 bg-base-100">
+			<div class="labeler-profile rounded-box border border-kagari-line bg-base-100">
 				{#if labeler.avatar}
 					<img class="labeler-avatar" src={labeler.avatar} alt="" />
 				{:else}
-					<span class="labeler-avatar bg-base-300"></span>
+					<span class="labeler-avatar labeler-avatar-icon"><FaIcon name="Moderation" size={22} /></span>
 				{/if}
 				<span class="labeler-copy">
 					<span class="labeler-name">{labeler.name}</span>
@@ -106,7 +110,7 @@
 				{#if !labeler.subscribed}
 					<p class="labeler-note">{m.kagariLabelerSubscribeFirst()}</p>
 				{/if}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each labeler.labels as label (label.identifier)}
 						<div class="list-row labeler-label">
 							<span class="labeler-copy">
@@ -173,6 +177,14 @@
 		height: 3.5rem;
 		border-radius: 999px;
 		object-fit: cover;
+	}
+
+	.labeler-avatar-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: color-mix(in oklab, var(--color-primary) 22%, var(--color-base-100));
+		color: var(--color-primary);
 	}
 
 	.labeler-description,

@@ -53,15 +53,28 @@ jobs:
       - name: Build debug APK
         if: env.RELEASE_BUILD != 'true'
         run: |
-          ./gradlew :app:assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
           mkdir -p "$RUNNER_TEMP/out"
           cp "$(ls app/build/outputs/apk/debug/*.apk | head -n 1)" "$RUNNER_TEMP/out/debug.apk"
 
       - name: Tests
         if: env.RELEASE_BUILD != 'true'
         run: |
-          ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --stacktrace
-          ./gradlew :shared:jvmTest --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --stacktrace
+          ./gradlew :compose-ui:jvmTest --tests '*TimelineGrowDownward*' --tests '*TimelineNewPostsScrollTest.returning*' --tests '*ReopenedPostTest*' --stacktrace
+          ./gradlew :app:testDebugUnitTest --tests '*KagariSelfLabelsTest*' --stacktrace
+          ./gradlew :shared:jvmTest --tests '*FetchErrorsTest*' --tests '*KagariThread*' --tests '*SendDraftUseCaseTest*' --tests '*KagariMenuItems*' --tests '*MicroblogTest.a*Quote*' --tests '*KagariLinkCheckTest*' --tests '*KagariDeckTest*' --tests '*KagariDeckSettingsTest*' --tests '*KagariUserMutes*' --tests '*PostHandlerTest*' --tests '*LocalCacheMediaProxyTest*' --tests '*TimelinePresenterFilterTest*' --tests '*TimelinePresenterBindingTest.systemHomeMixed*' --tests '*MixedTimelinePageLoaderTest*' --tests '*PluginPageReloadTest.directSend*' --stacktrace
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kagari-test-results
+          path: |
+            */build/test-results/**/*.xml
+            social/*/build/test-results/**/*.xml
+            ${{ runner.temp }}/gradle-build.log
+          retention-days: 3
 
       - name: Write signing config
         if: env.RELEASE_BUILD == 'true'
@@ -124,7 +137,7 @@ jobs:
     needs: apk
     if: ${{ github.ref != 'refs/heads/prerelease' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
 
@@ -162,6 +175,7 @@ jobs:
           name: kagari-emulator
           path: emulator-out
           if-no-files-found: warn
+          retention-days: 3
 
   release:
     name: Publish release

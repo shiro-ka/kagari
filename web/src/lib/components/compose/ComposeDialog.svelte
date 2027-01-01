@@ -1,4 +1,6 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
+	import { modal } from '$lib/dialog/modal';
 	import { parseMicroBlogKey } from '$lib/routeKeys';
 	import { appHref, appUrl } from '$lib/routing';
 	import { goto } from '$app/navigation';
@@ -23,6 +25,13 @@
 		type UiTimelineV2PostVisibility,
 	} from '@flare/web-presenters/compose.svelte';
 	import type { UiTimelineV2Post } from '@flare/web-presenters/timeline.svelte';
+	import KagariGateReplyPicker from '../action/KagariGateReplyPicker.svelte';
+	import {
+		kagariGateRestricted,
+		kagariGateSomeIsEmpty,
+		kagariGateSummary,
+		type KagariGateReply,
+	} from '../action/kagariGate';
 	import type { UiProfile as TimelineUiProfile } from '@flare/web-presenters/timeline.svelte';
 
 	type KagariThreadPost = {
@@ -47,13 +56,6 @@
 		maxWidth: number;
 		maxHeight: number;
 	};
-
-	type KagariGateReply =
-		| { type: 'anyone' }
-		| { type: 'nobody' }
-		| { type: 'some'; followers: boolean; following: boolean; mentioned: boolean; lists: string[] };
-
-	type KagariGateSome = Extract<KagariGateReply, { type: 'some' }>;
 
 	type KagariGate = {
 		reply: KagariGateReply;
@@ -213,20 +215,33 @@
 	);
 	const kagariThreadCanAdd = $derived(compose.kagariThreadEnabled && !composeBusy);
 	const canSubmit = $derived(
-		(kagariThreadMode ? kagariThreadReady : compose.canSend) && !composeBusy && !kagariTokimekiMediaConflict
+		(kagariThreadMode ? kagariThreadReady : compose.canSend) &&
+			!composeBusy &&
+			!kagariTokimekiMediaConflict &&
+			!(compose.kagariDefaultGateLoading && !kagariGateUserChanged)
 	);
 	const kagariIsQuote = $derived(composeStatus?.type === 'Quote');
 	const kagariFirstUrl = $derived(compose.kagariFirstLink ?? null);
 	const kagariTextSegments = $derived(kagariSplitHighlights(text, compose.kagariLinkHighlights));
+	const kagariFirstEmbed = (index: number) => index === 0 && (kagariIsQuote || kagariTokimekiActive);
 	const kagariLinkCardAttaches = $derived(
 		selectedMedia.length === 0 &&
-			!kagariIsQuote &&
-			!kagariTokimekiActive &&
+			!kagariFirstEmbed(kagariThreadActive) &&
 			kagariFirstUrl !== null &&
 			kagariFirstUrl !== kagariDismissedLinkUrl
 	);
+	const kagariOthersHaveLinkCard = $derived(
+		kagariThreadPosts.some(
+			(post, index) =>
+				index !== kagariThreadActive &&
+				post.media.length === 0 &&
+				!post.noLinkCard &&
+				!kagariFirstEmbed(index) &&
+				/https?:\/\/\S/.test(post.text)
+		)
+	);
 	const kagariCardUrl = $derived(
-		compose.kagariLinkCardEnabled && selectedMedia.length === 0 && !kagariIsQuote && !kagariTokimekiActive
+		compose.kagariLinkCardEnabled && selectedMedia.length === 0 && !kagariFirstEmbed(kagariThreadActive)
 			? kagariFirstUrl
 			: null
 	);
@@ -236,7 +251,10 @@
 		kagariLinkCardRequestUrl ? compose.kagariLinkCardPreview : null
 	);
 	const kagariSelfLabelsVisible = $derived(
-		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 || kagariOthersHaveMedia || kagariLinkCardAttaches)
+		compose.kagariSelfLabelsEnabled && (selectedMedia.length > 0 ||
+			kagariOthersHaveMedia ||
+			kagariLinkCardAttaches ||
+			kagariOthersHaveLinkCard)
 	);
 	const kagariMentionQuery = $derived(
 		compose.kagariMentionSearchEnabled && kagariCursorCollapsed
@@ -548,39 +566,10 @@
 		return kagariAccountGate ?? { reply: { type: 'anyone' }, allowQuote: true };
 	}
 
-	function kagariGateSomeIsEmpty(reply: KagariGateSome): boolean {
-		return !reply.followers && !reply.following && !reply.mentioned && reply.lists.length === 0;
-	}
-
-	function kagariGateRestricted(reply: KagariGateReply): boolean {
-		return reply.type === 'nobody' || (reply.type === 'some' && !kagariGateSomeIsEmpty(reply));
-	}
-
-	function kagariGateSummary(reply: KagariGateReply): string {
-		if (reply.type === 'nobody') return m.composeKagariGateNobody();
-		if (reply.type === 'anyone' || kagariGateSomeIsEmpty(reply)) return m.composeKagariGateAnyone();
-		const parts: string[] = [];
-		if (reply.followers) parts.push(m.composeKagariGateSummaryFollowers());
-		if (reply.following) parts.push(m.composeKagariGateSummaryFollowing());
-		if (reply.mentioned) parts.push(m.composeKagariGateSummaryMentioned());
-		return parts.join(m.composeKagariGateSummarySeparator());
-	}
-
 	function kagariGateIcon(reply: KagariGateReply): string {
 		if (reply.type === 'nobody') return 'Lock';
 		if (reply.type === 'some' && !kagariGateSomeIsEmpty(reply)) return 'Follow';
 		return 'World';
-	}
-
-	function kagariGateDraftSome(): KagariGateSome {
-		return kagariGateDraft.type === 'some'
-			? kagariGateDraft
-			: { type: 'some', followers: false, following: false, mentioned: false, lists: [] };
-	}
-
-	function updateKagariGateDraft(change: Partial<Omit<KagariGateSome, 'type'>>): void {
-		const next: KagariGateSome = { ...kagariGateDraftSome(), ...change };
-		kagariGateDraft = kagariGateSomeIsEmpty(next) ? { type: 'anyone' } : next;
 	}
 
 	function openKagariGateDialog(): void {
@@ -589,6 +578,7 @@
 		kagariGateDraft = reply.type === 'some' ? { ...reply, lists: [...reply.lists] } : { type: reply.type };
 		kagariGateSaveDefault = false;
 		kagariGateDialogOpen = true;
+		compose.kagariLoadGateLists();
 	}
 
 	function saveKagariGate(): void {
@@ -1519,12 +1509,25 @@
 		{#if compose.directSendState.phase === 'Error'}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={16} />
-				<span>{compose.directSendState.errorMessage ?? m.composeUnableToPublish()}</span>
+				<KagariErrorText
+					text={compose.directSendState.kagariThreadUnsupported
+						? m.composeKagariThreadUnsupported()
+						: m.composeUnableToPublish()}
+					detail={compose.directSendState.errorMessage}
+				/>
 			</div>
 		{:else if mediaError}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={16} />
 				<span>{mediaError}</span>
+			</div>
+		{:else if compose.kagariLoadedDraftFailed}
+			<div class="alert alert-error">
+				<FaIcon name="CircleExclamation" size={16} />
+				<span>{m.composeDraftLoadFailed()}</span>
+				<button class="btn btn-ghost btn-xs" type="button" onclick={() => compose.consumeLoadedDraft()}>
+					{m.close()}
+				</button>
 			</div>
 		{/if}
 
@@ -1714,6 +1717,7 @@
 					<div class="join">
 						<button
 							class:btn-primary={pollSingleChoice}
+							aria-pressed={pollSingleChoice}
 							class="btn btn-sm join-item"
 							type="button"
 							disabled={composeBusy}
@@ -1723,6 +1727,7 @@
 						</button>
 						<button
 							class:btn-primary={!pollSingleChoice}
+							aria-pressed={!pollSingleChoice}
 							class="btn btn-sm join-item"
 							type="button"
 							disabled={composeBusy}
@@ -1810,7 +1815,6 @@
 						class="kagari-option-row"
 						type="button"
 						disabled={composeBusy}
-						aria-label={m.composeKagariGateReplyTitle()}
 						onclick={openKagariGateDialog}
 					>
 						{#key kagariGateIcon(kagariGate.reply)}
@@ -1821,6 +1825,8 @@
 								{m.composeKagariGateDefaultLoading()}
 							{:else if compose.kagariDefaultGateFailed && !kagariGateUserChanged}
 								{m.composeKagariGateDefaultLoadFailed({ summary: kagariGateSummary(kagariGate.reply) })}
+							{:else if compose.kagariDefaultGateSaveFailed}
+								{m.composeKagariGateDefaultSaveFailed({ summary: kagariGateSummary(kagariGate.reply) })}
 							{:else}
 								{m.composeKagariGateReplyLabel({ summary: kagariGateSummary(kagariGate.reply) })}
 							{/if}
@@ -2027,7 +2033,7 @@
 			{#each accountProfiles as profile (profileKey(profile))}
 				{@const selected = isProfileSelected(profile)}
 				<li>
-					<button type="button" disabled={composeBusy} onclick={() => selectAccount(profile.key)}>
+					<button type="button" aria-pressed={selected} disabled={composeBusy} onclick={() => selectAccount(profile.key)}>
 						<span class="account-menu-user">
 							<UserDisplay
 								user={profile as unknown as TimelineUiProfile}
@@ -2064,7 +2070,7 @@
 {/if}
 
 {#if showCloseConfirmDialog}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (showCloseConfirmDialog = false)}>
 		<div class="modal-box discard-dialog">
 			<h3>{m.composeDiscardConfirmTitle()}</h3>
 			<p>{m.composeDiscardConfirmMessage()}</p>
@@ -2088,19 +2094,17 @@
 				>
 					{m.composeCloseDiscard()}
 				</button>
-				{#if !kagariThreadMode}
-					<button
-						class="btn btn-primary btn-sm"
-						type="button"
-						disabled={composeBusy}
-						onclick={saveDraft}
-					>
-						{#if savingDraft}
-							<span class="loading loading-spinner loading-xs"></span>
-						{/if}
-						{m.composeSaveDraft()}
-					</button>
-				{/if}
+				<button
+					class="btn btn-primary btn-sm"
+					type="button"
+					disabled={composeBusy}
+					onclick={saveDraft}
+				>
+					{#if savingDraft}
+						<span class="loading loading-spinner loading-xs"></span>
+					{/if}
+					{m.composeSaveDraft()}
+				</button>
 			</div>
 		</div>
 		<button
@@ -2114,55 +2118,15 @@
 {/if}
 
 {#if kagariGateDialogOpen}
-	{@const some = kagariGateDraftSome()}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariGateDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
-			<h3>{m.composeKagariGateReplyTitle()}</h3>
-			<div class="join">
-				<button
-					class:btn-primary={kagariGateDraft.type === 'anyone'}
-					class="btn btn-sm join-item"
-					type="button"
-					onclick={() => (kagariGateDraft = { type: 'anyone' })}
-				>
-					{m.composeKagariGateAnyone()}
-				</button>
-				<button
-					class:btn-primary={kagariGateDraft.type === 'nobody'}
-					class="btn btn-sm join-item"
-					type="button"
-					onclick={() => (kagariGateDraft = { type: 'nobody' })}
-				>
-					{m.composeKagariGateNobody()}
-				</button>
-			</div>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.followers}
-					onchange={(event) => updateKagariGateDraft({ followers: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateFollowers()}</span>
-			</label>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.following}
-					onchange={(event) => updateKagariGateDraft({ following: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateFollowing()}</span>
-			</label>
-			<label class="kagari-check-row">
-				<input
-					class="checkbox checkbox-sm"
-					type="checkbox"
-					checked={some.mentioned}
-					onchange={(event) => updateKagariGateDraft({ mentioned: event.currentTarget.checked })}
-				/>
-				<span>{m.composeKagariGateMentioned()}</span>
-			</label>
+			<KagariGateReplyPicker
+				reply={kagariGateDraft}
+				lists={compose.kagariGateLists ?? null}
+				listsFailed={compose.kagariGateListsFailed}
+				onchange={(next) => (kagariGateDraft = next)}
+				onShowLists={() => compose.kagariLoadGateLists()}
+			/>
 			<label class="kagari-check-row">
 				<input class="checkbox checkbox-sm" type="checkbox" bind:checked={kagariGateSaveDefault} />
 				<span>{m.composeKagariGateSaveDefault()}</span>
@@ -2187,7 +2151,7 @@
 
 {#if kagariSelfLabelDialogOpen}
 	{@const adultLabel = kagariSelfLabels.find((item) => kagariAdultLabels.includes(item))}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariSelfLabelDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
 			<h3>{m.composeKagariCwDialogTitle()}</h3>
 			<p>{m.composeKagariCwDialogDescription()}</p>
@@ -2235,7 +2199,7 @@
 {/if}
 
 {#if kagariTokimekiDialogOpen}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (kagariTokimekiDialogOpen = false)}>
 		<div class="modal-box kagari-dialog">
 			<h3>{m.composeKagariTokimekiAddPoll()}</h3>
 			{#each kagariTokimekiDraftOptions as option, index (index)}
@@ -2246,6 +2210,7 @@
 						autocapitalize="sentences"
 						inputmode="text"
 						placeholder={m.composeKagariTokimekiOption({ option: index + 1 })}
+						aria-label={m.composeKagariTokimekiOption({ option: index + 1 })}
 						oninput={(event) => updateKagariTokimekiOption(index, event.currentTarget.value)}
 					/>
 					{#if index >= kagariTokimekiMinOptions}
@@ -2271,6 +2236,7 @@
 				{#each kagariTokimekiDurations as entry (entry.millis)}
 					<button
 						class:btn-primary={kagariTokimekiDraftDuration === entry.millis}
+						aria-pressed={kagariTokimekiDraftDuration === entry.millis}
 						class="btn btn-sm"
 						type="button"
 						onclick={() => (kagariTokimekiDraftDuration = entry.millis)}
@@ -2485,7 +2451,7 @@
 		min-height: 3.5rem;
 		align-items: center;
 		justify-content: flex-start;
-		border-bottom: 1px solid var(--color-base-300);
+		border-bottom: 1px solid var(--kagari-line);
 		padding: 0.5rem 0.75rem;
 		gap: 1rem;
 	}
@@ -2503,8 +2469,8 @@
 	.kagari-mention-list {
 		display: grid;
 		margin: 0;
-		border-top: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
-		border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border-top: 1px solid var(--kagari-line);
+		border-bottom: 1px solid var(--kagari-line);
 		padding: 0;
 		list-style: none;
 	}
@@ -2552,7 +2518,7 @@
 		position: relative;
 		display: grid;
 		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 	}
 
@@ -2601,7 +2567,7 @@
 	.kagari-tokimeki-box {
 		display: grid;
 		gap: 0.4rem;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		padding: 0.25rem 0.5rem 0.75rem 0.75rem;
 	}
@@ -2620,7 +2586,7 @@
 
 	.kagari-tokimeki-option {
 		overflow: hidden;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-field);
 		padding: 0.4rem 0.6rem;
 		font-size: 0.875rem;
@@ -2845,7 +2811,7 @@
 		z-index: 9999;
 		box-sizing: border-box;
 		overflow-y: auto;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 	}
 
@@ -2872,7 +2838,7 @@
 		width: 1.125rem;
 		height: 1.125rem;
 		place-items: center;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-selector);
 		color: var(--color-primary-content);
 	}
@@ -2908,7 +2874,7 @@
 
 	.compose-reference-post {
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		padding: 0.5rem 1rem;
 	}
@@ -3020,7 +2986,7 @@
 		min-height: 3rem;
 		align-items: center;
 		gap: 0.25rem;
-		border-top: 1px solid var(--color-base-300);
+		border-top: 1px solid var(--kagari-line);
 		padding-top: 0;
 		padding-bottom: 0.35rem;
 	}
@@ -3044,7 +3010,7 @@
 		grid-template-rows: auto minmax(0, 1fr);
 		gap: 0.5rem;
 		overflow: hidden;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 	}
 
@@ -3068,7 +3034,7 @@
 		z-index: 9999;
 		box-sizing: border-box;
 		overflow-y: auto;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 		color: var(--color-base-content);
 		padding-right: 0;
 	}

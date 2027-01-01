@@ -3,6 +3,7 @@
     import { useDeepLink } from "$lib/deeplink/deepLink.svelte";
     import { useEnvironmentSettings } from "$lib/environment/environmentSettings.svelte";
     import { m } from "$lib/paraglide/messages.js";
+    import { coversSensitiveMedia } from "$lib/timeline/sensitiveMedia";
     import type { UiTimelineV2Message, UiTimelineV2Post, UiTimelineV2TimelinePostItem } from "@flare/web-presenters/timeline.svelte";
     import PostActions from "./post/PostActions.svelte";
     import PostAvatar from "./post/PostAvatar.svelte";
@@ -61,6 +62,9 @@
     );
     const appSettingsState = $derived(environmentSettings.appSettings());
     const globalAppearanceState = $derived(environmentSettings.globalAppearance());
+    const kagariShowsWarnedLabels = $derived(
+        globalAppearanceState.type === "Success" && globalAppearanceState.data.kagariShowWarnedLabels,
+    );
     const showPostInMediaViewer = $derived(
         globalAppearanceState.type === "Success"
             ? globalAppearanceState.data.showPostInMediaViewer
@@ -140,7 +144,8 @@
     );
     const kagariFoldText = $derived(isDetail ? null : kagariFilteredText(post));
     const coverSensitive = $derived(
-        post.sensitive && (!appearance.showSensitiveContent || post.kagariLabelSensitive),
+        post.sensitive &&
+            coversSensitiveMedia(post, appearance.showSensitiveContent, kagariShowsWarnedLabels),
     );
     const hideSensitiveMedia = $derived(
         shouldShowMediaGrid &&
@@ -293,8 +298,16 @@
                     </div>
                 {/if}
 
+                {#if post.kagariLabelBadges.length > 0 && !isQuote}
+                    <div class="label-badges">
+                        {#each post.kagariLabelBadges as badge}
+                            <span class="label-badge rounded-box bg-base-200">{badge}</span>
+                        {/each}
+                    </div>
+                {/if}
+
                 {#if hasContentWarning}
-                    <div class="content-warning rounded-box border border-base-300">
+                    <div class="content-warning rounded-box border border-kagari-line">
                         {#each visibleContentWarnings as contentWarning}
                             {#if !contentWarning.isEmpty}
                                 <RichText
@@ -401,7 +414,7 @@
                 {/if}
 
                 {#if quotes.length > 0 && !isQuote}
-                    <div class="quote-box rounded-box border border-base-300">
+                    <div class="quote-box rounded-box border border-kagari-line">
                         {#each quotes as quote, index (postKey(quote))}
                             <div class="quote-item">
                                 <PostQuote {quote} {appearance} {showOriginalWithTranslation} viewerPost={showPostInMediaViewer ? quoteViewerPost : null} />
@@ -427,9 +440,22 @@
                 {/if}
 
                 {#if isDetail}
-                    <time class="detail-time" datetime={post.createdAt.full} title={post.createdAt.full}>
-                        {post.createdAt.full}
-                    </time>
+                    <div class="detail-time-row">
+                        <time class="detail-time" datetime={post.createdAt.full} title={post.createdAt.full}>
+                            {post.createdAt.full}
+                        </time>
+                        {#if post.kagariEditedAt && post.kagariEditHistory}
+                            {@const history = post.kagariEditHistory}
+                            <button
+                                class="detail-edited"
+                                type="button"
+                                title={post.kagariEditedAt.full}
+                                onclick={() => deepLink.performClickEvent(history)}
+                            >
+                                {m.kagariStatusEdited()}
+                            </button>
+                        {/if}
+                    </div>
                 {/if}
 
                 {#if visibleActions}
@@ -523,6 +549,11 @@
         cursor: pointer;
     }
 
+    .timeline-post:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+
     .timeline-post.detail {
         --post-padding-x: 1rem;
         --post-padding-y: 1rem;
@@ -610,6 +641,23 @@
         font-size: 0.8rem;
     }
 
+    .label-badges {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .label-badge {
+        max-width: 100%;
+        overflow: hidden;
+        padding: 0.1rem 0.4rem;
+        color: var(--post-text-muted);
+        font-size: 0.75rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .content-warning {
         display: grid;
         width: fit-content;
@@ -645,12 +693,30 @@
         line-height: 1.55;
     }
 
+    .detail-time-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
     .detail-time {
         display: block;
         width: fit-content;
         color: var(--post-text-muted);
         font-size: 0.82rem;
         line-height: 1.35;
+    }
+
+    .detail-edited {
+        color: var(--post-text-muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .detail-edited:hover {
+        color: var(--post-text);
     }
 
     .show-media-button {

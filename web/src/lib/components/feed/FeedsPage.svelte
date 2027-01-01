@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -36,6 +37,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariFeedsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="feeds-page bg-base-200">
 	<AppTopBar title={m.kagariFeedsTitle()}>
 		{#snippet start()}
@@ -50,12 +55,15 @@
 				<div class="feeds-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if myFeeds.type === 'Error'}
 				<div class="feeds-state">
-					<div class="alert alert-error"><span>{myFeeds.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<KagariErrorText text={m.kagariLoadFailed()} detail={myFeeds.message} />
+						<button class="btn btn-sm" type="button" onclick={() => myFeeds.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if myFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsMineEmpty()}</span></div>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each myIndexes as index (index)}
 						{@const feed = myFeeds.peek(index)}
 						<li class="list-row feeds-row" use:loadWhenVisible={{ state: myFeeds, index }}>
@@ -85,12 +93,15 @@
 				<div class="feeds-state"><span class="loading loading-spinner loading-md"></span></div>
 			{:else if popularFeeds.type === 'Error'}
 				<div class="feeds-state">
-					<div class="alert alert-error"><span>{popularFeeds.message ?? m.timelineUnableToLoadTimeline()}</span></div>
+					<div class="alert alert-error">
+						<KagariErrorText text={m.kagariLoadFailed()} detail={popularFeeds.message} />
+						<button class="btn btn-sm" type="button" onclick={() => popularFeeds.retry()}>{m.actionRetry()}</button>
+					</div>
 				</div>
 			{:else if popularFeeds.type === 'Empty'}
 				<div class="feeds-state"><span>{m.kagariFeedsDiscoverEmpty()}</span></div>
 			{:else}
-				<ul class="list rounded-box border border-base-300 bg-base-100">
+				<ul class="list rounded-box border border-kagari-line bg-base-100">
 					{#each popularIndexes as index (index)}
 						{@const candidate = popularFeeds.peek(index)}
 						<li class="list-row feeds-row" use:loadWhenVisible={{ state: popularFeeds, index }}>
@@ -121,7 +132,7 @@
 				{:else if popularFeeds.appendState.type === 'Error'}
 					<div class="feeds-state">
 						<div class="alert alert-error">
-							<span>{popularFeeds.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+							<KagariErrorText text={m.kagariLoadFailed()} detail={popularFeeds.appendState.message} />
 							<button class="btn btn-sm" type="button" onclick={() => popularFeeds.retry()}>{m.actionRetry()}</button>
 						</div>
 					</div>

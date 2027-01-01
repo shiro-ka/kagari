@@ -120,7 +120,7 @@ internal data class BlueskyService private constructor(
                     lxm = Nsid("com.atproto.repo.uploadBlob"),
                     exp = Clock.System.now().epochSeconds + 30 * 60,
                 ),
-            ).requireResponse().token
+            ).requireSuccess().token
         return videoUploader.upload(media, checkNotNull(accountKey).id, token)
     }
 

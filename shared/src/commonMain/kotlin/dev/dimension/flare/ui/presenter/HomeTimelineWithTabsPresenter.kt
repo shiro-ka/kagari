@@ -11,6 +11,9 @@ import dev.dimension.flare.data.datastore.AppDataStore
 import dev.dimension.flare.data.datastore.model.HomeTimelinePreferences
 import dev.dimension.flare.data.model.IconType
 import dev.dimension.flare.data.model.appearance.TimelineAppearance
+import dev.dimension.flare.data.model.tab.TimelineResolver
+import dev.dimension.flare.data.model.tab.UiGroupTimelineTabItem
+import dev.dimension.flare.data.model.tab.UiSourceTimelineTabItem
 import dev.dimension.flare.data.model.tab.UiTimelineTabItem
 import dev.dimension.flare.data.model.tab.resolveTimelineAppearance
 import dev.dimension.flare.data.model.tab.toUiTimelineTabItem
@@ -18,6 +21,7 @@ import dev.dimension.flare.data.platform.CommonTimelineSpecs
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.data.repository.SettingsRepository
 import dev.dimension.flare.di.koinInject
+import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiIcon
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.UiStrings
@@ -42,6 +46,7 @@ public class HomeTimelineWithTabsPresenter : PresenterBase<HomeTimelineWithTabsP
     private val settingsRepository by koinInject<SettingsRepository>()
     private val accountRepository by koinInject<AccountRepository>()
     private val appDataStore by koinInject<AppDataStore>()
+    private val timelineResolver by koinInject<TimelineResolver>()
 
     public interface State : UserState {
         public val tabState: UiState<ImmutableList<UiTimelineTabItem>>
@@ -54,6 +59,11 @@ public class HomeTimelineWithTabsPresenter : PresenterBase<HomeTimelineWithTabsP
             tab: UiTimelineTabItem,
             base: TimelineAppearance,
         ): TimelineAppearance
+
+        public fun kagariOwnsTab(
+            tab: UiTimelineTabItem,
+            accountKey: MicroBlogKey,
+        ): Boolean = false
     }
 
     private val isLoggedInFlow by lazy {
@@ -126,8 +136,19 @@ public class HomeTimelineWithTabsPresenter : PresenterBase<HomeTimelineWithTabsP
                 tab: UiTimelineTabItem,
                 base: TimelineAppearance,
             ): TimelineAppearance = tab.resolveTimelineAppearance(base)
+
+            override fun kagariOwnsTab(
+                tab: UiTimelineTabItem,
+                accountKey: MicroBlogKey,
+            ): Boolean = tabOwners(tab).singleOrNull() == accountKey
         }
     }
+
+    private fun tabOwners(tab: UiTimelineTabItem): Set<MicroBlogKey?> =
+        when (tab) {
+            is UiSourceTimelineTabItem -> setOf(timelineResolver.resolveAccountKey(tab))
+            is UiGroupTimelineTabItem -> tab.children.filter { it.enabled }.flatMapTo(mutableSetOf(), ::tabOwners)
+        }
 }
 
 private const val DEFAULT_GUEST_MASTODON_HOST = "mastodon.social"

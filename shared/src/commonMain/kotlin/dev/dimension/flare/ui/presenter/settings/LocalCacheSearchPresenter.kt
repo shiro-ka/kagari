@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.paging.Pager
+import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.filter
 import androidx.paging.map
@@ -13,12 +15,15 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.toPagingState
 import dev.dimension.flare.data.database.cache.CacheDatabase
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.kagariDisplay
+import dev.dimension.flare.data.datasource.microblog.kagariForDisplay
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datasource.microblog.pagingConfig
 import dev.dimension.flare.data.model.ProxyRef
 import dev.dimension.flare.data.repository.AccountRepository
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
+import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -29,12 +34,14 @@ import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.status.LogStatusHistoryPresenter
 import dev.dimension.flare.web.shared.WebPresenter
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 @WebPresenter("localCacheSearch")
 public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter.State>() {
     private val database: CacheDatabase by koinInject()
     private val accountRepository: AccountRepository by koinInject()
+    private val platformRegistry: PlatformRegistry by koinInject()
 
     @androidx.compose.runtime.Immutable
     public interface State {
@@ -49,6 +56,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
     @Composable
     override fun body(): State {
         var query by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
         val allAccounts by accountRepository.allAccounts.collectAsUiState()
         val paging =
             remember(query) {
@@ -59,7 +67,7 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         config = pagingConfig,
                     ) {
                         database.pagingTimelineDao().searchHistoryPagingSource(query = "%$query%")
-                    }.flow.let {
+                    }.flow.cachedIn(scope).let {
                         UiState.Success(it)
                     }
                 }
@@ -73,13 +81,14 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
                         database
                             .pagingTimelineDao()
                             .getStatusHistoryPagingSource(pagingKey = LogStatusHistoryPresenter.PAGING_KEY)
-                    }.flow.map {
-                        it.map {
-                            TimelinePagingMapper.toUi(
-                                item = it,
-                                pagingKey = it.timeline.pagingKey,
-                                translationDisplayOptions = localCacheTranslationDisplayOptions,
-                            )
+                    }.flow.cachedIn(scope).combine(kagariDisplay(database, platformRegistry)) { pagingData, display ->
+                        pagingData.map {
+                            TimelinePagingMapper
+                                .toUi(
+                                    item = it,
+                                    pagingKey = it.timeline.pagingKey,
+                                    translationDisplayOptions = localCacheTranslationDisplayOptions,
+                                ).kagariForDisplay(display)
                         }
                     }
                 }
@@ -90,13 +99,14 @@ public class LocalCacheSearchPresenter : PresenterBase<LocalCacheSearchPresenter
             remember(paging, allAccounts) {
                 allAccounts.flatMap { accounts ->
                     paging.map { pagingData ->
-                        pagingData.map {
-                            it.map {
-                                TimelinePagingMapper.toUi(
-                                    item = it,
-                                    pagingKey = LOCAL_CACHE_SEARCH_PAGING_KEY,
-                                    translationDisplayOptions = localCacheTranslationDisplayOptions,
-                                )
+                        pagingData.combine(kagariDisplay(database, platformRegistry)) { data, display ->
+                            data.map {
+                                TimelinePagingMapper
+                                    .toUi(
+                                        item = it,
+                                        pagingKey = LOCAL_CACHE_SEARCH_PAGING_KEY,
+                                        translationDisplayOptions = localCacheTranslationDisplayOptions,
+                                    ).kagariForDisplay(display)
                             }
                         }
                     }

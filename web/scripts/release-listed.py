@@ -38,7 +38,7 @@ def main():
     source = os.path.join(out, 'kagari-source-%s.zip' % version)
     git('archive', '--format=zip', '-o', source, commit)
 
-    subprocess.run(['npx', '-y', 'web-ext@8', 'sign', '--channel=listed', '--source-dir', os.path.join(WEB, 'build'),
+    subprocess.run([web_shared.web_ext(node_env()), 'sign', '--channel=listed', '--source-dir', os.path.join(WEB, 'build'),
                     '--artifacts-dir', out, '--upload-source-code', source, '--amo-metadata', metadata,
                     '--approval-timeout', '0'], check=True, env=node_env(), stdout=sys.stderr)
     print(version, commit, source)

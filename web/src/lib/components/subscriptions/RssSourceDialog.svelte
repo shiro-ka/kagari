@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { needsHostAccess, requestHostAccess } from '$lib/extension/hostAccess.svelte';
 	import { m } from '$lib/paraglide/messages.js';
@@ -208,7 +209,7 @@
 	}
 </script>
 
-<div class="modal modal-open" role="dialog" aria-modal="true">
+<dialog class="modal" use:modal={onClose}>
 	<div class="modal-box max-w-2xl rounded-box">
 		<h2 class="modal-title">{source ? m.editRssSource() : m.addRssSource()}</h2>
 		<div class="form-grid">
@@ -275,7 +276,7 @@
 
 			{#if rssState?.type === 'RssSources'}
 				<div class="section-title">{m.rssSourcesDiscoveredRssSources()}</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each rssState.sources as discovered (discovered.url)}
 						<label class="list-row option-row">
 							<span class="source-icon bg-base-200">
@@ -317,7 +318,7 @@
 
 			{#if rssState?.type === 'SubscriptionInstance'}
 				<div class="section-title">{m.mastodonAvailableTimelines()}</div>
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each rssState.availableTimelines as timeline (timeline)}
 						<label class="list-row option-row">
 							<span class="source-icon bg-base-200">
@@ -368,7 +369,7 @@
 		</div>
 	</div>
 	<button class="modal-backdrop" type="button" aria-label={m.loginCancel()} onclick={onClose}></button>
-</div>
+</dialog>
 
 <style>
 	.modal-title,

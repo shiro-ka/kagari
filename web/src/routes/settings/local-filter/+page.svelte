@@ -60,11 +60,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsLocalFilterTitle()} | kagari</title>
+	<title>{m.kagariSetHideWords()} | kagari</title>
 </svelte:head>
 
 <div class="settings-subpage bg-base-200">
-	<AppTopBar title={m.settingsLocalFilterTitle()}>
+	<AppTopBar title={m.kagariSetHideWords()}>
 		{#snippet start()}
 			<AppBackButton />
 		{/snippet}
@@ -75,7 +75,7 @@
 			<h2 id="local-filter-editor-heading" class="section-title">
 				{editingKeyword ? m.settingsLocalFilterEditTitle() : m.settingsLocalFilterAddTitle()}
 			</h2>
-			<div class="editor-panel rounded-box border border-base-300 bg-base-100">
+			<div class="editor-panel rounded-box border border-kagari-line bg-base-100">
 				<label class="form-control">
 					<span class="label-text">{m.settingsLocalFilterKeyword()}</span>
 					<input
@@ -140,7 +140,7 @@
 
 		<section class="settings-section" aria-labelledby="local-filter-list-heading">
 			<h2 id="local-filter-list-heading" class="section-title">{m.settingsLocalFilterRules()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#if localFilter.items.type === 'Loading'}
 					<div class="list-row empty-row">
 						<span class="loading loading-spinner loading-sm"></span>

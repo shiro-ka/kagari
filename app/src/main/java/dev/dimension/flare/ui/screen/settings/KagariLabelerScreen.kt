@@ -14,7 +14,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_D
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.presenter.invoke
@@ -51,14 +51,14 @@ internal fun KagariLabelerScreen(
     val state by producePresenter(key = "KagariLabeler_${accountKey}_$labelerDid") {
         remember(accountKey) { KagariContentFiltersPresenter(accountKey) }.invoke()
     }
-    LaunchedEffect(labelerDid, state.labelers.containsKey(labelerDid)) {
+    LaunchedEffect(labelerDid) {
         state.loadLabeler(labelerDid)
     }
     val failed = stringResource(R.string.kagari_moderation_failed)
     val onResult: (Boolean) -> Unit = { ok -> if (!ok) kagariToast(context, failed) }
     val labeler = state.labelers[labelerDid]
 
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = labeler?.name ?: stringResource(R.string.kagari_labeler_open)) },
@@ -68,7 +68,12 @@ internal fun KagariLabelerScreen(
     ) { padding ->
         val filters = state.filters
         when {
-            filters is UiState.Error -> KagariMessageBox(message = failed, padding = padding)
+            filters is UiState.Error || (labeler == null && state.labelerFailed) ->
+                KagariMessageBox(
+                    message = stringResource(R.string.kagari_load_failed),
+                    padding = padding,
+                    onRetry = { state.retry() },
+                )
             filters !is UiState.Success || labeler == null -> KagariLoadingBox(padding = padding)
             else -> {
                 val value = filters.data

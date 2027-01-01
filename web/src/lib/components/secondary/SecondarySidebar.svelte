@@ -35,7 +35,7 @@
 	}
 </script>
 
-<aside class="secondary-sidebar border-l border-base-300 bg-base-300" aria-label={m.secondarySidebarAriaLabel()}>
+<aside class="secondary-sidebar border-l border-kagari-line bg-base-300" aria-label={m.secondarySidebarAriaLabel()}>
 	<div class="secondary-scroll flex flex-col gap-4 pb-4 pl-4 pr-3">
 		<form
 			class="secondary-search"

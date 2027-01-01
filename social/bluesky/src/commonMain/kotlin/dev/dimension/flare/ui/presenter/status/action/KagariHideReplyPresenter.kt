@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.KagariTooManyHiddenRepliesException
 import dev.dimension.flare.data.datasource.bluesky.loadBlueskyReplyVisibility
+import dev.dimension.flare.data.datasource.microblog.KagariCache
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
@@ -76,6 +77,8 @@ public class KagariHideReplyPresenter(
                     },
                 ) {
                     moderation.kagariSetReplyHidden(statusKey, hide)
+                    val cache = KagariCache(accountType)
+                    if (hide) runCatching { cache.removeFromStatusDetails(statusKey) } else cache.refreshStatusDetails()
                 }
             }
         }

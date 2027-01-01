@@ -41,6 +41,7 @@ import dev.dimension.flare.memoryDatabaseBuilder
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.ReferenceType
+import dev.dimension.flare.testPlatformRegistry
 import dev.dimension.flare.ui.humanizer.PlatformFormatter
 import dev.dimension.flare.ui.model.ClickEvent
 import dev.dimension.flare.ui.model.UiMedia
@@ -136,6 +137,7 @@ class PostHandlerTest : RobolectricTest() {
                         OnlinePreTranslationService(db, appDataStore, aiCompletionService, detachedScope)
                     }
                     testSingle<PlatformFormatter> { TestFormatter() }
+                    testSingle { testPlatformRegistry() }
                 },
             )
         }

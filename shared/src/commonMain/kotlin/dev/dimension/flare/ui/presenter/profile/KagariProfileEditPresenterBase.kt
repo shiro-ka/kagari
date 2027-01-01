@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -20,7 +21,8 @@ import dev.dimension.flare.ui.model.takeSuccess
 import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.ui.presenter.kagariSubmit
-import dev.dimension.flare.ui.presenter.rememberKagariService
+import dev.dimension.flare.ui.presenter.kagariCapability
+import dev.dimension.flare.ui.presenter.rememberKagariServiceState
 import kotlinx.coroutines.CoroutineScope
 
 public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImages>(
@@ -33,17 +35,32 @@ public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImage
 
     @Composable
     override fun body(): KagariProfileEditState<D> {
-        val dataSource = accountService.rememberKagariService(AccountType.Specific(accountKey))
-        val editor = remember(dataSource) { dataSource?.let(::editorOf) }
+        val serviceState = accountService.rememberKagariServiceState(AccountType.Specific(accountKey))
+        val editorState = remember(serviceState) { serviceState.kagariCapability(::editorOf) }
+        val editor = editorState.takeSuccess()
         var draft by remember { mutableStateOf<UiState<D>>(UiState.Loading()) }
         var saving by remember { mutableStateOf(false) }
-        LaunchedEffect(editor) {
-            val current = editor ?: return@LaunchedEffect
+        var attempt by remember { mutableIntStateOf(0) }
+        LaunchedEffect(editorState, attempt) {
+            val current =
+                when (editorState) {
+                    is UiState.Loading -> return@LaunchedEffect
+                    is UiState.Error -> {
+                        draft = UiState.Error(editorState.throwable)
+                        return@LaunchedEffect
+                    }
+                    is UiState.Success -> editorState.data
+                }
+            draft = UiState.Loading()
             draft = kagariLoadState { current.load() }
         }
         return object : KagariProfileEditState<D> {
             override val draft: UiState<D> = draft
             override val saving: Boolean = saving
+
+            override fun refresh() {
+                attempt++
+            }
 
             override fun save(
                 after: D,
@@ -66,6 +83,8 @@ public abstract class KagariProfileEditPresenterBase<D : KagariProfileDraftImage
 public interface KagariProfileEditState<D : KagariProfileDraftImages> {
     public val draft: UiState<D>
     public val saving: Boolean
+
+    public fun refresh()
 
     public fun save(
         after: D,

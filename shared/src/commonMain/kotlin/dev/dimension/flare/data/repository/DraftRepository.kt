@@ -160,6 +160,16 @@ internal class DraftRepository(
         }
     }
 
+    suspend fun kagariThreadResume(
+        groupId: String,
+        accountKey: MicroBlogKey,
+        posts: List<Pair<String, String?>>,
+    ): DraftContent.DraftKagariThreadPosted? {
+        val content = database.draftDao().getGroup(groupId)?.content ?: return null
+        val resume = content.kagariThreadPosted[accountKey.toString()] ?: return null
+        return resume.takeIf { kagariSamePrefix(content.kagariPostTexts(), posts, it.next) }
+    }
+
     suspend fun deleteAccount(accountKey: MicroBlogKey) {
         database.draftDao().groupsForAccount(accountKey).forEach { deleteTarget(it, accountKey) }
     }
@@ -250,10 +260,14 @@ private fun DraftContent.kagariSamePosts(
     other: DraftContent,
     count: Int,
 ): Boolean {
-    val previous = kagariPostTexts()
-    val current = other.kagariPostTexts()
-    return count <= previous.size && count <= current.size && previous.take(count) == current.take(count)
+    return kagariSamePrefix(kagariPostTexts(), other.kagariPostTexts(), count)
 }
+
+internal fun kagariSamePrefix(
+    previous: List<Pair<String, String?>>,
+    current: List<Pair<String, String?>>,
+    count: Int,
+): Boolean = count <= previous.size && count <= current.size && previous.take(count) == current.take(count)
 
 private fun DraftContent.kagariAllPosted(accountKey: MicroBlogKey): Boolean =
     kagariThread.isNotEmpty() && (kagariThreadPosted[accountKey.toString()]?.next ?: 0) >= kagariThread.size + 1

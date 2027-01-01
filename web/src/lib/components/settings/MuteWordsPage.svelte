@@ -61,7 +61,7 @@
 			else parts.push(m.kagariMuteWordsHoursLeft({ count: Math.max(1, hours) }));
 		}
 		if (word.excludeFollowing) parts.push(m.kagariMuteWordsExcludeFollowing());
-		return parts.join('・');
+		return parts.join(m.kagariEmbedSeparator());
 	}
 </script>
 
@@ -80,9 +80,12 @@
 		{#if words.type === 'Loading'}
 			<div class="mute-words-state"><span class="loading loading-spinner loading-md"></span></div>
 		{:else if words.type === 'Error'}
-			<div class="alert alert-error"><span>{m.kagariMuteWordsFailed()}</span></div>
+			<div class="alert alert-error">
+				<span>{m.kagariLoadFailed()}</span>
+				<button class="btn btn-ghost btn-sm" type="button" onclick={() => muteWords.retry()}>{m.actionRetry()}</button>
+			</div>
 		{:else}
-			<form class="mute-words-form rounded-box border border-base-300 bg-base-100" onsubmit={add}>
+			<form class="mute-words-form rounded-box border border-kagari-line bg-base-100" onsubmit={add}>
 				<input
 					class="input w-full"
 					type="text"
@@ -92,10 +95,10 @@
 				/>
 				<span class="mute-words-label">{m.kagariMuteWordsTarget()}</span>
 				<div class="mute-words-chips">
-					<button class="btn btn-sm" class:btn-primary={!tagOnly} type="button" onclick={() => (tagOnly = false)}>
+					<button class="btn btn-sm" class:btn-primary={!tagOnly} type="button" aria-pressed={!tagOnly} onclick={() => (tagOnly = false)}>
 						{m.kagariMuteWordsContentAndTags()}
 					</button>
-					<button class="btn btn-sm" class:btn-primary={tagOnly} type="button" onclick={() => (tagOnly = true)}>
+					<button class="btn btn-sm" class:btn-primary={tagOnly} type="button" aria-pressed={tagOnly} onclick={() => (tagOnly = true)}>
 						{m.kagariMuteWordsTagsOnly()}
 					</button>
 				</div>
@@ -106,6 +109,7 @@
 							class="btn btn-sm"
 							class:btn-primary={durationHours === item.hours}
 							type="button"
+							aria-pressed={durationHours === item.hours}
 							onclick={() => (durationHours = item.hours)}
 						>
 							{item.label()}
@@ -127,7 +131,7 @@
 			{#if words.data.length === 0}
 				<p class="mute-words-empty">{m.kagariMuteWordsEmpty()}</p>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each words.data as word, index (`${index}:${word.tagOnly}:${word.value}`)}
 						<div class="list-row mute-words-row">
 							<div class="mute-words-copy">

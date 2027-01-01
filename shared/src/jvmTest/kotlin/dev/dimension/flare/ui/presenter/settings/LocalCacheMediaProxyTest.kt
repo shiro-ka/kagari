@@ -129,6 +129,7 @@ class LocalCacheMediaProxyTest {
                         module {
                             testSingle { cache }
                             testSingle { accounts }
+                            testSingle { testPlatformRegistry() }
                         },
                     )
                 }

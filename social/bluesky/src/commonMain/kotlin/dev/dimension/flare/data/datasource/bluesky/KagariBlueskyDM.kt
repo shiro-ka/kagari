@@ -22,6 +22,7 @@ import com.atproto.repo.StrongRef
 import dev.dimension.flare.data.database.cache.mapper.Bluesky
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiDMItem
 import dev.dimension.flare.ui.model.UiDMRoom
@@ -36,7 +37,7 @@ internal suspend fun BlueskyService.kagariMessageFacets(text: String): List<Face
             text,
             resolveMentionDid = { handle ->
                 getProfile(GetProfileQueryParams(actor = Handle(handle = handle)))
-                    .requireResponse()
+                    .requireSuccess()
                     .did.did
             },
         )
@@ -52,11 +53,11 @@ internal suspend fun BlueskyService.kagariReactToMessage(
     val message =
         if (add) {
             addReaction(AddReactionRequest(convoId = roomKey.id, messageId = messageKey.id, value = value))
-                .requireResponse()
+                .requireSuccess()
                 .message
         } else {
             removeReaction(RemoveReactionRequest(convoId = roomKey.id, messageId = messageKey.id, value = value))
-                .requireResponse()
+                .requireSuccess()
                 .message
         }
     return Bluesky.messages(accountKey = accountKey, roomKey = roomKey, data = listOf(message)).single()
@@ -74,7 +75,7 @@ internal suspend fun BlueskyService.kagariLoadRequestRooms(
                 cursor = cursor,
                 status = ListConvosStatus.Request,
             ),
-        ).requireResponse()
+        ).requireSuccess()
     return PagingResult(
         data = Bluesky.rooms(accountKey, response.convos),
         nextKey = response.cursor,
@@ -85,9 +86,9 @@ internal suspend fun BlueskyService.kagariAcceptRoom(
     accountKey: MicroBlogKey,
     roomKey: MicroBlogKey,
 ): UiDMRoom? {
-    acceptConvo(AcceptConvoRequest(convoId = roomKey.id)).requireResponse()
+    acceptConvo(AcceptConvoRequest(convoId = roomKey.id)).requireSuccess()
     return runCatching {
-        Bluesky.rooms(accountKey, listOf(getConvo(GetConvoQueryParams(convoId = roomKey.id)).requireResponse().convo)).single()
+        Bluesky.rooms(accountKey, listOf(getConvo(GetConvoQueryParams(convoId = roomKey.id)).requireSuccess().convo)).single()
     }.getOrNull()
 }
 
@@ -98,9 +99,9 @@ internal suspend fun BlueskyService.kagariSetRoomMuted(
 ): UiDMRoom {
     val convo =
         if (muted) {
-            muteConvo(MuteConvoRequest(convoId = roomKey.id)).requireResponse().convo
+            muteConvo(MuteConvoRequest(convoId = roomKey.id)).requireSuccess().convo
         } else {
-            unmuteConvo(UnmuteConvoRequest(convoId = roomKey.id)).requireResponse().convo
+            unmuteConvo(UnmuteConvoRequest(convoId = roomKey.id)).requireSuccess().convo
         }
     return Bluesky.rooms(accountKey, listOf(convo)).single()
 }
@@ -126,7 +127,7 @@ internal suspend fun BlueskyService.kagariSendPostMessage(
                             ),
                     ),
             ),
-        ).requireResponse()
+        ).requireSuccess()
     return Bluesky.messages(accountKey = accountKey, roomKey = roomKey, data = listOf(message)).single()
 }
 

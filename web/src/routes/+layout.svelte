@@ -14,6 +14,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 	import SecondarySidebar from '$lib/components/secondary/SecondarySidebar.svelte';
 	import SidebarFooter from '$lib/components/secondary/SidebarFooter.svelte';
+	import SidebarTooltip from '$lib/components/secondary/SidebarTooltip.svelte';
 	import { createSecondaryTabsPresenter } from '@flare/web-presenters/secondaryTabs.svelte';
 	import { timelineTabTitle } from '$lib/components/secondary/secondaryTabs';
 	import ThemeController from '$lib/components/environment/ThemeController.svelte';
@@ -25,6 +26,9 @@
 	import StatusPopup from '$lib/components/status/StatusPopup.svelte';
 	import KagariLoginScreen from '$lib/components/login/KagariLoginScreen.svelte';
 	import { deckLayout } from '$lib/deck/deckLayout.svelte';
+	import KagariDeckSwitcher from '$lib/components/home/KagariDeckSwitcher.svelte';
+	import KagariShortcutHelp from '$lib/components/shortcuts/KagariShortcutHelp.svelte';
+	import { installKagariShortcuts } from '$lib/shortcuts/kagariShortcuts';
 	import { onMount } from 'svelte';
 	import '../app.css';
 
@@ -44,6 +48,15 @@
 	let backgroundSnapshotElement = $state<HTMLElement | null>(null);
 	let backgroundSnapshotHost = $state<HTMLDivElement | null>(null);
 	let shallowPath = $state<string | null>(null);
+	let shortcutHelp = $state<ReturnType<typeof KagariShortcutHelp> | null>(null);
+
+	onMount(() =>
+		installKagariShortcuts({
+			compose: () => hasSignedInAccount && openComposeUrl('/compose'),
+			search: () => hasSignedInAccount && void goto(appHref('/search')),
+			help: () => shortcutHelp?.open(),
+		}),
+	);
 	const presenterTabs = $derived(
 		homeTabs.tabs.type === 'Success'
 			? homeTabs.tabs.data
@@ -61,6 +74,7 @@
 		shallowPath ?? statusPopup?.basePath ?? appUrl(page.url).pathname
 	);
 	const activeTab = $derived(tabForPath(visiblePathname));
+	let sidebarElement = $state<HTMLElement | null>(null);
 	const deckHome = $derived(
 		activeTab === 'Home' && deckLayout.active && !selectedSecondaryTimeline
 	);
@@ -197,7 +211,7 @@
 			case 'Settings':
 				return m.settingsTitle();
 			case 'Compose':
-				return 'Compose';
+				return m.composeTitle();
 		}
 	}
 
@@ -328,7 +342,14 @@
 	<DeepLinkProvider>
 		<ThemeController />
 		{#if accountsPresenter.accounts.type === 'Loading'}
-			<main class="signed-out-shell bg-base-100"></main>
+			<main class="signed-out-shell accounts-pending bg-base-100">
+				<span class="loading loading-spinner accounts-pending-spinner"></span>
+			</main>
+		{:else if accountsPresenter.accounts.type === 'Error'}
+			<main class="signed-out-shell accounts-pending bg-base-100 text-base-content">
+				<p class="text-error">{m.kagariLoadFailed()}</p>
+				<button class="btn btn-sm" type="button" onclick={() => location.reload()}>{m.actionRetry()}</button>
+			</main>
 		{:else if signedOut}
 			<main class="signed-out-shell bg-base-100 text-base-content">
 				{#if isSignedOutPath(visiblePathname)}
@@ -341,7 +362,7 @@
 			</main>
 		{:else}
 		<main class:deck-shell={deckHome} class="app-shell bg-base-300 text-base-content">
-			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()}>
+			<nav class="app-sidebar bg-base-300" aria-label={m.navigationMainAriaLabel()} bind:this={sidebarElement}>
 				<div class="sidebar-brand">
 					<img class="brand-mark" src={kagariIcon} alt="kagari" />
 				</div>
@@ -351,7 +372,7 @@
 						<li>
 							<a
 								class:active-primary={isTabActive(tab)}
-								class="tooltip tooltip-right rounded-box"
+								class="rounded-box"
 								href={appHref(tabHref(tab))}
 								aria-label={tabTitle(tab)}
 								aria-current={isTabActive(tab) ? 'page' : undefined}
@@ -370,10 +391,23 @@
 					{/each}
 				</ul>
 
+				<div class="sidebar-deck-tools">
+					<KagariDeckSwitcher placement="right" buttonClass="sidebar-tool rounded-box" iconSize={17} />
+					<a
+						class:active-primary={visiblePathname.startsWith('/tabs')}
+						class="sidebar-tool rounded-box"
+						href={appHref('/tabs')}
+						aria-label={m.tabSettingsTitle()}
+						data-tip={m.tabSettingsTitle()}
+					>
+						<FaIcon name="Sliders" size={17} />
+					</a>
+				</div>
+
 				{#if hasSignedInAccount}
 					<a
 						class:btn-active={activeTab === 'Compose'}
-						class="btn btn-primary btn-square compose-nav-button tooltip tooltip-right"
+						class="btn btn-primary btn-square compose-nav-button"
 						href={appHref('/compose')}
 						aria-label={m.composeTitle()}
 						aria-current={activeTab === 'Compose' ? 'page' : undefined}
@@ -383,6 +417,8 @@
 						<FaIcon name="Edit" size={17} />
 					</a>
 				{/if}
+
+				<SidebarTooltip container={sidebarElement} />
 
 				<SidebarFooter
 					{secondaryTabs}
@@ -420,7 +456,7 @@
 			{/if}
 
 			<nav
-				class="dock mobile-dock border-t border-base-300 bg-base-300"
+				class="dock mobile-dock border-t border-kagari-line bg-base-300"
 				class:collapsed={bottomBarCollapsed}
 				aria-label={m.navigationMainAriaLabel()}
 			>
@@ -442,6 +478,15 @@
 						<span class="dock-label">{tabTitle(tab)}</span>
 					</a>
 				{/each}
+				<KagariDeckSwitcher
+					placement="above"
+					buttonClass="dock-deck-button"
+					iconSize={18}
+					dock
+					onSwitched={() => {
+						if (activeTab !== 'Home') void goto(appHref('/'));
+					}}
+				/>
 				<a
 					class:dock-active={isTabActive('Settings')}
 					href={appHref('/settings')}
@@ -483,6 +528,7 @@
 			{/if}
 
 			<ActionHost />
+			<KagariShortcutHelp bind:this={shortcutHelp} />
 		</main>
 		{/if}
 		<StorageWarning />
@@ -518,6 +564,23 @@
 
 	.signed-out-shell {
 		min-height: 100vh;
+	}
+
+	.accounts-pending {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.75rem;
+	}
+
+	.accounts-pending-spinner {
+		animation: accounts-pending-in 0s 0.4s both;
+	}
+
+	@keyframes accounts-pending-in {
+		from {
+			visibility: hidden;
+		}
 	}
 
 	.signed-out-stage {
@@ -577,7 +640,35 @@
 		color: var(--color-primary);
 	}
 
-	.nav-icon-indicator {
+	.sidebar-deck-tools {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		padding-block: 0.5rem;
+		border-block: 1px solid var(--color-kagari-line);
+	}
+
+	.app-sidebar :global(.sidebar-tool) {
+		display: grid;
+		width: 2.5rem;
+		height: 2.5rem;
+		place-items: center;
+		color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+		cursor: pointer;
+	}
+
+	.app-sidebar :global(.sidebar-tool:hover) {
+		background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+	}
+
+	.app-sidebar :global(.sidebar-tool.active-primary) {
+		background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+		color: var(--color-primary);
+	}
+
+	.nav-icon-indicator,
+	.mobile-dock :global(.nav-icon-indicator) {
 		display: grid;
 		width: 1.5rem;
 		height: 1.5rem;
@@ -632,7 +723,7 @@
 			width: 100%;
 			min-height: 100vh;
 			margin-inline: 0;
-			padding-bottom: 4rem;
+			padding-bottom: var(--app-bottom-bar-height);
 		}
 
 		.app-shell.deck-shell {
@@ -643,12 +734,9 @@
 			display: none;
 		}
 
-		.app-content {
-			min-height: calc(100vh - 4rem);
-		}
-
+		.app-content,
 		.content-stage {
-			min-height: calc(100vh - 4rem);
+			min-height: calc(100vh - var(--app-bottom-bar-height));
 		}
 
 		.mobile-dock {
@@ -667,11 +755,11 @@
 			transition: transform 200ms ease;
 		}
 
-		.mobile-dock .dock-label {
+		.mobile-dock :global(.dock-label) {
 			display: none;
 		}
 
-		:global(html.bottom-bar-labels) .mobile-dock .dock-label {
+		:global(html.bottom-bar-labels) .mobile-dock :global(.dock-label) {
 			display: block;
 		}
 
@@ -687,15 +775,6 @@
 			--app-bottom-bar-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 		}
 
-		:global(html[data-bottom-bar-style^='Floating']) .app-shell {
-			padding-bottom: var(--app-bottom-bar-height);
-		}
-
-		:global(html[data-bottom-bar-style^='Floating']) .app-content,
-		:global(html[data-bottom-bar-style^='Floating']) .content-stage {
-			min-height: calc(100vh - var(--app-bottom-bar-height));
-		}
-
 		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock {
 			inset-inline: calc(1rem + env(safe-area-inset-left, 0px)) auto;
 			inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
@@ -709,7 +788,8 @@
 			box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
 		}
 
-		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a {
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > a,
+		:global(html[data-bottom-bar-style^='Floating']) .mobile-dock > :global(.dock-deck) {
 			flex: none;
 			width: 4rem;
 			min-height: 3.5rem;
@@ -726,7 +806,8 @@
 		}
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a,
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a {
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a,
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > :global(.dock-deck) {
 			width: 3.5rem;
 			min-height: 0;
 			height: 2rem;
@@ -740,12 +821,13 @@
 
 		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock > a::after,
 		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a::after,
-		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock .dock-label,
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed .dock-label {
+		:global(html[data-bottom-bar-style='FloatingCompact']) .mobile-dock :global(.dock-label),
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed :global(.dock-label) {
 			display: none;
 		}
 
-		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active) {
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > a:not(.dock-active),
+		:global(html[data-bottom-bar-behavior='MinimizeOnScroll']) .mobile-dock.collapsed > :global(.dock-deck) {
 			display: none;
 		}
 

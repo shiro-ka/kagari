@@ -7,7 +7,7 @@
     import { webCookieLoginAvailable } from "$lib/login/webCookie";
     import { appUrl } from "$lib/routing";
     import { page } from "$app/state";
-    import { onMount, untrack } from "svelte";
+    import { untrack } from "svelte";
     import { m } from "$lib/paraglide/messages.js";
     import {
         createLoginServiceSelectPresenter,
@@ -15,6 +15,8 @@
         type NodeData,
         type UiInstance,
     } from "@flare/web-presenters/loginServiceSelect.svelte";
+    import { createAccountsPresenter } from "@flare/web-presenters/accounts.svelte";
+    import { createKagariReloginMethodPresenter } from "@flare/web-presenters/kagariReloginMethod.svelte";
 
     type LoginMethodType =
         | "OAuth"
@@ -39,10 +41,40 @@
         (method) => method === requestedParams.get("method"),
     );
 
-    let instanceInput = $state(requestedHost);
-    let selectedMethod = $state<LoginMethodType | null>(requestedMethod ?? null);
-    onMount(() => {
-        if (requestedHost) serviceSelect.setFilter(requestedHost);
+    const accountsPresenter = createAccountsPresenter();
+    const reloginMethod = createKagariReloginMethodPresenter(
+        requestedHost,
+        requestedAccountId ?? "",
+    );
+    let reloginMethodApplied = false;
+    let instanceInput = $state("");
+    let selectedMethod = $state<LoginMethodType | null>(null);
+    let reloginHost = $state<string | null>(null);
+
+    $effect(() => {
+        const accounts = accountsPresenter.accounts;
+        if (reloginHost !== null || !requestedHost || !requestedAccountId) return;
+        if (accounts.type !== "Success") return;
+        const known = accounts.data.some(
+            (item) =>
+                item.account.accountKey.host === requestedHost &&
+                item.account.accountKey.id === requestedAccountId,
+        );
+        if (!known) return;
+        reloginHost = requestedHost;
+        untrack(() => {
+            setInput(requestedHost);
+            selectedMethod = requestedMethod ?? null;
+        });
+    });
+
+    $effect(() => {
+        const method = supportedMethods.find((item) => item === reloginMethod.method);
+        if (reloginMethodApplied || requestedMethod || reloginHost === null || !method) return;
+        reloginMethodApplied = true;
+        untrack(() => {
+            selectedMethod = method;
+        });
     });
 
     const detectedPlatform = $derived(serviceSelect.detectedPlatformId);
@@ -194,7 +226,7 @@
 
 {#snippet LoginMethodPanel(node: NodeData)}
     <section
-        class="login-method-panel rounded-box border border-base-300 bg-base-100"
+        class="login-method-panel rounded-box border border-kagari-line bg-base-100"
     >
         <header class="selected-service">
             <span class="service-icon bg-base-200 text-base-content">
@@ -244,7 +276,7 @@
                     platformId={node.platformId}
                     host={node.host}
                     methodType={activeMethod}
-                    reloginAccountId={node.host === requestedHost
+                    reloginAccountId={node.host === reloginHost
                         ? requestedAccountId
                         : null}
                 />
@@ -261,7 +293,7 @@
             <div class="instances-grid">
                 {#each visibleInstances() as instance, index (instance.platformId + ":" + instance.domain)}
                     <button
-                        class="instance-card rounded-box border border-base-300 bg-base-100"
+                        class="instance-card rounded-box border border-kagari-line bg-base-100"
                         style={`animation-delay: ${Math.min(index, 8) * 22}ms;`}
                         type="button"
                         onclick={() => selectInstance(instance)}
@@ -312,7 +344,7 @@
             </div>
         {:else}
             <div
-                class="empty-state rounded-box border border-base-300 bg-base-100"
+                class="empty-state rounded-box border border-kagari-line bg-base-100"
             >
                 <FaIcon name="CircleExclamation" size={18} />
                 <span>{m.serviceSelectEmptyMessage()}</span>
@@ -330,7 +362,7 @@
 {#snippet InstancePlaceholderCards(count: number)}
     {#each Array.from({ length: count }) as _, index (index)}
         <div
-            class="instance-card instance-placeholder rounded-box border border-base-300 bg-base-100"
+            class="instance-card instance-placeholder rounded-box border border-kagari-line bg-base-100"
             style={`animation-delay: ${Math.min(index, 8) * 22}ms;`}
         >
             <div class="skeleton instance-banner"></div>
@@ -505,7 +537,7 @@
         border-color: color-mix(
             in oklab,
             var(--color-primary) 45%,
-            var(--color-base-300)
+            var(--kagari-line)
         );
         background: color-mix(
             in oklab,

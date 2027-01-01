@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "kagari",
-  "version": "1.0",
+  "version": "2.0",
   "icons": {
     "48": "icon.svg",
     "96": "icon.svg"
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "kagari@lab49",
+      "id": "kagari@cafe49",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Λειτουργία υψηλής αντίθεσης</string>
+    <string name="kagari_set_wallpaper_color">Δυναμικό θέμα</string>
+    <string name="kagari_set_font_size">Μέγεθος γραμματοσειράς</string>
+    <string name="kagari_set_remember_position">Θυμήσου τη θέση ανάγνωσης στην αρχική γραμμή χρόνου</string>
+    <string name="kagari_set_refresh_on_launch">Ανανέωση της αρχικής χρονοστήλης κατά την εκκίνηση</string>
+    <string name="kagari_set_auto_refresh">Αυτόματη ανανέωση της αρχικής χρονοστήλης</string>
+    <string name="kagari_set_bar_style">Στυλ κάτω μπάρας</string>
+    <string name="kagari_set_bar_scroll">Συμπεριφορά κάτω μπάρας</string>
+    <string name="kagari_set_bar_labels">Εμφάνιση κειμένου κάτω μπάρας</string>
+    <string name="kagari_set_display_mode">Λειτουργία εμφάνισης χρονολογίου</string>
+    <string name="kagari_set_full_width">Δημοσιεύσεις πλήρους πλάτους</string>
+    <string name="kagari_set_absolute_time">Απόλυτη χρονική σήμανση</string>
+    <string name="kagari_set_platform_logo">Εμφάνιση εικονιδίων πλατφόρμας πηγής</string>
+    <string name="kagari_set_link_card">Εμφάνιση προεπισκοπήσεων συνδέσμων</string>
+    <string name="kagari_set_link_card_small">Συμπαγείς προεπισκοπήσεις συνδέσμων</string>
+    <string name="kagari_set_buttons_choose">Προσαρμογή ενεργειών</string>
+    <string name="kagari_set_buttons_position">Στυλ ενέργειας δημοσίευσης</string>
+    <string name="kagari_set_buttons_counts">Εμφάνιση αριθμών</string>
+    <string name="kagari_set_reactions_show">Εμφάνιση αντιδράσεων</string>
+    <string name="kagari_set_media">Μέσα</string>
+    <string name="kagari_set_media_show">Εμφάνιση μέσων</string>
+    <string name="kagari_set_media_many">Διάταξη πολυμέσων</string>
+    <string name="kagari_set_media_nine">Περιορισμός των δικτύων πολυμέσων σε 9 στοιχεία</string>
+    <string name="kagari_set_media_uncropped">Διατήρηση αναλογίας διαστάσεων μέσων</string>
+    <string name="kagari_set_media_tall">Περιορισμός ύψους για μία μόνο εικόνα</string>
+    <string name="kagari_set_media_with_post">Εμφάνιση δημοσίευσης στην προβολή πολυμέσων</string>
+    <string name="kagari_set_media_save">Θέση αποθήκευσης πολυμέσων</string>
+    <string name="kagari_set_content_warning">Εμφάνιση περιεχομένου πίσω από προειδοποιήσεις περιεχομένου</string>
+    <string name="kagari_set_hide_words">Τοπικά Φίλτρα</string>
+    <string name="kagari_set_links_in_app">Πρόγραμμα περιήγησης εντός εφαρμογής</string>
+    <string name="kagari_set_links_by_site">Άνοιγμα συνδέσμων</string>
+    <string name="kagari_set_ai_translation">Μετάφραση</string>
+    <string name="kagari_set_ai_provider">Πάροχος Μετάφρασης</string>
+    <string name="kagari_set_ai_auto">Ενεργοποίηση αυτόματης μετάφρασης</string>
+    <string name="kagari_set_ai_original">Εμφάνιση πρωτότυπου με μετάφραση</string>
+    <string name="kagari_set_ai_excluded">Γλώσσες προς παράλειψη για αυτόματη μετάφραση</string>
+    <string name="kagari_set_ai_platform">Προτίμηση μεταφράσεων πλατφόρμας</string>
+    <string name="kagari_set_ai_images">Μετάφραση εικόνας</string>
+    <string name="kagari_set_ai_tldr">Ενεργοποίηση συνόψεων AI</string>
+    <string name="kagari_set_ai_agent">Βοηθός ΤΝ</string>
+    <string name="kagari_set_data_images">Εκκαθάριση προσωρινής μνήμης εικόνων</string>
+    <string name="kagari_set_data_posts">Εκκαθάριση προσωρινής βάσης δεδομένων</string>
+    <string name="kagari_set_data_export">Εξαγωγή δεδομένων</string>
+    <string name="kagari_set_data_import">Εισαγωγή δεδομένων</string>
+</resources>

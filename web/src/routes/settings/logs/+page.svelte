@@ -40,7 +40,7 @@
 			<AppBackButton />
 		{/snippet}
 		{#snippet end()}
-			<button class="btn btn-ghost btn-square btn-sm rounded-box" type="button" aria-label={m.settingsStorageExport()} onclick={exportLogs}>
+			<button class="btn btn-ghost btn-square btn-sm rounded-box" type="button" aria-label={m.settingsAppLogsExport()} onclick={exportLogs}>
 				<FaIcon name="FileExport" size={15} />
 			</button>
 			<button class="btn btn-ghost btn-square btn-sm rounded-box text-error" type="button" aria-label={m.actionDelete()} onclick={devMode.clear}>
@@ -50,7 +50,7 @@
 	</AppTopBar>
 
 	<div class="logs-content">
-		<label class="list-row log-setting rounded-box border border-base-300 bg-base-100">
+		<label class="list-row log-setting rounded-box border border-kagari-line bg-base-100">
 			<span class="empty-icon bg-base-200 text-base-content">
 				<FaIcon name="FileLines" size={18} />
 			</span>
@@ -67,7 +67,7 @@
 		</label>
 
 		{#if logs.length > 0}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each logs as log, index (`${index}-${log}`)}
 					<article class="list-row log-row">
 						<span class={`badge badge-sm ${logBadgeClass(log)}`}>log</span>
@@ -78,7 +78,7 @@
 				{/each}
 			</div>
 		{:else}
-			<div class="empty-state rounded-box border border-base-300 bg-base-100">
+			<div class="empty-state rounded-box border border-kagari-line bg-base-100">
 				<span class="empty-icon bg-base-200 text-base-content">
 					<FaIcon name="FileLines" size={18} />
 				</span>
@@ -185,11 +185,6 @@
 	@media (max-width: 560px) {
 		.log-setting {
 			grid-template-columns: auto minmax(0, 1fr);
-		}
-
-		.log-setting > :global(.toggle) {
-			grid-column: 2;
-			justify-self: start;
 		}
 	}
 </style>

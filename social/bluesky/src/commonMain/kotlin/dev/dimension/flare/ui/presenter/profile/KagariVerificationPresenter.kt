@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import app.bsky.actor.GetProfileQueryParams
 import dev.dimension.flare.data.datasource.bluesky.BlueskyDataSource
 import dev.dimension.flare.data.datasource.bluesky.kagariProfileView
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -76,7 +77,7 @@ internal suspend fun BlueskyDataSource.kagariVerifiers(userKey: MicroBlogKey): I
             runCatching {
                 service
                     .getProfile(GetProfileQueryParams(actor = view.issuer))
-                    .requireResponse()
+                    .requireSuccess()
             }.getOrNull()?.let { issuer ->
                 KagariVerifier(
                     profile = issuer.render(accountKey),

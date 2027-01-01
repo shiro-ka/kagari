@@ -174,7 +174,7 @@ internal fun PostActionLayoutScreen(onBack: () -> Unit) {
         topBar = {
             FlareLargeFlexibleTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.settings_post_action_layout_title))
+                    Text(text = stringResource(id = R.string.kagari_set_buttons_choose))
                 },
                 navigationIcon = {
                     BackButton(onBack = onBack)

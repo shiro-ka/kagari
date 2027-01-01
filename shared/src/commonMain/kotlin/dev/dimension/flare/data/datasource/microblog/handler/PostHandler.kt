@@ -6,6 +6,8 @@ import dev.dimension.flare.data.database.cache.connect
 import dev.dimension.flare.data.database.cache.mapper.saveToDatabase
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.database.cache.model.TranslationDisplayOptions
+import dev.dimension.flare.data.datasource.microblog.kagariDisplay
+import dev.dimension.flare.data.datasource.microblog.kagariForDisplay
 import dev.dimension.flare.data.datasource.microblog.loader.PostLoader
 import dev.dimension.flare.data.datasource.microblog.paging.TimelinePagingMapper
 import dev.dimension.flare.data.datastore.AppDataStore
@@ -16,15 +18,16 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.DbAccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.model.PlatformRegistry
 import dev.dimension.flare.ui.model.UiTimelineV2
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlin.native.HiddenFromObjC
 
 @HiddenFromObjC
@@ -36,6 +39,7 @@ public class PostHandler(
     private val coroutineScope: CoroutineScope by koinInject()
     private val appDataStore: AppDataStore by koinInject()
     private val preTranslationService: PreTranslationService by koinInject()
+    private val platformRegistry: PlatformRegistry by koinInject()
 
     private val translationDisplayFlow by lazy {
         TranslationSettingsSupport.displayOptionsFlow(appDataStore)
@@ -60,20 +64,23 @@ public class PostHandler(
                         .pagingTimelineDao()
                         .get(pagingKey, accountType = dbAccountType),
                     translationDisplay.optionsFlow(translationDisplayFlow),
-                ) { status, timelineStatus, translationDisplayOptions ->
-                    timelineStatus?.let {
-                        TimelinePagingMapper.toUi(
-                            item = it,
-                            pagingKey = pagingKey,
-                            translationDisplayOptions = translationDisplayOptions,
-                        )
-                    } ?: status?.let {
-                        TimelinePagingMapper.toUi(
-                            item = it,
-                            pagingKey = pagingKey,
-                            translationDisplayOptions = translationDisplayOptions,
-                        )
-                    }
+                    kagariDisplay(database, platformRegistry),
+                ) { status, timelineStatus, translationDisplayOptions, display ->
+                    (
+                        timelineStatus?.let {
+                            TimelinePagingMapper.toUi(
+                                item = it,
+                                pagingKey = pagingKey,
+                                translationDisplayOptions = translationDisplayOptions,
+                            )
+                        } ?: status?.let {
+                            TimelinePagingMapper.toUi(
+                                item = it,
+                                pagingKey = pagingKey,
+                                translationDisplayOptions = translationDisplayOptions,
+                            )
+                        }
+                    )?.kagariForDisplay(display)
                 }.filterNotNull()
                     .distinctUntilChanged()
             },
@@ -96,8 +103,8 @@ public class PostHandler(
         }
     }
 
-    public fun delete(postKey: MicroBlogKey): Job =
-        coroutineScope.launch {
+    public fun delete(postKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 loader.deleteStatus(postKey)
             }.onSuccess {
@@ -107,13 +114,14 @@ public class PostHandler(
                         accountType = dbAccountType,
                         statusId = DbStatus.createId(dbAccountType, postKey),
                     )
+                    database.pagingTimelineDao().kagariDeleteReposts(DbStatus.createId(dbAccountType, postKey))
                     database.statusDao().delete(
                         statusKey = postKey,
                         accountType = dbAccountType,
                     )
                     database.statusReferenceDao().delete(DbStatus.createId(dbAccountType, postKey))
                 }
-            }
+            }.map { }
         }
 }
 

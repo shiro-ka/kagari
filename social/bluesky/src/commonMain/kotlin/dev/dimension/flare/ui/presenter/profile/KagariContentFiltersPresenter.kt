@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ import dev.dimension.flare.data.datasource.bluesky.kagariLabelersFor
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadContentFilters
 import dev.dimension.flare.data.datasource.bluesky.kagariLoadLabelers
 import dev.dimension.flare.data.datasource.bluesky.kagariUpdateContentFilters
+import dev.dimension.flare.data.datasource.microblog.KagariCache
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -26,8 +28,8 @@ import dev.dimension.flare.ui.presenter.PresenterBase
 import dev.dimension.flare.ui.presenter.kagariLoadState
 import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariBluesky
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 public class KagariContentFiltersPresenter(
     private val accountKey: MicroBlogKey,
@@ -41,11 +43,30 @@ public class KagariContentFiltersPresenter(
         var filters by remember { mutableStateOf<UiState<KagariContentFilters>>(UiState.Loading()) }
         var labelers by remember { mutableStateOf(kagariLabelersFor(accountKey).orEmpty()) }
         var saving by remember { mutableStateOf(false) }
-        LaunchedEffect(bluesky) {
+        var attempt by remember { mutableIntStateOf(0) }
+        var requestedLabeler by remember { mutableStateOf<String?>(null) }
+        var labelerFailed by remember { mutableStateOf(false) }
+        LaunchedEffect(bluesky, attempt) {
             val source = bluesky ?: return@LaunchedEffect
+            filters = UiState.Loading()
             filters = kagariLoadState { source.pdsService().kagariLoadContentFilters(accountKey) }
             runCatching { source.pdsService().kagariLoadLabelers(accountKey) }
                 .onSuccess { labelers = it }
+        }
+        LaunchedEffect(bluesky, attempt, requestedLabeler) {
+            val source = bluesky ?: return@LaunchedEffect
+            val requested = requestedLabeler ?: return@LaunchedEffect
+            labelerFailed = false
+            if (labelers.containsKey(requested)) return@LaunchedEffect
+            try {
+                val loaded = source.pdsService().kagariLoadLabelers(accountKey, listOf(requested))
+                labelers = loaded
+                labelerFailed = !loaded.containsKey(requested)
+            } catch (cause: CancellationException) {
+                throw cause
+            } catch (_: Exception) {
+                labelerFailed = true
+            }
         }
 
         fun update(
@@ -63,14 +84,20 @@ public class KagariContentFiltersPresenter(
             ) {
                 source.pdsService().kagariUpdateContentFilters(accountKey, change)
                 if (change is KagariContentFiltersChange.Subscription && change.subscribed) {
-                    source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid))
+                    runCatching { source.pdsService().kagariLoadLabelers(accountKey, listOf(change.labelerDid)) }
+                    runCatching { KagariCache(AccountType.Specific(accountKey)).forgetTimelines() }
                 }
             }
         }
         return object : KagariContentFiltersState {
             override val filters: UiState<KagariContentFilters> = filters
             override val labelers: Map<String, KagariLabeler> = labelers
+            override val labelerFailed: Boolean = labelerFailed
             override val saving: Boolean = saving
+
+            override fun retry() {
+                attempt++
+            }
 
             override fun setAdultContentEnabled(
                 enabled: Boolean,
@@ -105,12 +132,7 @@ public class KagariContentFiltersPresenter(
             }
 
             override fun loadLabeler(labelerDid: String) {
-                val source = bluesky ?: return
-                if (labelers.containsKey(labelerDid)) return
-                scope.launch {
-                    runCatching { source.pdsService().kagariLoadLabelers(accountKey, listOf(labelerDid)) }
-                        .onSuccess { labelers = it }
-                }
+                requestedLabeler = labelerDid
             }
         }
     }
@@ -118,8 +140,11 @@ public class KagariContentFiltersPresenter(
 
 @Immutable
 public interface KagariContentFiltersState {
+    public fun retry()
+
     public val filters: UiState<KagariContentFilters>
     public val labelers: Map<String, KagariLabeler>
+    public val labelerFailed: Boolean
     public val saving: Boolean
 
     public fun setAdultContentEnabled(

@@ -178,10 +178,10 @@ private suspend fun readStoredString(key: String): String? {
         if (ok) result.complete(value) else result.completeExceptionally(IllegalStateException("Unable to read $key"))
     }
     val stored = result.await()
-    if (stored != null) return stored
-    val legacy = localStorage.getItem(key) ?: return null
-    writeStoredString(key, legacy)
-    return legacy
+    val legacy = localStorage.getItem(key)
+    if (stored == null && legacy != null) writeStoredString(key, legacy)
+    if (legacy != null) localStorage.removeItem(key)
+    return stored ?: legacy
 }
 
 private suspend fun writeStoredString(

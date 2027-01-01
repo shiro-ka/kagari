@@ -25,6 +25,10 @@ public class KagariWebStarterPackPresenter(
             override val followingKeys: List<String> = state.following.map { it.toString() }
             override val notFollowingCount: Int = state.notFollowingCount
 
+            override fun refresh() {
+                state.refresh()
+            }
+
             override fun follow(
                 userKey: String,
                 onResult: (Int) -> Unit,
@@ -52,6 +56,8 @@ public interface KagariWebStarterPackState {
     public val followedKeys: List<String>
     public val followingKeys: List<String>
     public val notFollowingCount: Int
+
+    public fun refresh()
 
     public fun follow(
         userKey: String,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -25,6 +26,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{m.kagariListsTitle()} | kagari</title>
+</svelte:head>
+
 <div class="lists-page bg-base-200">
 	<AppTopBar title={m.kagariListsTitle()}>
 		{#snippet start()}
@@ -40,7 +45,7 @@
 		{:else if items.type === 'Error'}
 			<div class="lists-state">
 				<div class="alert alert-error">
-					<span>{items.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={items.message} />
 					<button class="btn btn-sm" type="button" onclick={() => lists.refresh()}>{m.actionRetry()}</button>
 				</div>
 			</div>
@@ -49,7 +54,7 @@
 				<span>{m.kagariListsEmpty()}</span>
 			</div>
 		{:else}
-			<ul class="list rounded-box border border-base-300 bg-base-100">
+			<ul class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const list = items.peek(index)}
 					<li class="list-row lists-row" use:loadWhenVisible={{ state: items, index }}>
@@ -83,7 +88,7 @@
 			{:else if items.appendState.type === 'Error'}
 				<div class="lists-state">
 					<div class="alert alert-error">
-						<span>{items.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+						<KagariErrorText text={m.kagariLoadFailed()} detail={items.appendState.message} />
 						<button class="btn btn-sm" type="button" onclick={() => items.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>

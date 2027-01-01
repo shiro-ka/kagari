@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
 import com.atproto.identity.ResolveHandleQueryParams
 import dev.dimension.flare.data.network.bluesky.KagariMadoClient
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -46,7 +47,7 @@ public class KagariMadoVoicePresenter(
                                 source
                                     .pdsService()
                                     .resolveHandle(ResolveHandleQueryParams(Handle(embed.handle)))
-                                    .requireResponse()
+                                    .requireSuccess()
                                     .did
                                     .did
                             }.getOrNull()

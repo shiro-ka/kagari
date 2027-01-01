@@ -44,6 +44,7 @@ import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.model.toAccountType
 import dev.dimension.flare.ui.model.ClickEvent
+import dev.dimension.flare.ui.model.KagariModerationSource
 import dev.dimension.flare.ui.model.UiCard
 import dev.dimension.flare.ui.model.UiDMItem
 import dev.dimension.flare.ui.model.UiHandle
@@ -61,15 +62,18 @@ import dev.dimension.flare.ui.model.asType
 import dev.dimension.flare.ui.model.bindMediaProxy
 import dev.dimension.flare.ui.model.toUiImage
 import dev.dimension.flare.ui.route.KagariPostEditRoute
+import dev.dimension.flare.ui.route.KagariPostVersionsRoute
 import dev.dimension.flare.ui.route.KagariSendViaChatRoute
 import dev.dimension.flare.ui.model.withProxy
 import dev.dimension.flare.ui.render.RenderContent
 import dev.dimension.flare.ui.render.RenderRun
 import dev.dimension.flare.ui.render.RenderTextStyle
-import dev.dimension.flare.data.datasource.bluesky.kagariMatchMuteWord
-import dev.dimension.flare.data.datasource.bluesky.kagariDecideLabels
-import dev.dimension.flare.data.datasource.bluesky.kagariMuteWordsFor
+import dev.dimension.flare.data.datasource.bluesky.kagariJudgeNow
+import dev.dimension.flare.data.datasource.bluesky.kagariModerationLabels
+import dev.dimension.flare.data.datasource.bluesky.kagariMuteTexts
+import dev.dimension.flare.data.datasource.bluesky.kagariPostEditDeadline
 import dev.dimension.flare.data.datasource.bluesky.kagariPostEditable
+import dev.dimension.flare.data.datasource.bluesky.kagariString
 import dev.dimension.flare.ui.render.UiRichText
 import dev.dimension.flare.ui.render.toUi
 import dev.dimension.flare.ui.render.toUiPlainText
@@ -85,11 +89,11 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonPrimitive
 import moe.tlaster.twitter.parser.CashTagToken
 import moe.tlaster.twitter.parser.EmojiToken
 import moe.tlaster.twitter.parser.HashTagToken
@@ -140,9 +144,9 @@ internal fun parseBlueskyJson(
         return parseBluesky(post = json.decodeAs(), accountKey = accountKey, sourceLanguages = sourceLanguages)
     } catch (e: Exception) {
         val jobj = json.decodeAs<JsonObject>()
-        val text = jobj["text"]?.jsonPrimitive?.contentOrNull
+        val text = jobj.kagariString("text")
         val facets =
-            jobj["facets"]?.jsonArray?.let {
+            (jobj["facets"] as? JsonArray)?.let {
                 runCatching {
                     bskyJson.decodeFromJsonElement<List<Facet>>(it)
                 }.getOrNull()
@@ -162,9 +166,8 @@ internal fun parseBlueskyJson(
 
 private fun JsonContent.sourceLanguages(): PersistentList<String> {
     val jsonObject = runCatching { decodeAs<JsonObject>() }.getOrNull() ?: return persistentListOf()
-    return jsonObject["langs"]
-        ?.jsonArray
-        ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+    return (jsonObject["langs"] as? JsonArray)
+        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         ?.filter { it.isNotBlank() }
         ?.distinct()
         ?.toPersistentList()
@@ -297,12 +300,18 @@ private fun parseBluesky(
         if (feature != null) {
             when (feature) {
                 is FacetFeatureUnion.Link -> {
-                    appendText(
-                        facetText,
-                        RenderTextStyle(
-                            link = feature.value.uri.uri,
-                        ),
-                    )
+                    if (feature.value.uri.uri
+                            .kagariIsWebLink()
+                    ) {
+                        appendText(
+                            facetText,
+                            RenderTextStyle(
+                                link = feature.value.uri.uri,
+                            ),
+                        )
+                    } else {
+                        appendText(facetText)
+                    }
                 }
 
                 is FacetFeatureUnion.Mention -> {
@@ -558,10 +567,17 @@ internal fun List<ListNotificationsNotification>.render(
                                 .subject.uri
                     }
 
-                    ListNotificationsNotificationReason.Like -> {
+                    ListNotificationsNotificationReason.Like, ListNotificationsNotificationReason.LikeViaRepost -> {
                         it.reason to
                             it.record
                                 .decodeAs<Like>()
+                                .subject.uri
+                    }
+
+                    ListNotificationsNotificationReason.RepostViaRepost -> {
+                        it.reason to
+                            it.record
+                                .decodeAs<Repost>()
                                 .subject.uri
                     }
 
@@ -577,15 +593,21 @@ internal fun List<ListNotificationsNotification>.render(
     return grouped.flatMap { (groupKey, items) ->
         val reason = groupKey.first
         when (reason) {
-            ListNotificationsNotificationReason.Repost, ListNotificationsNotificationReason.Like -> {
+            ListNotificationsNotificationReason.Repost,
+            ListNotificationsNotificationReason.Like,
+            ListNotificationsNotificationReason.RepostViaRepost,
+            ListNotificationsNotificationReason.LikeViaRepost,
+            -> {
                 val post =
                     items
                         .first()
                         .record
                         .let {
                             when (reason) {
-                                ListNotificationsNotificationReason.Repost -> it.decodeAs<Repost>().subject
-                                ListNotificationsNotificationReason.Like -> it.decodeAs<Like>().subject
+                                ListNotificationsNotificationReason.Repost,
+                                ListNotificationsNotificationReason.RepostViaRepost,
+                                -> it.decodeAs<Repost>().subject
+                                else -> it.decodeAs<Like>().subject
                             }
                         }.uri
                         .let {
@@ -594,13 +616,15 @@ internal fun List<ListNotificationsNotification>.render(
                 val idSuffix =
                     when (reason) {
                         ListNotificationsNotificationReason.Repost -> "_repost"
-                        ListNotificationsNotificationReason.Like -> "_like"
+                        ListNotificationsNotificationReason.RepostViaRepost -> "_repost_via_repost"
+                        ListNotificationsNotificationReason.LikeViaRepost -> "_like_via_repost"
+                        else -> "_like"
                     }
                 listOf(
                     UiTimelineV2.UserList(
                         message =
                             UiTimelineV2.Message(
-                                user = null,
+                                user = items.first().author.render(accountKey),
                                 icon = reason.icon,
                                 type = reason.type,
                                 statusKey =
@@ -634,7 +658,7 @@ internal fun List<ListNotificationsNotification>.render(
                     UiTimelineV2.UserList(
                         message =
                             UiTimelineV2.Message(
-                                user = null,
+                                user = items.first().author.render(accountKey),
                                 icon = reason.icon,
                                 type = reason.type,
                                 statusKey =
@@ -663,8 +687,6 @@ internal fun List<ListNotificationsNotification>.render(
                 )
             }
 
-            ListNotificationsNotificationReason.LikeViaRepost,
-            ListNotificationsNotificationReason.RepostViaRepost,
             ListNotificationsNotificationReason.SubscribedPost,
             ListNotificationsNotificationReason.ContactMatch,
             ListNotificationsNotificationReason.Mention,
@@ -896,8 +918,6 @@ internal fun PostView.render(
             host = accountKey.host,
         )
 
-    val kagariLabels = kagariDecideLabels(accountKey, this.labels.orEmpty(), isFromMe)
-    val sensitive = kagariLabels.sensitive
     val url =
         buildString {
             append("https://bsky.app/profile/")
@@ -915,21 +935,41 @@ internal fun PostView.render(
 
     val sourceLanguages = record.sourceLanguages()
     val quote = findQuote(accountKey, this, downloadUrls)
+    val kagariSource =
+        KagariModerationSource(
+            labels = this.labels.orEmpty().kagariModerationLabels().toPersistentList(),
+            texts =
+                if (isFromMe) {
+                    persistentListOf()
+                } else {
+                    val quoted =
+                        when (val quotedEmbed = embed) {
+                            is PostViewEmbedUnion.RecordView -> quotedEmbed.value.record
+                            is PostViewEmbedUnion.RecordWithMediaView -> quotedEmbed.value.record.record
+                            else -> null
+                        } as? RecordViewRecordUnion.ViewRecord
+                    (
+                        kagariMuteTexts(record, sourceLanguages, author.viewer?.following != null) +
+                            quoted
+                                ?.value
+                                ?.let { kagariMuteTexts(it.value, it.value.sourceLanguages(), it.author.viewer?.following != null) }
+                                .orEmpty()
+                    ).toPersistentList()
+                },
+        )
+    val kagariJudged = kagariJudgeNow(accountKey, kagariSource, isFromMe)
     return UiTimelineV2.Post(
-        kagariHiddenLabel = kagariLabels.hiddenLabel,
-        kagariHiddenLabelBy = kagariLabels.hiddenLabelBy,
-        kagariWarnLabel = kagariLabels.warnLabel,
-        kagariWarnLabelBy = kagariLabels.warnLabelBy,
-        kagariMediaLabel = kagariLabels.mediaLabel,
-        kagariMediaLabelBy = kagariLabels.mediaLabelBy,
-        kagariLabelSensitive = kagariLabels.sensitiveByLabelSettings,
-        kagariLabelBadges = kagariLabels.badges.toPersistentList(),
-        kagariMutedWord =
-            if (isFromMe) {
-                null
-            } else {
-                kagariMatchMuteWord(kagariMuteWordsFor(accountKey), record, sourceLanguages, author.viewer?.following != null)
-            },
+        kagariHiddenLabel = kagariJudged.hiddenLabel,
+        kagariHiddenLabelBy = kagariJudged.hiddenLabelBy,
+        kagariWarnLabel = kagariJudged.warnLabel,
+        kagariWarnLabelBy = kagariJudged.warnLabelBy,
+        kagariMediaLabel = kagariJudged.mediaLabel,
+        kagariMediaLabelBy = kagariJudged.mediaLabelBy,
+        kagariLabelSensitive = kagariJudged.labelSensitive,
+        kagariLabelWarnOnly = kagariJudged.labelWarnOnly,
+        kagariLabelBadges = kagariJudged.badges.toPersistentList(),
+        kagariMutedWord = kagariJudged.mutedWord,
+        kagariModeration = kagariSource,
         platformId = BLUESKY_PLATFORM_ID,
         user = user,
         images = findMedias(this, downloadUrls),
@@ -1071,6 +1111,7 @@ internal fun PostView.render(
                                                     accountType = AccountType.Specific(accountKey),
                                                 ),
                                             ),
+                                        kagariExpiresAt = kagariPostEditDeadline(indexedAt.toEpochMilliseconds()),
                                     ),
                                 )
                             }
@@ -1103,6 +1144,7 @@ internal fun PostView.render(
                                         accountKey = accountKey,
                                         userKey = user.key,
                                         handle = user.handle.display,
+                                        muted = author.viewer?.muted == true,
                                     ),
                                 )
                                 add(ActionMenu.Divider)
@@ -1130,8 +1172,18 @@ internal fun PostView.render(
                 ),
             ).toImmutableList(),
         createdAt = indexedAt.toUi(),
-        sensitive = sensitive,
+        sensitive = kagariJudged.sensitive,
         accountType = AccountType.Specific(accountKey),
+        kagariEditedAt = editedAt?.toUi(),
+        kagariEditHistory =
+            editedAt?.let {
+                ClickEvent.Deeplink(
+                    KagariPostVersionsRoute(
+                        statusKey = statusKey,
+                        accountType = AccountType.Specific(accountKey),
+                    ),
+                )
+            },
         clickEvent =
             ClickEvent.Deeplink(
                 DeeplinkRoute.Status
@@ -1310,8 +1362,14 @@ internal fun ProfileViewDetailed.render(accountKey: MicroBlogKey): UiProfile {
     ).withProxy(ProxyRef.forAccount(accountKey))
 }
 
+internal fun String.kagariIsWebLink(): Boolean = startsWith("https://", ignoreCase = true) || startsWith("http://", ignoreCase = true)
+
 private fun findCard(postView: PostView): UiCard? =
-    if (postView.embed is PostViewEmbedUnion.ExternalView) {
+    if (postView.embed is PostViewEmbedUnion.ExternalView &&
+        (postView.embed as PostViewEmbedUnion.ExternalView)
+            .value.external.uri.uri
+            .kagariIsWebLink()
+    ) {
         val embed = postView.embed as PostViewEmbedUnion.ExternalView
         UiCard(
             url = embed.value.external.uri.uri,
@@ -1536,7 +1594,12 @@ private fun render(
                     host = accountKey.host,
                 )
             val sourceLanguages = record.value.value.sourceLanguages()
-            val embedLabels = kagariDecideLabels(accountKey, record.value.labels.orEmpty(), isFromMe = false)
+            val kagariSource =
+                KagariModerationSource(
+                    labels = record.value.labels.orEmpty().kagariModerationLabels().toPersistentList(),
+                    embedded = true,
+                )
+            val embedLabels = kagariJudgeNow(accountKey, kagariSource, isFromMe)
             val url =
                 buildString {
                     append("https://bsky.app/profile/")
@@ -1628,6 +1691,11 @@ private fun render(
                     record.value.embeds?.firstNotNullOfOrNull {
                         when (it) {
                             is RecordViewRecordEmbedUnion.ExternalView -> {
+                                if (!it.value.external.uri.uri
+                                        .kagariIsWebLink()
+                                ) {
+                                    return@firstNotNullOfOrNull null
+                                }
                                 UiCard(
                                     url = it.value.external.uri.uri,
                                     title = it.value.external.title,
@@ -1788,16 +1856,13 @@ private fun render(
                 createdAt =
                     record.value.indexedAt
                         .toUi(),
-                sensitive = embedLabels.sensitive || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
-                kagariLabelSensitive =
-                    embedLabels.sensitiveByLabelSettings || embedLabels.hiddenLabel != null || embedLabels.warnLabel != null,
-                kagariMediaLabel = embedLabels.hiddenLabel ?: embedLabels.warnLabel ?: embedLabels.mediaLabel,
-                kagariMediaLabelBy =
-                    when {
-                        embedLabels.hiddenLabel != null -> embedLabels.hiddenLabelBy
-                        embedLabels.warnLabel != null -> embedLabels.warnLabelBy
-                        else -> embedLabels.mediaLabelBy
-                    },
+                kagariEditedAt = record.value.editedAt?.toUi(),
+                sensitive = embedLabels.sensitive,
+                kagariLabelSensitive = embedLabels.labelSensitive,
+                kagariLabelWarnOnly = embedLabels.labelWarnOnly,
+                kagariMediaLabel = embedLabels.mediaLabel,
+                kagariMediaLabelBy = embedLabels.mediaLabelBy,
+                kagariModeration = kagariSource,
                 platformId = BLUESKY_PLATFORM_ID,
                 accountType = AccountType.Specific(accountKey),
                 clickEvent =

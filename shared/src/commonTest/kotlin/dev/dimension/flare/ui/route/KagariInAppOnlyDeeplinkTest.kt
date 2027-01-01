@@ -21,6 +21,11 @@ class KagariInAppOnlyDeeplinkTest {
     }
 
     @Test
+    fun postEventLinksAreInAppOnly() {
+        assertTrue("flare-event://0a0b".isKagariInAppOnlyDeeplink())
+    }
+
+    @Test
     fun otherLinksAreNotInAppOnly() {
         assertFalse(DeeplinkRoute.Login.toUri().isKagariInAppOnlyDeeplink())
         assertFalse(KagariInteractionGateRoute(statusKey, accountType).toUri().isKagariInAppOnlyDeeplink())

@@ -24,6 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.dimension.flare.R
@@ -41,6 +44,7 @@ internal fun KagariDMMessageSheet(
     onDismiss: () -> Unit,
 ) {
     var showInput by remember { mutableStateOf(false) }
+    val reactionInput = stringResource(R.string.kagari_dm_reaction_input)
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.padding(bottom = 16.dp)) {
             if (canReact) {
@@ -59,7 +63,11 @@ internal fun KagariDMMessageSheet(
                         text = "＋",
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.clickable { showInput = true }.padding(8.dp),
+                        modifier =
+                            Modifier
+                                .clickable(role = Role.Button) { showInput = true }
+                                .semantics { contentDescription = reactionInput }
+                                .padding(8.dp),
                     )
                 }
                 HorizontalDivider()

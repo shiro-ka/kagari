@@ -9,6 +9,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -22,6 +25,8 @@ import org.unifiedpush.android.connector.data.PushMessage
 internal object KagariPush {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
+    private val failedState = MutableStateFlow(false)
+    val failed: StateFlow<Boolean> = failedState.asStateFlow()
 
     fun enabled(context: Context): Boolean = KagariNotificationPolling.prefs(context).getBoolean(KEY_ENABLED, false)
 
@@ -29,8 +34,32 @@ internal object KagariPush {
         context: Context,
         enabled: Boolean,
     ) {
-        KagariNotificationPolling.prefs(context).edit { putBoolean(KEY_ENABLED, enabled) }
+        KagariNotificationPolling.prefs(context).edit {
+            putBoolean(KEY_ENABLED, enabled)
+            putStringSet(KEY_FAILED, emptySet())
+        }
+        refreshFailed(context)
         sync(context)
+    }
+
+    fun refreshFailed(context: Context) {
+        failedState.value =
+            KagariNotificationPolling
+                .prefs(context)
+                .getStringSet(KEY_FAILED, emptySet())
+                .orEmpty()
+                .isNotEmpty()
+    }
+
+    private fun markFailed(
+        context: Context,
+        instance: String,
+        failed: Boolean,
+    ) {
+        val prefs = KagariNotificationPolling.prefs(context)
+        val current = prefs.getStringSet(KEY_FAILED, emptySet()).orEmpty()
+        prefs.edit { putStringSet(KEY_FAILED, if (failed) current + instance else current - instance) }
+        refreshFailed(context)
     }
 
     fun sync(context: Context) {
@@ -39,9 +68,11 @@ internal object KagariPush {
             mutex.withLock {
                 try {
                     syncNow(appContext)
+                    markFailed(appContext, SYNC_FAILURE, false)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
+                    markFailed(appContext, SYNC_FAILURE, true)
                 }
             }
         }
@@ -72,15 +103,22 @@ internal object KagariPush {
                 sources.getValue(instance).kagariPushServerKey(),
             )
         }
-        prefs.edit { putStringSet(KEY_REGISTERED, wanted) }
+        val failed = prefs.getStringSet(KEY_FAILED, emptySet()).orEmpty()
+        prefs.edit {
+            putStringSet(KEY_REGISTERED, wanted)
+            putStringSet(KEY_FAILED, failed.filterTo(mutableSetOf()) { it == SYNC_FAILURE || it in wanted })
+        }
+        refreshFailed(context)
     }
 
     internal fun subscribe(
+        context: Context,
         instance: String,
         endpoint: String,
         publicKey: String,
         auth: String,
     ) {
+        val appContext = context.applicationContext
         scope.launch {
             try {
                 pushSources()[instance]?.kagariSubscribePush(
@@ -88,9 +126,11 @@ internal object KagariPush {
                     publicKey = publicKey,
                     auth = auth,
                 )
+                markFailed(appContext, instance, false)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
+                markFailed(appContext, instance, true)
             }
         }
     }
@@ -104,6 +144,14 @@ internal object KagariPush {
         prefs.edit { putStringSet(KEY_REGISTERED, registered - instance) }
     }
 
+    internal fun registrationFailed(
+        context: Context,
+        instance: String,
+    ) {
+        forget(context, instance)
+        markFailed(context, instance, true)
+    }
+
     private suspend fun pushSources(): Map<String, KagariPushSource> =
         koinGet<AccountService>()
             .allAccountServicesFlow()
@@ -114,6 +162,8 @@ internal object KagariPush {
 
     private const val KEY_ENABLED = "push_enabled"
     private const val KEY_REGISTERED = "push_registered"
+    private const val KEY_FAILED = "push_failed"
+    private const val SYNC_FAILURE = "sync"
     private const val MESSAGE_FOR_DISTRIBUTOR = "kagari"
 }
 
@@ -124,6 +174,7 @@ internal class KagariPushService : PushService() {
     ) {
         val keys = endpoint.pubKeySet ?: return
         KagariPush.subscribe(
+            context = applicationContext,
             instance = instance,
             endpoint = endpoint.url,
             publicKey = keys.pubKey,
@@ -142,7 +193,7 @@ internal class KagariPushService : PushService() {
         reason: FailedReason,
         instance: String,
     ) {
-        KagariPush.forget(applicationContext, instance)
+        KagariPush.registrationFailed(applicationContext, instance)
     }
 
     override fun onUnregistered(instance: String) {

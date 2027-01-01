@@ -49,7 +49,7 @@ internal fun KagariVerificationDialog(
         onDismissRequest = onBack,
         confirmButton = {
             TextButton(onClick = onBack) {
-                Text(text = stringResource(R.string.kagari_verification_close))
+                Text(text = stringResource(R.string.kagari_close))
             }
         },
         title = {
@@ -67,7 +67,7 @@ internal fun KagariVerificationDialog(
                 }
 
                 is UiState.Error -> {
-                    Text(text = stringResource(R.string.kagari_verification_message_simple))
+                    Text(text = stringResource(R.string.kagari_load_failed))
                 }
 
                 is UiState.Success -> {

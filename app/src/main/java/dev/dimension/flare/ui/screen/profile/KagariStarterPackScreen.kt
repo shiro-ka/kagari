@@ -3,6 +3,7 @@ package dev.dimension.flare.ui.screen.profile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -36,6 +36,7 @@ import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.BackButton
+import dev.dimension.flare.ui.component.FlareScaffold
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.presenter.invoke
 import dev.dimension.flare.ui.presenter.profile.KagariStarterPackPresenter
@@ -78,7 +79,7 @@ internal fun KagariStarterPackScreen(
         if (failed > 0) kagariToast(context, failedText)
     }
 
-    Scaffold(
+    FlareScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.kagari_starter_pack_title)) },
@@ -92,7 +93,7 @@ internal fun KagariStarterPackScreen(
             }
 
             is UiState.Error -> {
-                KagariMessageBox(message = stringResource(R.string.kagari_starter_pack_failed), padding = padding)
+                KagariMessageBox(message = stringResource(R.string.kagari_starter_pack_failed), padding = padding, onRetry = state::refresh)
             }
 
             is UiState.Success -> {
@@ -123,7 +124,7 @@ internal fun KagariStarterPackScreen(
                                 Text(text = it)
                             }
                             if (pack.mine) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(enabled = !state.saving, onClick = { editing = true }) {
                                         Text(text = stringResource(R.string.kagari_starter_pack_edit))
                                     }
@@ -206,12 +207,7 @@ internal fun KagariStarterPackScreen(
                     if (pack.feeds.isNotEmpty()) {
                         item {
                             HorizontalDivider()
-                            Text(
-                                text = stringResource(R.string.kagari_starter_pack_feeds, pack.feeds.size),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
-                            )
+                            KagariSectionHeading(stringResource(R.string.kagari_starter_pack_feeds, pack.feeds.size))
                         }
                         items(pack.feeds, key = { it.id }) { feed ->
                             Column(

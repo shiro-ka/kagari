@@ -12,7 +12,12 @@ type ReadingParams = {
 	newestAtBottom: boolean;
 	ordered: boolean;
 	onMeasure?: (measure: TimelineViewportMeasure) => void;
+	positionKey?: string | null;
 };
+
+type RememberedPosition = { key: string | null; index: number; offset: number };
+
+const rememberedPositions = new Map<string, RememberedPosition>();
 
 export function scrollParent(node: HTMLElement): HTMLElement | null {
 	for (let element = node.parentElement; element; element = element.parentElement) {
@@ -64,6 +69,7 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	let settle: ReturnType<typeof setTimeout> | undefined;
 	let restoreFrame = 0;
 	let startedAtNewest = false;
+	let remembered = initial.positionKey ? (rememberedPositions.get(initial.positionKey) ?? null) : null;
 
 	const viewTop = () => (scroller ? scroller.getBoundingClientRect().top : 0);
 	const viewBottom = () =>
@@ -134,14 +140,32 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 			const position = firstVisible();
 			if (position) params.reading?.viewportChanged(position[0], position[1]);
 		});
-		if (!tracking) return;
+		if (!tracking && !params.positionKey) return;
 		clearTimeout(settle);
 		settle = setTimeout(() => {
 			const position = firstVisible();
-			if (!position || !params.reading) return;
+			if (!position) return;
+			remember(position);
+			if (!tracking || !params.reading) return;
 			params.reading.positionChanged(position[0], position[1]);
 			params.reading.savePosition();
 		}, 250);
+	}
+
+	function remember([index, offset]: [number, number]) {
+		if (!params.positionKey || remembered) return;
+		rememberedPositions.set(params.positionKey, { key: params.items?.[index]?.itemKey ?? null, index, offset });
+	}
+
+	function rememberedTarget(): { index: number; offset: number } | null {
+		const items = params.items;
+		if (!remembered || !items) return null;
+		const { key, index, offset } = remembered;
+		const found = key ? items.findIndex((item) => item?.itemKey === key) : -1;
+		if (found >= 0) return { index: found, offset };
+		if (index < items.length) return { index, offset };
+		remembered = null;
+		return null;
 	}
 
 	function scrollQuietly(scroll: () => void) {
@@ -155,20 +179,22 @@ export function trackReadingPosition(node: HTMLElement, initial: ReadingParams) 
 	function startAtNewest() {
 		if (startedAtNewest || !params.newestAtBottom || !params.items) return;
 		startedAtNewest = true;
-		if (params.reading?.restorePosition) return;
+		if (params.reading?.restorePosition || remembered) return;
 		scrollQuietly(() => scrollTarget.scrollBy(0, node.getBoundingClientRect().bottom - viewBottom()));
 	}
 
 	function restore() {
 		startAtNewest();
 		const reading = params.reading;
-		const target = reading?.restorePosition;
-		if (!reading || !target || !params.items?.[target.index]) return;
+		const pending = reading?.restorePosition ?? null;
+		const target = pending ?? rememberedTarget();
+		if (!target || !params.items?.[target.index]) return;
 		const row = node.querySelector<HTMLElement>(`[data-timeline-index="${target.index}"]`);
 		if (!row) return;
 		const delta = rowOffset(row.getBoundingClientRect()) - target.offset;
 		scrollQuietly(() => scrollTarget.scrollBy(0, params.newestAtBottom ? -delta : delta));
-		reading.restorationFinished();
+		remembered = null;
+		if (pending) reading?.restorationFinished();
 	}
 
 	function scheduleRestore() {

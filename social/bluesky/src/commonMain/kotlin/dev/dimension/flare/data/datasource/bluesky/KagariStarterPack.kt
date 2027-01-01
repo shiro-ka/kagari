@@ -6,6 +6,7 @@ import app.bsky.graph.GetStarterPackQueryParams
 import app.bsky.graph.Listitem
 import com.atproto.repo.CreateRecordRequest
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiList
 import dev.dimension.flare.ui.model.UiProfile
@@ -42,7 +43,7 @@ internal suspend fun BlueskyService.kagariLoadStarterPack(
 ): KagariStarterPackDetail {
     val pack =
         getStarterPack(GetStarterPackQueryParams(starterPack = AtUri(uri)))
-            .requireResponse()
+            .requireSuccess()
             .starterPack
     val record = runCatching { pack.record.decodeAs<JsonObject>() }.getOrNull()
     val members = mutableListOf<KagariStarterPackMember>()
@@ -52,7 +53,7 @@ internal suspend fun BlueskyService.kagariLoadStarterPack(
         do {
             val page =
                 getList(GetListQueryParams(list = listUri, limit = 100, cursor = cursor))
-                    .requireResponse()
+                    .requireSuccess()
             page.items.forEach { item ->
                 members +=
                     KagariStarterPackMember(
@@ -89,7 +90,7 @@ internal suspend fun BlueskyService.kagariFollow(
                     createdAt = Clock.System.now(),
                 ).bskyJson(),
         ),
-    ).requireResponse()
+    ).requireSuccess()
 }
 
 internal suspend fun BlueskyService.kagariCreateStarterPack(
@@ -112,28 +113,38 @@ internal suspend fun BlueskyService.kagariCreateStarterPack(
                         put("createdAt", now.toString())
                     }.bskyJson(),
             ),
-        ).requireResponse().uri
-    createRecord(
-        CreateRecordRequest(
-            repo = repo,
-            collection = Nsid("app.bsky.graph.listitem"),
-            record = Listitem(subject = repo, list = list, createdAt = now).bskyJson(),
-        ),
-    ).requireResponse()
-    return createRecord(
-        CreateRecordRequest(
-            repo = repo,
-            collection = Nsid(KAGARI_STARTER_PACK_COLLECTION),
-            record =
-                buildJsonObject {
-                    put("\$type", KAGARI_STARTER_PACK_COLLECTION)
-                    put("name", name)
-                    description?.let { put("description", it) }
-                    put("list", list.atUri)
-                    put("createdAt", now.toString())
-                }.bskyJson(),
-        ),
-    ).requireResponse().uri.atUri
+        ).requireSuccess().uri
+    var item: AtUri? = null
+    try {
+        item =
+            createRecord(
+                CreateRecordRequest(
+                    repo = repo,
+                    collection = Nsid("app.bsky.graph.listitem"),
+                    record = Listitem(subject = repo, list = list, createdAt = now).bskyJson(),
+                ),
+            ).requireSuccess().uri
+        return createRecord(
+            CreateRecordRequest(
+                repo = repo,
+                collection = Nsid(KAGARI_STARTER_PACK_COLLECTION),
+                record =
+                    buildJsonObject {
+                        put("\$type", KAGARI_STARTER_PACK_COLLECTION)
+                        put("name", name)
+                        description?.let { put("description", it) }
+                        put("list", list.atUri)
+                        put("createdAt", now.toString())
+                    }.bskyJson(),
+            ),
+        ).requireSuccess().uri.atUri
+    } catch (cause: Exception) {
+        item?.let { uri ->
+            runCatching { kagariDeleteRecord(repo, "app.bsky.graph.listitem", RKey(uri.atUri.substringAfterLast('/'))) }
+        }
+        runCatching { kagariDeleteRecord(repo, KAGARI_LIST_COLLECTION, RKey(list.atUri.substringAfterLast('/'))) }
+        throw cause
+    }
 }
 
 internal suspend fun BlueskyService.kagariUpdateStarterPack(
@@ -148,6 +159,7 @@ internal suspend fun BlueskyService.kagariUpdateStarterPack(
         requireNotNull(kagariGetRecordWithCid(repo, KAGARI_STARTER_PACK_COLLECTION, rkey))
     val pack = stored.value.decodeAs<JsonObject>().toMutableMap()
     pack["name"] = JsonPrimitive(name)
+    if (JsonObject(pack).kagariString("description") != description) pack.remove("descriptionFacets")
     if (description == null) pack.remove("description") else pack["description"] = JsonPrimitive(description)
     pack["updatedAt"] = JsonPrimitive(Clock.System.now().toString())
     kagariPutRecord(repo, KAGARI_STARTER_PACK_COLLECTION, rkey, JsonObject(pack).bskyJson(), stored.cid)

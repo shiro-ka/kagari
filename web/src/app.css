@@ -33,3 +33,11 @@ html.pure-color[data-theme='light'] {
 html {
     scrollbar-gutter: stable;
 }
+
+:root {
+    --kagari-line: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+}
+
+@theme inline {
+    --color-kagari-line: var(--kagari-line);
+}

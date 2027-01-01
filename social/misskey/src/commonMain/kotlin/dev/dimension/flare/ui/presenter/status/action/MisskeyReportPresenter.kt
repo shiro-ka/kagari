@@ -8,6 +8,7 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.firstOrNull
@@ -27,6 +28,20 @@ public class MisskeyReportPresenter(
     @Composable
     override fun body(): MisskeyReportState =
         object : MisskeyReportState {
+            override fun kagariReport(
+                comment: String,
+                onResult: (Boolean) -> Unit,
+            ) {
+                scope.kagariLaunch(onDone = { onResult(it.getOrNull() == true) }) {
+                    accountService
+                        .accountServiceFlow(accountType)
+                        .mapNotNull {
+                            it as? MisskeyDataSource
+                        }.firstOrNull()
+                        ?.report(userKey, statusKey, comment) == true
+                }
+            }
+
             override fun report(comment: String) {
                 scope.launch {
                     accountService
@@ -43,4 +58,9 @@ public class MisskeyReportPresenter(
 @Immutable
 public interface MisskeyReportState {
     public fun report(comment: String)
+
+    public fun kagariReport(
+        comment: String,
+        onResult: (Boolean) -> Unit,
+    )
 }

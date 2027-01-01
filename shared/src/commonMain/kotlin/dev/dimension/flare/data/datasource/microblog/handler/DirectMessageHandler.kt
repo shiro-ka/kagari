@@ -41,6 +41,7 @@ import dev.dimension.flare.ui.model.UiDMRoom
 import dev.dimension.flare.ui.model.UiState
 import dev.dimension.flare.ui.model.withProxy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
@@ -258,11 +259,12 @@ public class DirectMessageHandler(
     public fun delete(
         roomKey: MicroBlogKey,
         messageKey: MicroBlogKey,
-    ) {
-        coroutineScope.launch {
+    ): Deferred<Result<Unit>> =
+        coroutineScope.async {
             val current = database.messageDao().getMessage(messageKey)
             if (current?.content?.sendState != null) {
                 database.messageDao().deleteMessage(messageKey)
+                Result.success(Unit)
             } else {
                 tryRun {
                     loader.deleteMessage(
@@ -272,10 +274,9 @@ public class DirectMessageHandler(
                 }.onSuccess {
                     database.messageDao().deleteMessage(messageKey)
                     updateRoomTimelineFromMessages(roomKey)
-                }
+                }.map { }
             }
         }
-    }
 
     public val kagariRoomLoader: KagariDMRoomLoader?
         get() = loader as? KagariDMRoomLoader
@@ -366,8 +367,8 @@ public class DirectMessageHandler(
         )
     }
 
-    public fun leave(roomKey: MicroBlogKey) {
-        coroutineScope.launch {
+    public fun leave(roomKey: MicroBlogKey): Deferred<Result<Unit>> =
+        coroutineScope.async {
             tryRun {
                 loader.leaveRoom(roomKey)
             }.onSuccess {
@@ -375,9 +376,8 @@ public class DirectMessageHandler(
                 database.messageDao().deleteRoom(roomKey)
                 database.messageDao().deleteRoomReference(roomKey)
                 database.messageDao().deleteRoomMessages(roomKey)
-            }
+            }.map { }
         }
-    }
 
     public fun createRoom(userKey: MicroBlogKey): Flow<UiState<MicroBlogKey>> =
         loader.createRoom(userKey).map { state ->

@@ -9,6 +9,7 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,21 @@ public class DeleteStatusPresenter(
     @Composable
     override fun body(): DeleteStatusState =
         object : DeleteStatusState {
+            override fun kagariDelete(onResult: (Boolean) -> Unit) {
+                scope.kagariLaunch(onDone = { onResult(it.getOrNull() == true) }) {
+                    accountServiceFlow(
+                        accountType = accountType,
+                        repository = accountRepository,
+                    ).first()
+                        .capabilities
+                        .post
+                        ?.postHandler
+                        ?.delete(statusKey)
+                        ?.await()
+                        ?.isSuccess == true
+                }
+            }
+
             override fun delete() {
                 scope.launch {
                     accountServiceFlow(
@@ -46,4 +62,6 @@ public class DeleteStatusPresenter(
 @Immutable
 public interface DeleteStatusState {
     public fun delete()
+
+    public fun kagariDelete(onResult: (Boolean) -> Unit)
 }

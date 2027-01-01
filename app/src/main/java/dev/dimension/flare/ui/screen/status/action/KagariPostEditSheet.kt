@@ -105,16 +105,25 @@ internal fun KagariPostEditSheet(
                         KagariPostEditFailure.Expired -> R.string.kagari_post_edit_expired
                         KagariPostEditFailure.LinkChanged -> R.string.kagari_post_edit_link_changed
                         KagariPostEditFailure.Rejected -> R.string.kagari_post_edit_rejected
+                        KagariPostEditFailure.Unconfirmed -> R.string.kagari_post_edit_unconfirmed
+                        KagariPostEditFailure.RevertFailed -> R.string.kagari_post_edit_revert_failed
                         KagariPostEditFailure.Failed -> R.string.kagari_post_edit_failed
                     },
                 ),
             onDismissRequest = {
                 state.clearFailure()
-                if (failure == KagariPostEditFailure.Expired) onBack()
+                if (failure in KAGARI_POST_EDIT_ENDED) onBack()
             },
         )
     }
 }
+
+private val KAGARI_POST_EDIT_ENDED =
+    setOf(
+        KagariPostEditFailure.Expired,
+        KagariPostEditFailure.Unconfirmed,
+        KagariPostEditFailure.RevertFailed,
+    )
 
 @Composable
 private fun KagariPostEditor(

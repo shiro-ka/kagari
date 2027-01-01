@@ -11,6 +11,7 @@ import dev.dimension.flare.data.model.LegacySettingsExport
 import dev.dimension.flare.data.model.SettingsExport
 import dev.dimension.flare.data.model.appearance.AppearanceBag
 import dev.dimension.flare.data.model.tab.TabSettingsV2
+import dev.dimension.flare.data.model.tab.kagariImport
 import dev.dimension.flare.data.model.tab.toTabSettingsV2
 import dev.dimension.flare.data.repository.SettingsRepository
 import dev.dimension.flare.di.koinInject
@@ -84,7 +85,7 @@ public class ImportSettingsPresenter(
         }
 
         settingsRepository.updateTabSettingsV2 {
-            imported.tabSettingsV2
+            kagariImport(imported.tabSettingsV2)
         }
     }
 

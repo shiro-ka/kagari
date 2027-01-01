@@ -31,7 +31,7 @@
 				title: 'Mado',
 				subtitle: m.settingsAboutFeedback(),
 				icon: 'Envelope',
-				href: 'https://mado.blue/@shiro-ka.bsky.social/lab49',
+				href: 'https://mado.blue/@shiro-ka.bsky.social/cafe49',
 			},
 		],
 		[
@@ -68,7 +68,7 @@
 		</section>
 
 		{#each linkGroups as group, index (index)}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each group as link (link.title)}
 					{#if link.href}
 						<a class="list-row about-row" href={link.href} target="_blank" rel="noreferrer">

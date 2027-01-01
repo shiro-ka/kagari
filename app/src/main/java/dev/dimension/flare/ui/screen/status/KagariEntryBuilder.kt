@@ -16,6 +16,7 @@ import dev.dimension.flare.ui.route.KagariMuteThreadDialogRoute
 import dev.dimension.flare.ui.route.KagariPinPostDialogRoute
 import dev.dimension.flare.ui.route.KagariPixivBookmarkSheetRoute
 import dev.dimension.flare.ui.route.KagariPostEditSheetRoute
+import dev.dimension.flare.ui.route.KagariPostVersionsSheetRoute
 import dev.dimension.flare.ui.route.KagariProfileEditScreenRoute
 import dev.dimension.flare.ui.route.KagariStarterPackScreenRoute
 import dev.dimension.flare.ui.route.KagariVerificationDialogRoute
@@ -33,6 +34,7 @@ import dev.dimension.flare.ui.screen.status.action.KagariMuteThreadAction
 import dev.dimension.flare.ui.screen.status.action.KagariPinPostAction
 import dev.dimension.flare.ui.screen.status.action.KagariPixivBookmarkSheet
 import dev.dimension.flare.ui.screen.status.action.KagariPostEditSheet
+import dev.dimension.flare.ui.screen.status.action.KagariPostVersionsSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(
@@ -46,6 +48,14 @@ internal fun EntryProviderScope<NavKey>.kagariEntryBuilder(
             statusKey = args.statusKey,
             accountType = args.accountType,
             onBack = onBack,
+        )
+    }
+    entry<KagariPostVersionsSheetRoute>(
+        metadata = BottomSheetSceneStrategy.bottomSheet(),
+    ) { args ->
+        KagariPostVersionsSheet(
+            statusKey = args.statusKey,
+            accountType = args.accountType,
         )
     }
     entry<KagariPixivBookmarkSheetRoute>(

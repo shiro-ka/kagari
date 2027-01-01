@@ -38,6 +38,10 @@ public class KagariWebMuteWordsPresenter(
             override val words: UiState<List<KagariWebMuteWord>> = words
             override val saving: Boolean = state.saving
 
+            override fun retry() {
+                state.retry()
+            }
+
             override fun add(
                 value: String,
                 tagOnly: Boolean,
@@ -85,6 +89,8 @@ public data class KagariWebMuteWord(
 public interface KagariWebMuteWordsState {
     public val words: UiState<List<KagariWebMuteWord>>
     public val saving: Boolean
+
+    public fun retry()
 
     public fun add(
         value: String,

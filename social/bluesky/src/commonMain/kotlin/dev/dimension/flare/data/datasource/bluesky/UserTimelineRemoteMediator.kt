@@ -7,6 +7,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.CacheableRemoteLoade
 import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.model.UiTimelineV2
 import sh.christian.ozone.api.Did
@@ -60,7 +61,7 @@ internal class UserTimelineRemoteMediator(
                                 filter = filter,
                                 includePins = includePins,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
 
                 is PagingRequest.Prepend -> {
@@ -79,7 +80,7 @@ internal class UserTimelineRemoteMediator(
                                 filter = filter,
                                 includePins = includePins,
                             ),
-                        ).requireResponse()
+                        ).requireSuccess()
                 }
             }
 

@@ -7,8 +7,10 @@ import dev.dimension.flare.data.database.cache.model.DbPagingTimeline
 import dev.dimension.flare.data.database.cache.model.DbPagingTimelineWithStatus
 import dev.dimension.flare.data.database.cache.model.DbStatus
 import dev.dimension.flare.data.database.cache.model.DbStatusReference
+import dev.dimension.flare.data.database.cache.model.DbStatusReferenceWithStatus
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationReference
 import dev.dimension.flare.data.database.cache.model.DbTimelineItemPresentationType
+import dev.dimension.flare.data.datasource.microblog.kagariRefreshMutes
 import dev.dimension.flare.model.ReferenceType
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.UiTimelineV2
@@ -27,7 +29,8 @@ private suspend fun saveToDatabaseInTransaction(
     val statuses = collectStatuses(items)
     val users = statuses.flatMap { it.content.usersInContent() }.distinctBy { it.key }
     database.upsertUsers(users.map { it.toDbUser() })
-    val statusChanges = loadChangedStatuses(database, statuses)
+    database.kagariRefreshMutes(statuses.mapNotNull { it.content as? UiTimelineV2.Post })
+    val statusChanges = loadChangedStatuses(database, statuses, kagariQuotedOnlyIds(items))
     if (statusChanges.inserted.isNotEmpty()) {
         database.statusDao().insertNew(statusChanges.inserted)
     }
@@ -165,9 +168,36 @@ private fun collectStatuses(items: List<DbPagingTimelineWithStatus>): List<DbSta
         .values
         .toList()
 
+private fun kagariQuotedOnlyIds(items: List<DbPagingTimelineWithStatus>): Set<String> {
+    val quoted = mutableSetOf<String>()
+    val full = mutableSetOf<String>()
+
+    fun addReferences(references: List<DbStatusReferenceWithStatus>) {
+        references.forEach { reference ->
+            val id = reference.status?.data?.id ?: return@forEach
+            if (reference.reference.referenceType == ReferenceType.Quote) quoted += id else full += id
+        }
+    }
+    items.forEach { item ->
+        full += item.status.status.data.id
+        addReferences(item.status.references)
+        item.presentationReferences.forEach { reference ->
+            val status = reference.status ?: return@forEach
+            if (reference.reference.presentationType == DbTimelineItemPresentationType.Quote) {
+                quoted += status.status.data.id
+            } else {
+                full += status.status.data.id
+            }
+            addReferences(status.references)
+        }
+    }
+    return quoted - full
+}
+
 private suspend fun loadChangedStatuses(
     database: CacheDatabase,
     incoming: List<DbStatus>,
+    quotedOnlyIds: Set<String>,
 ): DbChanges<DbStatus> {
     val existingById =
         incoming
@@ -175,11 +205,18 @@ private suspend fun loadChangedStatuses(
             .chunked(SQL_IN_BATCH_SIZE)
             .flatMap { database.statusDao().getVersions(it) }
             .associateBy { it.id }
+    val keepFull =
+        quotedOnlyIds
+            .filter { it in existingById }
+            .chunked(SQL_IN_BATCH_SIZE)
+            .flatMap { database.statusDao().kagariShownOutsideQuotes(it) }
+            .toSet()
     return DbChanges(
         inserted = incoming.filter { it.id !in existingById },
         updated =
             incoming.filter { status ->
                 val existing = existingById[status.id] ?: return@filter false
+                if (status.id in keepFull) return@filter false
                 existing.contentFingerprint != status.contentFingerprint ||
                     existing.renderHash != status.renderHash
             },

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
+	import { modal } from '$lib/dialog/modal';
 	import { page } from '$app/state';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
@@ -27,6 +29,8 @@
 
 	let pending = $state<TimelineUiProfile | null>(null);
 	let released = $state<string[]>([]);
+	let releasing = $state<string[]>([]);
+	let releaseFailed = $state(false);
 
 	function keyText(user: TimelineUiProfile): string {
 		return formatMicroBlogKey(user.key);
@@ -38,8 +42,14 @@
 		const presenter = blocked
 			? createUnblockUserPresenter(accountType, user.key)
 			: createUnmuteUserPresenter(accountType, user.key);
-		presenter.confirm();
-		released = [...released, keyText(user)];
+		const key = keyText(user);
+		releasing = [...releasing, key];
+		releaseFailed = false;
+		presenter.kagariConfirm((ok) => {
+			releasing = releasing.filter((item) => item !== key);
+			if (ok) released = [...released, key];
+			else releaseFailed = true;
+		});
 		pending = null;
 	}
 </script>
@@ -63,7 +73,8 @@
 		{:else if listState.type === 'Error'}
 			<div class="moderation-list-state">
 				<div class="alert alert-error">
-					<span>{listState.message ?? m.timelineUnableToLoadTimeline()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={listState.message} />
+					<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 				</div>
 			</div>
 		{:else if listState.type === 'Empty'}
@@ -71,7 +82,12 @@
 				<span>{blocked ? m.kagariModerationBlockedEmpty() : m.kagariModerationMutedEmpty()}</span>
 			</div>
 		{:else}
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			{#if releaseFailed}
+				<div class="alert alert-error mb-3">
+					<span>{m.kagariModerationReleaseFailed()}</span>
+				</div>
+			{/if}
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				{#each itemIndexes as index (index)}
 					{@const user = listState.peek(index) as unknown as TimelineUiProfile | undefined}
 					<div class="list-row moderation-list-row" use:loadWhenVisible={{ state: listState, index }}>
@@ -80,10 +96,15 @@
 								<UserDisplay {user} />
 							</div>
 							{#if released.includes(keyText(user))}
-								<span class="moderation-list-released">{m.kagariModerationReleased()}</span>
+								<span class="moderation-list-released">{blocked ? m.kagariModerationUnblocked() : m.kagariModerationUnmuted()}</span>
 							{:else}
-								<button class="btn btn-outline btn-sm" type="button" onclick={() => (pending = user)}>
-									{m.kagariModerationRelease()}
+								<button
+									class="btn btn-outline btn-sm"
+									type="button"
+									disabled={releasing.includes(keyText(user))}
+									onclick={() => (pending = user)}
+								>
+									{blocked ? m.kagariModerationUnblock() : m.kagariModerationUnmute()}
 								</button>
 							{/if}
 						{:else}
@@ -100,7 +121,7 @@
 			{:else if listState.appendState.type === 'Error'}
 				<div class="moderation-list-state">
 					<div class="alert alert-error">
-						<span>{listState.appendState.message ?? m.timelineUnableToLoadMorePosts()}</span>
+						<KagariErrorText text={m.kagariLoadFailed()} detail={listState.appendState.message} />
 						<button class="btn btn-sm" type="button" onclick={() => listState.retry()}>{m.actionRetry()}</button>
 					</div>
 				</div>
@@ -110,7 +131,7 @@
 </div>
 
 {#if pending}
-	<div class="modal modal-open" role="dialog" aria-modal="true">
+	<dialog class="modal" use:modal={() => (pending = null)}>
 		<div class="modal-box max-w-sm rounded-box">
 			<h2 class="text-lg font-bold">{blocked ? m.actionDialogUnblockTitle() : m.actionDialogUnmuteTitle()}</h2>
 			<p class="py-4">{blocked ? m.actionDialogUnblockMessage() : m.actionDialogUnmuteMessage()}</p>
@@ -122,7 +143,7 @@
 			</div>
 		</div>
 		<button class="modal-backdrop" type="button" aria-label={m.actionCancel()} onclick={() => (pending = null)}></button>
-	</div>
+	</dialog>
 {/if}
 
 <style>

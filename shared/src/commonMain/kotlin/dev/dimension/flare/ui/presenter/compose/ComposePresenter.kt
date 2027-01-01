@@ -19,6 +19,7 @@ import dev.dimension.flare.data.datasource.microblog.ComposeData
 import dev.dimension.flare.data.datasource.microblog.ComposeReplyRestriction
 import dev.dimension.flare.data.datasource.microblog.ComposeType
 import dev.dimension.flare.data.datasource.microblog.InteractionGate
+import dev.dimension.flare.data.datasource.microblog.InteractionGateList
 import dev.dimension.flare.data.datasource.microblog.KagariLinkCardPreview
 import dev.dimension.flare.data.datasource.microblog.KagariPostedRef
 import dev.dimension.flare.data.datasource.microblog.MicroblogDataSource
@@ -33,6 +34,7 @@ import dev.dimension.flare.data.repository.DraftRepository
 import dev.dimension.flare.data.repository.accountServiceFlow
 import dev.dimension.flare.data.repository.allAccountServicesFlow
 import dev.dimension.flare.data.repository.draftFileItem
+import dev.dimension.flare.data.repository.kagariSamePrefix
 import dev.dimension.flare.data.repository.newDraftGroupId
 import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
@@ -68,8 +70,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -79,6 +84,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -460,16 +466,20 @@ public class ComposePresenter(
         var directSendState by remember {
             mutableStateOf(ComposeDirectSendState.idle())
         }
-        val directSentAccounts = remember { mutableSetOf<MicroBlogKey>() }
+        val directSentAccounts = remember { mutableMapOf<MicroBlogKey, List<Any?>>() }
         val directThreadProgress = remember { mutableMapOf<MicroBlogKey, Pair<Int, KagariPostedRef>>() }
+        val directThreadTexts = remember { mutableMapOf<MicroBlogKey, List<Pair<String, String?>>>() }
         var webDraftSavePhase by remember {
             mutableStateOf(ComposeDraftSavePhase.Idle)
         }
+        var webLoadedDraftFailed by remember { mutableStateOf(false) }
         val webLoadedDraftJson by produceState<String?>(null, loadedDraftState) {
             value =
                 if (isWebPlatform) {
                     (loadedDraftState as? UiState.Success)?.data?.let { draft ->
-                        runCatching { encodeWebLoadedDraft(draft) }.getOrNull()
+                        runCatching { encodeWebLoadedDraft(draft) }
+                            .onFailure { webLoadedDraftFailed = true }
+                            .getOrNull()
                     }
                 } else {
                     null
@@ -481,6 +491,8 @@ public class ComposePresenter(
         var kagariLinkCardPreview by remember {
             mutableStateOf<KagariLinkCardPreview?>(null)
         }
+        var kagariMentionJob by remember { mutableStateOf<Job?>(null) }
+        var kagariLinkCardJob by remember { mutableStateOf<Job?>(null) }
         val kagariComposeConfig = composeConfig.takeSuccess()
         val kagariGateConfig = kagariComposeConfig?.interactionGate
         var kagariDefaultGate by remember(kagariGateConfig) {
@@ -490,6 +502,9 @@ public class ComposePresenter(
             mutableStateOf(kagariGateConfig != null && kagariDefaultGate == null)
         }
         var kagariDefaultGateFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        var kagariDefaultGateSaveFailed by remember(kagariGateConfig) { mutableStateOf(false) }
+        var kagariGateLists by remember(kagariGateConfig) { mutableStateOf<List<InteractionGateList>?>(null) }
+        var kagariGateListsFailed by remember(kagariGateConfig) { mutableStateOf(false) }
         LaunchedEffect(kagariGateConfig) {
             val config = kagariGateConfig ?: return@LaunchedEffect
             for (attempt in 0 until 3) {
@@ -663,7 +678,7 @@ public class ComposePresenter(
             canSend = canSend && draftReady && composeConfig.takeSuccess() != null,
             visibilityState = visibilityState,
             replyState = replyState,
-            referencePost = replyState.takeSuccess(),
+            referencePost = replyState.takeSuccess()?.contentPostOrNull(),
             emojiState = emojiState,
             composeConfig = composeConfig,
             enableCrossPost = enableCrossPost,
@@ -695,6 +710,9 @@ public class ComposePresenter(
             kagariDefaultGateJson = kagariDefaultGate?.let { webComposeKagariOptionsJson.encodeToString(it) },
             kagariDefaultGateLoading = kagariDefaultGateLoading,
             kagariDefaultGateFailed = kagariDefaultGateFailed,
+            kagariDefaultGateSaveFailed = kagariDefaultGateSaveFailed,
+            kagariGateLists = kagariGateLists,
+            kagariGateListsFailed = kagariGateListsFailed,
             kagariSelfLabelsEnabled = kagariComposeConfig?.selfLabels == true,
             kagariTokimekiPollEnabled = kagariComposeConfig?.kagariTokimekiPoll == true,
             kagariThreadEnabled = kagariComposeConfig?.kagariThread == true,
@@ -752,6 +770,21 @@ public class ComposePresenter(
                     return
                 }
                 directSendState = ComposeDirectSendState.sending(current = 0, max = accountKeys.size)
+                val sentKey =
+                    listOf(
+                        content,
+                        visibility,
+                        language,
+                        sensitive,
+                        spoilerText,
+                        localOnly,
+                        pollOptionsText,
+                        pollExpiredAfter,
+                        pollMultiple,
+                        mediaItemsJson,
+                        kagariOptionsJson,
+                    )
+                val unsent = { account: UiAccount -> directSentAccounts[account.accountKey] != sentKey }
                 scope.launch {
                     val selectedAccounts =
                         if (accountKeys.isNotEmpty()) {
@@ -761,9 +794,7 @@ public class ComposePresenter(
                         }
                     if (selectedAccounts.isEmpty()) {
                         directSendState =
-                            ComposeDirectSendState.error(
-                                message = "No account selected.",
-                            )
+                            ComposeDirectSendState.error()
                         return@launch
                     }
 
@@ -784,32 +815,44 @@ public class ComposePresenter(
                             )
                         }.getOrElse {
                             directSendState =
-                                ComposeDirectSendState.error(
-                                    message = "Unable to read the post settings.",
-                                )
+                                ComposeDirectSendState.error()
                             return@launch
                         }
 
                     val threadItems =
                         runCatching { webComposeThreadItems(data, kagariOptionsJson) }.getOrElse {
                             directSendState =
-                                ComposeDirectSendState.error(
-                                    message = "Unable to read the post settings.",
-                                )
+                                ComposeDirectSendState.error()
                             return@launch
                         }
-                    val pendingAccounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts }
+                    val pendingAccounts = selectedAccounts.filter(unsent)
                     if (threadItems.size > 1) {
                         val unsupported = pendingAccounts.filterNot { accountRepository.kagariSupportsThread(it) }
                         if (unsupported.isNotEmpty()) {
                             directSendState =
                                 ComposeDirectSendState.error(
-                                    message = "This account does not support threads.",
+                                    threadUnsupported = true,
                                 )
                             return@launch
                         }
                     }
                     val perAccount = threadItems.size
+                    val texts = threadItems.map { it.content to it.spoilerText }
+                    pendingAccounts.forEach { account ->
+                        val key = account.accountKey
+                        val progress = directThreadProgress[key]
+                        if (progress != null && !kagariSamePrefix(directThreadTexts[key].orEmpty(), texts, progress.first)) {
+                            directThreadProgress.remove(key)
+                        }
+                        if (perAccount > 1 && key !in directThreadProgress) {
+                            editingDraftGroupIdFlow.value?.let { groupId ->
+                                runCatching { draftRepository.kagariThreadResume(groupId, key, texts) }
+                                    .getOrNull()
+                                    ?.let { directThreadProgress[key] = it.next to it.posted }
+                            }
+                        }
+                        directThreadTexts[key] = texts
+                    }
                     val max = selectedAccounts.size * perAccount
                     var current =
                         (selectedAccounts.size - pendingAccounts.size) * perAccount +
@@ -827,49 +870,58 @@ public class ComposePresenter(
                                     },
                             )
                         }
+                        var failure: Throwable? = null
                         pendingAccounts.forEach { account ->
-                            if (perAccount > 1) {
-                                val resume = directThreadProgress[account.accountKey]
-                                accountRepository.kagariPublishThread(
-                                    account = account,
-                                    items = threadItems,
-                                    start = resume?.first ?: 0,
-                                    parent = resume?.second,
-                                    progress = {},
-                                ) { index, posted ->
-                                    directThreadProgress[account.accountKey] = (index + 1) to posted
+                            try {
+                                if (perAccount > 1) {
+                                    val resume = directThreadProgress[account.accountKey]
+                                    accountRepository.kagariPublishThread(
+                                        account = account,
+                                        items = threadItems,
+                                        start = resume?.first ?: 0,
+                                        parent = resume?.second,
+                                        progress = {},
+                                    ) { index, posted ->
+                                        directThreadProgress[account.accountKey] = (index + 1) to posted
+                                        current += 1
+                                        directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                                    }
+                                } else {
+                                    accountRepository.publish(account, data) {
+                                        // Media upload progress is not surfaced by this web-only entry yet.
+                                    }
                                     current += 1
                                     directSendState = ComposeDirectSendState.sending(current = current, max = max)
                                 }
-                            } else {
-                                accountRepository.publish(account, data) {
-                                    // Media upload progress is not surfaced by this web-only entry yet.
-                                }
-                                current += 1
-                                directSendState = ComposeDirectSendState.sending(current = current, max = max)
+                                directSentAccounts[account.accountKey] = sentKey
+                            } catch (throwable: Exception) {
+                                if (!currentCoroutineContext().isActive) throw throwable
+                                failure = failure ?: throwable
                             }
-                            directSentAccounts += account.accountKey
                         }
+                        failure?.let { throw it }
                     }.onSuccess {
                         directSentAccounts.clear()
                         directThreadProgress.clear()
+                        directThreadTexts.clear()
                         editingDraftGroupIdFlow.value?.let { groupId ->
-                            runCatching { draftRepository.deleteGroup(groupId) }
+                            if (pendingAccounts.isNotEmpty()) runCatching { draftRepository.deleteGroup(groupId) }
                             editingDraftGroupIdFlow.value = null
                         }
                         directSendState = ComposeDirectSendState.success(max = max)
                     }.onFailure { throwable ->
-                        directSendState =
+                        val failed =
                             ComposeDirectSendState.error(
-                                message = throwable.message ?: "Send failed.",
+                                message = throwable.message,
                                 current = current,
                                 max = max,
                             )
                         kagariKeepUnsentAsDraft(
-                            accounts = selectedAccounts.filterNot { it.accountKey in directSentAccounts },
+                            accounts = selectedAccounts.filter(unsent),
                             data = data,
                             kagariOptionsJson = kagariOptionsJson,
                             threadProgress = directThreadProgress.toMap(),
+                            onDone = { directSendState = failed },
                         )
                     }
                 }
@@ -880,9 +932,10 @@ public class ComposePresenter(
                 data: ComposeData,
                 kagariOptionsJson: String,
                 threadProgress: Map<MicroBlogKey, Pair<Int, KagariPostedRef>>,
+                onDone: () -> Unit,
             ) {
-                if (accounts.isEmpty()) return
-                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull() ?: return
+                val draftData = runCatching { webComposeWithThread(data, kagariOptionsJson) }.getOrNull()
+                if (accounts.isEmpty() || draftData == null) return onDone()
                 val groupId = editingDraftGroupIdFlow.value ?: draftGroupId ?: newDraftGroupId()
                 composeUseCase.saveDraft(
                     accounts = accounts,
@@ -894,13 +947,18 @@ public class ComposePresenter(
                                 draftRepository.kagariUpdateThreadPosted(groupId, account.accountKey, next, posted)
                             }
                         }
-                        withContext(Dispatchers.Main) { editingDraftGroupIdFlow.value = groupId }
+                        withContext(Dispatchers.Main) {
+                            editingDraftGroupIdFlow.value = groupId
+                            onDone()
+                        }
                     },
+                    onFailure = { withContext(Dispatchers.Main) { onDone() } },
                 )
             }
 
             override val kagariDraftSavePhase = webDraftSavePhase
             override val kagariLoadedDraftJson = webLoadedDraftJson
+            override val kagariLoadedDraftFailed = webLoadedDraftFailed || loadedDraftState is UiState.Error
 
             override fun kagariSaveDraftDirect(
                 content: String,
@@ -980,35 +1038,58 @@ public class ComposePresenter(
                 val gate =
                     runCatching { webComposeKagariOptionsJson.decodeFromString<InteractionGate>(gateJson) }
                         .getOrNull() ?: return
+                val previous = kagariDefaultGate
                 kagariDefaultGate = gate
                 kagariDefaultGateFailed = false
+                kagariDefaultGateSaveFailed = false
                 scope.launch {
-                    runCatching { config.saveDefault(gate) }
+                    runCatching { config.saveDefault(gate) }.onFailure {
+                        kagariDefaultGate = previous
+                        kagariDefaultGateSaveFailed = true
+                    }
+                }
+            }
+
+            override fun kagariLoadGateLists() {
+                val config = kagariGateConfig ?: return
+                if (kagariGateLists != null) return
+                kagariGateListsFailed = false
+                scope.launch {
+                    runCatching { config.loadLists() }
+                        .onSuccess { kagariGateLists = it }
+                        .onFailure { kagariGateListsFailed = true }
                 }
             }
 
             override fun kagariSearchMention(query: String) {
+                kagariMentionJob?.cancel()
                 val search = kagariComposeConfig?.kagariMentionSearch
                 if (search == null || query.isBlank()) {
                     kagariMentionCandidates = persistentListOf()
                     return
                 }
-                scope.launch {
-                    val result = runCatching { search.search(query) }.getOrNull().orEmpty()
-                    kagariMentionCandidates = result.toImmutableList()
-                }
+                kagariMentionJob =
+                    scope.launch {
+                        val result = runCatching { search.search(query) }.getOrNull().orEmpty()
+                        ensureActive()
+                        kagariMentionCandidates = result.toImmutableList()
+                    }
             }
 
             override fun kagariLoadLinkCard(url: String) {
+                kagariLinkCardJob?.cancel()
                 val links = kagariComposeConfig?.kagariComposeLinks
                 if (links == null || url.isBlank()) {
                     kagariLinkCardPreview = null
                     return
                 }
                 if (kagariLinkCardPreview?.uri == url) return
-                scope.launch {
-                    kagariLinkCardPreview = runCatching { links.linkCard(url) }.getOrNull()
-                }
+                kagariLinkCardJob =
+                    scope.launch {
+                        val card = runCatching { links.linkCard(url) }.getOrNull()
+                        ensureActive()
+                        kagariLinkCardPreview = card
+                    }
             }
 
             override fun selectAccount(accountKey: MicroBlogKey) {
@@ -1055,6 +1136,7 @@ public class ComposePresenter(
             }
 
             override fun consumeLoadedDraft() {
+                webLoadedDraftFailed = false
                 loadedDraftStateFlow.value?.takeSuccess()?.let {
                     it.data.visibility?.let(selection::setVisibility) ?: selection.clear()
                 }
@@ -1564,6 +1646,9 @@ public abstract class ComposeState(
     public val kagariDefaultGateJson: String?,
     public val kagariDefaultGateLoading: Boolean,
     public val kagariDefaultGateFailed: Boolean,
+    public val kagariDefaultGateSaveFailed: Boolean,
+    public val kagariGateLists: List<InteractionGateList>?,
+    public val kagariGateListsFailed: Boolean,
     public val kagariSelfLabelsEnabled: Boolean,
     public val kagariTokimekiPollEnabled: Boolean,
     public val kagariThreadEnabled: Boolean,
@@ -1610,6 +1695,8 @@ public abstract class ComposeState(
 
     public abstract val kagariLoadedDraftJson: String?
 
+    public abstract val kagariLoadedDraftFailed: Boolean
+
     public abstract fun kagariSaveDraftDirect(
         content: String,
         accountKeys: List<MicroBlogKey>,
@@ -1628,6 +1715,8 @@ public abstract class ComposeState(
     public abstract fun kagariClearDraftSavePhase()
 
     public abstract fun kagariSaveDefaultGate(gateJson: String)
+
+    public abstract fun kagariLoadGateLists()
 
     public abstract fun kagariSearchMention(query: String)
 
@@ -1666,6 +1755,7 @@ public data class ComposeDirectSendState(
     val current: Int,
     val max: Int,
     val errorMessage: String?,
+    val kagariThreadUnsupported: Boolean = false,
 ) {
     public companion object {
         public fun idle(): ComposeDirectSendState =
@@ -1696,15 +1786,17 @@ public data class ComposeDirectSendState(
             )
 
         public fun error(
-            message: String,
+            message: String? = null,
             current: Int = 0,
             max: Int = 0,
+            threadUnsupported: Boolean = false,
         ): ComposeDirectSendState =
             ComposeDirectSendState(
                 phase = ComposeDirectSendPhase.Error,
                 current = current,
                 max = max,
                 errorMessage = message,
+                kagariThreadUnsupported = threadUnsupported,
             )
     }
 }

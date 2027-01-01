@@ -1,6 +1,6 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import { appHref } from '$lib/routing';
-	import { formatMicroBlogKey } from '$lib/routeKeys';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -71,8 +71,8 @@
 
 			{#if accountsState.type === 'Success'}
 				{#if accountsState.data.length > 0}
-					<div class="list rounded-box border border-base-300 bg-base-100">
-						{#each accountsState.data as item, index (accountKeyText(item.account.accountKey))}
+					<div class="list rounded-box border border-kagari-line bg-base-100">
+						{#each accountsState.data as item (accountKeyText(item.account.accountKey))}
 							<div class="list-row account-row">
 								{#if item.profile.type === 'Success'}
 									<div class="account-user">
@@ -89,31 +89,6 @@
 								{/if}
 
 								<div class="account-actions">
-									{#if item.account.platformId === 'Bluesky'}
-										{@const accountPath = `/${encodeURIComponent(formatMicroBlogKey(item.account.accountKey))}`}
-										{@const menuId = `account-menu-${index}`}
-										<button
-											class="btn btn-ghost btn-square btn-sm"
-											type="button"
-											aria-label={m.actionMore()}
-											popovertarget={menuId}
-											style="anchor-name: --{menuId};"
-										>
-											<FaIcon name="More" size={14} />
-										</button>
-										<ul
-											class="dropdown dropdown-end menu bg-base-100 rounded-box w-56 shadow-sm"
-											popover="auto"
-											id={menuId}
-											style="position-anchor: --{menuId};"
-										>
-											<li>
-												<a href={appHref(`${accountPath}/moderation`)}>
-													<FaIcon name="Moderation" size={14} />{m.kagariModerationTitle()}
-												</a>
-											</li>
-										</ul>
-									{/if}
 									<button
 										class="btn btn-ghost btn-square btn-sm text-error"
 										type="button"
@@ -127,7 +102,7 @@
 						{/each}
 					</div>
 				{:else}
-					<div class="empty-state rounded-box border border-base-300 bg-base-100">
+					<div class="empty-state rounded-box border border-kagari-line bg-base-100">
 						<span class="empty-icon bg-base-200 text-base-content">
 							<FaIcon name="Profile" size={18} />
 						</span>
@@ -140,10 +115,10 @@
 			{:else if accountsState.type === 'Error'}
 				<div class="alert alert-error">
 					<FaIcon name="CircleExclamation" size={18} />
-					<span>{accountsState.message ?? m.settingsAccountsLoadError()}</span>
+					<KagariErrorText text={m.settingsAccountsLoadError()} detail={accountsState.message} />
 				</div>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each Array.from({ length: 2 }) as _}
 						<div class="list-row account-row">
 							<div class="skeleton account-avatar"></div>
@@ -160,7 +135,7 @@
 
 		<section class="accounts-section" aria-labelledby="add-account-heading">
 			<h2 id="add-account-heading" class="section-title">{m.settingsAccountsAddTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row account-row">
 					<span class="setting-icon bg-primary/10 text-primary">
 						<FaIcon name="React" size={18} />
@@ -191,7 +166,7 @@
 				<p class="mt-2 text-sm text-base-content/70">
 					{m.settingsAccountsRemoveConfirm()}
 				</p>
-				<div class="mt-4 rounded-box border border-base-300 bg-base-100 p-3">
+				<div class="mt-4 rounded-box border border-kagari-line bg-base-100 p-3">
 					{#if pendingRemoval.profile.type === 'Success'}
 						<UserDisplay user={pendingRemoval.profile.data} variant="account" clickable={false} />
 					{:else}
@@ -334,6 +309,7 @@
 		.account-actions,
 		.account-row > .btn {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

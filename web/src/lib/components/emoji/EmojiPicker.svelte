@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FaIcon from '$lib/components/FaIcon.svelte';
+	import { m } from '$lib/paraglide/messages.js';
 	import { useReactiveRetainedPresenter } from '$lib/presenter/presenterStore.svelte';
 	import {
 		createEmojiHistoryPresenterController,
@@ -106,14 +107,15 @@
 	class="input input-sm emoji-search"
 	bind:value={searchText}
 	disabled={disabled}
-	placeholder="Search"
+	placeholder={m.searchTitle()}
+	aria-label={m.searchTitle()}
 />
 
 <div class="emoji-groups">
 	{#if !hasSearch && recentEmojis.length > 0}
 		<section class="emoji-group">
 			<div class="emoji-category emoji-category-static">
-				<span>Recent</span>
+				<span>{m.emojiPickerRecent()}</span>
 			</div>
 			<div class="emoji-grid">
 				{#each recentEmojis as emoji (emoji.shortcode)}

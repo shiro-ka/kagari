@@ -7,6 +7,7 @@ import dev.dimension.flare.data.datasource.microblog.paging.PagingRequest
 import dev.dimension.flare.data.datasource.microblog.paging.PagingResult
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.datasource.microblog.paging.notSupported
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.ui.model.UiProfile
 import dev.dimension.flare.ui.model.mapper.render
 
@@ -35,7 +36,7 @@ private class KagariModerationListPagingSource(
             val response =
                 service
                     .getBlocks(params = GetBlocksQueryParams(limit = pageSize.toLong(), cursor = cursor))
-                    .requireResponse()
+                    .requireSuccess()
             PagingResult(
                 endOfPaginationReached = response.cursor == null,
                 data = response.blocks.map { it.render(accountKey = dataSource.accountKey) },
@@ -45,7 +46,7 @@ private class KagariModerationListPagingSource(
             val response =
                 service
                     .getMutes(params = GetMutesQueryParams(limit = pageSize.toLong(), cursor = cursor))
-                    .requireResponse()
+                    .requireSuccess()
             PagingResult(
                 endOfPaginationReached = response.cursor == null,
                 data = response.mutes.map { it.render(accountKey = dataSource.accountKey) },

@@ -15,6 +15,7 @@ import dev.dimension.flare.data.datasource.microblog.accountKeyOrNull
 import dev.dimension.flare.data.datasource.microblog.accountProfileFlow
 import dev.dimension.flare.data.datasource.microblog.capabilities
 import dev.dimension.flare.data.datasource.microblog.kagariTabName
+import dev.dimension.flare.data.datasource.microblog.datasource.RelationDataSource
 import dev.dimension.flare.data.datasource.microblog.loader.RelationActionType
 import dev.dimension.flare.data.datasource.microblog.paging.RemoteLoader
 import dev.dimension.flare.data.repository.AccountRepository
@@ -246,6 +247,10 @@ public class ProfilePresenter(
         }
     }
 
+    private val relationSourceFlow by lazy {
+        serviceFlow.map { service -> service.capabilities.relation }
+    }
+
     private val profileMenusFlow by lazy {
         val menuStateFlow =
             combine(
@@ -253,10 +258,12 @@ public class ProfilePresenter(
                 canSendMessageFlow,
                 relationStateFlow.map { it.takeSuccessOr(UiRelation()) },
                 supportedRelationTypesFlow,
-            ) { isMe, canSendMessage, relationState, supportedRelationTypes ->
-                Pair(
+                relationSourceFlow,
+            ) { isMe, canSendMessage, relationState, supportedRelationTypes, relationSource ->
+                Triple(
                     Pair(isMe, canSendMessage),
                     Pair(relationState, supportedRelationTypes),
+                    relationSource,
                 )
             }
         val userContextFlow =
@@ -276,6 +283,7 @@ public class ProfilePresenter(
                 canSendMessage = menuState.first.second,
                 relationState = menuState.second.first,
                 supportedRelationTypes = menuState.second.second,
+                relationSource = menuState.third,
                 isListDataSource = userContext.first,
                 user = userContext.second.first,
                 myAccountKey = userContext.second.second,
@@ -355,6 +363,7 @@ private fun buildProfileMenus(
     canSendMessage: Boolean,
     relationState: UiRelation,
     supportedRelationTypes: Set<RelationActionType>,
+    relationSource: RelationDataSource?,
     isListDataSource: Boolean,
     user: UiProfile?,
     myAccountKey: MicroBlogKey?,
@@ -477,25 +486,17 @@ private fun buildProfileMenus(
                     } else {
                         null
                     },
-                    ActionMenu.Item(
-                        text =
-                            ActionMenu.Item.Text.Localized(
-                                ActionMenu.Item.Text.Localized.Type.Report,
-                            ),
-                        icon = UiIcon.Report,
-                        clickEvent =
-                            if (userKey != null) {
-                                ClickEvent.Deeplink(
-                                    DeeplinkRoute.ReportUser(
-                                        accountKey = myAccountKey,
-                                        userKey = userKey,
-                                    ),
-                                )
-                            } else {
-                                ClickEvent.Noop
-                            },
-                        color = ActionMenu.Item.Color.Red,
-                    ),
+                    userKey?.let { relationSource?.kagariReportUserRoute(it) }?.let { route ->
+                        ActionMenu.Item(
+                            text =
+                                ActionMenu.Item.Text.Localized(
+                                    ActionMenu.Item.Text.Localized.Type.Report,
+                                ),
+                            icon = UiIcon.Report,
+                            clickEvent = ClickEvent.Deeplink(route),
+                            color = ActionMenu.Item.Color.Red,
+                        )
+                    },
                 )
         }.let { actions ->
             if (actions.isEmpty()) {

@@ -244,6 +244,9 @@ internal class MisskeyDataSource(
     override val supportedRelationTypes: Set<dev.dimension.flare.data.datasource.microblog.loader.RelationActionType>
         get() = loader.supportedTypes
 
+    override fun kagariReportUserRoute(userKey: MicroBlogKey): DeeplinkRoute =
+        DeeplinkRoute.Status.MisskeyReport(userKey = userKey, statusKey = null, accountType = AccountType.Specific(accountKey))
+
     override val postEventHandler by lazy {
         PostEventHandler(
             accountType = AccountType.Specific(accountKey),
@@ -711,7 +714,7 @@ internal class MisskeyDataSource(
         userKey: MicroBlogKey,
         statusKey: MicroBlogKey?,
         comment: String,
-    ) {
+    ): Boolean =
         tryRun {
             val status =
                 statusKey
@@ -742,8 +745,7 @@ internal class MisskeyDataSource(
                     comment = actualComment,
                 ),
             )
-        }
-    }
+        }.isSuccess
 
     override fun searchStatus(query: String) =
         SearchStatusRemoteMediator(

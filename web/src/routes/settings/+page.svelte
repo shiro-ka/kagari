@@ -21,116 +21,33 @@
 	const appVersion = $derived(
 		appSettingsState.type === 'Success' ? appSettingsState.data.version : undefined
 	);
-	const accountsItems = $derived<SettingsItem[]>([
-		{
-			title: m.settingsAccountsTitle(),
-			description: m.settingsAccountsSubtitle(),
-			icon: 'Profile',
-			href: '/settings/accounts',
-			status:
-				accountsState.type === 'Success'
-					? accountsState.data.length === 1
-						? m.settingsAccountCountOne()
-						: m.settingsAccountCountOther({ count: accountsState.data.length })
-					: undefined,
-		},
-	]);
-
-	const appearanceItems = $derived<SettingsItem[]>([
-		{
-			title: m.tabSettingsTitle(),
-			description: m.tabSettingsDescription(),
-			icon: 'Sliders',
-			href: '/tabs',
-		},
-		{
-			title: m.settingsAppearanceThemeGroupTitle(),
-			description: m.settingsAppearanceThemeGroupSubtitle(),
-			icon: 'Palette',
-			href: '/settings/appearance/theme',
-		},
-		{
-			title: m.kagariSettingsGroupFrame(),
-			description: m.kagariSettingsGroupFrameSubtitle(),
-			icon: 'TableList',
-			href: '/settings/appearance/frame',
-		},
-		{
-			title: m.kagariSettingsGroupTimeline(),
-			description: m.kagariSettingsGroupTimelineSubtitle(),
-			icon: 'List',
-			href: '/settings/appearance/timeline',
-		},
-		{
-			title: m.kagariSettingsGroupPost(),
-			description: m.kagariSettingsGroupPostSubtitle(),
-			icon: 'News',
-			href: '/settings/appearance/post',
-		},
-		{
-			title: m.kagariSettingsGroupReactions(),
-			description: m.kagariSettingsGroupReactionsSubtitle(),
-			icon: 'FaceSmile',
-			href: '/settings/appearance/reactions',
-		},
-		{
-			title: m.settingsAppearanceMediaGroupTitle(),
-			description: m.settingsAppearanceMediaGroupSubtitle(),
-			icon: 'PhotoFilm',
-			href: '/settings/appearance/media',
-		},
-		{
-			title: m.settingsLanguageTitle(),
-			description: m.settingsLanguageDescription(),
-			icon: 'Translate',
-			href: '/settings/language',
-		},
-		{
-			title: m.kagariSettingsGroupBehavior(),
-			description: m.kagariSettingsGroupBehaviorSubtitle(),
-			icon: 'Sliders',
-			href: '/settings/appearance/behavior',
-		},
-	]);
-
-	const dataItems = $derived<SettingsItem[]>([
-		{
-			title: m.settingsLocalFilterTitle(),
-			description: m.settingsLocalFilterDescription(),
-			icon: 'Filter',
-			href: '/settings/local-filter',
-		},
-		{
-			title: m.settingsStorageTitle(),
-			description: m.settingsStorageSubtitle(),
-			icon: 'Database',
-			href: '/settings/storage',
-		},
-	]);
-
-	const intelligenceItems = $derived<SettingsItem[]>([
-		{
-			title: m.settingsAiConfigTitle(),
-			description: m.settingsAiConfigDescription(),
-			icon: 'Bot',
-			href: '/settings/ai',
-		},
-		{
-			title: m.settingsTranslationTitle(),
-			description: m.settingsTranslationDescription(),
-			icon: 'Translate',
-			href: '/settings/translation',
-		},
-	]);
-
-	const aboutItems = $derived<SettingsItem[]>([
-		{
-			title: m.settingsAboutTitle(),
-			description: m.settingsAboutSubtitle(),
-			icon: 'Info',
-			href: '/settings/about',
-			status: appVersion,
-		},
+	const accountCount = $derived(
+		accountsState.type === 'Success'
+			? accountsState.data.length === 1
+				? m.settingsAccountCountOne()
+				: m.settingsAccountCountOther({ count: accountsState.data.length })
+			: undefined
+	);
+	const groups = $derived<SettingsItem[][]>([
+		[
+			{ title: m.settingsAccountsTitle(), description: m.kagariSetAccountsSub(), icon: 'Profile', href: '/settings/accounts', status: accountCount },
+		],
+		[
+			{ title: m.kagariSetLook(), description: m.kagariSetLookSub(), icon: 'Palette', href: '/settings/appearance/look' },
+			{ title: m.kagariSetHome(), description: m.kagariSetHomeSub(), icon: 'Home', href: '/settings/appearance/home' },
+			{ title: m.kagariSettingsGroupPost(), description: m.kagariSetPostSub(), icon: 'News', href: '/settings/appearance/post' },
+			{ title: m.kagariSetButtons(), description: m.kagariSetButtonsSub(), icon: 'Heart', href: '/settings/appearance/buttons' },
+			{ title: m.kagariSetMedia(), description: m.kagariSetMediaSubWeb(), icon: 'PhotoFilm', href: '/settings/appearance/media' },
+			{ title: m.kagariSetHide(), description: m.kagariSetHideSub(), icon: 'Moderation', href: '/settings/appearance/hide' },
+		],
+		[
+			{ title: m.kagariSetLinks(), description: m.kagariSetLinksSubWeb(), icon: 'Sliders', href: '/settings/appearance/links' },
+			{ title: m.kagariSetAi(), description: m.kagariSetAiSub(), icon: 'Translate', href: '/settings/translation' },
+		],
+		[
+			{ title: m.kagariSetData(), description: m.kagariSetDataSub(), icon: 'Database', href: '/settings/storage' },
+			{ title: m.settingsAboutTitle(), description: m.kagariSetAboutSub(), icon: 'Info', href: '/settings/about', status: appVersion },
+		],
 	]);
 </script>
 
@@ -138,18 +55,15 @@
 	<AppTopBar title={m.settingsTitle()} />
 
 	<div class="settings-content">
-		{@render SettingsList(accountsItems, m.settingsAccountsTitle())}
-		{@render SettingsList(appearanceItems, m.settingsAppearanceTitle())}
-		{@render SettingsList(dataItems, m.settingsSectionLocalData())}
-		{@render SettingsList(intelligenceItems, m.settingsSectionIntelligence())}
-		{@render SettingsList(aboutItems, m.settingsAboutTitle())}
+		{#each groups as items, index (index)}
+			{@render SettingsList(items)}
+		{/each}
 	</div>
 </div>
 
-{#snippet SettingsList(items: SettingsItem[], label: string)}
-	<section class="settings-section" aria-labelledby={`${label}-heading`}>
-		<h2 id={`${label}-heading`} class="section-title">{label}</h2>
-		<div class="list rounded-box border border-base-300 bg-base-100">
+{#snippet SettingsList(items: SettingsItem[])}
+	<section class="settings-section">
+		<div class="list rounded-box border border-kagari-line bg-base-100">
 			{#each items as item (item.title)}
 				{#if item.href}
 					<a class="list-row setting-row" href={appHref(item.href)}>
@@ -196,15 +110,6 @@
 		display: grid;
 		gap: 0.45rem;
 		min-width: 0;
-	}
-
-	.section-title {
-		padding-inline: 0.25rem;
-		color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
-		font-size: 0.74rem;
-		font-weight: 700;
-		letter-spacing: 0;
-		text-transform: uppercase;
 	}
 
 	.setting-row {
@@ -254,11 +159,6 @@
 	@media (max-width: 560px) {
 		.setting-row {
 			grid-template-columns: auto minmax(0, 1fr);
-		}
-
-		.setting-trailing {
-			grid-column: 2;
-			justify-self: start;
 		}
 	}
 </style>

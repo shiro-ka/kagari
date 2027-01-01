@@ -26,6 +26,7 @@ import compose.icons.fontawesomeicons.solid.CircleExclamation
 import dev.dimension.flare.compose.ui.Res
 import dev.dimension.flare.compose.ui.dm_deleted
 import dev.dimension.flare.compose.ui.dm_sending
+import dev.dimension.flare.compose.ui.kagari_dm_message_menu
 import dev.dimension.flare.compose.ui.send
 import dev.dimension.flare.ui.component.AvatarComponent
 import dev.dimension.flare.ui.component.AvatarComponentDefaults
@@ -74,7 +75,11 @@ public fun DMItem(
                     .fillMaxWidth(0.75f)
                     .let {
                         if (kagariOnLongClick != null) {
-                            it.combinedClickable(onClick = {}, onLongClick = kagariOnLongClick)
+                            it.combinedClickable(
+                                onLongClickLabel = stringResource(Res.string.kagari_dm_message_menu),
+                                onLongClick = kagariOnLongClick,
+                                onClick = {},
+                            )
                         } else {
                             it
                         }

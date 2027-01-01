@@ -20,6 +20,27 @@ private fun createSQLiteWorker(): Worker =
             "worker.onerror = (event) => port.onerror?.(event); " +
             "const lockName = 'kagari-sqlite-' + crypto.randomUUID(); " +
             "navigator.locks.request(lockName, () => { port.postMessage({ kagariClient: lockName }); return new Promise(() => {}); }); " +
+            "const reloaded = 'kagari.sqlite.reloaded'; " +
+            "const again = sessionStorage.getItem(reloaded) !== null; " +
+            "const timer = setTimeout(() => { " +
+            "if (sessionStorage.getItem(reloaded) === null) { " +
+            "sessionStorage.setItem(reloaded, '1'); " +
+            "try { " +
+            "const key = 'kagari.sqlite.notStarted'; " +
+            "const times = JSON.parse(localStorage.getItem(key) ?? '[]'); " +
+            "localStorage.setItem(key, JSON.stringify([...times, new Date().toISOString()].slice(-50))); " +
+            "} catch (error) { console.error(error); } " +
+            "location.reload(); " +
+            "} else if (again) { " +
+            "port.onerror?.(new ErrorEvent('error', { message: 'The SQLite worker did not start.' })); " +
+            "} " +
+            "}, again ? 20000 : 5000); " +
+            "port.addEventListener('message', (event) => { " +
+            "if (!event.data?.kagariReady) return; " +
+            "event.stopImmediatePropagation(); " +
+            "clearTimeout(timer); " +
+            "sessionStorage.removeItem(reloaded); " +
+            "}); " +
             "return port; " +
             "})() : new Worker(new URL('@androidx/sqlite-web-worker/worker.js', import.meta.url), { type: 'module' })",
     )

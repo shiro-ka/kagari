@@ -9,8 +9,11 @@ import app.bsky.actor.PreferencesUnion
 import com.atproto.label.Label
 import dev.dimension.flare.data.datasource.microblog.KAGARI_BLUESKY_MODERATION_DID
 import dev.dimension.flare.data.network.bluesky.BlueskyService
+import dev.dimension.flare.data.network.bluesky.requireSuccess
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.model.KagariModerationLabel
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.Serializable
 import sh.christian.ozone.api.Did
 
 public enum class KagariLabelVisibility {
@@ -30,6 +33,7 @@ public enum class KagariContentLabel(
     Nudity("nudity", adultOnly = false, defaultVisibility = KagariLabelVisibility.Show),
 }
 
+@Serializable
 public data class KagariContentFilters(
     val adultContentEnabled: Boolean,
     val labels: Map<KagariContentLabel, KagariLabelVisibility>,
@@ -66,6 +70,7 @@ internal data class KagariLabelDecision(
     val mediaLabelBy: String? = null,
     val sensitive: Boolean = false,
     val sensitiveByLabelSettings: Boolean = false,
+    val warnOnly: Boolean = false,
     val badges: List<String> = emptyList(),
 )
 
@@ -81,29 +86,35 @@ private val kagariContentFilters = KagariAccountCache<KagariContentFilters>()
 
 internal fun kagariContentFiltersFor(accountKey: MicroBlogKey): KagariContentFilters? = kagariContentFilters[accountKey]
 
+internal val kagariContentFiltersFlow get() = kagariContentFilters.flow
+
+internal fun kagariRestoreContentFilters(stored: Map<MicroBlogKey, KagariContentFilters>) = kagariContentFilters.restore(stored)
+
+internal fun List<Label>.kagariModerationLabels(): List<KagariModerationLabel> =
+    filterNot { it.neg == true }.map { KagariModerationLabel(value = it.`val`, src = it.src.did) }
+
 internal fun kagariDecideLabels(
-    accountKey: MicroBlogKey,
-    labels: List<Label>,
+    filters: KagariContentFilters?,
+    labelerMap: Map<String, KagariLabeler>?,
+    active: List<KagariModerationLabel>,
     isFromMe: Boolean,
 ): KagariLabelDecision {
-    val active = labels.filterNot { it.neg == true }
     if (active.isEmpty()) {
         return KagariLabelDecision()
     }
-    val filters = kagariContentFilters[accountKey]
     if (filters == null) {
-        val values = active.map { it.`val` }.toSet()
+        val values = active.map { it.value }.toSet()
         val moderated = "!warn" in values || "!hide" in values
         return KagariLabelDecision(
             sensitive = moderated || KagariContentLabel.entries.any { it.value in values },
             sensitiveByLabelSettings = moderated,
         )
     }
-    val labelers = kagariLabelersFor(accountKey).orEmpty()
+    val labelers = labelerMap.orEmpty()
     val hits =
         active.mapNotNull { label ->
-            val value = label.`val`
-            val src = label.src.did
+            val value = label.value
+            val src = label.src
             val by = labelers[src]?.name
             val known = KagariContentLabel.entries.firstOrNull { it.value == value }
             when {
@@ -130,6 +141,7 @@ internal fun kagariDecideLabels(
                 (it.visibility == KagariLabelVisibility.Warn || (isFromMe && it.visibility == KagariLabelVisibility.Hide))
         }
     val media = hits.firstOrNull { it.blursMedia && it.visibility != KagariLabelVisibility.Show }
+    val covering = hits.filter { (it.blursMedia || it.blursContent) && it.visibility != KagariLabelVisibility.Show }
     return KagariLabelDecision(
         hiddenLabel = hidden?.name,
         hiddenLabelBy = hidden?.by,
@@ -139,6 +151,7 @@ internal fun kagariDecideLabels(
         mediaLabelBy = media?.by,
         sensitive = media != null,
         sensitiveByLabelSettings = media != null,
+        warnOnly = covering.isNotEmpty() && covering.all { it.visibility == KagariLabelVisibility.Warn && !it.name.startsWith("!") },
         badges =
             hits
                 .filter { !it.blursContent && !it.blursMedia && it.visibility == KagariLabelVisibility.Warn }
@@ -148,7 +161,7 @@ internal fun kagariDecideLabels(
 }
 
 internal suspend fun BlueskyService.kagariLoadContentFilters(accountKey: MicroBlogKey): KagariContentFilters =
-    kagariRememberContentFilters(accountKey, getPreferences().requireResponse().preferences)
+    kagariRememberContentFilters(accountKey, getPreferences().requireSuccess().preferences)
 
 internal fun kagariRememberContentFilters(
     accountKey: MicroBlogKey,

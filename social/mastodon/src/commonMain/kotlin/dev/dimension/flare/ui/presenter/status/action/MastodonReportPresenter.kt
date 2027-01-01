@@ -8,6 +8,7 @@ import dev.dimension.flare.di.koinInject
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
 import dev.dimension.flare.ui.presenter.PresenterBase
+import dev.dimension.flare.ui.presenter.kagariLaunch
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.firstOrNull
@@ -27,6 +28,17 @@ public class MastodonReportPresenter(
     @Composable
     override fun body(): MastodonReportState =
         object : MastodonReportState {
+            override fun kagariReport(onResult: (Boolean) -> Unit) {
+                scope.kagariLaunch(onDone = { onResult(it.getOrNull() == true) }) {
+                    accountService
+                        .accountServiceFlow(accountType)
+                        .mapNotNull {
+                            it as? MastodonDataSource
+                        }.firstOrNull()
+                        ?.report(userKey, statusKey) == true
+                }
+            }
+
             override fun report() {
                 scope.launch {
                     accountService
@@ -43,4 +55,6 @@ public class MastodonReportPresenter(
 @Immutable
 public interface MastodonReportState {
     public fun report()
+
+    public fun kagariReport(onResult: (Boolean) -> Unit)
 }

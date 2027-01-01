@@ -68,7 +68,11 @@ private data class PixivServiceClients(
 
 private fun createPixivServiceClients(proxy: ProxyRef = ProxyRef.Global, configureAppClient: HttpClientConfigBuilder = {}): PixivServiceClients {
     val authClient = pixivHttpClient(proxy)
-    val appClient = pixivHttpClient(proxy, configureAppClient)
+    val appClient =
+        pixivHttpClient(proxy) {
+            failOnPixivError()
+            configureAppClient()
+        }
     return PixivServiceClients(
         authResources = pixivKtorfit(AUTH_BASE_URL, authClient).createPixivAuthResources(),
         appResources = pixivKtorfit(APP_API_BASE_URL, appClient).createPixivAppResources(),

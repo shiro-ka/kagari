@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KagariErrorText from '$lib/components/KagariErrorText.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -117,12 +118,12 @@
 				<div class="skeleton h-16 w-full"></div>
 			{:else if activeUserState.type === 'Error'}
 				<div class="alert alert-error">
-					<span>{activeUserState.message ?? m.profileUnableToLoad()}</span>
+					<KagariErrorText text={m.kagariLoadFailed()} detail={activeUserState.message} />
 				</div>
 			{:else if activeUserState.type === 'Empty'}
 				<div class="empty-user-state">{m.timelineEmpty()}</div>
 			{:else}
-				<div class="list rounded-box border border-base-300 bg-base-100">
+				<div class="list rounded-box border border-kagari-line bg-base-100">
 					{#each userIndexes as index (index)}
 						{@const user = activeUserState.peek(index)}
 						<div class="list-row user-row">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { saveWhileTyping } from '$lib/components/settings/saveWhileTyping';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
@@ -9,22 +10,10 @@
 		type TranslateProviderOption,
 	} from '@flare/web-presenters/aiConfig.svelte';
 	import { createAiTranslationTestPresenter } from '@flare/web-presenters/aiTranslationTest.svelte';
-	import {
-		createKagariImageTranslationSettingsPresenter,
-		type ImageTranslationProvider,
-	} from '@flare/web-presenters/kagariImageTranslationSettings.svelte';
-	import { imageTranslationText } from '$lib/components/media/imageTranslationText';
-	import { createHostAccessGate, requestHostAccess } from '$lib/extension/hostAccess.svelte';
+	import { appHref } from '$lib/routing';
 
 	const ai = createAiConfigPresenter(false);
 	const aiTranslationTest = createAiTranslationTestPresenter();
-	const imageTranslation = createKagariImageTranslationSettingsPresenter();
-	const imageServiceAccess = createHostAccessGate(() => imageTranslation.serviceUrl);
-
-	function setImageTranslationField(id: string, value: string): void {
-		imageTranslation.setField(id, value);
-		if (id === 'baseUrl' && value.trim()) void requestHostAccess(value.trim());
-	}
 
 	function checked(event: Event): boolean {
 		return (event.currentTarget as HTMLInputElement).checked;
@@ -65,11 +54,11 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsTranslationTitle()} | kagari</title>
+	<title>{m.kagariSetAi()} | kagari</title>
 </svelte:head>
 
 <div class="settings-subpage bg-base-200">
-	<AppTopBar title={m.settingsTranslationTitle()}>
+	<AppTopBar title={m.kagariSetAi()}>
 		{#snippet start()}
 			<AppBackButton />
 		{/snippet}
@@ -77,11 +66,11 @@
 
 	<div class="settings-content">
 		<section class="settings-section" aria-labelledby="translation-provider-heading">
-			<h2 id="translation-provider-heading" class="section-title">{m.settingsTranslationProvider()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<h2 id="translation-provider-heading" class="section-title">{m.kagariSetAiTranslation()}</h2>
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row setting-row">
 					{@render Icon('Translate')}
-					{@render Copy(m.settingsTranslationProvider(), m.settingsTranslationProviderDescription())}
+					{@render Copy(m.kagariSetAiProvider(), '')}
 					<select
 						class="select select-sm w-52 max-w-full"
 						value={ai.translateProvider}
@@ -98,7 +87,7 @@
 		{#if ai.translateProvider === 'DeepL'}
 			<section class="settings-section" aria-labelledby="deepl-heading">
 				<h2 id="deepl-heading" class="section-title">{m.settingsTranslationProviderDeepL()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationDeepLApiKey()}</span>
 						<input
@@ -124,7 +113,7 @@
 		{:else if ai.translateProvider === 'GoogleCloud'}
 			<section class="settings-section" aria-labelledby="google-cloud-heading">
 				<h2 id="google-cloud-heading" class="section-title">{m.settingsTranslationProviderGoogleCloud()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationGoogleCloudApiKey()}</span>
 						<input
@@ -140,7 +129,7 @@
 		{:else if ai.translateProvider === 'LibreTranslate'}
 			<section class="settings-section" aria-labelledby="libre-heading">
 				<h2 id="libre-heading" class="section-title">{m.settingsTranslationProviderLibreTranslate()}</h2>
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					<label class="form-control">
 						<span class="label-text">{m.settingsTranslationLibreTranslateBaseUrl()}</span>
 						<input
@@ -164,12 +153,11 @@
 			</section>
 		{/if}
 
-		<section class="settings-section" aria-labelledby="translation-behavior-heading">
-			<h2 id="translation-behavior-heading" class="section-title">{m.settingsTranslationBehavior()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+		<section class="settings-section">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row setting-row">
 					{@render Icon('ClockRotateLeft')}
-					{@render Copy(m.settingsTranslationPreTranslate(), m.settingsTranslationPreTranslateDescription())}
+					{@render Copy(m.kagariSetAiAuto(), '')}
 					<input
 						class="toggle toggle-primary"
 						type="checkbox"
@@ -178,8 +166,8 @@
 					/>
 				</div>
 				<div class="list-row setting-row">
-					{@render Icon('Language')}
-					{@render Copy(m.settingsTranslationShowOriginal(), m.settingsTranslationShowOriginalDescription())}
+					{@render Icon('Translate')}
+					{@render Copy(m.kagariSetAiOriginal(), '')}
 					<input
 						class="toggle toggle-primary"
 						type="checkbox"
@@ -189,8 +177,8 @@
 				</div>
 				{#if ai.preTranslate}
 					<div class="list-row setting-row">
-						{@render Icon('Globe')}
-						{@render Copy(m.settingsTranslationPreferPlatform(), m.settingsTranslationPreferPlatformDescription())}
+						{@render Icon('World')}
+						{@render Copy(m.kagariSetAiPlatform(), '')}
 						<input
 							class="toggle toggle-primary"
 							type="checkbox"
@@ -202,13 +190,14 @@
 			</div>
 
 			{#if ai.translateProvider === 'AI' || ai.preTranslate}
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
 					{#if ai.translateProvider === 'AI'}
 						<label class="form-control">
 							<span class="label-text">{m.settingsTranslationPrompt()}</span>
 							<textarea
 								class="textarea textarea-bordered min-h-32 w-full"
 								value={ai.translatePrompt}
+								use:saveWhileTyping
 								onchange={(event) => ai.setTranslatePrompt(textValue(event))}
 							></textarea>
 						</label>
@@ -258,7 +247,7 @@
 
 					{#if ai.preTranslate}
 						<label class="form-control">
-							<span class="label-text">{m.settingsTranslationExcludedLanguages()}</span>
+							<span class="label-text">{m.kagariSetAiExcluded()}</span>
 							<textarea
 								class="textarea textarea-bordered min-h-20 w-full"
 								value={excludedLanguagesValue()}
@@ -269,89 +258,38 @@
 					{/if}
 				</div>
 			{/if}
+			<div class="list rounded-box border border-kagari-line bg-base-100">
+				{@render LinkRow('Image', m.kagariSetAiImages(), '', '/settings/image-translation')}
+			</div>
 		</section>
 
-		<section class="settings-section" aria-labelledby="image-translation-heading">
-			<h2 id="image-translation-heading" class="section-title">{m.imageTranslationTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
-				<div class="list-row setting-row">
-					{@render Icon('Image')}
-					{@render Copy(m.imageTranslationProvider(), m.imageTranslationDescription())}
-					<select
-						class="select select-sm w-52 max-w-full"
-						value={imageTranslation.provider}
-						onchange={(event) => imageTranslation.selectProvider(selectValue<ImageTranslationProvider>(event))}
-					>
-						{#each imageTranslation.providers as provider, index (provider)}
-							<option value={provider}>{imageTranslationText(imageTranslation.providerTitles[index] ?? provider)}</option>
-						{/each}
-					</select>
-				</div>
-				{#if imageTranslation.canUseSharedConfig}
-					<div class="list-row setting-row">
-						{@render Icon('Sliders')}
-						{@render Copy(m.imageTranslationUseShared(), m.imageTranslationUseSharedDescription())}
-						<input
-							class="toggle toggle-primary"
-							type="checkbox"
-							checked={imageTranslation.useSharedConfig}
-							onchange={(event) => imageTranslation.setUseSharedConfig(checked(event))}
-						/>
-					</div>
-				{/if}
+		<section class="settings-section" aria-labelledby="ai-heading">
+			<h2 id="ai-heading" class="section-title">{m.kagariSetAiGroup()}</h2>
+			<div class="list rounded-box border border-kagari-line bg-base-100">
+				{@render LinkRow('Bot', m.kagariSetAiServer(), m.kagariSetAiServerDesc(), '/settings/ai')}
+				<label class="list-row setting-row">
+					{@render Icon('News')}
+					{@render Copy(m.kagariSetAiTldr(), '')}
+					<input
+						class="toggle toggle-primary"
+						type="checkbox"
+						checked={ai.aiTldr}
+						onchange={(event) => ai.setAITldr(checked(event))}
+					/>
+				</label>
+				{@render LinkRow('Bot', m.kagariSetAiAgent(), '', '/settings/ai-agent')}
 			</div>
-
-			{#if imageServiceAccess.needed}
-				<div class="alert">
-					<FaIcon name="Lock" size={18} />
-					<span>{m.imageTranslationHostAccess()}</span>
-					<button class="btn btn-sm btn-primary" type="button" onclick={() => void imageServiceAccess.allow()}>
-						{m.kagariRssHostAccessAllow()}
-					</button>
-				</div>
-			{/if}
-
-			{#if imageTranslation.provider === 'Qwen'}
-				<p class="setting-description">{m.imageTranslationQwenNote()}</p>
-			{/if}
-
-			{#if imageTranslation.fields.length > 0}
-				<div class="form-panel rounded-box border border-base-300 bg-base-100">
-					{#each imageTranslation.fields as field (field.id)}
-						<label class="form-control">
-							<span class="label-text">{imageTranslationText(field.title)}</span>
-							{#if field.choices.length > 0}
-								<select
-									class="select select-bordered w-full"
-									value={field.value}
-									onchange={(event) => setImageTranslationField(field.id, selectValue<string>(event))}
-								>
-									{#if !field.choices.includes(field.value)}
-										<option value={field.value}>{field.value}</option>
-									{/if}
-									{#each field.choices as choice, index (choice)}
-										<option value={choice}>{imageTranslationText(field.choiceTitles[index] ?? choice)}</option>
-									{/each}
-								</select>
-							{:else if field.multiline}
-								<textarea
-									class="textarea textarea-bordered min-h-32 w-full"
-									value={field.value}
-									placeholder={field.placeholder}
-									onchange={(event) => setImageTranslationField(field.id, textValue(event))}
-								></textarea>
-							{:else}
-								<input
-									class="input input-bordered w-full"
-									type={field.secret ? 'password' : 'text'}
-									autocomplete="off"
-									value={field.value}
-									placeholder={field.placeholder}
-									onchange={(event) => setImageTranslationField(field.id, textValue(event))}
-								/>
-							{/if}
-						</label>
-					{/each}
+			{#if ai.aiTldr}
+				<div class="form-panel rounded-box border border-kagari-line bg-base-100">
+					<label class="form-control">
+						<span class="label-text">{m.settingsAiTldrPrompt()}</span>
+						<textarea
+							class="textarea textarea-bordered min-h-32 w-full"
+							value={ai.tldrPrompt}
+							use:saveWhileTyping
+							onchange={(event) => ai.setTldrPrompt(textValue(event))}
+						></textarea>
+					</label>
 				</div>
 			{/if}
 		</section>
@@ -362,10 +300,18 @@
 	<span class="setting-icon bg-base-200"><FaIcon name={icon} size={17} /></span>
 {/snippet}
 
+{#snippet LinkRow(icon: string, title: string, description: string, href: string)}
+	<a class="list-row setting-row" href={appHref(href)}>
+		{@render Icon(icon)}
+		{@render Copy(title, description)}
+		<FaIcon name="ChevronRight" size={12} />
+	</a>
+{/snippet}
+
 {#snippet Copy(title: string, description: string)}
 	<span class="setting-copy">
 		<span class="setting-title">{title}</span>
-		<span class="setting-description">{description}</span>
+		{#if description}<span class="setting-description">{description}</span>{/if}
 	</span>
 {/snippet}
 
@@ -456,7 +402,7 @@
 
 	.rich-test-text {
 		padding: 0.75rem;
-		border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+		border: 1px solid var(--kagari-line);
 		border-radius: var(--radius-box);
 		background: var(--color-base-200);
 		line-height: 1.45;
@@ -472,9 +418,9 @@
 			grid-template-columns: auto minmax(0, 1fr);
 		}
 
-		.setting-row > :global(select),
-		.setting-row > :global(input.toggle) {
+		.setting-row > :global(select) {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

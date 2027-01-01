@@ -1,6 +1,7 @@
 package dev.dimension.flare.ui.presenter
 
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,14 +12,22 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
@@ -28,11 +37,20 @@ import dev.dimension.flare.common.PagingState
 import dev.dimension.flare.common.isRefreshing
 import dev.dimension.flare.common.onSuccess
 import dev.dimension.flare.common.toPagingState
+import dev.dimension.flare.data.model.TimelineDisplayMode
+import dev.dimension.flare.data.model.appearance.TimelineAppearance
 import dev.dimension.flare.model.AccountType
 import dev.dimension.flare.model.MicroBlogKey
+import dev.dimension.flare.ui.component.LocalTimelineAppearance
+import dev.dimension.flare.ui.component.platform.PlatformTextStyle
+import dev.dimension.flare.ui.component.status.LazyStatusVerticalStaggeredGrid
+import dev.dimension.flare.ui.component.status.growDownwardInReversedTimeline
 import dev.dimension.flare.ui.model.TimelineReadingPosition
 import dev.dimension.flare.ui.model.UiTimelineV2
 import dev.dimension.flare.ui.render.toUi
+import dev.dimension.flare.ui.theme.PlatformTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -60,6 +78,46 @@ class TimelineNewPostsScrollTest {
 
     @Test
     fun returningToADisposedTabKeepsItsOffsetWithContentPadding() = checkReturningTab(PaddingValues(top = 40.dp))
+
+    @Test
+    fun returningToAReversedTabKeepsItsOffset() = checkReturningTab(PaddingValues(0.dp), reverseLayout = true)
+
+    @Test
+    fun returningToAReversedTabKeepsItsOffsetWithContentPadding() = checkReturningTab(PaddingValues(bottom = 40.dp), reverseLayout = true)
+
+    @Test
+    fun returningToAReversedTabAtTheNewestEdgeStaysThere() =
+        checkReturningTab(PaddingValues(bottom = 40.dp), reverseLayout = true, start = TimelineReadingPosition(0, 0.0))
+
+    @Test
+    fun returningToATabAtTheEdgeKeepsItsLeadingHeader() =
+        checkReturningTab(PaddingValues(top = 40.dp), start = TimelineReadingPosition(0, 60.0), headerHeight = 60)
+
+    @Test
+    fun returningToAReversedTabAtTheEdgeKeepsItsLeadingHeader() =
+        checkReturningTab(
+            PaddingValues(bottom = 40.dp),
+            reverseLayout = true,
+            start = TimelineReadingPosition(0, 60.0),
+            headerHeight = 60,
+        )
+
+    @Test
+    fun returningToAReversedTabWhosePaddingSettlesLateKeepsItsOffset() =
+        checkReturningTab(PaddingValues(bottom = 40.dp), reverseLayout = true, paddingWhenShown = PaddingValues(0.dp))
+
+    @Test
+    fun returningToAReversedTabWhoseItemsGrowAfterTheFirstFrameKeepsItsOffset() =
+        checkReturningTab(PaddingValues(bottom = 40.dp), reverseLayout = true, itemsGrow = true)
+
+    @Test
+    fun returningToAReversedEdgeWhoseItemsGrowAfterTheFirstFrameStaysThere() =
+        checkReturningTab(
+            PaddingValues(bottom = 40.dp),
+            reverseLayout = true,
+            start = TimelineReadingPosition(0, 0.0),
+            itemsGrow = true,
+        )
 
     @Test
     fun refreshingADeepListKeepsTheReadingItemAfterPrepends() = checkPrepend(columns = 1)
@@ -295,13 +353,21 @@ class TimelineNewPostsScrollTest {
         }
     }
 
-    private fun checkReturningTab(contentPadding: PaddingValues) {
+    private fun checkReturningTab(
+        contentPadding: PaddingValues,
+        reverseLayout: Boolean = false,
+        start: TimelineReadingPosition = TimelineReadingPosition(5, -25.0),
+        headerHeight: Int = 0,
+        paddingWhenShown: PaddingValues = contentPadding,
+        itemsGrow: Boolean = false,
+    ) {
         val pages = MutableStateFlow(page(0..29))
-        val reading = Reading(TimelineReadingPosition(5, -25.0))
+        val reading = Reading(start)
+        val key = "post-${start.index}"
         var visible by mutableStateOf(true)
         var expectedOffset = 0
         lateinit var scroll: LazyStaggeredGridState
-        composeRule.setContent {
+        setTimelineContent {
             val paging = pages.collectAsLazyPagingItems().toPagingState()
             if (visible) {
                 val nativeScroll = rememberLazyStaggeredGridState()
@@ -315,40 +381,104 @@ class TimelineNewPostsScrollTest {
 
                         override suspend fun refreshSuspend() = Unit
                     }
-                rememberTimelineWithLazyListState(base, nativeScroll)
+                var padding by remember { mutableStateOf(paddingWhenShown) }
+                LaunchedEffect(Unit) {
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    padding = contentPadding
+                }
+                rememberTimelineWithLazyListState(base, nativeScroll, leadingItemCount = if (headerHeight > 0) 1 else 0)
                 SideEffect { scroll = nativeScroll }
-                LazyVerticalStaggeredGrid(
-                    StaggeredGridCells.Fixed(1),
-                    Modifier.size(300.dp, 150.dp),
+                LazyStatusVerticalStaggeredGrid(
+                    modifier = Modifier.size(300.dp, 250.dp).testTag("timeline"),
+                    columns = StaggeredGridCells.Fixed(1),
                     state = nativeScroll,
-                    contentPadding = contentPadding,
+                    contentPadding = padding,
+                    reverseLayout = reverseLayout,
                 ) {
+                    if (headerHeight > 0) {
+                        item(key = "header") { Box(Modifier.fillMaxWidth().height(headerHeight.dp)) }
+                    }
                     paging.onSuccess {
-                        items(itemCount, key = itemKey { it.stableItemKey }) { Box(Modifier.fillMaxWidth().height(100.dp)) }
+                        items(itemCount, key = itemKey { it.stableItemKey }) { index ->
+                            var height by remember { mutableStateOf(if (itemsGrow) 60.dp else 100.dp) }
+                            LaunchedEffect(Unit) {
+                                withFrameNanos { }
+                                withFrameNanos { }
+                                height = 100.dp
+                            }
+                            Box(Modifier.growDownwardInReversedTimeline(index).fillMaxWidth().height(height))
+                        }
                     }
                 }
             }
         }
+
+        fun offset() =
+            scroll.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == key }
+                ?.offset
+                ?.y
         composeRule.waitUntil { reading.restorePosition == null }
-        composeRule.runOnIdle {
-            expectedOffset =
-                scroll.layoutInfo.visibleItemsInfo
-                    .first { it.key == "post-5" }
-                    .offset.y
-            visible = false
-        }
-        composeRule.runOnIdle { pages.value = page(0..49) }
-        composeRule.runOnIdle { visible = true }
         composeRule.waitForIdle()
         composeRule.runOnIdle {
-            assertEquals(
-                expectedOffset,
-                scroll.layoutInfo.visibleItemsInfo
-                    .first { it.key == "post-5" }
-                    .offset.y,
-            )
+            expectedOffset = checkNotNull(offset()) { "bookmark ${reading.currentPosition}" }
+            if (start.index == 0 && headerHeight == 0) assertEquals(0, expectedOffset)
+        }
+        repeat(2) { count ->
+            composeRule.onNodeWithTag("timeline").performClick()
+            composeRule.runOnIdle { visible = false }
+            composeRule.runOnIdle { pages.value = page(0..49) }
+            composeRule.runOnIdle { visible = true }
+            composeRule.waitForIdle()
+            composeRule.runOnIdle { assertEquals(expectedOffset, offset(), "return ${count + 1}, bookmark ${reading.currentPosition}") }
         }
     }
+
+    @Test
+    fun returningAndExpandingAPostInAReversedTabStillGrowsItDownward() {
+        val scroll = LazyStaggeredGridState()
+        setTimelineContent {
+            LazyStatusVerticalStaggeredGrid(
+                modifier = Modifier.size(300.dp, 400.dp),
+                columns = StaggeredGridCells.Fixed(1),
+                state = scroll,
+                reverseLayout = true,
+            ) {
+                items(20, key = { it }) { index ->
+                    var expanded by remember { mutableStateOf(false) }
+                    Box(
+                        Modifier
+                            .testTag("post-$index")
+                            .growDownwardInReversedTimeline(index)
+                            .fillMaxWidth()
+                            .height(if (expanded) 180.dp else 100.dp)
+                            .clickable { expanded = true },
+                    )
+                }
+            }
+        }
+
+        fun top() =
+            composeRule
+                .onNodeWithTag("post-1")
+                .fetchSemanticsNode()
+                .positionInRoot.y
+        val before = top()
+        composeRule.onNodeWithTag("post-1").performClick()
+        composeRule.waitForIdle()
+        assertEquals(before, top())
+    }
+
+    private fun setTimelineContent(content: @Composable () -> Unit) =
+        composeRule.setContent {
+            FluentTheme(colors = darkColors()) {
+                CompositionLocalProvider(
+                    LocalTimelineAppearance provides TimelineAppearance(timelineDisplayMode = TimelineDisplayMode.Plain),
+                    PlatformTextStyle provides PlatformTheme.typography.body,
+                ) { content() }
+            }
+        }
 
     @Test
     fun restoringARealItemWithAHeaderKeepsItsOffsetAcrossRefresh() {

@@ -4,7 +4,9 @@
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { formatBytes, getStorageOverview, type StorageOverview } from '$lib/storage/webStorage';
+	import { clearTransferStatus, transferStatus } from '$lib/storage/transferStatus.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { createDataTransferPresenter } from '@flare/web-presenters/dataTransfer.svelte';
 	import { createStoragePresenter } from '@flare/web-presenters/storage.svelte';
@@ -13,32 +15,31 @@
 	const dataTransfer = createDataTransferPresenter(
 		(data) => {
 			downloadText('flare-data.json', data);
-			statusMessage = m.settingsStorageExportDone();
+			transferStatus.message = m.settingsStorageExportDone();
 			exportingData = false;
 		},
 		() => {
-			statusMessage = m.settingsStorageImportDone();
-			importingData = false;
+			transferStatus.message = m.settingsStorageImportDone();
+			transferStatus.importing = false;
 			void refreshOverview();
 		},
 		(message) => {
-			errorMessage = message;
+			transferStatus.error = message;
 			exportingData = false;
-			importingData = false;
+			transferStatus.importing = false;
 		}
 	);
 	let overview = $state<StorageOverview | null>(null);
 	let loadingOverview = $state(true);
 	let clearingCache = $state(false);
 	let exportingData = $state(false);
-	let importingData = $state(false);
-	let statusMessage = $state<string | null>(null);
-	let errorMessage = $state<string | null>(null);
 	let importInput = $state<HTMLInputElement | null>(null);
 
 	onMount(() => {
 		refreshOverview();
 	});
+
+	beforeNavigate(clearTransferStatus);
 
 	async function refreshOverview(): Promise<void> {
 		loadingOverview = true;
@@ -51,15 +52,14 @@
 
 	async function clearCache(): Promise<void> {
 		clearingCache = true;
-		statusMessage = null;
-		errorMessage = null;
+		clearTransferStatus();
 		try {
 			storage.clearCache();
 			await new Promise((resolve) => setTimeout(resolve, 650));
 			await refreshOverview();
-			statusMessage = m.settingsStorageCacheCleared();
+			transferStatus.message = m.settingsStorageCacheCleared();
 		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : m.settingsStorageCacheClearFailed();
+			transferStatus.error = error instanceof Error ? error.message : m.settingsStorageCacheClearFailed();
 		} finally {
 			clearingCache = false;
 		}
@@ -67,8 +67,7 @@
 
 	function exportData(): void {
 		exportingData = true;
-		statusMessage = null;
-		errorMessage = null;
+		clearTransferStatus();
 		dataTransfer.exportData();
 	}
 
@@ -76,15 +75,14 @@
 		const file = (event.currentTarget as HTMLInputElement).files?.[0];
 		if (!file) return;
 
-		importingData = true;
-		statusMessage = null;
-		errorMessage = null;
+		transferStatus.importing = true;
+		clearTransferStatus();
 		try {
 			const jsonContent = await file.text();
 			dataTransfer.importData(jsonContent);
 		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : m.settingsStorageImportFailed();
-			importingData = false;
+			transferStatus.error = error instanceof Error ? error.message : m.settingsStorageImportFailed();
+			transferStatus.importing = false;
 		} finally {
 			if (importInput) importInput.value = '';
 		}
@@ -102,34 +100,34 @@
 </script>
 
 <svelte:head>
-	<title>{m.settingsStorageTitle()} | kagari</title>
+	<title>{m.kagariSetData()} | kagari</title>
 </svelte:head>
 
 <div class="storage-page bg-base-200">
-	<AppTopBar title={m.settingsStorageTitle()}>
+	<AppTopBar title={m.kagariSetData()}>
 		{#snippet start()}
 			<AppBackButton />
 		{/snippet}
 	</AppTopBar>
 
 	<div class="storage-content">
-		{#if statusMessage}
+		{#if transferStatus.message}
 			<div class="alert alert-success">
 				<FaIcon name="Check" size={18} />
-				<span>{statusMessage}</span>
+				<span>{transferStatus.message}</span>
 			</div>
 		{/if}
 
-		{#if errorMessage}
+		{#if transferStatus.error}
 			<div class="alert alert-error">
 				<FaIcon name="CircleExclamation" size={18} />
-				<span>{errorMessage}</span>
+				<span>{transferStatus.error}</span>
 			</div>
 		{/if}
 
 		<section class="storage-section" aria-labelledby="storage-overview-heading">
 			<h2 id="storage-overview-heading" class="section-title">{m.settingsStorageOverview()}</h2>
-			<div class="stats stats-vertical rounded-box border border-base-300 bg-base-100">
+			<div class="stats stats-vertical rounded-box border border-kagari-line bg-base-100">
 				<div class="stat">
 					<div class="stat-title">{m.settingsStorageUsed()}</div>
 					<div class="stat-value text-lg">
@@ -150,11 +148,11 @@
 		</section>
 
 		<section class="storage-section" aria-labelledby="storage-actions-heading">
-			<h2 id="storage-actions-heading" class="section-title">{m.settingsStorageTitle()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<h2 id="storage-actions-heading" class="section-title">{m.kagariSetData()}</h2>
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('Database')}
-					{@render Copy(m.settingsStorageClearDatabaseCache(), m.settingsStorageClearDatabaseCacheDescription())}
+					{@render Copy(m.kagariSetDataPosts(), '')}
 					<button class="btn btn-warning btn-sm" type="button" disabled={clearingCache} onclick={clearCache}>
 						{#if clearingCache}
 							<span class="loading loading-spinner loading-xs"></span>
@@ -164,53 +162,52 @@
 						<span>{m.settingsStorageClear()}</span>
 					</button>
 				</div>
-
-				<a class="list-row storage-row" href={appHref('/settings/logs')}>
-					{@render Icon('FileLines')}
-					{@render Copy(m.settingsAppLogsTitle(), m.settingsAppLogsSubtitle())}
-					<span class="storage-trailing">
-						<FaIcon name="ChevronRight" size={13} />
-					</span>
-				</a>
 			</div>
 		</section>
 
 		<section class="storage-section" aria-labelledby="storage-transfer-heading">
 			<h2 id="storage-transfer-heading" class="section-title">{m.settingsStorageDataTransfer()}</h2>
-			<div class="list rounded-box border border-base-300 bg-base-100">
+			<div class="list rounded-box border border-kagari-line bg-base-100">
 				<div class="list-row storage-row">
 					{@render Icon('FileExport')}
-					{@render Copy(m.settingsStorageExportData(), m.settingsStorageExportDataDescription())}
+					{@render Copy(m.kagariSetDataExport(), m.kagariSetDataExportDesc())}
 					<button class="btn btn-sm" type="button" disabled={exportingData} onclick={exportData}>
 						{#if exportingData}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
 							<FaIcon name="FileExport" size={13} />
 						{/if}
-						<span>{m.settingsStorageExport()}</span>
+						<span>{m.kagariSetDataExport()}</span>
 					</button>
 				</div>
 
 				<label class="list-row storage-row">
 					{@render Icon('FileImport')}
-					{@render Copy(m.settingsStorageImportData(), m.settingsStorageImportDataDescription())}
-					<span class="btn btn-sm" aria-disabled={importingData}>
-						{#if importingData}
+					{@render Copy(m.kagariSetDataImport(), '')}
+					<span class="btn btn-sm" aria-disabled={transferStatus.importing}>
+						{#if transferStatus.importing}
 							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
 							<FaIcon name="FileImport" size={13} />
 						{/if}
-						<span>{m.settingsStorageImport()}</span>
+						<span>{m.kagariSetDataImport()}</span>
 					</span>
 					<input
 						bind:this={importInput}
 						class="hidden"
 						type="file"
 						accept="application/json,.json"
-						disabled={importingData}
+						disabled={transferStatus.importing}
 						onchange={importData}
 					/>
 				</label>
+				<a class="list-row storage-row" href={appHref('/settings/logs')}>
+					{@render Icon('FileLines')}
+					{@render Copy(m.settingsAppLogsTitle(), '')}
+					<span class="storage-trailing">
+						<FaIcon name="ChevronRight" size={13} />
+					</span>
+				</a>
 			</div>
 		</section>
 	</div>
@@ -225,7 +222,7 @@
 {#snippet Copy(title: string, description: string)}
 	<span class="storage-copy">
 		<span class="storage-title">{title}</span>
-		<span class="storage-description">{description}</span>
+		{#if description}<span class="storage-description">{description}</span>{/if}
 	</span>
 {/snippet}
 
@@ -302,9 +299,9 @@
 			grid-template-columns: auto minmax(0, 1fr);
 		}
 
-		.storage-row > :global(.btn),
-		.storage-trailing {
+		.storage-row > :global(.btn) {
 			grid-column: 2;
+			grid-row: 2;
 			justify-self: start;
 		}
 	}

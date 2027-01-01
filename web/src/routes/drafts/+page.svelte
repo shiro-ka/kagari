@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { modal } from '$lib/dialog/modal';
 	import AppTopBar from '$lib/components/AppTopBar.svelte';
 	import AppBackButton from '$lib/components/AppBackButton.svelte';
 	import FaIcon from '$lib/components/FaIcon.svelte';
 	import { m } from '$lib/paraglide/messages.js';
+	import { appHref } from '$lib/routing';
 	import dayjs from 'dayjs';
 	import {
 		createKagariWebDraftBoxPresenter,
@@ -13,7 +15,7 @@
 	let deleteTarget = $state<KagariWebDraft | null>(null);
 
 	function draftHref(draft: KagariWebDraft): string {
-		return `/compose?draft=${encodeURIComponent(draft.groupId)}`;
+		return appHref(`/compose?draft=${encodeURIComponent(draft.groupId)}`);
 	}
 
 	function updatedAt(draft: KagariWebDraft): string {
@@ -38,7 +40,9 @@
 	</AppTopBar>
 
 	<div class="drafts-content">
-		{#if draftBox.items.length === 0}
+		{#if draftBox.items.length === 0 && !draftBox.loaded}
+			<div class="drafts-empty"><span class="loading loading-spinner"></span></div>
+		{:else if draftBox.items.length === 0}
 			<p class="drafts-empty">{m.draftBoxEmpty()}</p>
 		{:else}
 			<ul class="drafts-list">
@@ -89,7 +93,7 @@
 </div>
 
 {#if deleteTarget}
-	<dialog class="modal" open>
+	<dialog class="modal" use:modal={() => (deleteTarget = null)}>
 		<div class="modal-box">
 			<h3 class="delete-title">{m.draftBoxDeleteConfirm()}</h3>
 			<div class="modal-action">
@@ -138,7 +142,7 @@
 		align-items: flex-start;
 		gap: 0.4rem;
 		padding: 0.7rem 0.6rem 0.7rem 0.85rem;
-		border: 1px solid var(--color-base-300);
+		border: 1px solid var(--kagari-line);
 	}
 
 	.draft-open {

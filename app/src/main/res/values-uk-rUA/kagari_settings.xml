@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kagari_set_high_contrast">Режим високої контрастності</string>
+    <string name="kagari_set_wallpaper_color">Динамічна тема</string>
+    <string name="kagari_set_font_size">Розмір шрифту</string>
+    <string name="kagari_set_remember_position">Запам\'ятати позицію читання у стрічці Головна</string>
+    <string name="kagari_set_refresh_on_launch">Оновлювати домашню шкалу часу при запуску</string>
+    <string name="kagari_set_auto_refresh">Автоматично оновити домашню стрічку</string>
+    <string name="kagari_set_bar_style">Стиль нижньої панелі</string>
+    <string name="kagari_set_bar_scroll">Поведінка нижньої панелі</string>
+    <string name="kagari_set_bar_labels">Показувати текст на нижній панелі</string>
+    <string name="kagari_set_display_mode">Режим відображення стрічки</string>
+    <string name="kagari_set_full_width">Дописи на всю ширину</string>
+    <string name="kagari_set_absolute_time">Абсолютний час</string>
+    <string name="kagari_set_platform_logo">Піктограми платформ</string>
+    <string name="kagari_set_link_card">Показувати попередній перегляд посилань</string>
+    <string name="kagari_set_link_card_small">Компактне прев\'ю посилань</string>
+    <string name="kagari_set_buttons_choose">Налаштувати дії</string>
+    <string name="kagari_set_buttons_position">Стиль кнопок дій</string>
+    <string name="kagari_set_buttons_counts">Показувати лічильники</string>
+    <string name="kagari_set_reactions_show">Показати реакції</string>
+    <string name="kagari_set_media">Медіа</string>
+    <string name="kagari_set_media_show">Показувати медіа</string>
+    <string name="kagari_set_media_many">Компонування медіа</string>
+    <string name="kagari_set_media_nine">Обмежити медіа сітку на 9 елементів</string>
+    <string name="kagari_set_media_uncropped">Зберігати співвідношення сторін</string>
+    <string name="kagari_set_media_tall">Обмежити висоту одного медіафайлу</string>
+    <string name="kagari_set_media_with_post">Показувати допис у переглядачі медіа</string>
+    <string name="kagari_set_media_save">Місце збереження медіа</string>
+    <string name="kagari_set_content_warning">Показувати попереджень про вміст</string>
+    <string name="kagari_set_hide_words">Локальні фільтри</string>
+    <string name="kagari_set_links_in_app">Вбудований браузер</string>
+    <string name="kagari_set_links_by_site">Відкриття посилань</string>
+    <string name="kagari_set_ai_translation">Переклад</string>
+    <string name="kagari_set_ai_provider">Провайдер перекладу</string>
+    <string name="kagari_set_ai_auto">Увімкнути автопереклад</string>
+    <string name="kagari_set_ai_original">Показати оригінал з перекладом</string>
+    <string name="kagari_set_ai_excluded">Мови, які не потрібно перекладати автоматично</string>
+    <string name="kagari_set_ai_platform">Перевага перекладів платформи</string>
+    <string name="kagari_set_ai_images">Переклад зображення</string>
+    <string name="kagari_set_ai_tldr">Увімкнути ШІ-підсумки</string>
+    <string name="kagari_set_ai_agent">ШІ-агент</string>
+    <string name="kagari_set_data_images">Очистити кеш зображень</string>
+    <string name="kagari_set_data_posts">Очистити кеш бази даних</string>
+    <string name="kagari_set_data_export">Експортувати дані</string>
+    <string name="kagari_set_data_import">Імпортувати дані</string>
+</resources>

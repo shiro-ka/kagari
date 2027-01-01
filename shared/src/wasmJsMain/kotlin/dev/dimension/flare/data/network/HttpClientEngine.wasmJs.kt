@@ -25,7 +25,7 @@ internal actual fun createPlatformHttpClientEngine(
 ): HttpClientEngine {
     check(connection.mode == ProxyMode.SYSTEM) { "App proxies are not supported in a browser" }
     val engine = Js.create()
-    return if (isBrowserExtension()) ExtensionHeaderEngine(engine) else engine
+    return BrowserFetchEngine(engine, carryHeaders = isBrowserExtension())
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -41,9 +41,10 @@ private fun carriedHeaderName(name: String): String? {
 }
 
 @OptIn(InternalAPI::class)
-private class ExtensionHeaderEngine(
+private class BrowserFetchEngine(
     private val delegate: HttpClientEngine,
-) : HttpClientEngineBase("kagari-extension") {
+    private val carryHeaders: Boolean,
+) : HttpClientEngineBase("kagari-browser-fetch") {
     override val config: HttpClientEngineConfig get() = delegate.config
     override val supportedCapabilities: Set<HttpClientEngineCapability<*>> get() = delegate.supportedCapabilities
 
@@ -52,23 +53,24 @@ private class ExtensionHeaderEngine(
         delegate.close()
     }
 
-    override suspend fun execute(data: HttpRequestData): HttpResponseData {
-        if (data.headers.names().none { carriedHeaderName(it) != null }) return delegate.execute(data)
+    override suspend fun execute(data: HttpRequestData): HttpResponseData =
+        fetchErrorsAsIOException { delegate.execute(if (carryHeaders) withCarriedHeaders(data) else data) }
+
+    private fun withCarriedHeaders(data: HttpRequestData): HttpRequestData {
+        if (data.headers.names().none { carriedHeaderName(it) != null }) return data
         val headers =
             Headers.build {
                 data.headers.forEach { name, values ->
                     appendAll(carriedHeaderName(name) ?: name, values)
                 }
             }
-        return delegate.execute(
-            HttpRequestData(
-                data.url,
-                data.method,
-                headers,
-                data.body,
-                data.executionContext,
-                data.attributes,
-            ),
+        return HttpRequestData(
+            data.url,
+            data.method,
+            headers,
+            data.body,
+            data.executionContext,
+            data.attributes,
         )
     }
 }

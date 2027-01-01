@@ -2,6 +2,7 @@ package dev.dimension.flare.ui.presenter.status.action
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import dev.dimension.flare.data.datasource.microblog.KagariCache
 import dev.dimension.flare.data.datasource.microblog.KagariPostModerationSource
 import dev.dimension.flare.data.repository.AccountService
 import dev.dimension.flare.di.koinInject
@@ -11,6 +12,7 @@ import dev.dimension.flare.ui.presenter.kagariSubmit
 import dev.dimension.flare.ui.presenter.rememberKagariService
 import dev.dimension.flare.web.shared.WebPresenter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @WebPresenter("kagariMuteThread")
 public class KagariMuteThreadPresenter(
@@ -32,7 +34,12 @@ public class KagariMuteThreadPresenter(
                 onResult: (Boolean) -> Unit,
             ) {
                 if (moderation == null) return onResult(false)
-                scope.kagariSubmit(onResult = onResult) {
+                scope.kagariSubmit(
+                    onResult = { ok ->
+                        onResult(ok)
+                        if (ok) scope.launch { runCatching { KagariCache(accountType).setThreadMuted(rootUri, mute) } }
+                    },
+                ) {
                     moderation.kagariSetThreadMuted(rootUri, mute)
                 }
             }
