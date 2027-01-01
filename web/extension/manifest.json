@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "kagari",
-  "version": "1.0",
+  "version": "2.0",
   "icons": {
     "48": "icon.svg",
     "96": "icon.svg"
