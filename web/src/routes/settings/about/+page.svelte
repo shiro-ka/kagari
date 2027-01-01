@@ -31,7 +31,7 @@
 				title: 'Mado',
 				subtitle: m.settingsAboutFeedback(),
 				icon: 'Envelope',
-				href: 'https://mado.blue/@shiro-ka.bsky.social/lab49',
+				href: 'https://mado.blue/@shiro-ka.bsky.social/cafe49',
 			},
 		],
 		[
