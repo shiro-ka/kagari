@@ -3,7 +3,7 @@ set -euo pipefail
 
 apk_dir="$1"
 out="$2"
-package="lab49.kagari"
+package="cafe49.kagari"
 activity="dev.dimension.flare.MainActivity"
 
 mkdir -p "$out"
@@ -36,7 +36,7 @@ if [ -n "${BSKY_HANDLE:-}" ]; then
 fi
 adb logcat -d > "$out/logcat.txt"
 adb logcat -d -b crash > "$out/crash.txt" || true
-if grep -q "lab49.kagari" "$out/crash.txt" || ! grep -qx running "$out/pid.txt"; then
+if grep -q "cafe49.kagari" "$out/crash.txt" || ! grep -qx running "$out/pid.txt"; then
   echo "app crashed or is not running" >&2
   exit 1
 fi

@@ -17,7 +17,7 @@ import web_shared
 REPO = 'shiro-ka/kagari'
 TAG = 'firefox-kagari'
 TITLE = 'Firefox'
-ADDON_ID = 'kagari@lab49'
+ADDON_ID = 'kagari@cafe49'
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = 'https://api.github.com/repos/' + REPO
 DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/' + TAG + '/'
@@ -62,8 +62,13 @@ def amo_versions():
     versions = []
     while url:
         req = authorized(url, 'JWT ' + amo_token())
-        with urllib.request.urlopen(req) as res:
-            page = json.load(res)
+        try:
+            with urllib.request.urlopen(req) as res:
+                page = json.load(res)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and not versions:
+                return []
+            raise
         versions += [v['version'] for v in page['results']]
         url = page.get('next')
     return versions

@@ -5,7 +5,7 @@ import time
 
 import emulator_login as e
 
-PACKAGE = "lab49.kagari"
+PACKAGE = "cafe49.kagari"
 ACTIVITY = "dev.dimension.flare.MainActivity"
 
 
