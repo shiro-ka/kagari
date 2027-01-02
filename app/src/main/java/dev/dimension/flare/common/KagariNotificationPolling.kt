@@ -113,7 +113,7 @@ internal object KagariNotificationPolling {
         val notification =
             NotificationCompat
                 .Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.kagari_notification_polling_title, total))
                 .setContentIntent(intent)
                 .setAutoCancel(true)
@@ -140,7 +140,7 @@ internal object KagariNotificationPolling {
             CHECK_NOTIFICATION_ID,
             NotificationCompat
                 .Builder(context, CHECK_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.kagari_notification_check_title))
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .build(),
