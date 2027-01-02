@@ -29,15 +29,15 @@ public object AppearanceKeys {
 
     public object AvatarShape : PerTimeline<AppearanceAvatarShape>(
         "timeline.avatar_shape",
-        AppearanceAvatarShape.CIRCLE,
+        if (isWebPlatform) AppearanceAvatarShape.CIRCLE else AppearanceAvatarShape.SQUARE,
         AppearanceAvatarShape.serializer(),
     )
 
     public object PureColorMode : Global<Boolean>("app.pure_color_mode", false, Boolean.serializer())
 
-    public object FontSizeDiff : Global<Float>("app.font_size_diff", 0f, Float.serializer())
+    public object FontSizeDiff : Global<Float>("app.font_size_diff", if (isWebPlatform) 0f else -2f, Float.serializer())
 
-    public object LineHeightDiff : Global<Float>("app.line_height_diff", 0f, Float.serializer())
+    public object LineHeightDiff : Global<Float>("app.line_height_diff", if (isWebPlatform) 0f else -4f, Float.serializer())
 
     public object BottomBarStyle : Global<AppearanceBottomBarStyle>(
         "app.bottom_bar_style",
