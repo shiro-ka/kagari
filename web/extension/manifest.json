@@ -33,6 +33,27 @@
       "background.js"
     ]
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://kagari.pages.dev/callback*"
+      ],
+      "js": [
+        "login-callback.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "index.html"
+      ],
+      "matches": [
+        "https://kagari.pages.dev/*"
+      ]
+    }
+  ],
   "permissions": [
     "storage",
     "unlimitedStorage",

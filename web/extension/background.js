@@ -11,6 +11,7 @@ browser.action.onClicked.addListener(async () => {
 
 browser.webRequest.onBeforeRequest.addListener(
 	(details) => {
+		if (details.tabId === -1) return {};
 		const target = `index.html#/login/callback/oauth${new URL(details.url).search}`;
 		void browser.tabs.update(details.tabId, { url: browser.runtime.getURL(target) });
 		return { cancel: true };
@@ -50,6 +51,7 @@ browser.webRequest.onHeadersReceived.addListener(
 	(details) => {
 		const location = details.responseHeaders?.find((header) => header.name.toLowerCase() === 'location')?.value;
 		if (!location?.toLowerCase().startsWith('pixiv://account/login')) return {};
+		if (details.tabId === -1) return { redirectUrl: `https://kagari.pages.dev/callback${new URL(location).search}` };
 		const target = `index.html#/login/callback/oauth${new URL(location).search}`;
 		void browser.tabs.update(details.tabId, { url: browser.runtime.getURL(target) });
 		return { cancel: true };
