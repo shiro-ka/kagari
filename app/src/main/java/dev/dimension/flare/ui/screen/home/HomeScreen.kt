@@ -78,6 +78,7 @@ import dev.dimension.flare.ui.component.InAppNotificationComponent
 import dev.dimension.flare.ui.component.LocalFabCompanion
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalKagariLinkLongPress
+import dev.dimension.flare.ui.component.LocalScrollBars
 import dev.dimension.flare.ui.component.NavigationSuiteScaffold2
 import dev.dimension.flare.ui.component.RichText
 import dev.dimension.flare.ui.component.TabIcon
@@ -847,6 +848,7 @@ internal fun RegisterTabCallback(
     val onScrollToTopState by rememberUpdatedState(onScrollToTop)
     val canRefreshAtTopState by rememberUpdatedState(canRefreshAtTop)
     val tabState = LocalScrollToTopRegistry.current
+    val scrollBars = LocalScrollBars.current
     if (tabState != null) {
         val scope = rememberCoroutineScope()
         val atTop by remember(lazyListState) {
@@ -855,8 +857,9 @@ internal fun RegisterTabCallback(
             }
         }
         val scrollToStart: () -> Unit =
-            remember(lazyListState, scope) {
+            remember(lazyListState, scope, scrollBars) {
                 {
+                    scrollBars?.show()
                     val custom = onScrollToTopState
                     if (custom != null) {
                         custom.invoke()

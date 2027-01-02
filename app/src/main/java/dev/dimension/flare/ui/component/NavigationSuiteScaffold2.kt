@@ -192,6 +192,7 @@ fun NavigationSuiteScaffold2(
 ) {
     var isPodcastShowing by remember { mutableStateOf(false) }
     var isBottomBarExpanded by remember { mutableStateOf(true) }
+    val scrollBars = remember { ScrollBars().apply { register { isBottomBarExpanded = true } } }
     val bottomBarStyle = LocalGlobalAppearance.current.bottomBarStyle
     val bottomBarBehavior = LocalGlobalAppearance.current.bottomBarBehavior
     val showBottomBarLabels = LocalGlobalAppearance.current.showBottomBarLabels
@@ -358,6 +359,7 @@ fun NavigationSuiteScaffold2(
                             0.dp
                         } + reservedForBottomBar + systemBottom,
                     LocalBottomBarCoverage provides bottomBarCoverage,
+                    LocalScrollBars provides scrollBars,
                     LocalBottomBarShowing provides (layoutType == NavigationSuiteType.NavigationBar),
                     LocalFabCompanion provides
                         fabCompanion.takeIf {

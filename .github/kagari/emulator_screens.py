@@ -435,6 +435,30 @@ def deck_bar_styles():
         record(name)
 
 
+def scroll_to_start():
+    for tab in ("フォロー中", "みつけよう"):
+        reset_home()
+        if not e.tap(tab, timeout=10, exact=True):
+            continue
+        time.sleep(6)
+        for _ in range(5):
+            e.adb("shell", "input", "swipe", "540", "1600", "540", "500", "250")
+            time.sleep(1)
+            leave_media_viewer_by_back()
+        hidden = not screen_has(tab)
+        pressed = e.tap("先頭へ戻る", timeout=5, exact=True)
+        time.sleep(3)
+        write_note("scroll-to-start", f"{tab}: 隠れていた={hidden} 押せた={bool(pressed)} タブの行={screen_has(tab)} 下部バー={screen_has('通知')}")
+
+
+def leave_media_viewer_by_back():
+    root = e.dump()
+    names = [n.get("text") or n.get("content-desc") or "" for n in root.iter("node")] if root is not None else []
+    if "ホーム" not in names:
+        back()
+        time.sleep(2)
+
+
 def newest_at_bottom():
     if not open_drawer() or not e.tap("設定", timeout=5, exact=True):
         return
@@ -677,7 +701,7 @@ def main():
     e.adb("shell", "am", "force-stop", PACKAGE)
     e.disable_ime()
     reset_home()
-    for step in (settings_shots, draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
+    for step in (settings_shots, draft_box_back, compose_full_screen, notifications, profile_tabs, moderation, muted_words, moderation_lists, direct_messages, scroll_to_start, newest_at_bottom, decks, deck_positions, deck_names, deck_bar_styles):
         try:
             step()
         except Exception as error:

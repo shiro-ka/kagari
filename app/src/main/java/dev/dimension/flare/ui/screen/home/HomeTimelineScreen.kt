@@ -123,6 +123,7 @@ import dev.dimension.flare.ui.component.LocalBottomBarShowing
 import dev.dimension.flare.ui.component.LocalFabCompanion
 import dev.dimension.flare.ui.component.LocalGlobalAppearance
 import dev.dimension.flare.ui.component.LocalKagariMixedTimeline
+import dev.dimension.flare.ui.component.LocalScrollBars
 import dev.dimension.flare.ui.component.LocalTimelineAppearance
 import dev.dimension.flare.ui.component.RefreshContainer
 import dev.dimension.flare.ui.component.TabIcon
@@ -729,7 +730,9 @@ private fun KagariTimelineItemContentBody(
         }
     }
     val scope = rememberCoroutineScope()
+    val scrollBars = LocalScrollBars.current
     val showNewest: () -> Unit = {
+        scrollBars?.show()
         state.onNewTootsShown()
         if (state.reading != null) {
             state.reading?.showLatest()

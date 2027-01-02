@@ -34,6 +34,7 @@ fun FlareTopAppBar(
         ),
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    ShowWithScrollBars { scrollBehavior?.expand() }
     androidx.compose.material3.TopAppBar(
         title = title,
         modifier = modifier,
@@ -72,6 +73,7 @@ fun FlareLargeFlexibleTopAppBar(
         ),
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    ShowWithScrollBars { scrollBehavior?.expand() }
     androidx.compose.material3.LargeFlexibleTopAppBar(
         title = { ProvideTextStyle(TextStyle(lineBreak = LineBreak.Heading)) { title() } },
         modifier = modifier,
@@ -85,4 +87,10 @@ fun FlareLargeFlexibleTopAppBar(
         colors = colors,
         scrollBehavior = scrollBehavior,
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+private fun TopAppBarScrollBehavior.expand() {
+    state.heightOffset = 0f
+    state.contentOffset = 0f
 }
