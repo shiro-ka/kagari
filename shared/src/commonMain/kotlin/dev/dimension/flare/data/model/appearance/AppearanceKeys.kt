@@ -33,7 +33,7 @@ public object AppearanceKeys {
         AppearanceAvatarShape.serializer(),
     )
 
-    public object PureColorMode : Global<Boolean>("app.pure_color_mode", true, Boolean.serializer())
+    public object PureColorMode : Global<Boolean>("app.pure_color_mode", false, Boolean.serializer())
 
     public object FontSizeDiff : Global<Float>("app.font_size_diff", 0f, Float.serializer())
 

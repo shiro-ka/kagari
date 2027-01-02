@@ -15,7 +15,7 @@
 		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.theme : 'SYSTEM'
 	);
 	const pureColorMode = $derived(
-		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.pureColorMode : true
+		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.pureColorMode : false
 	);
 	const bottomBarStyle = $derived(
 		globalAppearanceState.type === 'Success' ? globalAppearanceState.data.bottomBarStyle : 'Floating'
